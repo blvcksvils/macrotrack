@@ -2646,10 +2646,13 @@
     .wk-group-head,.wk-head{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;color:#fff;text-align:left;padding:10px 12px;cursor:pointer;font:inherit}
     .wk-group-title{font-weight:800;font-size:13px;flex:1}
     .wk-group-meta,.wk-meta{font-size:11px;color:#8b95a8}
+    .wk-meta-cols{display:grid;grid-template-columns:6.7em 2.9em 3.3em;column-gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .wk-meta-cols > span:nth-child(1){text-align:left}
+    .wk-meta-cols > span:nth-child(2), .wk-meta-cols > span:nth-child(3){text-align:right}
     .wk-chev{color:#8b95a8}
     .wk-group-body{padding:0 10px 10px}
     .wk-card{border-top:1px solid rgba(255,255,255,.06)}
-    .wk-name{font-weight:700;font-size:12.5px;flex:1}
+    .wk-name{font-weight:700;font-size:12.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .wk-body{padding:0 12px 10px}
       .stock-tile-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .stock-tile { text-align:left; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); border-radius:18px; padding:12px; color:#fff; cursor:pointer; font:inherit; position:relative; -webkit-tap-highlight-color:transparent; }
@@ -6644,7 +6647,11 @@
         const h = normalizeHealthDay(healthStore[rawKey]);
         if (!h || !h.workouts || typeof h.workouts !== "object") return;
         Object.values(h.workouts).forEach(w => {
-          if (isHevyWorkout(w)) all.push({ iso, ...w });
+          if (isHevyWorkout(w)) {
+            const nw = normaliseWorkoutTimes({ ...w });
+            const localIso = /^\d{4}-\d{2}-\d{2}/.test(String(nw.start || "")) ? String(nw.start).slice(0, 10) : iso;
+            all.push({ ...nw, iso: localIso });
+          }
         });
       });
       return all.sort((a, b) => String(b.start || b.iso).localeCompare(String(a.start || a.iso)));
@@ -6893,7 +6900,9 @@
       return `<div class="wk-card">
         <button type="button" class="wk-head" data-fold="${key}" data-fold-default="${defOpen ? 1 : 0}" aria-expanded="${open}">
           <span class="wk-name">${escapeHtml(w.name || "Séance")}</span>
-          <span class="wk-meta">${showDate ? escapeHtml(new Date(...String(w.iso || iso).split("-").map((v,i)=>i===1?v-1:+v)).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})) + " • " : ""}${escapeHtml(timeTxt)}${timeTxt ? " • " : ""}${fmtMinutes(w.min)}</span>
+          ${showDate
+            ? `<span class="wk-meta wk-meta-cols"><span>${escapeHtml(new Date(...String(w.iso || iso).split("-").map((v,i)=>i===1?v-1:+v)).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}))}</span><span>${escapeHtml(timeTxt)}</span><span>${fmtMinutes(w.min)}</span></span>`
+            : `<span class="wk-meta">${escapeHtml(timeTxt)}${timeTxt ? " • " : ""}${fmtMinutes(w.min)}</span>`}
           <span class="wk-chev">${open ? "▾" : "▸"}</span>
         </button>
         ${open ? `<div class="wk-body">
