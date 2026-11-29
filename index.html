@@ -54,6 +54,9 @@
       font-size: 14px;
       line-height: 1.32;
       overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-y pinch-zoom;
+      -webkit-text-size-adjust: 100%;
       width: 100%;
       min-height: 100%;
       font-variant-numeric: tabular-nums;
@@ -67,8 +70,11 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
       line-height: 1.32;
-      overflow-x: hidden;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+      position: relative;
       width: 100%;
+      max-width: 100%;
       min-height: 100dvh;
       font-variant-numeric: tabular-nums;
       padding-top: env(safe-area-inset-top);
@@ -730,7 +736,7 @@
     .hero-meals-count {
       font-size: 12px;
       font-weight: 800;
-      color: #34d399;
+      color: var(--blue-bright);
     }
 
     .hero-pct {
@@ -1535,6 +1541,11 @@
       border-color: #e11d48;
     }
 
+    .cnt-main { flex: 1; height: 34px; border-radius: 10px; border: 1px solid transparent; color: #fff; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .cnt-main.plus-coffee { background: #b45309; }
+    .cnt-main.plus-energy { background: #e11d48; }
+    .cnt-main:active { transform: scale(.97); }
+    .cnt-main .cnt-val { font-size: 16px; }
     .cnt-val {
       font-size: 13px;
       font-weight: 800;
@@ -2621,20 +2632,45 @@
     @keyframes micPulse { 50% { opacity:.6; } }
       .cal-sheet { position:absolute; top:calc(100% + 6px); right:0; z-index:95; }
     .cal-sheet.hidden { display:none; }
-    .cal-panel { width:292px; max-width:calc(100vw - 16px); background:rgba(20,25,38,.97); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:10px 10px 10px; color:#fff; box-shadow:0 18px 50px rgba(0,0,0,.6); }
-    .cal-head { display:flex; align-items:center; justify-content:space-between; padding:0 2px 6px; font-size:14px; }
-    .cal-nav button { width:26px; height:26px; border:0; border-radius:50%; background:rgba(255,255,255,.07); color:var(--blue-bright); font-size:17px; line-height:1; margin-left:4px; cursor:pointer; }
+    .cal-panel { width:244px; max-width:calc(100vw - 16px); background:rgba(20,25,38,.97); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:8px 8px 8px; color:#fff; box-shadow:0 18px 50px rgba(0,0,0,.6); }
+    .cal-head { display:flex; align-items:center; justify-content:space-between; padding:0 2px 4px; font-size:12.5px; }
+    .cal-nav button { width:22px; height:22px; border:0; border-radius:50%; background:rgba(255,255,255,.07); color:var(--blue-bright); font-size:15px; line-height:1; margin-left:3px; cursor:pointer; }
     .cal-week, .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; }
-    .cal-week span { font-size:10px; color:#8b95a8; font-weight:700; padding:2px 0; }
-    .cal-cell { position:relative; height:32px; border:0; background:transparent; color:#fff; font:inherit; font-size:13px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .cal-week span { font-size:9px; color:#8b95a8; font-weight:700; padding:1px 0; }
+    .cal-cell { position:relative; height:26px; border:0; background:transparent; color:#fff; font:inherit; font-size:11.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
     .cal-cell.empty { pointer-events:none; }
-    .cal-cell span { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+    .cal-cell span { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
     .cal-cell.today span { color:var(--blue-bright); font-weight:800; }
     .cal-cell.sel span { background:var(--blue-bright); color:#fff; font-weight:800; }
     .cal-dot { position:absolute; bottom:0; width:3px; height:3px; border-radius:50%; background:#8b95a8; }
     .cal-cell.sel .cal-dot { background:var(--blue-bright); }
-    .cal-foot { display:flex; justify-content:space-between; padding:6px 2px 0; }
-    .cal-foot .reuse-btn { font-size:11px; padding:3px 9px; }
+    .cal-foot { display:flex; justify-content:space-between; padding:4px 2px 0; }
+    .cal-foot .reuse-btn { font-size:10px; padding:2px 8px; }
+      .cheat-row-text { display:flex; align-items:center; gap:6px; margin-top:10px; }
+    .cheat-row-text .cheat-text-input { flex:1; min-width:0; }
+    .cheat-row-add { display:flex; gap:6px; margin-top:8px; }
+    .cheat-row-add .cheat-kcal-input { width:96px; flex:0 0 96px; }
+    .cheat-row-add .cheat-add-btn { flex:1; }
+    .cheat-more { margin-top:8px; }
+    .cheat-more summary { font-size:11px; color:#8b95a8; cursor:pointer; list-style:none; padding:2px 0; }
+    .cheat-more summary::-webkit-details-marker { display:none; }
+    .cheat-more summary::before { content:"▸ "; }
+    .cheat-more[open] summary::before { content:"▾ "; }
+    .cheat-more .cheat-macros-row { margin-top:6px; }
+      .app-shell, .top-controls, .panel-card, .date-bar { max-width: 100%; min-width: 0; box-sizing: border-box; }
+    input, select, textarea, button { max-width: 100%; }
+    .bottom-bar { max-width: 100vw; box-sizing: border-box; overflow: hidden; }
+      /* Barre d'onglets rétractable : seul l'onglet actif reste visible à gauche */
+    .bottom-bar-inner { display: flex !important; width: calc(100% - 20px); max-width: 540px; margin: 0 0 0 10px !important; transition: width .28s cubic-bezier(.3,.8,.3,1); overflow: hidden; }
+    .bottom-bar-inner .tab-nav-btn { flex: 1 1 0; min-width: 0; transition: flex-grow .28s ease, opacity .2s ease, padding .28s ease, background .2s ease, color .2s ease; overflow: hidden; }
+    .bottom-bar-inner.collapsed { width: 118px; }
+    .bottom-bar-inner.collapsed .tab-nav-btn:not(.active) { flex: 0 0 0; padding-left: 0; padding-right: 0; opacity: 0; pointer-events: none; }
+    .bottom-bar-inner.collapsed .tab-nav-btn.active { flex: 1 1 auto; }
+      .week-day-num-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; }
+    .day-ring { position: absolute; inset: 0; width: 36px; height: 36px; pointer-events: none; }
+    .day-ring-fill { stroke: var(--blue-bright); }
+      .ai-date-host { position: relative; display: inline-flex; }
+    .ai-date-btn { background:#07090f; border:1px solid #1f283d; color:var(--text); border-radius:8px; padding:6px 10px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
   </style>
 </head>
 <body data-tab="today">
@@ -2762,12 +2798,12 @@
         <div class="whey-head">
           <div class="supp-left">
             <span>✨</span>
-            <strong style="font-size:12px;">Saisie rapide IA</strong>
+            <strong style="font-size:12px;">IA</strong>
           </div>
           <span style="font-size:9.5px;color:#8b95a8;">Eau, pas, sommeil, suppléments...</span>
         </div>
         <div class="ai-input-row">
-          <input type="text" id="ai-nlp-input" class="ai-input" placeholder="Ex : +50cl eau, 9500 pas, sommeil 7h45 score 88..." />
+          <input type="text" id="ai-nlp-input" class="ai-input" placeholder="" />
           <button class="ai-btn ai-round" id="btn-ai-nlp" type="button" title="Envoyer" aria-label="Envoyer">✨</button>
         </div>
       </div>
@@ -3036,17 +3072,14 @@
                 </div>
                 <span class="caffeine-pill" id="booster-preview-pill"></span>
               </div>
-              <div class="whey-select-row">
-                <select id="booster-select" class="bar-select" aria-label="Choisir un booster"></select>
-              </div>
               <div class="bar-controls">
+                <select id="booster-select" class="bar-select" aria-label="Choisir un booster"></select>
                 <select id="booster-dose-select" class="bar-qty-select" aria-label="Dose">
                   <option value="0.5">0.5</option>
                   <option value="1" selected>1</option>
                   <option value="1.5">1.5</option>
                   <option value="2">2</option>
                 </select>
-                <span class="qty-u" style="align-self:center;text-align:center;">dose</span>
                 <button class="bar-add-btn" id="btn-add-booster" type="button">+ Ajouter</button>
               </div>
               <div class="bar-preview" id="booster-preview-meta"></div>
@@ -3091,9 +3124,7 @@
                     <option value="5" data-name="Décaféiné">Décaféiné (5 mg)</option>
                   </select>
                   <div class="caf-ctrl-row">
-                    <button class="cnt-btn" id="coffee-minus" type="button">−</button>
-                    <span class="cnt-val" id="coffee-count">0</span>
-                    <button class="cnt-btn plus-coffee" id="coffee-plus" type="button">+</button>
+                    <button class="cnt-main plus-coffee" id="coffee-plus" type="button" title="Toucher : +1 • Maintenir : −1"><span class="cnt-val" id="coffee-count">0</span></button>
                   </div>
                 </div>
 
@@ -3108,9 +3139,7 @@
                     <option value="abe_330" data-mg="200" data-kcal="0" data-c="0" data-name="ABE Drink (330ml)">ABE Drink (200 mg)</option>
                   </select>
                   <div class="caf-ctrl-row">
-                    <button class="cnt-btn" id="energy-minus" type="button">−</button>
-                    <span class="cnt-val" id="energy-count">0</span>
-                    <button class="cnt-btn plus-energy" id="energy-plus" type="button">+</button>
+                    <button class="cnt-main plus-energy" id="energy-plus" type="button" title="Toucher : +1 • Maintenir : −1"><span class="cnt-val" id="energy-count">0</span></button>
                   </div>
                 </div>
               </div>
@@ -3166,22 +3195,25 @@
               <span>🍕</span>
               <strong style="font-size:12.5px;">Écarts / Hors plan</strong>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <button class="ai-btn ai-round" id="btn-cheat-photo" type="button" title="Photo IA" aria-label="Photo IA">📷</button>
-              <input type="file" id="cheat-photo-input" accept="image/*" class="hidden" />
-              <span class="tracker-pill pill-salt" id="cheat-summary-pill">Aucun écart</span>
-            </div>
+            <span class="tracker-pill pill-salt" id="cheat-summary-pill">Aucun écart</span>
           </div>
-          <div class="cheat-inputs">
-            <input type="text" id="cheat-text-input" class="cheat-text-input" placeholder="Ex : 2 carrés de chocolat, pizza..." />
+          <div class="cheat-row-text">
+            <input type="text" id="cheat-text-input" class="cheat-text-input" placeholder="" />
+            <button class="ai-btn ai-round" id="btn-cheat-photo" type="button" title="Photo IA" aria-label="Photo IA">📷</button>
+            <input type="file" id="cheat-photo-input" accept="image/*" class="hidden" />
+          </div>
+          <div class="cheat-row-add">
             <input type="number" id="cheat-kcal-input" class="cheat-kcal-input" inputmode="decimal" min="0" step="10" placeholder="kcal" />
             <button class="cheat-add-btn" id="btn-add-cheat" type="button">+ Ajouter</button>
           </div>
-          <div class="cheat-macros-row">
-            <input type="number" id="cheat-p-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="P (g) opt." />
-            <input type="number" id="cheat-c-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="G (g) opt." />
-            <input type="number" id="cheat-f-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="L (g) opt." />
-          </div>
+          <details class="cheat-more" id="cheat-more">
+            <summary>Macros (optionnel)</summary>
+            <div class="cheat-macros-row">
+              <input type="number" id="cheat-p-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="P (g)" />
+              <input type="number" id="cheat-c-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="G (g)" />
+              <input type="number" id="cheat-f-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="L (g)" />
+            </div>
+          </details>
           <div class="cheat-list" id="cheat-list"></div>
         </div>
       </div></div>
@@ -3346,11 +3378,11 @@
               <div class="ai-range-inputs">
                 <label class="ai-date-lbl">
                   Du
-                  <input type="date" id="ai-date-from" class="ai-date-input" />
+                  <span class="ai-date-host" id="ai-date-from-host"><button type="button" class="ai-date-btn" id="btn-ai-date-from"></button><input type="date" id="ai-date-from" class="hidden" /></span>
                 </label>
                 <label class="ai-date-lbl">
                   Au
-                  <input type="date" id="ai-date-to" class="ai-date-input" />
+                  <span class="ai-date-host" id="ai-date-to-host"><button type="button" class="ai-date-btn" id="btn-ai-date-to"></button><input type="date" id="ai-date-to" class="hidden" /></span>
                 </label>
               </div>
               <button class="reuse-btn" id="btn-ai-range-7d" type="button">7j terminés</button>
@@ -4050,6 +4082,35 @@
       renderWeekStrip();
     }
 
+    // Score global d'un jour (même calcul que « Équilibre global » du radar)
+    function getDayGlobalScore(iso) {
+      const day = getDay(iso);
+      const stats = getDayStats(day);
+      const effSleep = getEffectiveSleepHours(iso, day);
+      const effWater = getEffectiveWaterLiters(iso, day);
+      const cap = v => Math.min(100, Math.round(v));
+      const pcts = [
+        cap((stats.valKcal / STAT_METRICS_META.calories.goal) * 100),
+        cap((stats.valP / STAT_METRICS_META.protein.goal) * 100),
+        cap((stats.valC / STAT_METRICS_META.carbs.goal) * 100),
+        cap((stats.valF / STAT_METRICS_META.fat.goal) * 100),
+        cap((effWater / 4.5) * 100),
+        cap((day.salt / 6.0) * 100),
+        effSleep ? cap((effSleep / 8.0) * 100) : 0,
+        (day.creatine ? 50 : 0) + (day.eaa ? 50 : 0)
+      ];
+      return Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length);
+    }
+
+    function buildDayRingHtml(pct) {
+      const r = 15, c = 2 * Math.PI * r;
+      const dash = (Math.max(0, Math.min(100, pct)) / 100) * c;
+      return `<svg class="day-ring" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.6"></circle>
+        <circle cx="18" cy="18" r="${r}" fill="none" class="day-ring-fill" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"></circle>
+      </svg>`;
+    }
+
     function renderWeekStrip() {
       const strip = document.getElementById("week-strip-grid");
       if (!strip) return;
@@ -4075,7 +4136,10 @@
         cells.push(`
           <button class="week-day-cell ${isSelected ? "selected" : ""} ${isTodayCell ? "is-today" : ""} ${hasAny ? "has-data" : ""}" data-pick-week-day="${dayIso}" type="button">
             <span class="week-day-name">${escapeHtml(shortName)}</span>
-            <span class="week-day-num-circle">${dd}</span>
+            <span class="week-day-num-wrap">
+              ${(dayIso < nowIso && dObj && hasAny) ? buildDayRingHtml(getDayGlobalScore(dayIso)) : ""}
+              <span class="week-day-num-circle">${dd}</span>
+            </span>
           </button>
         `);
       }
@@ -5036,15 +5100,16 @@
         return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
       }).join(" ");
 
+      const radarTheme = THEMES[cfg.theme] || THEMES.blue;
       let dotsSvg = "";
       axes.forEach((ax, i) => {
         const p = polar(i, (ax.pct / 100) * maxR);
-        dotsSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4" />`;
+        dotsSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="${radarTheme.bright}" stroke="#0f172a" stroke-width="1.4" />`;
       });
 
       const svgBox = document.getElementById("radar-svg-box");
       if (svgBox) {
-        svgBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;">${gridSvg}${spokesSvg}<polygon points="${dataPoints}" fill="rgba(56, 189, 248, 0.24)" stroke="#38bdf8" stroke-width="2" />${dotsSvg}${labelsSvg}</svg>`;
+        svgBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;">${gridSvg}${spokesSvg}<polygon points="${dataPoints}" fill="${radarTheme.soft}" stroke="${radarTheme.bright}" stroke-width="2" />${dotsSvg}${labelsSvg}</svg>`;
       }
 
       const legBox = document.getElementById("radar-legend");
@@ -5080,6 +5145,7 @@
       }
       if (fromEl && (force || !aiCustomRange || !fromEl.value)) fromEl.value = aiRangeFrom;
       if (toEl && (force || !aiCustomRange || !toEl.value)) toEl.value = aiRangeTo;
+      if (typeof refreshAiDateLabels === "function") refreshAiDateLabels();
     }
 
     function getNormalizedAiRange() {
@@ -7082,24 +7148,19 @@
         const st = boosterEntryStats(entry);
         const timeVal = tsToTimeInput(entry.ts);
         return `
-          <div class="booster-log-card">
-            <div class="booster-log-top">
-              <div style="min-width:0;">
-                <div style="color:#e2e8f0;word-break:break-word;"><strong>${escapeHtml(st.label)}</strong></div>
-                <div class="cheat-item-sub">${Math.round(st.caffeineMg)} mg caféine • ${Math.round(st.kcal)} kcal</div>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <span class="caffeine-pill">${Math.round(st.caffeineMg)} mg</span>
-                <button class="whey-del-btn" data-del-booster="${i}" type="button" title="Supprimer" ${day.dayLocked ? "disabled" : ""}>×</button>
-              </div>
+          <div class="cheat-item">
+            <div style="min-width:0;">
+              <div style="color:#e2e8f0;word-break:break-word;"><strong>${escapeHtml(st.label)}</strong></div>
+              <div class="cheat-item-sub">${Math.round(st.caffeineMg)} mg caféine • ${Math.round(st.kcal)} kcal</div>
             </div>
-            <div class="time-wheel-row">
-              <label class="time-direct-badge" title="Cliquer pour saisir l'heure">
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <label class="time-direct-badge" title="Heure de prise" style="padding:3px 7px;font-size:11px;">
                 <span>🕒</span>
                 <span data-booster-time-lbl="${i}">${timeVal}</span>
                 <input type="time" data-direct-booster="${i}" value="${timeVal}" aria-label="Heure de prise" ${day.dayLocked ? "disabled" : ""} />
               </label>
-              ${buildHorizontalWheelHtml(i, entry.ts)}
+              <span class="whey-macros-badge">${Math.round(st.caffeineMg)} mg</span>
+              <button class="whey-del-btn" data-del-booster="${i}" type="button" title="Supprimer" ${day.dayLocked ? "disabled" : ""}>×</button>
             </div>
           </div>
         `;
@@ -7970,82 +8031,111 @@
       aiCustomRange = false;
       renderAll();
     });
-    // ---------- Calendrier façon Apple Calendrier ----------
-    let calViewY = 0, calViewM = 0;
+    // ---------- Calendrier façon Apple Calendrier (réutilisable) ----------
     const CAL_MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
     function calIso(y, m, d) { return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`; }
-    function renderCalendarSheet() {
-      let sh = document.getElementById("cal-sheet");
-      if (!sh) {
-        sh = document.createElement("div");
-        sh.id = "cal-sheet";
-        sh.className = "cal-sheet hidden";
-        const host = document.querySelector(".date-nav-actions") || document.body;
-        host.appendChild(sh);
-        document.addEventListener("click", ev => {
-          if (sh.classList.contains("hidden")) return;
-          if (sh.contains(ev.target) || ev.target.closest("#btn-pick-date, #date-heading")) return;
-          sh.classList.add("hidden");
-        });
-        sh.addEventListener("click", e => {
-          if (e.target.closest("[data-cal-close]")) { sh.classList.add("hidden"); return; }
-          const nav = e.target.closest("[data-cal-nav]");
-          if (nav) {
-            calViewM += Number(nav.dataset.calNav);
-            if (calViewM < 0) { calViewM = 11; calViewY--; }
-            if (calViewM > 11) { calViewM = 0; calViewY++; }
-            renderCalendarSheet();
-            return;
-          }
-          if (e.target.closest("[data-cal-today]")) {
-            currentDate = todayISO(); weekAnchor = null; aiCustomRange = false;
-            sh.classList.add("hidden"); renderAll(); return;
-          }
-          const day = e.target.closest("[data-cal-day]");
-          if (day) {
-            currentDate = day.dataset.calDay; weekAnchor = null; aiCustomRange = false;
-            sh.classList.add("hidden"); renderAll();
-          }
-        });
-      }
-      const first = new Date(calViewY, calViewM, 1);
-      const offset = (first.getDay() + 6) % 7; // semaine commençant le lundi
-      const nDays = new Date(calViewY, calViewM + 1, 0).getDate();
-      const today = todayISO();
-      let cells = "";
-      for (let k = 0; k < offset; k++) cells += `<span class="cal-cell empty"></span>`;
-      for (let d = 1; d <= nDays; d++) {
-        const iso = calIso(calViewY, calViewM, d);
-        const cls = ["cal-cell"];
-        if (iso === currentDate) cls.push("sel");
-        if (iso === today) cls.push("today");
-        const dot = (store[iso] || getHealthDay(iso)) ? `<i class="cal-dot"></i>` : "";
-        cells += `<button type="button" class="${cls.join(" ")}" data-cal-day="${iso}"><span>${d}</span>${dot}</button>`;
-      }
-      sh.innerHTML = `
-        <div class="cal-panel">
-          <div class="cal-head">
-            <strong>${CAL_MONTHS[calViewM]} <span style="color:#8b95a8;font-weight:600;">${calViewY}</span></strong>
-            <div class="cal-nav">
-              <button type="button" data-cal-nav="-1" aria-label="Mois précédent">‹</button>
-              <button type="button" data-cal-nav="1" aria-label="Mois suivant">›</button>
+
+    // host : élément position:relative sous lequel le calendrier s'ouvre ; align : "left" | "right"
+    function createCalendarPopover(host, { align = "right", getSelected, onPick, maxIso = null, showToday = true }) {
+      const sh = document.createElement("div");
+      sh.className = "cal-sheet hidden";
+      if (align === "left") { sh.style.left = "0"; sh.style.right = "auto"; }
+      host.appendChild(sh);
+      let vy = 0, vm = 0;
+
+      function render() {
+        const sel = getSelected();
+        const first = new Date(vy, vm, 1);
+        const offset = (first.getDay() + 6) % 7;
+        const nDays = new Date(vy, vm + 1, 0).getDate();
+        const today = todayISO();
+        let cells = "";
+        for (let k = 0; k < offset; k++) cells += `<span class="cal-cell empty"></span>`;
+        for (let d = 1; d <= nDays; d++) {
+          const iso = calIso(vy, vm, d);
+          const cls = ["cal-cell"];
+          if (iso === sel) cls.push("sel");
+          if (iso === today) cls.push("today");
+          const disabled = maxIso && iso > maxIso;
+          const dot = (!disabled && (store[iso] || getHealthDay(iso))) ? `<i class="cal-dot"></i>` : "";
+          cells += `<button type="button" class="${cls.join(" ")}" data-cal-day="${iso}"${disabled ? " disabled style=\"opacity:.3\"" : ""}><span>${d}</span>${dot}</button>`;
+        }
+        sh.innerHTML = `
+          <div class="cal-panel">
+            <div class="cal-head">
+              <strong>${CAL_MONTHS[vm]} <span style="color:#8b95a8;font-weight:600;">${vy}</span></strong>
+              <div class="cal-nav">
+                <button type="button" data-cal-nav="-1" aria-label="Mois précédent">‹</button>
+                <button type="button" data-cal-nav="1" aria-label="Mois suivant">›</button>
+              </div>
             </div>
-          </div>
-          <div class="cal-week">${["L","M","M","J","V","S","D"].map(x => `<span>${x}</span>`).join("")}</div>
-          <div class="cal-grid">${cells}</div>
-          <div class="cal-foot">
-            <button type="button" class="reuse-btn" data-cal-today>Aujourd'hui</button>
-            <button type="button" class="reuse-btn" data-cal-close>Fermer</button>
-          </div>
-        </div>`;
-      sh.classList.remove("hidden");
+            <div class="cal-week">${["L","M","M","J","V","S","D"].map(x => `<span>${x}</span>`).join("")}</div>
+            <div class="cal-grid">${cells}</div>
+            <div class="cal-foot">
+              ${showToday ? `<button type="button" class="reuse-btn" data-cal-today>Aujourd'hui</button>` : `<span></span>`}
+              <button type="button" class="reuse-btn" data-cal-close>Fermer</button>
+            </div>
+          </div>`;
+      }
+
+      sh.addEventListener("click", e => {
+        e.stopPropagation();
+        if (e.target.closest("[data-cal-close]")) { sh.classList.add("hidden"); return; }
+        const nav = e.target.closest("[data-cal-nav]");
+        if (nav) {
+          vm += Number(nav.dataset.calNav);
+          if (vm < 0) { vm = 11; vy--; }
+          if (vm > 11) { vm = 0; vy++; }
+          render();
+          return;
+        }
+        if (e.target.closest("[data-cal-today]")) { sh.classList.add("hidden"); onPick(todayISO()); return; }
+        const day = e.target.closest("[data-cal-day]");
+        if (day && !day.disabled) { sh.classList.add("hidden"); onPick(day.dataset.calDay); }
+      });
+      document.addEventListener("click", ev => {
+        if (sh.classList.contains("hidden")) return;
+        if (host.contains(ev.target)) return;
+        sh.classList.add("hidden");
+      });
+
+      return {
+        toggle() {
+          if (!sh.classList.contains("hidden")) { sh.classList.add("hidden"); return; }
+          document.querySelectorAll(".cal-sheet").forEach(x => x.classList.add("hidden"));
+          const [y, m] = (getSelected() || todayISO()).split("-").map(Number);
+          vy = y; vm = m - 1;
+          render();
+          sh.style.transform = "";
+          sh.style.top = "calc(100% + 6px)";
+          sh.style.bottom = "auto";
+          sh.classList.remove("hidden");
+          // pas assez de place en bas : on ouvre vers le haut (la page ne s'allonge pas)
+          let pr = sh.querySelector(".cal-panel").getBoundingClientRect();
+          if (pr.bottom > window.innerHeight - 72 && host.getBoundingClientRect().top - pr.height - 6 > 8) {
+            sh.style.top = "auto";
+            sh.style.bottom = "calc(100% + 6px)";
+            pr = sh.querySelector(".cal-panel").getBoundingClientRect();
+          }
+          let shift = 0;
+          if (pr.left < 8) shift = 8 - pr.left;
+          else if (pr.right > window.innerWidth - 8) shift = window.innerWidth - 8 - pr.right;
+          if (shift) sh.style.transform = `translateX(${Math.round(shift)}px)`;
+        }
+      };
     }
+
+    let mainCal = null;
     function openDatePickerModal() {
-      const open = document.getElementById("cal-sheet");
-      if (open && !open.classList.contains("hidden")) { open.classList.add("hidden"); return; }
-      const [y, m] = currentDate.split("-").map(Number);
-      calViewY = y; calViewM = m - 1;
-      renderCalendarSheet();
+      if (!mainCal) {
+        const host = document.querySelector(".date-nav-actions") || document.body;
+        mainCal = createCalendarPopover(host, {
+          align: "right",
+          getSelected: () => currentDate,
+          onPick: iso => { currentDate = iso; weekAnchor = null; aiCustomRange = false; renderAll(); }
+        });
+      }
+      mainCal.toggle();
     }
     on("date-heading", "click", openDatePickerModal);
     on("btn-pick-date", "click", openDatePickerModal);
@@ -8282,6 +8372,23 @@
       if (hintEl) hintEl.textContent = `${e.target.value} mg`;
     });
 
+    function bindTapHold(id, onTap, onHold) {
+      const b = document.getElementById(id);
+      if (!b) return;
+      let timer = null, held = false;
+      const start = e => { held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} } onHold(); }, 550); };
+      const cancel = () => { clearTimeout(timer); };
+      b.addEventListener("touchstart", start, { passive: true });
+      b.addEventListener("mousedown", start);
+      ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(ev => b.addEventListener(ev, cancel));
+      b.addEventListener("contextmenu", e => e.preventDefault());
+      b.addEventListener("click", e => { if (held) { held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    }
+    const coffeeMinusFn = () => {
+      if (isCurrentDayLocked()) return;
+      const d = getDay(currentDate);
+      if (d.coffee > 0) { d.coffee -= 1; d.coffeeLogs.pop(); d.coffeeItems.pop(); persistAndSync(); renderAll(); }
+    };
     on("coffee-minus", "click", () => {
       if (isCurrentDayLocked()) return;
       const d = getDay(currentDate);
@@ -8337,6 +8444,14 @@
       d.energyItems.push({ id, mg, kcal, c, name, ts: now });
       persistAndSync(); renderAll();
     });
+
+    const energyMinusFn = () => {
+      if (isCurrentDayLocked()) return;
+      const d = getDay(currentDate);
+      if (d.energyDrinks > 0) { d.energyDrinks -= 1; d.energyLogs.pop(); d.energyItems.pop(); persistAndSync(); renderAll(); }
+    };
+    bindTapHold("coffee-plus", null, coffeeMinusFn);
+    bindTapHold("energy-plus", null, energyMinusFn);
 
     const fbInp = document.getElementById("firebase-url-input");
     const uidInp = document.getElementById("sync-uid-input");
@@ -8651,6 +8766,7 @@ Les valeurs kcal, p (protéines g), c (glucides g), f (lipides g) doivent être 
         document.getElementById("cheat-p-input").value = Math.round(Number(parsed.p) || 0);
         document.getElementById("cheat-c-input").value = Math.round(Number(parsed.c) || 0);
         document.getElementById("cheat-f-input").value = Math.round(Number(parsed.f) || 0);
+        const _cm = document.getElementById("cheat-more"); if (_cm) _cm.open = true;
         toast("Champs remplis — vérifie et clique + Ajouter");
       } catch (err) {
         toast("Erreur photo IA : " + (err.message || "échec"));
@@ -9050,6 +9166,10 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       return { days, span, end };
     }
 
+    const rndTo = (v, step) => Math.round(Number(v) / step) * step;
+    const fmtRnd = (v, step, unit = "") => `environ ${rndTo(v, step).toLocaleString("fr-FR")}${unit ? " " + unit : ""}`;
+    const fmtHalf = (v, unit = "") => `environ ${(Math.round(Number(v) * 2) / 2).toString().replace(".", ",")}${unit ? " " + unit : ""}`;
+
     function buildCoachDataForQuestion(qKey, startIso, endIso) {
       if (qKey === "full") return buildRangeCoachReport(startIso, endIso);
       const { days, span, end } = getFinishedDaysData(startIso, endIso);
@@ -9068,7 +9188,9 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       const evo = (arr, unit) => {
         if (!arr.length) return "aucune mesure";
         const dlt = arr[arr.length - 1] - arr[0];
-        return `${arr[0].toFixed(1)} → ${arr[arr.length - 1].toFixed(1)} ${unit} (${dlt >= 0 ? "+" : ""}${dlt.toFixed(1)}, ${arr.length} mesures)`;
+        const h = v => (Math.round(v * 2) / 2).toString().replace(".", ",");
+        const tend = Math.abs(dlt) < 0.3 ? "stable" : (dlt > 0 ? "en légère hausse" : "en légère baisse");
+        return `${h(arr[0])} → ${h(arr[arr.length - 1])} ${unit} (${tend})`;
       };
       const tK = avg(days.map(x => x.st.targets.kcal || 2388));
       const tP = avg(days.map(x => x.st.targets.p || 217));
@@ -9079,19 +9201,18 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
         case "q04": {
           const plan = avg(days.map(x => x.st.totalFoods ? (x.st.checkedFoods / x.st.totalFoods) * 100 : 0));
           const ok = days.filter(x => Math.abs(x.st.valKcal - (x.st.targets.kcal || 2388)) <= (x.st.targets.kcal || 2388) * 0.1).length;
-          L.push(`Respect du plan alimentaire (aliments validés / prévus) : ${Math.round(plan)} %`);
-          L.push(`Calories moy. : ${Math.round(avg(days.map(x => x.st.valKcal)))} / ${Math.round(tK)} kcal • jours à ±10 % de l'objectif : ${ok}/${n}`);
-          L.push(`Protéines moy. : ${Math.round(avg(days.map(x => x.st.valP)))} / ${Math.round(tP)} g • Glucides : ${Math.round(avg(days.map(x => x.st.valC)))} / ${Math.round(tC)} g • Lipides : ${Math.round(avg(days.map(x => x.st.valF)))} / ${Math.round(tF)} g`);
-          L.push(`Écarts notés : ${cheats.length ? cheats.join(" ; ") : "aucun"}`);
+          L.push(`Respect du plan alimentaire : environ ${rndTo(plan, 5)} %`);
+          L.push(`Calories : en moyenne ${fmtRnd(avg(days.map(x => x.st.valKcal)), 50, "kcal")} pour un objectif d'environ ${rndTo(tK, 50)} • jours proches de l'objectif : ${ok} sur ${n}`);
+          L.push(`Macros : protéines ${fmtRnd(avg(days.map(x => x.st.valP)), 5, "g")}, glucides ${fmtRnd(avg(days.map(x => x.st.valC)), 5, "g")}, lipides ${fmtRnd(avg(days.map(x => x.st.valF)), 5, "g")}`);
+          L.push(`Écarts : ${cheats.length ? cheats.length + " (" + cheats.map(c => c.replace(/\s*\(\+\d+ kcal\)/, "")).join(" ; ") + ")" : "aucun"}`);
           break;
         }
         case "q05": {
           const coffeeTot = days.reduce((a, x) => a + x.d.coffee, 0);
           const energyTot = days.reduce((a, x) => a + x.d.energyDrinks, 0);
-          L.push(`Eau : moy. ${avg(water).toFixed(2)} L/j (repère global ~4,0 L) • jours ≥ 4,0 L : ${water.filter(v => v >= 4.0).length}/${n}`);
-          L.push(`Cafés : ${coffeeTot} au total (moy. ${(coffeeTot / n).toFixed(1)}/j)`);
-          L.push(`Boissons énergisantes : ${energyTot} au total (moy. ${(energyTot / n).toFixed(1)}/j)`);
-          L.push(`Caféine totale moy. : ${Math.round(avg(days.map(x => x.caf.totalMg)))} mg/j (dont boosters : ${Math.round(avg(days.map(x => x.caf.boosterMg)))} mg/j)`);
+          L.push(`Eau : ${fmtHalf(avg(water), "L")} par jour en moyenne (repère global ~4 L)`);
+          L.push(`Cafés : environ ${Math.round(coffeeTot / n)} par jour`);
+          L.push(`Boissons énergisantes : ${energyTot ? "environ " + Math.max(1, Math.round(energyTot / n)) + " par jour" : "aucune"}`);
           break;
         }
         case "q08": {
@@ -9103,20 +9224,12 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
         case "q15": {
           L.push(`Poids : ${evo(weights, "kg")}`);
           L.push(`Tour de taille : ${evo(waists, "cm")}`);
-          L.push(`Pas : ${steps.length ? `moy. ${Math.round(avg(steps)).toLocaleString("fr-FR")}/j (${steps.length}j)` : "aucune donnée"}`);
-          const wkMin = allWk.reduce((a, w) => a + (Number(w.min) || 0), 0);
+          L.push(`Pas : ${steps.length ? `${fmtRnd(avg(steps), 500)} par jour en moyenne` : "aucune donnée"}`);
           const hevyWks = allWk.filter(w => isHevyWorkout(w));
-          const hevyVol = hevyWks.reduce((a, w) => a + (Number(w.volumeKg) || 0), 0);
-          const hevySets = hevyWks.reduce((a, w) => a + (Number(w.sets) || 0), 0);
           const hevyMuscles = [...new Set(hevyWks.flatMap(w => Array.isArray(w.muscles) ? w.muscles : []))];
-          L.push(`Séances : ${allWk.length ? `${allWk.length} (${fmtMinutes(wkMin)} cumulées, moy. ${fmtMinutes(Math.round(wkMin / allWk.length))}/séance)` : "aucune enregistrée"}`);
-          if (hevyWks.length) {
-            L.push(`Musculation Hevy : ${hevyWks.length} séance(s) • tonnage ${fmtTonnage(hevyVol)} • ${hevySets} séries${hevyMuscles.length ? ` • muscles : ${hevyMuscles.join(", ")}` : ""}`);
-          }
-          if (allWk.length) {
-            L.push(`Liste séances : ${allWk.map(w => `${w.iso.slice(5)} ${w.name || "Séance"} (${fmtMinutes(w.min)}${w.volumeKg ? `, ${w.volumeKg}kg` : ""}${w.kcal ? `, ${Math.round(w.kcal)} kcal` : ""}${w.avgHr ? `, FC ${Math.round(w.avgHr)}` : ""})`).join(" ; ")}`);
-          }
-          L.push(`Sommeil : ${sleeps.length ? `moy. ${formatSleepHours(avg(sleeps))}/nuit (objectif 8h00)` : "aucune donnée"}`);
+          L.push(`Séances : ${allWk.length ? `${allWk.length} sur la période${hevyWks.length ? ` dont ${hevyWks.length} de musculation` : ""}` : "aucune enregistrée"}`);
+          if (hevyMuscles.length) L.push(`Groupes musculaires travaillés : ${hevyMuscles.slice(0, 6).join(", ")}`);
+          L.push(`Sommeil : ${sleeps.length ? `${fmtHalf(avg(sleeps), "h")} par nuit en moyenne` : "aucune donnée"}`);
           break;
         }
         case "q16": {
@@ -9126,17 +9239,14 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
             ["Eau", Number(avg(water).toFixed(2)), 4.0, "L"],
             ["Sommeil (h)", sleeps.length ? Number(avg(sleeps).toFixed(2)) : 0, 8, "h"]
           ];
-          rows.forEach(r => L.push(`${r[0]} : ${r[1]}/${r[2]} ${r[3]} (${Math.round((r[1] / r[2]) * 100)} %)`));
-          L.push(`Pas moy. : ${steps.length ? Math.round(avg(steps)).toLocaleString("fr-FR") : "aucune donnée"}`);
-          const wkMin = allWk.reduce((a, w) => a + (Number(w.min) || 0), 0);
-          const hevyWks = allWk.filter(w => isHevyWorkout(w));
-          const hevyVol = hevyWks.reduce((a, w) => a + (Number(w.volumeKg) || 0), 0);
-          L.push(`Séances : ${allWk.length ? `${allWk.length} (${fmtMinutes(wkMin)} cumulées${hevyVol > 0 ? `, tonnage Hevy ${fmtTonnage(hevyVol)}` : ""})` : "aucune enregistrée"}`);
+          rows.forEach(r => L.push(`${r[0]} : ${r[3] === "kcal" ? fmtRnd(r[1], 50, "kcal") : r[3] === "g" ? fmtRnd(r[1], 5, "g") : fmtHalf(r[1], r[3])} (objectif ${r[3] === "kcal" ? rndTo(r[2], 50) : r[2]} ${r[3]})`));
+          L.push(`Pas : ${steps.length ? fmtRnd(avg(steps), 500) + " par jour" : "aucune donnée"}`);
+          L.push(`Séances : ${allWk.length ? allWk.length + " sur la période" : "aucune enregistrée"}`);
           break;
         }
         case "q17": {
-          L.push(`Sommeil : ${sleeps.length ? `moy. ${formatSleepHours(avg(sleeps))}/nuit • nuits sous 7h : ${sleeps.filter(v => v < 7).length}/${sleeps.length}` : "aucune donnée"}${quals.length ? ` • score moy. ${Math.round(avg(quals))}/100` : ""}`);
-          L.push(`Caféine moy. : ${Math.round(avg(days.map(x => x.caf.totalMg)))} mg/j`);
+          L.push(`Sommeil : ${sleeps.length ? `${fmtHalf(avg(sleeps), "h")} par nuit en moyenne` : "aucune donnée"}`);
+          L.push(`Caféine : ${fmtRnd(avg(days.map(x => x.caf.totalMg)), 50, "mg")} par jour`);
           L.push(`Poids : ${evo(weights, "kg")}`);
           break;
         }
@@ -9144,10 +9254,10 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
           const lines = [];
           allWk.forEach(w => {
             if (isHevyWorkout(w)) return;
-            lines.push(`${w.iso.slice(5)} ${w.name || "Cardio"} • ${fmtMinutes(w.min)}${w.kcal ? ` • ${Math.round(w.kcal)} kcal` : ""}${w.avgHr ? ` • FC moy. ${Math.round(w.avgHr)} bpm` : ""}${w.maxHr ? ` • max ${Math.round(w.maxHr)} bpm` : ""}`);
+            lines.push(`${w.name || "Cardio"} • environ ${rndTo(w.min || 0, 5)} min`);
           });
           L.push(`Séances cardio / Fitness enregistrées : ${lines.length ? "\n" + lines.join("\n") : "aucune"}`);
-          L.push(`Pas : ${steps.length ? `moy. ${Math.round(avg(steps)).toLocaleString("fr-FR")}/j` : "aucune donnée"}`);
+          L.push(`Pas : ${steps.length ? fmtRnd(avg(steps), 500) + " par jour" : "aucune donnée"}`);
           break;
         }
       }
@@ -9181,19 +9291,24 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
           .filter(k => k !== qKey && coachAnswers[k] && coachAnswers[k].range === rangeKey && COACH_QUESTION_SPECS[k])
           .map(k => `[${COACH_QUESTION_SPECS[k].title}]\n${coachAnswers[k].text.slice(0, 450)}`).join("\n\n");
 
-        const prompt = `Tu écris directement le texte de réponse à coller dans un champ de formulaire en ligne pour un coach (Alex).
+        const prompt = `Tu écris, à ma place, la réponse à coller dans un formulaire de bilan pour mon coach (Alex). Ça doit sonner comme si je l'avais tapée moi-même à la main, rapidement.
 Commence IMMÉDIATEMENT par la réponse (aucun salut, aucune formule d'ouverture ou de conclusion).
-Écris à la première personne ("je"), de façon naturelle, sobre, apaisée et humaine.
 Question du formulaire : "${spec.title}"
 Consigne : ${spec.instruction}
 
-Cadre et priorités du coach (à respecter dans l'esprit de la réponse) :
-- Priorité aux fondations (régularité et progression aux entraînements, constance sur le plan alimentaire) avant les détails secondaires.
-- Lâcher prise sur le micro-contrôle : ne pas se créer de charge mentale sur des écarts minimes d'unités ou de centilitres (les bases nutritionnelles varient selon les sources ; l'important reste les quantités prévues et une hydratation globale d'environ ~4 L/jour).
+Style obligatoire :
+- Première personne ("je"), ton simple, naturel et détendu, phrases courtes, comme un message écrit vite. Pas de ton de rapport.
+- GÉNÉRALISTE : 2 à 4 phrases maximum. Donne l'impression d'ensemble, pas le détail. Pas de liste à puces, pas de gras, pas de titres, pas d'emoji, pas de tirets longs, pas de tableau.
+- Chiffres ARRONDIS et approximatifs ("environ 4 litres", "autour de 2 400 kcal", "7 à 8 h de sommeil", "à peu près 8 000 pas"). Aucun chiffre trop précis : pas de décimales, pas de grammes ou de centilitres exacts, pas de tonnage, pas de fréquence cardiaque, pas de pourcentages précis, pas de dates précises. Au plus 2 ou 3 chiffres dans toute la réponse.
+- Ne détaille pas jour par jour. Évite le vocabulaire de contrôle (calculé, mesuré, relevé, respecté à X %).
+- Ton lâcher-prise : je ne suis pas dans le micro-contrôle, je fais confiance au process, je suis constant, quelques écarts ne changent rien.
 
-Règles strictes :
-- Réponds UNIQUEMENT à cette question, avec uniquement les données ci-dessous.
-- N'invente aucun chiffre absent des données ou du contexte.
+Cadre du coach (esprit de la réponse) :
+- Priorité aux fondations (régularité et progression aux entraînements, constance sur le plan alimentaire) avant les détails secondaires.
+- Hydratation : repère global d'environ 4 L par jour, sans se crisper sur chaque centilitre.
+
+Règles :
+- Réponds UNIQUEMENT à cette question, uniquement avec les données ci-dessous, sans rien inventer.
 - Ne mentionne pas la journée en cours.
 ${isFull ? "" : `- Les autres questions du formulaire sont traitées séparément : n'aborde AUCUN de leurs sujets.\n${others}`}
 ${prev ? `- Réponses DÉJÀ rédigées pour d'autres questions : ne reprends aucun de leurs faits, chiffres, exemples ni tournures.\n${prev}` : ""}
@@ -9244,6 +9359,66 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
       setFold(key, !isFoldOpen(key, def), def);
       renderAll();
     });
+
+    // ---------- Barre du bas rétractable ----------
+    (function setupCollapsibleNav() {
+      const inner = document.querySelector(".bottom-bar-inner");
+      if (!inner) return;
+      inner.classList.add("collapsed");
+      const collapse = () => inner.classList.add("collapsed");
+      inner.addEventListener("click", e => {
+        const btn = e.target.closest(".tab-nav-btn");
+        if (!btn) return;
+        if (inner.classList.contains("collapsed")) {
+          // replié : un tap sur l'onglet actif déploie la barre
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          inner.classList.remove("collapsed");
+          return;
+        }
+        // déployé : on laisse l'onglet choisi s'afficher puis on replie
+        setTimeout(collapse, 120);
+      }, true);
+      document.addEventListener("click", e => {
+        if (!inner.classList.contains("collapsed") && !e.target.closest(".bottom-bar-inner")) collapse();
+      });
+    })();
+
+    // ---------- Dates du rapport coach : même calendrier ----------
+    function fmtShortFr(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return "—";
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+    }
+    function refreshAiDateLabels() {
+      const f = document.getElementById("ai-date-from"), t = document.getElementById("ai-date-to");
+      const bf = document.getElementById("btn-ai-date-from"), bt = document.getElementById("btn-ai-date-to");
+      if (bf && f) bf.textContent = fmtShortFr(f.value);
+      if (bt && t) bt.textContent = fmtShortFr(t.value);
+    }
+    (function setupAiDateCalendars() {
+      [["from", "left"], ["to", "right"]].forEach(([k, align]) => {
+        const host = document.getElementById(`ai-date-${k}-host`);
+        const inp = document.getElementById(`ai-date-${k}`);
+        const btn = document.getElementById(`btn-ai-date-${k}`);
+        if (!host || !inp || !btn) return;
+        const cal = createCalendarPopover(host, {
+          align,
+          getSelected: () => inp.value || todayISO(),
+          maxIso: addDaysISO(todayISO(), -1),
+          showToday: false,
+          onPick: iso => {
+            inp.value = iso;
+            aiCustomRange = true;
+            inp.dispatchEvent(new Event("change", { bubbles: true }));
+            refreshAiDateLabels();
+          }
+        });
+        btn.addEventListener("click", () => cal.toggle());
+        inp.addEventListener("change", refreshAiDateLabels);
+      });
+      refreshAiDateLabels();
+    })();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
