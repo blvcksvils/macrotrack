@@ -2552,6 +2552,10 @@
     .health-tile .steps-manual-row { margin-top:6px; }
     .wk-muscles { display:flex; flex-wrap:nowrap; gap:3px; margin-top:4px; overflow:hidden; white-space:nowrap; }
     .wk-muscles .wk-tag { flex:0 0 auto; font-size:inherit; padding:1px 5px; }
+    .wk-tags.wk-oneline { flex-wrap:nowrap; overflow:hidden; white-space:nowrap; }
+    .wk-oneline .wk-tag { flex:0 0 auto; font-size:inherit; }
+    .wk-oneline.tight { gap:2px; }
+    .wk-oneline.tight .wk-tag { padding:1px 4px; }
     .wk-muscles.tight { gap:2px; }
     .wk-muscles.tight .wk-tag { padding:1px 3px; border-color:transparent; background:rgba(59,130,246,.10); }
     .wk-up { color:#4ade80 !important; background:rgba(34,197,94,.14); border-radius:6px; }
@@ -2935,9 +2939,10 @@
                   </div>
                 </div>
               </div>
-              <div class="mini-track" style="margin:6px 0 0;">
+              <div class="mini-track" id="sleep-bar-track" style="margin:6px 0 0;">
                 <div class="mini-fill-sleep" id="sleep-bar" style="width:0%"></div>
               </div>
+              <div id="sleep-stage-slot"></div>
             </div>
             <div class="health-strip" id="health-today-strip"></div>
           </div>
@@ -5051,7 +5056,7 @@
           <div style="min-width:0;"><div class="trend-title">${m.icon} ${m.label}</div><div class="trend-delta">${escapeHtml(delta)}</div></div>
           <div class="trend-spark">${buildSparkline([...prevVals, val], m.color)}</div>
           <div class="trend-val">${val !== null ? escapeHtml(m.fmt(val)) : "—"}</div>
-          ${buildTickBar(val || 0, avg, maxV, m.color, lo)}
+          ${(() => { if (m.field === "sleepHours") { const hh = getHealthDay(currentDate); const sd = getDay(currentDate); if (hh && hh.sleep && sd.sleepAuto !== false) { const sb = buildSleepStageBar(hh.sleep).split('<div class="stage-legend">')[0]; if (sb) return `<div style="grid-column:1 / -1;">${sb}</div>`; } } return buildTickBar(val || 0, avg, maxV, m.color, lo); })()}
         </div>`;
       }).join("");
       const sum = document.getElementById("summary-radar-trends");
@@ -6566,7 +6571,7 @@
         if (!recentAll.length) {
           recentBox.innerHTML = `<div style="color:#7c879c;font-size:11.5px;margin-top:4px;">Aucune séance Hevy enregistrée. Clique sur « ↻ Importer » ou termine une séance dans Hevy.</div>`;
         } else {
-          recentBox.innerHTML = `<div class="wk-group"><div class="wk-group-body">` + recentAll.map(w => buildWorkoutCardHtml({ ...w, kind: "strength", source: "hevy" }, w.iso, true)).join("") + `</div></div>`;
+          recentBox.innerHTML = `<div class="wk-group"><div class="wk-group-body">` + recentAll.map(w => buildWorkoutCardHtml({ ...w, kind: "strength", source: "hevy" }, w.iso, true, false)).join("") + `</div></div>`;
           fitMuscleLines();
         }
       }
@@ -6574,7 +6579,7 @@
 
 
     function fitMuscleLines() {
-      document.querySelectorAll(".wk-muscles[data-fit]").forEach(el => {
+      document.querySelectorAll(".wk-muscles[data-fit], .wk-oneline[data-fit]").forEach(el => {
         el.classList.remove("tight");
         let fs = 9.5; el.style.fontSize = fs + "px";
         const over = () => el.scrollWidth > el.clientWidth + 1;
@@ -6687,10 +6692,10 @@
       { kind: "other", icon: "⌚", title: "Autres séances • Apple Fitness" }
     ];
     
-    function buildWorkoutCardHtml(w, iso, showDate) {
+    function buildWorkoutCardHtml(w, iso, showDate, defOpen = true) {
       const id = String(w._id || w.start || ((w.iso || "") + (w.name || "x"))).replace(/[^A-Za-z0-9_-]/g, "_");
-      const key = `wk_${id}`;
-      const open = isFoldOpen(key, true);
+      const key = `${showDate ? "wkr" : "wk"}_${id}`;
+      const open = isFoldOpen(key, defOpen);
       const isHevy = w.source === "hevy" || Number(w.volumeKg) > 0 || (Array.isArray(w.muscles) && w.muscles.length > 0);
       const timeTxt = String(w.start || "").slice(11, 16);
       const srcTag = w.kind === "strength"
@@ -6714,7 +6719,7 @@
         ? `<div class="wk-muscles" data-fit="1" style="font-size:9.5px;">${w.muscles.map(m => `<span class="wk-tag hevy">${escapeHtml(m)}</span>`).join("")}</div>` : "";
       const hrLine = `${w.avgHr ? `FC moy. ${Math.round(w.avgHr)} bpm` : ""}${w.maxHr ? ` • max ${Math.round(w.maxHr)} bpm` : ""}${w.kcal ? `${w.avgHr || w.maxHr ? " • " : ""}${Math.round(w.kcal)} kcal` : ""}`;
       return `<div class="wk-card">
-        <button type="button" class="wk-head" data-fold="${key}" data-fold-default="1" aria-expanded="${open}">
+        <button type="button" class="wk-head" data-fold="${key}" data-fold-default="${defOpen ? 1 : 0}" aria-expanded="${open}">
           <span class="wk-name">${escapeHtml(w.name || "Séance")}</span>
           <span class="wk-meta">${showDate ? escapeHtml(new Date(...String(w.iso || iso).split("-").map((v,i)=>i===1?v-1:+v)).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})) + " • " : ""}${escapeHtml(timeTxt)}${timeTxt ? " • " : ""}${fmtMinutes(w.min)}</span>
           <span class="wk-chev">${open ? "▾" : "▸"}</span>
@@ -6722,7 +6727,7 @@
         ${open ? `<div class="wk-body">
           ${hrLine ? `<div class="health-tile-sub">${escapeHtml(hrLine)}</div>` : ""}
           ${musclesLine}
-          <div class="wk-tags">${srcTag}${distLine}${recTag}${volTag}${setsTag}</div>
+          <div class="wk-tags wk-oneline" data-fit="1" style="font-size:9.5px;">${srcTag}${distLine}${recTag}${volTag}${setsTag}</div>
           ${buildWorkoutHrSparkline(w.hrSeries)}
           ${isHevy ? buildHevyExercisesHtml(w) : ""}
         </div>` : ""}
@@ -7536,6 +7541,12 @@
 
       const pct = effSleep ? Math.min(100, Math.round((effSleep / 8.0) * 100)) : 0;
       if (bar) bar.style.width = `${pct}%`;
+      const hs = getHealthDay(currentDate);
+      const stageHtml = hs && hs.sleep && day.sleepAuto !== false ? buildSleepStageBar(hs.sleep).split('<div class="stage-legend">')[0] : "";
+      const slot = document.getElementById("sleep-stage-slot");
+      const track = document.getElementById("sleep-bar-track");
+      if (slot) slot.innerHTML = stageHtml;
+      if (track) track.style.display = stageHtml ? "none" : "";
 
       if (pill) {
         if (effSleep && effQual !== null) {
