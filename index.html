@@ -2584,6 +2584,15 @@
     .ctx-row .ai-context-input { padding-right: 36px; }
     .ctx-clear { position: absolute; right: 5px; top: 0; bottom: 0; margin: auto 0; width: 24px; height: 24px; border-radius: 50%; border: none;
       background: rgba(148,163,184,0.22); color: #e2e8f0; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+      .wk-group{margin-bottom:8px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(255,255,255,.03);overflow:hidden}
+    .wk-group-head,.wk-head{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;color:#fff;text-align:left;padding:10px 12px;cursor:pointer;font:inherit}
+    .wk-group-title{font-weight:800;font-size:13px;flex:1}
+    .wk-group-meta,.wk-meta{font-size:11px;color:#8b95a8}
+    .wk-chev{color:#8b95a8}
+    .wk-group-body{padding:0 10px 10px}
+    .wk-card{border-top:1px solid rgba(255,255,255,.06)}
+    .wk-name{font-weight:700;font-size:12.5px;flex:1}
+    .wk-body{padding:0 12px 10px}
   </style>
 </head>
 <body data-tab="today">
@@ -3895,6 +3904,7 @@
     let coachCtxStore = readStore(COACH_CTX_KEY, {});
     if (!coachCtxStore || typeof coachCtxStore !== "object") coachCtxStore = {};
     let coachAnswers = {};
+    let healthLogData = null;
     let lastHealthDiag = "";
     let hevyRecapDays = 7;
     let hevySummaryCollapsed = false;
@@ -5371,6 +5381,12 @@
         `Jours trouvés dans health.json : ${keys.length} (dernière date : ${lastKey})`,
         `Dernier export Worker (healthMeta.ts) : ${healthMeta && healthMeta.ts ? new Date(Number(healthMeta.ts)).toLocaleString("fr-FR") : "jamais"}`,
         statusNote ? `Dernière lecture : ${statusNote}` : "",
+        ...(healthLogData && typeof healthLogData === "object"
+          ? ["Dernières réceptions du Worker :"].concat(Object.values(healthLogData).filter(Boolean)
+              .sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 5)
+              .map(x => `  ${x.ok ? "✅" : "❌"} ${new Date(x.ts || 0).toLocaleString("fr-FR")} • ${(x.metrics || []).join(",") || "—"} • ${x.workouts || 0} séance(s)${x.err ? " • " + x.err : ""}`))
+          : ["Dernières réceptions du Worker : aucune (Worker sans healthLog ou rien reçu)"]),
+        (healthMeta && healthMeta.ts && Date.now() - Number(healthMeta.ts) > 12 * 3600e3) ? "⚠️ Rien reçu depuis plus de 12 h : vérifie l'automatisation Health Auto Export." : "",
         `Données brutes (${currentDate}) : ${curRaw ? JSON.stringify(curRaw) : "null (aucune donnée pour cette date)"}`
       ].filter(Boolean);
       lastHealthDiag = lines.join("\n");
@@ -5425,10 +5441,12 @@
       }
       try {
         const userBase = `${baseUrl}/users/${encodeURIComponent(uid)}`;
-        const [resHealth, resMeta] = await Promise.all([
+        const [resHealth, resMeta, resLog] = await Promise.all([
           fetch(`${userBase}/health.json`, { cache: "no-store" }),
-          fetch(`${userBase}/healthMeta.json`, { cache: "no-store" })
+          fetch(`${userBase}/healthMeta.json`, { cache: "no-store" }),
+          fetch(`${userBase}/healthLog.json`, { cache: "no-store" }).catch(() => null)
         ]);
+        try { healthLogData = resLog && resLog.ok ? await resLog.json() : null; } catch (e) { healthLogData = null; }
         if (!resHealth.ok) {
           const errNote = `Erreur HTTP ${resHealth.status} sur health.json`;
           updateHealthDiagnostic(errNote);
@@ -6216,14 +6234,86 @@
       return [...updatedDates];
     }
 
+    const FOLD_KEY = "macrotrack_ascend_folds_v1";
+    let foldState = readStore(FOLD_KEY, {});
+    if (!foldState || typeof foldState !== "object") foldState = {};
+    function isFoldOpen(key, def) { return key in foldState ? Boolean(foldState[key]) : Boolean(def); }
+    function setFold(key, open, def) {
+      if (Boolean(open) === Boolean(def)) delete foldState[key]; else foldState[key] = Boolean(open);
+      writeStore(FOLD_KEY, foldState);
+    }
+    
+    function parseHaeDate(str) {
+      const s = String(str || "").trim();
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)\s*(Z|[+-]\d{2}:?\d{2})?$/);
+      if (!m) { const t = Date.parse(s); return isNaN(t) ? null : t; }
+      let tz = m[3] || "";
+      if (/^[+-]\d{4}$/.test(tz)) tz = tz.slice(0, 3) + ":" + tz.slice(3);
+      const t = Date.parse(`${m[1]}T${m[2].length === 5 ? m[2] + ":00" : m[2]}${tz}`);
+      return isNaN(t) ? null : t;
+    }
+    
+    function classifyWorkout(w) {
+      const n = String((w && w.name) || "").toLowerCase();
+      if (w && (w.source === "hevy" || Number(w.volumeKg) > 0 || Number(w.sets) > 0 || (Array.isArray(w.muscles) && w.muscles.length))) return "strength";
+      if (/strength|musculation|lifting|powerlifting|bodybuilding|crossfit/.test(n)) return "strength";
+      if (/run|course|jog|walk|marche|hik|randon|cycl|bik|v[ée]lo|swim|nage|rowing|rameur|elliptic|stair|escalier|hiit|interval|cardio|danc|jump|rope|box|ski|skat|tennis|padel|squash|badminton|soccer|football|basket|rugby|surf|paddle|kayak|climb|escalade|golf|volley|handball|boot ?camp|martial/.test(n)) return "cardio";
+      return "other";
+    }
+    
+    function mergeTwoWorkouts(a, b) {
+      const aHr = Number(a.avgHr) > 0, bHr = Number(b.avgHr) > 0;
+      const base = (bHr && !aHr) ? b : a;
+      const other = base === a ? b : a;
+      const out = { ...other, ...base };
+      const otherIsHevy = other.source === "hevy" || Number(other.volumeKg) > 0 || Number(other.sets) > 0 || (Array.isArray(other.muscles) && other.muscles.length > 0);
+      if (otherIsHevy) {
+        out.source = "hevy";
+        if (other.name) out.name = other.name;
+        ["volumeKg", "sets", "muscles"].forEach(k => { if (other[k] != null) out[k] = other[k]; });
+      }
+      if (!out.hrSeries && other.hrSeries) out.hrSeries = other.hrSeries;
+      out.merged = true;
+      return out;
+    }
+    
+    function mergeOverlappingWorkouts(list) {
+      const items = list.map(w => {
+        const s = parseHaeDate(w.start);
+        let e = parseHaeDate(w.end);
+        if (s !== null && (e === null || e <= s)) e = s + (Number(w.min) || 0) * 60000;
+        return { w, s, e };
+      });
+      items.sort((x, y) => (x.s === null ? 0 : x.s) - (y.s === null ? 0 : y.s));
+      const out = [];
+      items.forEach(cur => {
+        const prev = out[out.length - 1];
+        if (prev && prev.s !== null && cur.s !== null) {
+          const overlap = Math.min(prev.e, cur.e) - Math.max(prev.s, cur.s);
+          const shorter = Math.min(prev.e - prev.s, cur.e - cur.s);
+          if (shorter > 0 && overlap / shorter >= 0.6 && classifyWorkout(prev.w) === classifyWorkout(cur.w)) {
+            prev.w = mergeTwoWorkouts(prev.w, cur.w);
+            prev.e = Math.max(prev.e, cur.e);
+            return;
+          }
+        }
+        out.push(cur);
+      });
+      return out.map(o => o.w);
+    }
+    
     function getWorkoutsOfDay(iso) {
       const h = getHealthDay(iso);
       if (!h || !h.workouts || typeof h.workouts !== "object") return [];
-      return Object.values(h.workouts).filter(Boolean)
-        .sort((a, b) => String(a.start || "").localeCompare(String(b.start || "")));
+      const raw = Object.keys(h.workouts)
+        .filter(k => h.workouts[k] && typeof h.workouts[k] === "object")
+        .map(k => ({ ...h.workouts[k], _id: k }));
+      return mergeOverlappingWorkouts(raw).map(w => ({ ...w, kind: classifyWorkout(w) }));
     }
+    
+    
 
-    function isHevyWorkout(w) {
+        function isHevyWorkout(w) {
       if (!w || typeof w !== "object") return false;
       return w.source === "hevy" || Boolean(w.volumeKg) || (Array.isArray(w.exercises) && w.exercises.length > 0);
     }
@@ -6455,6 +6545,75 @@
       }
     }
 
+    const WK_GROUPS = [
+      { kind: "strength", icon: "🏋️", title: "Musculation • Hevy" },
+      { kind: "cardio", icon: "🏃", title: "Cardio • Apple Fitness" },
+      { kind: "other", icon: "⌚", title: "Autres séances • Apple Fitness" }
+    ];
+    
+    function buildWorkoutCardHtml(w, iso) {
+      const id = String(w._id || w.start || "x").replace(/[^A-Za-z0-9_-]/g, "_");
+      const key = `wk_${id}`;
+      const open = isFoldOpen(key, true);
+      const isHevy = w.source === "hevy" || Number(w.volumeKg) > 0 || (Array.isArray(w.muscles) && w.muscles.length > 0);
+      const timeTxt = String(w.start || "").slice(11, 16);
+      const srcTag = w.kind === "strength"
+        ? `<span class="wk-tag ${isHevy ? "hevy" : ""}">${isHevy ? "🏋️ Hevy" : "🏋️ Apple Fitness"}</span>`
+        : `<span class="wk-tag">⌚ Apple Fitness</span>`;
+      const recTag = `<span class="wk-tag rec">🔄 Récup. ~${estimateWorkoutRecoveryHours(w, iso)}h</span>`;
+      const volTag = w.volumeKg ? `<span class="wk-tag">Vol. ${Number(w.volumeKg).toLocaleString("fr-FR")} kg</span>` : "";
+      const setsTag = w.sets ? `<span class="wk-tag">${w.sets} séries</span>` : "";
+      const km = Number(w.distanceKm) || 0;
+      let distTag = "";
+      if (km > 0 && Number(w.min) > 0) {
+        if (/run|course|jog|walk|marche|hik|randon/i.test(String(w.name || ""))) {
+          const totalSec = Math.round((w.min / km) * 60);
+          distTag = `${km.toFixed(2)} km • ${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, "0")}/km`;
+        } else {
+          distTag = `${km.toFixed(2)} km • ${(km / (w.min / 60)).toFixed(1)} km/h`;
+        }
+      }
+      const distLine = distTag ? `<span class="wk-tag">📍 ${distTag}</span>` : "";
+      const musclesLine = Array.isArray(w.muscles) && w.muscles.length
+        ? `<div class="health-tile-sub" style="color:#cbd5e1;">Muscles : ${escapeHtml(w.muscles.join(", "))}</div>` : "";
+      const hrLine = `${w.avgHr ? `FC moy. ${Math.round(w.avgHr)} bpm` : ""}${w.maxHr ? ` • max ${Math.round(w.maxHr)} bpm` : ""}${w.kcal ? `${w.avgHr || w.maxHr ? " • " : ""}${Math.round(w.kcal)} kcal` : ""}`;
+      return `<div class="wk-card">
+        <button type="button" class="wk-head" data-fold="${key}" data-fold-default="1" aria-expanded="${open}">
+          <span class="wk-name">${escapeHtml(w.name || "Séance")}</span>
+          <span class="wk-meta">${escapeHtml(timeTxt)}${timeTxt ? " • " : ""}${fmtMinutes(w.min)}</span>
+          <span class="wk-chev">${open ? "▾" : "▸"}</span>
+        </button>
+        ${open ? `<div class="wk-body">
+          ${hrLine ? `<div class="health-tile-sub">${escapeHtml(hrLine)}</div>` : ""}
+          ${musclesLine}
+          <div class="wk-tags">${srcTag}${distLine}${recTag}${volTag}${setsTag}</div>
+          ${buildWorkoutHrSparkline(w.hrSeries)}
+          ${isHevy ? buildHevyExercisesHtml(w) : ""}
+        </div>` : ""}
+      </div>`;
+    }
+    
+    function buildWorkoutsHtml(iso) {
+      const wk = getWorkoutsOfDay(iso);
+      if (!wk.length) return `<div style="color:#7c879c;font-size:11.5px;">Aucune séance ce jour-là.</div>`;
+      return WK_GROUPS.map(g => {
+        const items = wk.filter(w => w.kind === g.kind);
+        if (!items.length) return "";
+        const key = `wkg_${g.kind}`;
+        const open = isFoldOpen(key, true);
+        const totalMin = items.reduce((a, w) => a + (Number(w.min) || 0), 0);
+        return `<div class="wk-group">
+          <button type="button" class="wk-group-head${open ? " open" : ""}" data-fold="${key}" data-fold-default="1" aria-expanded="${open}">
+            <span class="wk-group-title">${g.icon} ${g.title}</span>
+            <span class="wk-group-meta">${items.length} séance${items.length > 1 ? "s" : ""} • ${fmtMinutes(totalMin)}</span>
+            <span class="wk-chev">${open ? "▾" : "▸"}</span>
+          </button>
+          ${open ? `<div class="wk-group-body">${items.map(w => buildWorkoutCardHtml(w, iso)).join("")}</div>` : ""}
+        </div>`;
+      }).join("");
+    }
+    
+    
     function renderHealthTab() {
       const iso = currentDate;
       const h = getHealthDay(iso);
@@ -6544,39 +6703,7 @@
       }
 
       const list = document.getElementById("health-workouts-list");
-      if (list) {
-        list.innerHTML = wk.length ? wk.map(w => {
-          const isHevy = isHevyWorkout(w);
-          const recH = estimateWorkoutRecoveryHours(w, iso);
-          const srcTag = `<span class="wk-tag ${isHevy ? "hevy" : "fitness"}">${isHevy ? "🏋️ Hevy" : "🏃 Apple Fitness"}</span>`;
-          const recTag = `<span class="wk-tag rec">🔄 Récup. ~${recH}h</span>`;
-          const volTag = w.volumeKg ? `<span class="wk-tag">Vol. ${Number(w.volumeKg).toLocaleString("fr-FR")} kg</span>` : "";
-          const setsTag = w.sets ? `<span class="wk-tag">${w.sets} séries</span>` : "";
-          const musclesLine = Array.isArray(w.muscles) && w.muscles.length
-            ? `<div class="health-tile-sub" style="color:#cbd5e1;">Muscles : ${escapeHtml(w.muscles.join(", "))}</div>`
-            : "";
-          const hrLine = `${escapeHtml(String(w.start || "").slice(11, 16))}${w.avgHr ? ` • FC moy. ${Math.round(w.avgHr)} bpm` : ""}${w.maxHr ? ` • max ${Math.round(w.maxHr)} bpm` : ""}`;
-          const hrChart = buildWorkoutHrSparkline(w.hrSeries);
-          const exDetails = isHevy ? buildHevyExercisesHtml(w) : "";
-
-          return `
-            <div class="health-row">
-              <div style="min-width:0;flex:1;">
-                <strong>${escapeHtml(w.name || "Séance")}</strong>
-                <div class="health-tile-sub">${hrLine}</div>
-                ${musclesLine}
-                <div class="wk-tags">${srcTag}${recTag}${volTag}${setsTag}</div>
-                ${hrChart}
-                ${exDetails}
-              </div>
-              <div style="text-align:right;flex-shrink:0;">
-                <strong>${fmtMinutes(w.min)}</strong>
-                <div class="health-tile-sub">${w.kcal ? Math.round(w.kcal) + " kcal" : ""}</div>
-              </div>
-            </div>`;
-        }).join("")
-          : `<div style="color:#7c879c;font-size:11.5px;">Aucune séance ce jour-là.</div>`;
-      }
+      if (list) list.innerHTML = buildWorkoutsHtml(iso);
 
       renderHevySection();
 
@@ -8859,6 +8986,15 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
     on("ai-date-from", "change", loadCoachCtx);
     on("ai-date-to", "change", loadCoachCtx);
     loadCoachCtx();
+
+    document.addEventListener("click", e => {
+      const f = e.target.closest && e.target.closest("[data-fold]");
+      if (!f) return;
+      const key = f.getAttribute("data-fold");
+      const def = f.getAttribute("data-fold-default") === "1";
+      setFold(key, !isFoldOpen(key, def), def);
+      renderAll();
+    });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
