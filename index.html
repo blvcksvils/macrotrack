@@ -2710,7 +2710,55 @@
     .day-ring-fill { stroke: var(--blue-bright); }
       .ai-date-host { position: relative; display: inline-flex; }
     .ai-date-btn { background:#07090f; border:1px solid #1f283d; color:var(--text); border-radius:8px; padding:6px 10px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
-  </style>
+  
+    /* ===== Barre de raccourcis ===== */
+    .quick-bar { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:0 0 10px; }
+    .qb-btn { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:5px; height:72px; padding:0 12px; border-radius:16px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); color:#fff; font:inherit; text-align:left; cursor:pointer; min-width:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    .qb-btn:active { transform:scale(.97); }
+    .qb-btn:disabled { opacity:.45; }
+    .qb-ico { font-size:19px; line-height:1; color:var(--blue-bright); }
+    .qb-txt { display:flex; flex-direction:column; min-width:0; width:100%; line-height:1.2; }
+    .qb-txt b { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em; }
+    .qb-txt i { font-style:normal; font-size:10.5px; color:#8b95a8; font-weight:600; }
+
+    /* ===== Système de boutons : principal / secondaire / icône ===== */
+    .btn-blue, .cheat-add-btn, .whey-add-btn, .bar-add-btn {
+      background: var(--blue) !important; color:#fff !important; border:1px solid transparent !important;
+      border-radius:12px !important; min-height:38px; padding:0 14px !important; font-size:12px !important; font-weight:800 !important;
+      display:inline-flex; align-items:center; justify-content:center; cursor:pointer; white-space:nowrap; position:relative;
+    }
+    .reuse-btn, .btn-dark, .calendar-pick-btn, .lock-day-btn, .ai-date-btn, .arrow-btn {
+      background: rgba(255,255,255,.05) !important; color:#e2e8f0 !important; border:1px solid rgba(255,255,255,.14) !important;
+      border-radius:12px !important; min-height:36px; font-size:12px; font-weight:700; position:relative;
+      display:inline-flex; align-items:center; justify-content:center;
+    }
+    .reuse-btn, .btn-dark { padding:0 12px !important; }
+    .arrow-btn { width:36px !important; height:36px !important; }
+    .calendar-pick-btn, .lock-day-btn, .ai-date-btn { height:36px !important; padding:0 11px !important; }
+    .step-btn { min-height:36px; border-radius:11px !important; font-size:11px !important; position:relative; }
+    .ai-round, .mic-btn { flex:0 0 38px !important; width:38px !important; height:38px !important; min-width:38px !important; min-height:38px !important; max-width:38px !important; position:relative; }
+    .mic-btn { background: rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.14) !important; color:#fff !important; }
+    /* zone de tap étendue à 44 px sans agrandir le visuel */
+    .reuse-btn::after, .btn-dark::after, .arrow-btn::after, .calendar-pick-btn::after, .lock-day-btn::after, .step-btn::after, .ai-round::after, .mic-btn::after, .cheat-add-btn::after, .whey-add-btn::after, .bar-add-btn::after { content:""; position:absolute; inset:-4px; }
+    .steps-manual-row { align-items:center; }
+    .steps-manual-input { height:32px; box-sizing:border-box; border-radius:10px !important; font-size:12px !important; }
+    .steps-manual-row .reuse-btn { min-height:0 !important; height:32px; align-self:center; }
+
+    .ms-select { width:100%; box-sizing:border-box; height:42px; margin:2px 0 10px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#fff; font:inherit; font-size:14px; font-weight:600; padding:0 12px; }
+    .ms-body { display:flex; flex-direction:column; gap:6px; }
+    .ms-row { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.10); color:#fff; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .ms-row.on { background:rgba(255,255,255,.08); border-color:var(--blue-bright); }
+    .ms-check { flex:0 0 24px; width:24px; height:24px; border-radius:50%; border:1.5px solid rgba(255,255,255,.35); display:inline-flex; align-items:center; justify-content:center; font-size:14px; color:#fff; }
+    .ms-row.on .ms-check { background:var(--blue); border-color:var(--blue); }
+    .ms-name { display:flex; flex-direction:column; font-size:14px; font-weight:600; min-width:0; }
+    .ms-name i { font-style:normal; font-size:11px; color:#8b95a8; font-weight:500; margin-top:2px; }
+    .ms-actions { display:flex; gap:8px; justify-content:flex-end; padding-top:10px; }
+    /* ===== Icônes (style SF Symbols, trait fin) ===== */
+    .ic { display:inline-flex; width:1.2em; height:1.2em; vertical-align:-.24em; flex:0 0 auto; }
+    .ic svg { width:100%; height:100%; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    button .ic:not(:only-child):not(:last-child) { margin-right:.35em; }
+    .ic svg .f { fill:currentColor; stroke:none; }
+</style>
 </head>
 <body data-tab="today">
   <div class="app-shell" id="app-shell">
@@ -2892,7 +2940,83 @@
         </div>
       </div>
 
+      <div class="quick-bar" id="quick-bar">
+        <button type="button" class="qb-btn" id="qb-water"><span class="qb-ico">💧</span><span class="qb-txt"><b id="qb-water-val">0,00 L</b><i>+0,5 L</i></span></button>
+        <button type="button" class="qb-btn" id="qb-coffee"><span class="qb-ico">☕</span><span class="qb-txt"><b id="qb-coffee-val">0</b><i>+1 café</i></span></button>
+        <button type="button" class="qb-btn" id="qb-meal"><span class="qb-ico">🍽️</span><span class="qb-txt"><b id="qb-meal-val">Repas</b><i>Choisir…</i></span></button>
+      </div>
+
       <div class="cols"><div class="col">
+        <div class="accordion-card" data-acc-card="today_meals_plan">
+          <div class="accordion-head keep-enabled" data-acc-key="today_meals_plan">
+            <div class="accordion-head-main">
+              <span style="font-size:14px;">🍽️</span>
+              <div style="min-width:0;flex:1;">
+                <div class="accordion-title-text">Plan alimentaire</div>
+                <div class="accordion-collapsed-sub" id="summary-today-meals">0/6 repas • Entraînement</div>
+              </div>
+            </div>
+            <span class="acc-chevron-pill" data-acc-chev="today_meals_plan">▼</span>
+          </div>
+
+          <div class="accordion-body" data-acc-body="today_meals_plan">
+            <div class="section-head" style="margin-top:0;">
+              <div class="section-head-top">
+                <div class="section-head-title-wrap">
+                  <h2>REPAS DU PLAN</h2>
+                  <button class="reuse-btn" id="btn-reuse-choices" type="button" aria-label="Reprendre la journée précédente" title="Reprendre les aliments de la dernière journée similaire">↺</button>
+                </div>
+                <div class="section-head-right">
+                  <select id="phase-select" class="phase-select" aria-label="Phase alimentaire"></select>
+                  <span id="plan-mode-caption">Entraînement</span>
+                </div>
+              </div>
+              <button class="reuse-btn full-width" id="btn-toggle-sub" type="button" style="color:var(--blue-bright);" title="Substitution ou compléments de macros">✨ Substituer / Compléter</button>
+            </div>
+            <div class="ai-sub-drawer hidden" id="ai-sub-drawer">
+              <div class="whey-head">
+                <strong style="font-size:12px;color:#93c5fd;">✨ Substitution & Compléments IA</strong>
+                <button class="whey-del-btn" id="btn-close-sub" type="button" style="color:#94a3b8;">×</button>
+              </div>
+              <div class="ai-row-flex">
+                <input type="text" id="ai-sub-input" class="ai-input" placeholder="Ex : remplacer 130g poulet par thon, ou consigne..." />
+                <button class="ai-btn ai-round" id="btn-ai-sub" type="button" title="Équivalence" aria-label="Équivalence">⚖️</button>
+                <button class="ai-btn ai-round" id="btn-ai-complete" type="button" title="Compléter les macros" aria-label="Compléter">✨</button>
+              </div>
+              <div class="ai-result-box hidden" id="ai-sub-result"></div>
+            </div>
+            <div id="meals-list"></div>
+          </div>
+        </div>
+
+        <div class="cheat-card">
+          <div class="whey-head">
+            <div class="supp-left">
+              <span>🍕</span>
+              <strong style="font-size:12.5px;">Écarts / Hors plan</strong>
+            </div>
+            <span class="tracker-pill pill-salt" id="cheat-summary-pill">Aucun écart</span>
+          </div>
+          <div class="cheat-row-text">
+            <input type="text" id="cheat-text-input" class="cheat-text-input" placeholder="" />
+            <button class="ai-btn ai-round" id="btn-cheat-photo" type="button" title="Photo IA" aria-label="Photo IA">📷</button>
+            <input type="file" id="cheat-photo-input" accept="image/*" class="hidden" />
+          </div>
+          <div class="cheat-row-add">
+            <input type="number" id="cheat-kcal-input" class="cheat-kcal-input" inputmode="decimal" min="0" step="10" placeholder="kcal" />
+            <button class="cheat-add-btn" id="btn-add-cheat" type="button">+ Ajouter</button>
+          </div>
+          <details class="cheat-more" id="cheat-more">
+            <summary>Macros (optionnel)</summary>
+            <div class="cheat-macros-row">
+              <input type="number" id="cheat-p-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="P (g)" />
+              <input type="number" id="cheat-c-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="G (g)" />
+              <input type="number" id="cheat-f-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="L (g)" />
+            </div>
+          </details>
+          <div class="cheat-list" id="cheat-list"></div>
+        </div>
+      </div><div class="col">
         <div class="accordion-card" data-acc-card="today_morning">
           <div class="accordion-head keep-enabled" data-acc-key="today_morning">
             <div class="accordion-head-main">
@@ -3185,76 +3309,6 @@
               </div>
             </div>
           </div>
-        </div>
-      </div><div class="col">
-        <div class="accordion-card" data-acc-card="today_meals_plan">
-          <div class="accordion-head keep-enabled" data-acc-key="today_meals_plan">
-            <div class="accordion-head-main">
-              <span style="font-size:14px;">🍽️</span>
-              <div style="min-width:0;flex:1;">
-                <div class="accordion-title-text">Plan alimentaire</div>
-                <div class="accordion-collapsed-sub" id="summary-today-meals">0/6 repas • Entraînement</div>
-              </div>
-            </div>
-            <span class="acc-chevron-pill" data-acc-chev="today_meals_plan">▼</span>
-          </div>
-
-          <div class="accordion-body" data-acc-body="today_meals_plan">
-            <div class="section-head" style="margin-top:0;">
-              <div class="section-head-top">
-                <div class="section-head-title-wrap">
-                  <h2>REPAS DU PLAN</h2>
-                  <button class="reuse-btn" id="btn-reuse-choices" type="button" aria-label="Reprendre la journée précédente" title="Reprendre les aliments de la dernière journée similaire">↺</button>
-                </div>
-                <div class="section-head-right">
-                  <select id="phase-select" class="phase-select" aria-label="Phase alimentaire"></select>
-                  <span id="plan-mode-caption">Entraînement</span>
-                </div>
-              </div>
-              <button class="reuse-btn full-width" id="btn-toggle-sub" type="button" style="color:var(--blue-bright);" title="Substitution ou compléments de macros">✨ Substituer / Compléter</button>
-            </div>
-            <div class="ai-sub-drawer hidden" id="ai-sub-drawer">
-              <div class="whey-head">
-                <strong style="font-size:12px;color:#93c5fd;">✨ Substitution & Compléments IA</strong>
-                <button class="whey-del-btn" id="btn-close-sub" type="button" style="color:#94a3b8;">×</button>
-              </div>
-              <div class="ai-row-flex">
-                <input type="text" id="ai-sub-input" class="ai-input" placeholder="Ex : remplacer 130g poulet par thon, ou consigne..." />
-                <button class="ai-btn ai-round" id="btn-ai-sub" type="button" title="Équivalence" aria-label="Équivalence">⚖️</button>
-                <button class="ai-btn ai-round" id="btn-ai-complete" type="button" title="Compléter les macros" aria-label="Compléter">✨</button>
-              </div>
-              <div class="ai-result-box hidden" id="ai-sub-result"></div>
-            </div>
-            <div id="meals-list"></div>
-          </div>
-        </div>
-
-        <div class="cheat-card">
-          <div class="whey-head">
-            <div class="supp-left">
-              <span>🍕</span>
-              <strong style="font-size:12.5px;">Écarts / Hors plan</strong>
-            </div>
-            <span class="tracker-pill pill-salt" id="cheat-summary-pill">Aucun écart</span>
-          </div>
-          <div class="cheat-row-text">
-            <input type="text" id="cheat-text-input" class="cheat-text-input" placeholder="" />
-            <button class="ai-btn ai-round" id="btn-cheat-photo" type="button" title="Photo IA" aria-label="Photo IA">📷</button>
-            <input type="file" id="cheat-photo-input" accept="image/*" class="hidden" />
-          </div>
-          <div class="cheat-row-add">
-            <input type="number" id="cheat-kcal-input" class="cheat-kcal-input" inputmode="decimal" min="0" step="10" placeholder="kcal" />
-            <button class="cheat-add-btn" id="btn-add-cheat" type="button">+ Ajouter</button>
-          </div>
-          <details class="cheat-more" id="cheat-more">
-            <summary>Macros (optionnel)</summary>
-            <div class="cheat-macros-row">
-              <input type="number" id="cheat-p-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="P (g)" />
-              <input type="number" id="cheat-c-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="G (g)" />
-              <input type="number" id="cheat-f-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="L (g)" />
-            </div>
-          </details>
-          <div class="cheat-list" id="cheat-list"></div>
         </div>
       </div></div>
     </div>
@@ -4051,6 +4105,16 @@
       radar_coach: false
     });
     if (!collapsedSections || typeof collapsedSections !== "object") collapsedSections = {};
+    try {
+      if (!localStorage.getItem("macrotrack_layout_v2")) {
+        collapsedSections.today_morning = true;
+        collapsedSections.today_hydration_supp = true;
+        collapsedSections.today_shakers_caf = true;
+        collapsedSections.today_meals_plan = false;
+        writeStore(UI_COLLAPSE_KEY, collapsedSections);
+        localStorage.setItem("macrotrack_layout_v2", "1");
+      }
+    } catch (_) {}
 
     const autoClosed = new Set();
     let lastLocalEditAt = 0;
@@ -7902,6 +7966,7 @@
 
       if (activeTab === "today") {
         renderTodayTab();
+        renderQuickBar();
       } else if (activeTab === "radar") {
         syncAiDateInputs(false);
         renderWeekStrip();
@@ -7918,6 +7983,26 @@
       }
     }
 
+
+    // ---------- Barre de raccourcis (Aujourd'hui) ----------
+    function renderQuickBar() {
+      const bar = document.getElementById("quick-bar");
+      if (!bar) return;
+      const day = getDay(currentDate);
+      const locked = isCurrentDayLocked();
+      const w = getEffectiveWaterLiters(currentDate, day);
+      const wv = document.getElementById("qb-water-val");
+      if (wv) wv.textContent = w.toFixed(2).replace(".", ",") + " L";
+      const cv = document.getElementById("qb-coffee-val");
+      if (cv) cv.textContent = String(day.coffee || 0);
+      const plan = getPlan(day);
+      const next = plan.meals.find(m => { const st = day.meals && day.meals[m.id]; return !(st && st.checked); });
+      const mv = document.getElementById("qb-meal-val");
+      const mb = document.getElementById("qb-meal");
+      if (mv) mv.textContent = next ? next.name : "Tout validé";
+      const sub = mb && mb.querySelector("i"); if (sub) sub.textContent = next ? "Choisir…" : "Modifier…";
+      ["qb-water", "qb-coffee"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = locked; });
+    }
     function switchMainTab(tab) {
       activeTab = tab;
       document.body.dataset.tab = tab;
@@ -8334,6 +8419,91 @@
       d.waterAuto = false;
       persistAndSync(); renderAll();
     }
+    on("qb-water", "click", () => adjustWater(0.5));
+    on("qb-coffee", "click", () => { const b = document.getElementById("coffee-plus"); if (b) b.click(); });
+    // ---------- Feuille « Valider un repas » (aliment par aliment) ----------
+    function openMealSheet() {
+      const day = getDay(currentDate);
+      const plan = getPlan(day);
+      const next = plan.meals.find(m => { const st = day.meals[m.id]; return !(st && st.checked); }) || plan.meals[0];
+      window.__msMeal = window.__msMeal && plan.meals.some(m => m.id === window.__msMeal) ? window.__msMeal : (next ? next.id : null);
+      if (next && !(window.__msKeep)) window.__msMeal = next.id;
+      renderMealSheet();
+    }
+    function renderMealSheet() {
+      let sheet = document.getElementById("meal-sheet");
+      if (!sheet) {
+        sheet = document.createElement("div");
+        sheet.id = "meal-sheet";
+        sheet.className = "stock-sheet hidden";
+        document.body.appendChild(sheet);
+        sheet.addEventListener("click", e => {
+          if (e.target === sheet || e.target.closest("[data-ms-close]")) { sheet.classList.add("hidden"); window.__msKeep = false; return; }
+          const row = e.target.closest("[data-ms-item]");
+          if (row) { toggleMealItem(window.__msMeal, Number(row.dataset.msItem)); return; }
+          const all = e.target.closest("[data-ms-all]");
+          if (all) { setMealAll(window.__msMeal, all.dataset.msAll === "1"); }
+        });
+        sheet.addEventListener("change", e => {
+          if (e.target.id === "ms-select") { window.__msMeal = e.target.value; window.__msKeep = true; renderMealSheet(); }
+        });
+      }
+      const day = getDay(currentDate);
+      const plan = getPlan(day);
+      const m = plan.meals.find(x => x.id === window.__msMeal) || plan.meals[0];
+      if (!m) return;
+      const st = day.meals[m.id];
+      const locked = isCurrentDayLocked();
+      const opts = plan.meals.map(x => {
+        const sx = day.meals[x.id];
+        const n = x.items.filter((_, i) => isItemValidated(sx, sx.items[i])).length;
+        return `<option value="${x.id}" ${x.id === m.id ? "selected" : ""}>${escapeHtml(x.name)} (${n}/${x.items.length})</option>`;
+      }).join("");
+      const rows = m.items.map((def, idx) => {
+        const sel = st.items[idx] || { food: def.defaultFood, qty: def.defaultQty, checked: false };
+        const mac = itemMacros(sel.food, sel.qty);
+        const on = isItemValidated(st, sel);
+        return `<button type="button" class="ms-row${on ? " on" : ""}" data-ms-item="${idx}" ${locked ? "disabled" : ""}>
+          <span class="ms-check">${on ? "✓" : ""}</span>
+          <span class="ms-name">${escapeHtml(sel.food)}<i>${Math.round(sel.qty)} g • ${Math.round(mac.kcal)} kcal</i></span>
+        </button>`;
+      }).join("");
+      sheet.innerHTML = `
+        <div class="stock-sheet-panel">
+          <div class="stock-sheet-head">
+            <strong>Valider un repas</strong>
+            <button class="reuse-btn" data-ms-close type="button">Fermer</button>
+          </div>
+          <select id="ms-select" class="ms-select">${opts}</select>
+          <div class="stock-sheet-body ms-body">${rows}</div>
+          <div class="ms-actions">
+            <button class="reuse-btn" data-ms-all="0" type="button" ${locked ? "disabled" : ""}>Tout décocher</button>
+            <button class="btn-blue" data-ms-all="1" type="button" ${locked ? "disabled" : ""}>Tout valider</button>
+          </div>
+        </div>`;
+      sheet.classList.remove("hidden");
+    }
+    function toggleMealItem(mealId, idx) {
+      if (isCurrentDayLocked()) return;
+      const mSt = getDay(currentDate).meals[mealId];
+      if (!mSt || !mSt.items[idx]) return;
+      const wasOn = isItemValidated(mSt, mSt.items[idx]);
+      if (mSt.checked) { mSt.items.forEach(it => { it.checked = true; }); mSt.checked = false; }
+      mSt.items[idx].checked = !wasOn;
+      mSt.checked = mSt.items.length > 0 && mSt.items.every(it => Boolean(it.checked));
+      window.__msKeep = true;
+      persistAndSync(); renderAll(); renderMealSheet();
+    }
+    function setMealAll(mealId, val) {
+      if (isCurrentDayLocked()) return;
+      const mSt = getDay(currentDate).meals[mealId];
+      if (!mSt) return;
+      mSt.checked = val;
+      mSt.items.forEach(it => { it.checked = val; });
+      window.__msKeep = true;
+      persistAndSync(); renderAll(); renderMealSheet();
+    }
+    on("qb-meal", "click", () => { window.__msKeep = false; openMealSheet(); });
     on("water-minus", "click", () => adjustWater(-0.25));
     on("water-plus-25", "click", () => adjustWater(0.25));
     on("water-plus-50", "click", () => adjustWater(0.5));
@@ -9642,6 +9812,122 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     applyTheme(cfg.theme);
     renderAll();
     autoSync();
+  
+    // ---------- Icônes : remplace les emojis par des pictos SVG au trait (style SF Symbols) ----------
+    (function setupIcons() {
+      const ICONS = {
+        sparkles: '<path d="M10.5 4l1.7 4.8 4.8 1.7-4.8 1.7-1.7 4.8-1.7-4.8L4 10.5l4.8-1.7z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+        lock: '<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+        unlock: '<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/>',
+        drop: '<path d="M12 3.5C9 7.5 6.5 10.3 6.5 13.8a5.5 5.5 0 0 0 11 0C17.5 10.3 15 7.5 12 3.5z"/>',
+        scale: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.3 9.8a5 5 0 0 1 7.4 0"/><path d="M12 12.8l1.9-2"/>',
+        dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+        watch: '<rect x="7" y="6.5" width="10" height="11" rx="3"/><path d="M9 6.5l.7-3h4.6l.7 3M9 17.5l.7 3h4.6l.7-3"/>',
+        hourglass: '<path d="M7 3.5h10M7 20.5h10M8 3.5v3a4 4 0 0 0 1.6 3.2L12 12l2.4-1.8A4 4 0 0 0 16 6.5v-3M8 20.5v-3a4 4 0 0 1 1.6-3.2L12 12l2.4 2.3a4 4 0 0 1 1.6 3.2v3"/>',
+        moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+        walk: '<circle cx="13.5" cy="4.8" r="1.7"/><path d="M10 21l2.2-6.2-2.2-2.3 1-4.5 3.2 1.2 2.3 3M12.2 14.8l3.2 2.4.6 3.8M11 8l-2.2 2.8"/>',
+        bolt: '<path d="M13 2.8L5.8 13.2h5.9l-.9 8 7.4-10.9h-5.9z"/>',
+        camera: '<path d="M4 8.5h3.2l1.5-2.5h6.6l1.5 2.5H20v10.5H4z"/><circle cx="12" cy="13.6" r="3.3"/>',
+        ruler: '<path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7 12l2 2M10 9l1.5 1.5M13 6l2 2"/>',
+        flame: '<path d="M12 21a6 6 0 0 0 6-6c0-3.5-2.5-5-3.5-8-1.5 1.2-2 2.5-2 4-1-1-2.5-2.6-2.5-5C7.5 8 6 10.5 6 15a6 6 0 0 0 6 6z"/>',
+        checkcircle: '<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/>',
+        coffee: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M11.5 3.5v2.5"/>',
+        cup: '<path d="M7 7.5h10L15.8 20.5H8.2z"/><path d="M6 7.5h12M13 7.5l1-4h3"/>',
+        bed: '<path d="M3 6v12M3 15h18v3M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="1.8"/>',
+        chartline: '<path d="M3.5 17l5-5.5 3.5 3.5 7.5-8.5"/><path d="M15 6.5h4.5V11"/>',
+        chartbar: '<path d="M5 20v-8M12 20V5M19 20v-9"/>',
+        warn: '<path d="M12 3.8l9.3 16.2H2.7z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+        refresh: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>',
+        calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+        battery: '<rect x="3" y="8" width="16" height="9" rx="2.5"/><path d="M21.5 11v3M6.5 11.5v2"/>',
+        plate: '<path d="M7 3.5v7a2 2 0 0 0 2 2v8.5M5 3.5v5M9 3.5v5M16.5 3.5c-2 1.5-2.5 4-2.5 7h2.5v10.5"/>',
+        pizza: '<path d="M3.5 6.5C9 3 15 3 20.5 6.5L12 21z"/><circle cx="9.6" cy="9.2" r=".9"/><circle cx="14.2" cy="9.6" r=".9"/><circle cx="12" cy="14" r=".9"/>',
+        sunrise: '<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6.5v2.5M5.2 10.2l1.7 1.7M18.8 10.2l-1.7 1.7M8 21h8"/>',
+        salt: '<path d="M8 9h8l1 2.5V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-8.5z"/><path d="M7 12.5h10M9 4h6l1 5H8z"/>',
+        flask: '<path d="M9.5 3.5h5M10 3.5v5.7L5 18.5A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.6-2.5L14 9.2V3.5M7.5 15h9"/>',
+        bar: '<rect x="3.5" y="7" width="17" height="10" rx="2.5"/><path d="M9 7v10M15 7v10"/>',
+        wheat: '<path d="M12 21V8M12 8c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 8c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 14c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 14c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"/>',
+        leaf: '<path d="M5 19c0-8 4-14 15-15 0 11-6 15-13 15"/><path d="M5 19c3-4 6-6.5 10-8"/>',
+        target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+        steth: '<path d="M6 3.5v5.5a4 4 0 0 0 8 0V3.5M10 13v2a4 4 0 0 0 8 0v-1.5"/><circle cx="18" cy="11.5" r="2"/>',
+        gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+        tray: '<path d="M12 4v10M8 10.5l4 4 4-4M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+        clipboard: '<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><rect x="9" y="3" width="6" height="3.2" rx="1.2"/><path d="M9 11h6M9 15h4"/>',
+        run: '<circle cx="14.5" cy="4.8" r="1.7"/><path d="M9 21l3-5-2.5-2.5 2-5 3.5 1.5 2.5 3M12.5 8.5L9 10M14 14l3.5 1.5.5 4.5"/>',
+        pin: '<path d="M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        pencil: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
+        mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+        xmark: '<path d="M6 6l12 12M18 6L6 18"/>',
+        check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+        star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+        swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+        chevd: '<path d="M6 9l6 6 6-6"/>',
+        chevr: '<path d="M9 6l6 6-6 6"/>',
+        chevl: '<path d="M15 6l-6 6 6 6"/>',
+        chevu: '<path d="M6 15l6-6 6 6"/>',
+        arrowup: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+        arrowdown: '<path d="M12 5v14M6 13l6 6 6-6"/>'
+      };
+      const MAP = {
+        "✨": "sparkles", "🔒": "lock", "🔓": "unlock", "💧": "drop", "⚖": "scale", "🏋": "dumbbell", "💪": "dumbbell",
+        "⌚": "watch", "⏳": "hourglass", "🌙": "moon", "👣": "walk", "⚡": "bolt", "📷": "camera", "📏": "ruler",
+        "🔥": "flame", "✅": "checkcircle", "☕": "coffee", "🥤": "cup", "🛏": "bed", "📈": "chartline", "📊": "chartbar",
+        "⚠": "warn", "🔄": "refresh", "↻": "refresh", "↺": "refresh", "📅": "calendar", "🔋": "battery", "🍽": "plate",
+        "🍕": "pizza", "🌅": "sunrise", "🧂": "salt", "🧪": "flask", "🍫": "bar", "🌾": "wheat", "🥑": "leaf",
+        "🎯": "target", "🩺": "steth", "⚙": "gear", "📥": "tray", "📋": "clipboard", "🏃": "run", "📍": "pin",
+        "🕒": "clock", "✏": "pencil", "🎙": "mic", "✕": "xmark", "❌": "xmark", "✓": "check", "★": "star", "⇄": "swap",
+        "▼": "chevd", "▶": "chevr", "▲": "chevu", "↑": "arrowup", "↓": "arrowdown", "‹": "chevl", "›": "chevr"
+      };
+      const keys = Object.keys(MAP);
+      const reAll = new RegExp("(" + keys.join("|") + ")️?", "g");
+      const reTest = new RegExp("(" + keys.join("|") + ")");
+      const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "OPTION", "SELECT", "TITLE", "NOSCRIPT"]);
+      const mk = name => { const sp = document.createElement("span"); sp.className = "ic"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`; return sp; };
+      function proc(node) {
+        const t = node.nodeValue;
+        if (!t || !reTest.test(t)) return;
+        const p = node.parentNode;
+        if (!p || SKIP.has(p.nodeName) || (p.closest && p.closest("svg"))) return;
+        const frag = document.createDocumentFragment();
+        let last = 0, m;
+        reAll.lastIndex = 0;
+        while ((m = reAll.exec(t))) {
+          if (m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+          frag.appendChild(mk(MAP[m[1]]));
+          last = reAll.lastIndex;
+        }
+        if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+        p.replaceChild(frag, node);
+      }
+      function walk(root) {
+        if (!root) return;
+        if (root.nodeType === 3) { proc(root); return; }
+        if (root.nodeType !== 1 || SKIP.has(root.nodeName)) return;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const list = []; let n;
+        while ((n = w.nextNode())) list.push(n);
+        list.forEach(proc);
+      }
+      let queue = [], raf = 0;
+      const obs = new MutationObserver(muts => {
+        muts.forEach(m => {
+          if (m.type === "characterData") queue.push(m.target);
+          else m.addedNodes.forEach(n => queue.push(n));
+        });
+        if (!raf) raf = requestAnimationFrame(() => {
+          raf = 0;
+          const q = queue; queue = [];
+          obs.disconnect();
+          q.forEach(n => { if (n.isConnected) walk(n); });
+          obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+        });
+      });
+      walk(document.body);
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      window.__iconize = walk;
+    })();
+
   </script>
 </body>
 </html>
