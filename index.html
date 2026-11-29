@@ -5048,15 +5048,15 @@
         let delta = "Pas de donnée ce jour";
         if (val !== null && avg !== null) {
           const d = val - avg;
-          delta = `${d >= 0 ? "↑ +" : "↓ −"}${m.fmt(Math.abs(d))} face à ta moyenne de ${m.fmt(avg)}`;
+          delta = `${d >= 0 ? "↑ +" : "↓ −"}${m.fmt(Math.abs(d))} / moyenne de ${m.fmt(avg)}`;
         } else if (val !== null) {
           delta = "Pas assez d'historique";
         }
         return `<div class="trend-row">
-          <div style="min-width:0;"><div class="trend-title">${m.icon} ${m.label}</div><div class="trend-delta">${escapeHtml(delta)}</div></div>
+          <div style="min-width:0;"><div class="trend-title">${m.icon} ${m.label}</div><div class="trend-delta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(delta)}</div></div>
           <div class="trend-spark">${buildSparkline([...prevVals, val], m.color)}</div>
           <div class="trend-val">${val !== null ? escapeHtml(m.fmt(val)) : "—"}</div>
-          ${(() => { if (m.field === "sleepHours") { const hh = getHealthDay(currentDate); const sd = getDay(currentDate); if (hh && hh.sleep && sd.sleepAuto !== false) { const sb = buildSleepStageBar(hh.sleep).split('<div class="stage-legend">')[0]; if (sb) return `<div style="grid-column:1 / -1;">${sb}</div>`; } } return buildTickBar(val || 0, avg, maxV, m.color, lo); })()}
+          ${buildTickBar(val || 0, avg, maxV, m.color, lo)}
         </div>`;
       }).join("");
       const sum = document.getElementById("summary-radar-trends");
@@ -6292,7 +6292,7 @@
 
       if (hoursVal !== null && hoursVal !== undefined && !isNaN(Number(hoursVal)) && Number(hoursVal) > 0 && Number(hoursVal) <= 24) {
         d.sleepHours = Number(Number(hoursVal).toFixed(2));
-        d.sleepAuto = false;
+        d.sleepAuto = false; d.sleepManualAt = Date.now();
         applied = true;
       }
       if (qualityVal !== null && qualityVal !== undefined && !isNaN(Number(qualityVal))) {
@@ -6630,6 +6630,9 @@
           d.waist = waistVal; d.waistAuto = true; changed = true;
         }
         const sl = h.sleep ? Number(h.sleep.asleepH) : 0;
+        if (sl > 0 && (d.sleepAuto === false || d.sleepQualityManual) && !(Number(d.sleepManualAt) > Number(healthMeta && healthMeta.ts || 0))) {
+          d.sleepAuto = true; d.sleepQualityManual = false; d.sleepManualAt = null; changed = true;
+        }
         if (sl > 0 && d.sleepAuto !== false && d.sleepHours !== sl) {
           d.sleepHours = sl; d.sleepAuto = true; changed = true;
         }
@@ -6911,7 +6914,7 @@
           const dayObj = getDay(iso);
           const hrs = parseSleepHours(document.getElementById("manual-sleep-input").value);
           const scRaw = String(document.getElementById("manual-sleep-score").value).trim();
-          if (hrs && hrs > 0) { dayObj.sleepHours = hrs; dayObj.sleepAuto = false; }
+          if (hrs && hrs > 0) { dayObj.sleepHours = hrs; dayObj.sleepAuto = false; dayObj.sleepManualAt = Date.now(); }
           else if (!scRaw) { dayObj.sleepHours = null; dayObj.sleepAuto = null; }
           if (scRaw !== "" && !isNaN(Number(scRaw))) {
             dayObj.sleepQuality = Math.min(100, Math.max(0, Math.round(Number(scRaw))));
@@ -7542,7 +7545,7 @@
       const pct = effSleep ? Math.min(100, Math.round((effSleep / 8.0) * 100)) : 0;
       if (bar) bar.style.width = `${pct}%`;
       const hs = getHealthDay(currentDate);
-      const stageHtml = hs && hs.sleep && day.sleepAuto !== false ? buildSleepStageBar(hs.sleep).split('<div class="stage-legend">')[0] : "";
+      const stageHtml = hs && hs.sleep ? buildSleepStageBar(hs.sleep).split('<div class="stage-legend">')[0] : "";
       const slot = document.getElementById("sleep-stage-slot");
       const track = document.getElementById("sleep-bar-track");
       if (slot) slot.innerHTML = stageHtml;
@@ -8677,6 +8680,7 @@
       const parsed = parseSleepHours(e.target.value);
       d.sleepHours = parsed;
       d.sleepAuto = (d.sleepHours === null) ? null : false;
+      d.sleepManualAt = d.sleepHours === null ? null : Date.now();
       if (d.sleepHours === null) applyHealthToDays();
       persistAndSync();
       renderAll();
@@ -8695,6 +8699,7 @@
         const val = parseInt(raw, 10);
         d.sleepQuality = !isNaN(val) ? Math.min(100, Math.max(0, val)) : null;
         d.sleepQualityManual = d.sleepQuality !== null;
+        d.sleepManualAt = Date.now();
       }
       persistAndSync();
       renderAll();
@@ -8968,7 +8973,7 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
         if (a.weightKg && Number(a.weightKg) > 0) { day.weight = Number(Number(a.weightKg).toFixed(1)); day.weightAuto = false; }
         if (a.waistCm && Number(a.waistCm) > 0) { day.waist = Number(Number(a.waistCm).toFixed(1)); day.waistAuto = false; }
         if (a.manualSteps && Number(a.manualSteps) > 0) { day.manualSteps = Math.round(Number(a.manualSteps)); }
-        if (a.sleepHours && Number(a.sleepHours) > 0) { day.sleepHours = Number(Number(a.sleepHours).toFixed(2)); day.sleepAuto = false; }
+        if (a.sleepHours && Number(a.sleepHours) > 0) { day.sleepHours = Number(Number(a.sleepHours).toFixed(2)); day.sleepAuto = false; day.sleepManualAt = Date.now(); }
         if (a.sleepQuality !== null && a.sleepQuality !== undefined && !isNaN(Number(a.sleepQuality))) {
           day.sleepQuality = Math.min(100, Math.max(0, Math.round(Number(a.sleepQuality))));
           day.sleepQualityManual = true;
