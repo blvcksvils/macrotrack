@@ -430,6 +430,7 @@
     }
 
     .date-nav-actions {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -489,12 +490,12 @@
     }
 
     .week-day-cell.has-data {
-      border-color: rgba(59, 130, 246, 0.25);
+      border-color: var(--accent-soft);
     }
 
     .week-day-cell.selected {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.5);
+      background: var(--accent-soft);
+      border-color: var(--blue-bright);
       color: #ffffff;
     }
 
@@ -519,13 +520,13 @@
     }
 
     .week-day-cell.selected .week-day-num-circle {
-      background: #10b981;
-      color: #04130d;
+      background: var(--blue-bright);
+      color: #fff;
     }
 
     .week-day-cell.is-today:not(.selected) .week-day-num-circle {
       border: 1.5px solid var(--blue-bright);
-      color: #93c5fd;
+      color: var(--blue-bright);
     }
 
     .date-sub-label {
@@ -563,10 +564,13 @@
 
     .hidden-date-input {
       position: absolute;
-      opacity: 0;
+      opacity: 0.01;
       pointer-events: none;
-      width: 1px;
-      height: 1px;
+      width: 100%;
+      height: 34px;
+      left: 0;
+      top: 0;
+      z-index: -1;
     }
 
     .mode-switch-wrap {
@@ -2241,11 +2245,17 @@
     }
 
     .ai-input-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
+      display: flex;
+      align-items: center;
       gap: 6px;
       margin-top: 6px;
     }
+    .ai-input-row > input { flex: 1; min-width: 0; }
+    .ai-input-row .mic-btn { margin-left: 0; }
+    .ai-round, .mic-btn { flex: 0 0 34px !important; width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; max-width: 34px !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; font-size: 15px !important; line-height: 1 !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center; justify-content: center; cursor: pointer; }
+    .ai-round { background: linear-gradient(135deg, var(--blue), #7c3aed) !important; color: #fff !important; border: 1px solid transparent !important; }
+    .ai-row-flex { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+    .ai-row-flex > .ai-input { flex: 1; min-width: 0; }
 
     .ai-sub-btns {
       display: grid;
@@ -2580,7 +2590,9 @@
 
     .ctx-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .ctx-clear-all { background: transparent; border: 1px solid #23304c; color: #94a3b8; border-radius: 8px; padding: 3px 8px; font-size: 10px; font-weight: 700; cursor: pointer; }
-    .ctx-row { position: relative; }
+    .ctx-row { position: relative; display: flex; align-items: center; gap: 6px; }
+    .ctx-row .ai-context-input { flex: 1; min-width: 0; }
+    .ctx-row .ctx-clear { right: 46px; }
     .ctx-row .ai-context-input { padding-right: 36px; }
     .ctx-clear { position: absolute; right: 5px; top: 0; bottom: 0; margin: auto 0; width: 24px; height: 24px; border-radius: 50%; border: none;
       background: rgba(148,163,184,0.22); color: #e2e8f0; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -2593,6 +2605,36 @@
     .wk-card{border-top:1px solid rgba(255,255,255,.06)}
     .wk-name{font-weight:700;font-size:12.5px;flex:1}
     .wk-body{padding:0 12px 10px}
+      .stock-tile-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .stock-tile { text-align:left; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); border-radius:18px; padding:12px; color:#fff; cursor:pointer; font:inherit; position:relative; -webkit-tap-highlight-color:transparent; }
+    .stock-tile:active { transform:scale(.97); }
+    .stock-tile-name { font-size:13px; font-weight:800; }
+    .stock-tile-sub { font-size:10.5px; color:#8b95a8; margin-top:2px; }
+    .stock-tile-pct { position:absolute; top:10px; right:12px; font-size:12px; font-weight:800; color:var(--blue-bright); }
+    .stock-sheet { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; justify-content:center; }
+    .stock-sheet.hidden { display:none; }
+    .stock-sheet-panel { width:100%; max-width:540px; max-height:80dvh; display:flex; flex-direction:column; background:rgba(20,25,38,.96); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); border:1px solid rgba(255,255,255,.12); border-radius:22px 22px 0 0; padding:12px 12px calc(14px + env(safe-area-inset-bottom)); }
+    .stock-sheet-head { display:flex; align-items:center; justify-content:space-between; padding:2px 4px 10px; }
+    .stock-sheet-body { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+    .mic-btn { flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#fff; font-size:15px; cursor:pointer; margin-left:6px; }
+    .mic-btn.listening { background:#f43f5e; border-color:#f43f5e; animation:micPulse 1s infinite; }
+    @keyframes micPulse { 50% { opacity:.6; } }
+      .cal-sheet { position:absolute; top:calc(100% + 6px); right:0; z-index:95; }
+    .cal-sheet.hidden { display:none; }
+    .cal-panel { width:292px; max-width:calc(100vw - 16px); background:rgba(20,25,38,.97); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:10px 10px 10px; color:#fff; box-shadow:0 18px 50px rgba(0,0,0,.6); }
+    .cal-head { display:flex; align-items:center; justify-content:space-between; padding:0 2px 6px; font-size:14px; }
+    .cal-nav button { width:26px; height:26px; border:0; border-radius:50%; background:rgba(255,255,255,.07); color:var(--blue-bright); font-size:17px; line-height:1; margin-left:4px; cursor:pointer; }
+    .cal-week, .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; }
+    .cal-week span { font-size:10px; color:#8b95a8; font-weight:700; padding:2px 0; }
+    .cal-cell { position:relative; height:32px; border:0; background:transparent; color:#fff; font:inherit; font-size:13px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .cal-cell.empty { pointer-events:none; }
+    .cal-cell span { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+    .cal-cell.today span { color:var(--blue-bright); font-weight:800; }
+    .cal-cell.sel span { background:var(--blue-bright); color:#fff; font-weight:800; }
+    .cal-dot { position:absolute; bottom:0; width:3px; height:3px; border-radius:50%; background:#8b95a8; }
+    .cal-cell.sel .cal-dot { background:var(--blue-bright); }
+    .cal-foot { display:flex; justify-content:space-between; padding:6px 2px 0; }
+    .cal-foot .reuse-btn { font-size:11px; padding:3px 9px; }
   </style>
 </head>
 <body data-tab="today">
@@ -2696,10 +2738,6 @@
           </div>
         </div>
         <div class="week-strip-grid keep-enabled" id="week-strip-grid"></div>
-        <div class="date-sub-label">
-          <span id="date-subtitle">mardi 24 novembre</span>
-          <button class="reuse-btn keep-enabled" id="btn-jump-today" type="button" style="padding:2px 7px;font-size:10px;">Aujourd'hui</button>
-        </div>
         <input type="date" id="date-input" class="hidden-date-input" />
       </div>
 
@@ -2730,7 +2768,7 @@
         </div>
         <div class="ai-input-row">
           <input type="text" id="ai-nlp-input" class="ai-input" placeholder="Ex : +50cl eau, 9500 pas, sommeil 7h45 score 88..." />
-          <button class="ai-btn" id="btn-ai-nlp" type="button">✨ Go</button>
+          <button class="ai-btn ai-round" id="btn-ai-nlp" type="button" title="Envoyer" aria-label="Envoyer">✨</button>
         </div>
       </div>
 
@@ -3111,12 +3149,10 @@
                 <strong style="font-size:12px;color:#93c5fd;">✨ Substitution & Compléments IA</strong>
                 <button class="whey-del-btn" id="btn-close-sub" type="button" style="color:#94a3b8;">×</button>
               </div>
-              <div style="margin-top:6px;">
+              <div class="ai-row-flex">
                 <input type="text" id="ai-sub-input" class="ai-input" placeholder="Ex : remplacer 130g poulet par thon, ou consigne..." />
-              </div>
-              <div class="ai-sub-btns">
-                <button class="ai-btn" id="btn-ai-sub" type="button">Équivalence</button>
-                <button class="btn-blue" id="btn-ai-complete" type="button">Compléter</button>
+                <button class="ai-btn ai-round" id="btn-ai-sub" type="button" title="Équivalence" aria-label="Équivalence">⚖️</button>
+                <button class="ai-btn ai-round" id="btn-ai-complete" type="button" title="Compléter les macros" aria-label="Compléter">✨</button>
               </div>
               <div class="ai-result-box hidden" id="ai-sub-result"></div>
             </div>
@@ -3131,7 +3167,7 @@
               <strong style="font-size:12.5px;">Écarts / Hors plan</strong>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <button class="photo-ai-btn" id="btn-cheat-photo" type="button">📷 Photo IA</button>
+              <button class="ai-btn ai-round" id="btn-cheat-photo" type="button" title="Photo IA" aria-label="Photo IA">📷</button>
               <input type="file" id="cheat-photo-input" accept="image/*" class="hidden" />
               <span class="tracker-pill pill-salt" id="cheat-summary-pill">Aucun écart</span>
             </div>
@@ -3249,7 +3285,7 @@
             <div class="accordion-head-main">
               <span style="font-size:14px;">📊</span>
               <div style="min-width:0;flex:1;">
-                <div class="accordion-title-text">Aujourd'hui vs ta moyenne</div>
+                <div class="accordion-title-text">Aujourd'hui vs moyenne</div>
                 <div class="accordion-collapsed-sub" id="summary-radar-trends">Moyenne des 14 jours précédents</div>
               </div>
             </div>
@@ -3302,7 +3338,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
                 <button class="btn-dark" id="btn-copy-ai-weekly" type="button" style="padding:5px 9px;">Copier</button>
-                <button class="ai-btn" id="btn-ai-weekly" type="button">✨ Générer</button>
+                <button class="ai-btn ai-round" id="btn-ai-weekly" type="button" title="Générer le bilan" aria-label="Générer">✨</button>
               </div>
             </div>
 
@@ -3864,6 +3900,7 @@
       cfg.theme = key;
       writeStore(CFG_KEY, cfg);
       renderThemeSwatches();
+      try { if (typeof renderAll === "function" && typeof activeTab !== "undefined") renderAll(); } catch (_) {}
     }
 
     function renderThemeSwatches() {
@@ -4165,6 +4202,7 @@
     }
 
     function getEffectiveSleepHours(iso, day) {
+      if (day && day.sleepAuto === false && Number(day.sleepHours) > 0) return Number(day.sleepHours);
       const h = getHealthDay(iso);
       const healthSlp = h && h.sleep && Number(h.sleep.asleepH) > 0 ? Number(h.sleep.asleepH) : null;
       if (healthSlp !== null) return healthSlp;
@@ -4172,6 +4210,7 @@
     }
 
     function getEffectiveSleepQuality(iso, day) {
+      if (day && day.sleepQualityManual && day.sleepQuality !== null && day.sleepQuality !== undefined) return Number(day.sleepQuality);
       const h = getHealthDay(iso);
       const hScore = h && h.sleep && (h.sleep.score !== undefined && h.sleep.score !== null)
         ? Number(h.sleep.score)
@@ -4373,10 +4412,15 @@
       workoutMin: { label: "Séances", icon: "🏋️", accent: "#f97316", tint: "rgba(249, 115, 22, 0.11)", border: "rgba(249, 115, 22, 0.28)", field: "workoutMin", unit: "min", goal: null, showGoalLine: false, fmtVal: v => fmtMinutes(v) }
     };
 
+    function getThemedStatMeta(base) {
+      const t = THEMES[cfg.theme] || THEMES.blue;
+      return { ...base, accent: t.bright, tint: t.soft, border: t.soft };
+    }
+
     function applyStatTheme() {
-      const meta = (showBodyRelationCurve || showWaterSaltCurve)
-        ? { accent: "#38bdf8", tint: "rgba(56, 189, 248, 0.11)", border: "rgba(56, 189, 248, 0.28)" }
-        : (STAT_METRICS_META[selectedStatMetric] || STAT_METRICS_META.protein);
+      const meta = getThemedStatMeta((showBodyRelationCurve || showWaterSaltCurve)
+        ? {}
+        : (STAT_METRICS_META[selectedStatMetric] || STAT_METRICS_META.protein));
       const root = document.documentElement;
       root.style.setProperty("--stat-accent", meta.accent);
       root.style.setProperty("--stat-tint", meta.tint);
@@ -4395,7 +4439,7 @@
 
     function renderStatsExplorer() {
       applyStatTheme();
-      const meta = STAT_METRICS_META[selectedStatMetric] || STAT_METRICS_META.protein;
+      const meta = getThemedStatMeta(STAT_METRICS_META[selectedStatMetric] || STAT_METRICS_META.protein);
       const showGoal = meta.showGoalLine === true;
       const pts = getStatSeriesForRange(currentDate, selectedPeriodRange);
 
@@ -6006,71 +6050,82 @@
         groups[gName].push(it);
       });
 
-      box.innerHTML = Object.keys(groups).map(gName => {
-        const list = groups[gName];
-        const isOpen = Boolean(openStockBrands[gName]);
-        const lowCount = list.filter(x => x.pct <= 20).length;
-        const avgPct = Math.round(list.reduce((a, x) => a + x.pct, 0) / list.length);
-
-        const cardsHtml = list.map(it => {
-          const low = it.pct <= 20;
-          return `
-            <div class="stock-tub-card">
-              <div class="stock-tub-top">
-                <div style="min-width:0;">
-                  <div class="supp-name">${escapeHtml(it.name)}</div>
-                  <div class="supp-sub">${it.usedDoses} dose${it.usedDoses > 1 ? "s" : ""} prise${it.usedDoses > 1 ? "s" : ""} sur ${it.totalDoses}</div>
-                </div>
-                <span class="whey-macros-badge" style="${low ? "color:#fb7185;border-color:rgba(244,63,94,0.4);background:rgba(244,63,94,0.15);" : ""}">${it.rem} / ${it.totalDoses} doses</span>
-              </div>
-              <div class="mini-track" style="margin:6px 0 0;">
-                <div style="height:100%;width:${it.pct}%;background:${low ? "#f43f5e" : it.color};border-radius:0;"></div>
-              </div>
-              <div class="stock-controls-row">
-                <span style="font-size:10px;color:#7c879c;">Niveau pot : ${it.pct}%</span>
-                <button class="reuse-btn" data-reset-tub="${escapeHtml(it.id)}" type="button">🔄 Nouveau pot (${it.totalDoses})</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-
+      const cardsOf = list => list.map(it => {
+        const low = it.pct <= 20;
         return `
-          <div class="stock-brand-group">
-            <button class="stock-brand-btn ${isOpen ? "open" : ""}" data-toggle-brand="${escapeHtml(gName)}" type="button">
+          <div class="stock-tub-card">
+            <div class="stock-tub-top">
               <div style="min-width:0;">
-                <div style="font-size:13px;font-weight:800;color:#ffffff;">${escapeHtml(gName)}</div>
-                <div class="supp-sub">${list.length} produit${list.length > 1 ? "s" : ""} • Niveau moyen ${avgPct}%${lowCount ? ` • ⚠️ ${lowCount} bas` : ""}</div>
+                <div class="supp-name">${escapeHtml(it.name)}</div>
+                <div class="supp-sub">${it.usedDoses} dose${it.usedDoses > 1 ? "s" : ""} prise${it.usedDoses > 1 ? "s" : ""} sur ${it.totalDoses}</div>
               </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <span class="whey-macros-badge">${list.length} pot${list.length > 1 ? "s" : ""}</span>
-                <span class="acc-chevron-pill">${isOpen ? "▼" : "▶"}</span>
-              </div>
-            </button>
-            <div class="stock-brand-items ${isOpen ? "" : "hidden"}">
-              ${cardsHtml}
+              <span class="whey-macros-badge" style="${low ? "color:#fb7185;border-color:rgba(244,63,94,0.4);background:rgba(244,63,94,0.15);" : ""}">${it.rem} / ${it.totalDoses} doses</span>
             </div>
-          </div>
-        `;
+            <div class="mini-track" style="margin:6px 0 0;">
+              <div style="height:100%;width:${it.pct}%;background:${low ? "#f43f5e" : it.color};border-radius:0;"></div>
+            </div>
+            <div class="stock-controls-row">
+              <span style="font-size:10px;color:#7c879c;">Niveau pot : ${it.pct}%</span>
+              <button class="reuse-btn" data-reset-tub="${escapeHtml(it.id)}" type="button">🔄 Nouveau pot (${it.totalDoses})</button>
+            </div>
+          </div>`;
       }).join("");
 
-      box.querySelectorAll("[data-toggle-brand]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const g = btn.dataset.toggleBrand;
-          openStockBrands[g] = !openStockBrands[g];
-          renderStockTab();
-        });
-      });
+      box.innerHTML = `<div class="stock-tile-grid">` + Object.keys(groups).map(gName => {
+        const list = groups[gName];
+        const lowCount = list.filter(x => x.pct <= 20).length;
+        const avgPct = Math.round(list.reduce((a, x) => a + x.pct, 0) / list.length);
+        const barColor = lowCount ? "#f43f5e" : "var(--blue-bright)";
+        return `
+          <button class="stock-tile" data-open-brand="${escapeHtml(gName)}" type="button">
+            <div class="stock-tile-name">${escapeHtml(gName)}</div>
+            <div class="stock-tile-sub">${list.length} produit${list.length > 1 ? "s" : ""}${lowCount ? ` • ⚠️ ${lowCount} bas` : ""}</div>
+            <div class="mini-track" style="margin:8px 0 0;"><div style="height:100%;width:${avgPct}%;background:${barColor};"></div></div>
+            <div class="stock-tile-pct">${avgPct}%</div>
+          </button>`;
+      }).join("") + `</div>`;
 
-      box.querySelectorAll("[data-reset-tub]").forEach(btn => {
+      // Feuille (menu) ouverte au clic sur une tuile
+      let sheet = document.getElementById("stock-sheet");
+      if (!sheet) {
+        sheet = document.createElement("div");
+        sheet.id = "stock-sheet";
+        sheet.className = "stock-sheet hidden";
+        document.body.appendChild(sheet);
+        sheet.addEventListener("click", e => {
+          if (e.target === sheet || e.target.closest("[data-close-sheet]")) { window.__stockSheetBrand = null; sheet.classList.add("hidden"); return; }
+          const rb = e.target.closest("[data-reset-tub]");
+          if (rb) {
+            stockMeta[rb.dataset.resetTub] = Date.now();
+            writeStore(STOCK_KEY, stockMeta);
+            renderStockTab();
+            pushCloudDay(currentDate);
+            toast("Compteur remis à neuf");
+          }
+        });
+      }
+      const openName = window.__stockSheetBrand;
+      if (openName && groups[openName]) {
+        sheet.innerHTML = `
+          <div class="stock-sheet-panel">
+            <div class="stock-sheet-head">
+              <strong>${escapeHtml(openName)}</strong>
+              <button class="reuse-btn" data-close-sheet type="button">✕ Fermer</button>
+            </div>
+            <div class="stock-sheet-body">${cardsOf(groups[openName])}</div>
+          </div>`;
+        sheet.classList.remove("hidden");
+      } else {
+        sheet.classList.add("hidden");
+      }
+
+      box.querySelectorAll("[data-open-brand]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const id = btn.dataset.resetTub;
-          stockMeta[id] = Date.now();
-          writeStore(STOCK_KEY, stockMeta);
+          window.__stockSheetBrand = btn.dataset.openBrand;
           renderStockTab();
-          pushCloudDay(currentDate);
-          toast("Compteur remis à neuf");
         });
       });
+      sheet.querySelectorAll("[data-close-sheet]").forEach(b => b.addEventListener("click", () => { window.__stockSheetBrand = null; }));
     }
 
     function renderHistory() {
@@ -6481,21 +6536,21 @@
         const d = getDay(iso);
 
         const w = Number(h.weight);
-        if (w > 0 && d.weight !== w) {
+        if (w > 0 && d.weightAuto !== false && d.weight !== w) {
           d.weight = w; d.weightAuto = true; changed = true;
         }
         const waistVal = Number(h.waist);
-        if (waistVal > 0 && d.waist !== waistVal) {
+        if (waistVal > 0 && d.waistAuto !== false && d.waist !== waistVal) {
           d.waist = waistVal; d.waistAuto = true; changed = true;
         }
         const sl = h.sleep ? Number(h.sleep.asleepH) : 0;
-        if (sl > 0 && d.sleepHours !== sl) {
+        if (sl > 0 && d.sleepAuto !== false && d.sleepHours !== sl) {
           d.sleepHours = sl; d.sleepAuto = true; changed = true;
         }
         const hScore = h.sleep && (h.sleep.score !== undefined && h.sleep.score !== null)
           ? Number(h.sleep.score)
           : null;
-        if (hScore !== null && !isNaN(hScore)) {
+        if (hScore !== null && !isNaN(hScore) && d.sleepAuto !== false && !d.sleepQualityManual) {
           const clampedScore = Math.min(100, Math.max(0, Math.round(hScore)));
           if (d.sleepQuality !== clampedScore) {
             d.sleepQuality = clampedScore;
@@ -6657,7 +6712,11 @@
           <div class="health-tile">
             <div class="health-tile-lbl">⚖️ Poids</div>
             <div class="health-tile-val">${weightDisplay}</div>
-            <div class="health-tile-sub">${d.weightAuto === true ? "Auto (Apple Santé)" : (d.weight ? "Saisi à la main" : "Non renseigné")}</div>
+            <div class="health-tile-sub">${d.weightAuto === true ? "Auto (Apple Santé)" : (d.weight ? "" : "Non renseigné")}</div>
+            <div class="steps-manual-row">
+              <input type="text" id="manual-weight-input" class="steps-manual-input" inputmode="decimal" value="${d.weightAuto === false && d.weight ? Number(d.weight).toFixed(1) : ""}" placeholder="Modifier (kg)..." />
+              <button class="reuse-btn" id="btn-save-manual-weight" type="button">OK</button>
+            </div>
           </div>
           <div class="health-tile">
             <div class="health-tile-lbl">👣 Pas</div>
@@ -6672,7 +6731,7 @@
           <div class="health-tile">
             <div class="health-tile-lbl">📏 Tour de taille</div>
             <div class="health-tile-val">${waistDisplay}</div>
-            <div class="health-tile-sub">${d.waistAuto === true ? "Auto (Apple Santé)" : (d.waist ? "Saisi à la main" : "Non renseigné")}</div>
+            <div class="health-tile-sub">${d.waistAuto === true ? "Auto (Apple Santé)" : (d.waist ? "" : "Non renseigné")}</div>
           </div>
           <div class="health-tile">
             <div class="health-tile-lbl">💧 Eau</div>
@@ -6684,7 +6743,48 @@
             <div class="health-tile-val">${effSleep ? formatSleepHours(effSleep) : "—"}${effQual !== null ? ` • ${effQual}/100` : ""}</div>
             <div class="health-tile-sub">${escapeHtml([qualLabel, bed].filter(Boolean).join(" • ") || "Aucune donnée")}</div>
             ${s ? buildSleepStageBar(s) : ""}
+            <div class="steps-manual-row">
+              <input type="text" id="manual-sleep-input" class="steps-manual-input" value="${d.sleepAuto === false && d.sleepHours ? formatSleepHours(d.sleepHours) : ""}" placeholder="Durée (ex : 7h45)..." />
+              <input type="number" id="manual-sleep-score" class="steps-manual-input" inputmode="numeric" min="0" max="100" value="${d.sleepQualityManual && d.sleepQuality != null ? d.sleepQuality : ""}" placeholder="Score /100" style="max-width:96px;" />
+              <button class="reuse-btn" id="btn-save-manual-sleep" type="button">OK</button>
+            </div>
           </div>`;
+
+        const saveWeightHandler = () => {
+          const dayObj = getDay(iso);
+          const v = parseFloat(String(document.getElementById("manual-weight-input").value).trim().replace(",", "."));
+          if (!isNaN(v) && v > 0) { dayObj.weight = Number(v.toFixed(1)); dayObj.weightAuto = false; }
+          else { dayObj.weight = null; dayObj.weightAuto = null; applyHealthToDays(); }
+          persistAndSync(); renderAll();
+          toast(dayObj.weight ? `Poids : ${dayObj.weight.toFixed(1)} kg` : "Poids : retour à Apple Santé");
+        };
+        const btnW = document.getElementById("btn-save-manual-weight");
+        if (btnW) btnW.addEventListener("click", saveWeightHandler);
+        const inpW = document.getElementById("manual-weight-input");
+        if (inpW) inpW.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveWeightHandler(); } });
+
+        const saveSleepHandler = () => {
+          const dayObj = getDay(iso);
+          const hrs = parseSleepHours(document.getElementById("manual-sleep-input").value);
+          const scRaw = String(document.getElementById("manual-sleep-score").value).trim();
+          if (hrs && hrs > 0) { dayObj.sleepHours = hrs; dayObj.sleepAuto = false; }
+          else if (!scRaw) { dayObj.sleepHours = null; dayObj.sleepAuto = null; }
+          if (scRaw !== "" && !isNaN(Number(scRaw))) {
+            dayObj.sleepQuality = Math.min(100, Math.max(0, Math.round(Number(scRaw))));
+            dayObj.sleepQualityManual = true;
+          } else {
+            dayObj.sleepQualityManual = false;
+          }
+          if (dayObj.sleepAuto === null) applyHealthToDays();
+          persistAndSync(); renderAll();
+          toast("Sommeil enregistré");
+        };
+        const btnS = document.getElementById("btn-save-manual-sleep");
+        if (btnS) btnS.addEventListener("click", saveSleepHandler);
+        ["manual-sleep-input", "manual-sleep-score"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveSleepHandler(); } });
+        });
 
         const btnSteps = document.getElementById("btn-save-manual-steps");
         const inpSteps = document.getElementById("manual-steps-input");
@@ -7336,7 +7436,7 @@
           badgeEl.textContent = day.mode === "rest" ? "🔒 REPOS" : "🔒 ENTRAÎNEMENT";
           badgeEl.className = "status-pill " + (day.mode === "rest" ? "locked-rest" : "locked-training");
         } else {
-          badgeEl.textContent = isToday ? "AUJOURD'HUI" : "ARCHIVÉ";
+          badgeEl.textContent = isToday ? "AUJOURD'HUI" : (currentDate < todayISO() ? "✏️ PASSÉ • MODIFIABLE" : "À VENIR");
           badgeEl.className = "status-pill";
         }
       }
@@ -7678,6 +7778,8 @@
       if (btnRings) btnRings.classList.toggle("active-radar", tab === "radar");
 
       autoClosed.clear();
+      window.__stockSheetBrand = null;
+      const _sh = document.getElementById("stock-sheet"); if (_sh) _sh.classList.add("hidden");
       try { window.scrollTo(0, 0); } catch (_) {}
       lastScrollY = 0;
       lastScrollDir = 0;
@@ -7695,7 +7797,8 @@
     function getScrollBounds() {
       const st = activeTab === "today" ? document.getElementById("hero-macros-card")
         : document.querySelector(".sticky-stats-bar");
-      return { top: st ? st.getBoundingClientRect().bottom : 70, bottom: window.innerHeight - 70 };
+      const stBottom = st ? st.getBoundingClientRect().bottom : 0;
+      return { top: Math.max(70, stBottom), bottom: window.innerHeight - 70 };
     }
     function reopenOnScrollUp(step) {
       const { top, bottom } = getScrollBounds();
@@ -7705,7 +7808,7 @@
         const key = card.dataset.accCard;
         if (!autoClosed.has(key)) return;
         const headTop = card.querySelector(".accordion-head").getBoundingClientRect().top;
-        if (headTop >= line && headTop - step < line) { autoClosed.delete(key); changed = true; }
+        if (headTop >= line) { autoClosed.delete(key); changed = true; }
       });
       if (changed) applyAccordionStates();
     }
@@ -7867,11 +7970,82 @@
       aiCustomRange = false;
       renderAll();
     });
+    // ---------- Calendrier façon Apple Calendrier ----------
+    let calViewY = 0, calViewM = 0;
+    const CAL_MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+    function calIso(y, m, d) { return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`; }
+    function renderCalendarSheet() {
+      let sh = document.getElementById("cal-sheet");
+      if (!sh) {
+        sh = document.createElement("div");
+        sh.id = "cal-sheet";
+        sh.className = "cal-sheet hidden";
+        const host = document.querySelector(".date-nav-actions") || document.body;
+        host.appendChild(sh);
+        document.addEventListener("click", ev => {
+          if (sh.classList.contains("hidden")) return;
+          if (sh.contains(ev.target) || ev.target.closest("#btn-pick-date, #date-heading")) return;
+          sh.classList.add("hidden");
+        });
+        sh.addEventListener("click", e => {
+          if (e.target.closest("[data-cal-close]")) { sh.classList.add("hidden"); return; }
+          const nav = e.target.closest("[data-cal-nav]");
+          if (nav) {
+            calViewM += Number(nav.dataset.calNav);
+            if (calViewM < 0) { calViewM = 11; calViewY--; }
+            if (calViewM > 11) { calViewM = 0; calViewY++; }
+            renderCalendarSheet();
+            return;
+          }
+          if (e.target.closest("[data-cal-today]")) {
+            currentDate = todayISO(); weekAnchor = null; aiCustomRange = false;
+            sh.classList.add("hidden"); renderAll(); return;
+          }
+          const day = e.target.closest("[data-cal-day]");
+          if (day) {
+            currentDate = day.dataset.calDay; weekAnchor = null; aiCustomRange = false;
+            sh.classList.add("hidden"); renderAll();
+          }
+        });
+      }
+      const first = new Date(calViewY, calViewM, 1);
+      const offset = (first.getDay() + 6) % 7; // semaine commençant le lundi
+      const nDays = new Date(calViewY, calViewM + 1, 0).getDate();
+      const today = todayISO();
+      let cells = "";
+      for (let k = 0; k < offset; k++) cells += `<span class="cal-cell empty"></span>`;
+      for (let d = 1; d <= nDays; d++) {
+        const iso = calIso(calViewY, calViewM, d);
+        const cls = ["cal-cell"];
+        if (iso === currentDate) cls.push("sel");
+        if (iso === today) cls.push("today");
+        const dot = (store[iso] || getHealthDay(iso)) ? `<i class="cal-dot"></i>` : "";
+        cells += `<button type="button" class="${cls.join(" ")}" data-cal-day="${iso}"><span>${d}</span>${dot}</button>`;
+      }
+      sh.innerHTML = `
+        <div class="cal-panel">
+          <div class="cal-head">
+            <strong>${CAL_MONTHS[calViewM]} <span style="color:#8b95a8;font-weight:600;">${calViewY}</span></strong>
+            <div class="cal-nav">
+              <button type="button" data-cal-nav="-1" aria-label="Mois précédent">‹</button>
+              <button type="button" data-cal-nav="1" aria-label="Mois suivant">›</button>
+            </div>
+          </div>
+          <div class="cal-week">${["L","M","M","J","V","S","D"].map(x => `<span>${x}</span>`).join("")}</div>
+          <div class="cal-grid">${cells}</div>
+          <div class="cal-foot">
+            <button type="button" class="reuse-btn" data-cal-today>Aujourd'hui</button>
+            <button type="button" class="reuse-btn" data-cal-close>Fermer</button>
+          </div>
+        </div>`;
+      sh.classList.remove("hidden");
+    }
     function openDatePickerModal() {
-      const inp = document.getElementById("date-input");
-      if (!inp) return;
-      if (inp.showPicker) inp.showPicker();
-      else inp.click();
+      const open = document.getElementById("cal-sheet");
+      if (open && !open.classList.contains("hidden")) { open.classList.add("hidden"); return; }
+      const [y, m] = currentDate.split("-").map(Number);
+      calViewY = y; calViewM = m - 1;
+      renderCalendarSheet();
     }
     on("date-heading", "click", openDatePickerModal);
     on("btn-pick-date", "click", openDatePickerModal);
@@ -7913,6 +8087,16 @@
         return;
       }
       if (d.mode !== "rest") switchDayModePreservingData(currentDate, "rest", d.phase);
+    });
+
+    on("date-badge", "click", () => {
+      const d = getDay(currentDate);
+      if (d.dayLocked) {
+        d.dayLocked = false;
+        persistAndSync();
+        renderAll();
+        toast("Journée déverrouillée : tu peux la modifier");
+      }
     });
 
     on("btn-lock-day", "click", () => {
@@ -8367,6 +8551,14 @@
       toast("Plage réinitialisée sur 7 jours terminés");
     });
 
+    function parseAiJson(raw) {
+      let t = String(raw || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+      try { return JSON.parse(t); } catch (_) {}
+      const a = t.indexOf("{"), b = t.lastIndexOf("}");
+      if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
+      throw new Error("Réponse IA illisible");
+    }
+
     async function callAI(contents, jsonMode = false) {
       const workerUrl = (cfg.aiUrl || "").trim().replace(/\/+$/, "");
       if (!workerUrl) {
@@ -8375,28 +8567,36 @@
         if (p) p.classList.remove("hidden");
         return null;
       }
-      const payload = {
-        model: "gemini-3.5-flash-lite",
-        contents
-      };
-      if (jsonMode) {
-        payload.generationConfig = { responseMimeType: "application/json" };
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+      let lastErr = "";
+      for (const model of models) {
+        const payload = { model, contents };
+        if (jsonMode) payload.generationConfig = { responseMimeType: "application/json" };
+        let res;
+        try {
+          res = await fetch(workerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (e) {
+          throw new Error("Worker IA injoignable (" + (e && e.message ? e.message : "réseau") + ")");
+        }
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => "");
+          lastErr = `HTTP ${res.status} ${errTxt.slice(0, 140)}`;
+          // modèle inconnu / paramètre refusé : on essaie le suivant
+          if (res.status === 400 || res.status === 404) continue;
+          throw new Error(lastErr);
+        }
+        const data = await res.json().catch(() => null);
+        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+          ? data.candidates[0].content.parts.map(p => p.text || "").join("")
+          : (data && (data.text || data.reply || data.output) ? String(data.text || data.reply || data.output) : "");
+        if (!text) { lastErr = "Réponse IA vide"; continue; }
+        return text;
       }
-      const res = await fetch(workerUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        const errTxt = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} ${errTxt.slice(0, 140)}`);
-      }
-      const data = await res.json();
-      const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-        ? data.candidates[0].content.parts.map(p => p.text || "").join("")
-        : (data && (data.text || data.reply || data.output) ? String(data.text || data.reply || data.output) : "");
-      if (!text) throw new Error("Réponse IA vide");
-      return text;
+      throw new Error(lastErr || "Réponse IA vide");
     }
 
     function compressImageToBase64(file, maxSide = 900) {
@@ -8437,7 +8637,7 @@
       if (!file) return;
       const btn = document.getElementById("btn-cheat-photo");
       btn.disabled = true;
-      btn.textContent = "⏳ Analyse...";
+      btn.textContent = "⏳";
       try {
         const { base64, mimeType } = await compressImageToBase64(file);
         const prompt = `Analyse cette photo (repas, aliment ou étiquette nutritionnelle). Estime la portion visible (ou 1 portion standard si c'est une étiquette) et renvoie UNIQUEMENT un objet JSON valide avec ces clés exactes :
@@ -8445,7 +8645,7 @@
 Les valeurs kcal, p (protéines g), c (glucides g), f (lipides g) doivent être des nombres entiers.`;
         const raw = await callAI([{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64 } }] }], true);
         if (!raw) return;
-        const parsed = JSON.parse(raw);
+        const parsed = parseAiJson(raw);
         document.getElementById("cheat-text-input").value = parsed.text || "Écart scanné";
         document.getElementById("cheat-kcal-input").value = Math.round(Number(parsed.kcal) || 0);
         document.getElementById("cheat-p-input").value = Math.round(Number(parsed.p) || 0);
@@ -8456,7 +8656,7 @@ Les valeurs kcal, p (protéines g), c (glucides g), f (lipides g) doivent être 
         toast("Erreur photo IA : " + (err.message || "échec"));
       } finally {
         btn.disabled = false;
-        btn.textContent = "📷 Photo IA";
+        btn.textContent = "📷";
       }
     });
 
@@ -8470,9 +8670,10 @@ Les valeurs kcal, p (protéines g), c (glucides g), f (lipides g) doivent être 
       const txt = (inp ? inp.value : "").trim();
       if (!txt) return;
       btn.disabled = true;
-      btn.textContent = "⏳...";
+      btn.textContent = "⏳";
       try {
         const day = getDay(currentDate);
+        ["boosters", "wheyShakes", "proteinBars", "cheats", "coffeeLogs", "coffeeItems", "energyLogs", "energyItems"].forEach(k => { if (!Array.isArray(day[k])) day[k] = []; });
         const plan = getPlan(day);
         const mealsCtx = plan.meals.map(m => `${m.id}:${m.name}`).join(", ");
         const barsCtx = PROTEIN_BARS.map(b => `${b.id}:${b.brand} ${b.name}`).join(", ");
@@ -8508,7 +8709,7 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
 }`;
         const raw = await callAI([{ parts: [{ text: prompt }] }], true);
         if (!raw) return;
-        const a = JSON.parse(raw);
+        const a = parseAiJson(raw);
         if (Number(a.waterDeltaL)) {
           const baseW = getEffectiveWaterLiters(currentDate, day);
           day.water = Math.max(0, Number((baseW + Number(a.waterDeltaL)).toFixed(2)));
@@ -8611,9 +8812,57 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
         toast("Erreur IA : " + (err.message || "échec"));
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Go";
+        btn.textContent = "✨";
       }
     }
+
+    // ---------- Dictée vocale pour toutes les saisies IA ----------
+    function attachVoice(inputId, opts = {}) {
+      const inp = document.getElementById(inputId);
+      if (!inp || inp.dataset.voice === "1") return;
+      inp.dataset.voice = "1";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mic-btn keep-enabled";
+      btn.title = "Dicter";
+      btn.textContent = "🎙️";
+      inp.insertAdjacentElement("afterend", btn);
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let rec = null, listening = false;
+      btn.addEventListener("click", () => {
+        if (!SR) { toast("Dictée indisponible ici : utilise le micro 🎙 du clavier iPhone"); inp.focus(); return; }
+        if (listening && rec) { rec.stop(); return; }
+        rec = new SR();
+        rec.lang = "fr-FR";
+        rec.interimResults = true;
+        rec.continuous = false;
+        const base = inp.value ? inp.value.trim() + " " : "";
+        let finalTxt = "";
+        rec.onstart = () => { listening = true; btn.classList.add("listening"); };
+        rec.onresult = ev => {
+          let txt = "";
+          for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+          finalTxt = txt;
+          inp.value = base + txt;
+        };
+        rec.onerror = ev => {
+          listening = false; btn.classList.remove("listening");
+          const e = ev && ev.error;
+          if (e === "not-allowed" || e === "service-not-allowed") toast("Micro refusé : autorise-le, ou utilise le micro du clavier iPhone");
+          else if (e !== "no-speech" && e !== "aborted") toast("Dictée impossible : " + e);
+        };
+        rec.onend = () => {
+          listening = false; btn.classList.remove("listening");
+          if (finalTxt && typeof opts.onDone === "function") opts.onDone();
+        };
+        try { rec.start(); } catch (_) { toast("Dictée impossible"); }
+      });
+    }
+    attachVoice("ai-nlp-input", { onDone: () => runAiNlp() });
+    attachVoice("ai-sub-input");
+    attachVoice("coach-context-1");
+    attachVoice("coach-context-2");
+    attachVoice("cheat-text-input");
 
     on("btn-ai-nlp", "click", runAiNlp);
     on("ai-nlp-input", "keydown", e => {
@@ -8641,7 +8890,7 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
         return;
       }
       btn.disabled = true;
-      btn.textContent = "⏳...";
+      btn.textContent = "⏳";
       resBox.classList.remove("hidden");
       resBox.textContent = "Calcul de l'équivalence...";
       try {
@@ -8656,7 +8905,7 @@ Donne le grammage exact de remplacement pour matcher au mieux les macros princip
         resBox.textContent = "Erreur : " + (err.message || "échec");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Équivalence";
+        btn.textContent = "⚖️";
       }
     }
 
@@ -8667,7 +8916,7 @@ Donne le grammage exact de remplacement pour matcher au mieux les macros princip
       const resBox = document.getElementById("ai-sub-result");
       const extraNote = (inp ? inp.value : "").trim();
       btn.disabled = true;
-      btn.textContent = "⏳...";
+      btn.textContent = "⏳";
       resBox.classList.remove("hidden");
       resBox.textContent = "Calcul des compléments sur la journée...";
       try {
@@ -8696,7 +8945,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
         resBox.textContent = "Erreur : " + (err.message || "échec");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Compléter";
+        btn.textContent = "✨";
       }
     }
 
@@ -8918,7 +9167,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       const ctx2 = (ctx2El ? ctx2El.value : "").trim();
 
       btn.disabled = true;
-      btn.textContent = "⏳...";
+      btn.textContent = "⏳";
       resBox.classList.remove("hidden");
       resBox.textContent = `Rédaction de la réponse (${start} au ${end})...`;
       try {
@@ -8962,7 +9211,7 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
         resBox.textContent = "Erreur : " + (err.message || "échec");
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Générer";
+        btn.textContent = "✨";
       }
     });
 
