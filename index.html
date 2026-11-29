@@ -22,6 +22,7 @@
       --text: #f8fafc;
       --muted: #8b95a8;
       --blue: #2563eb;
+      --on-blue: #ffffff;
       --blue-bright: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.20);
       --cyan: #38bdf8;
@@ -178,11 +179,11 @@
       background: #090c13;
       border: 1px solid #1e273b;
       border-radius: 9px;
-      padding: 6px 5px;
+      padding: 7px 8px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
+      justify-content: flex-start;
+      gap: 7px;white-space: nowrap;
       font-size: 10px;
       font-weight: 700;
       color: #cbd5e1;
@@ -380,7 +381,7 @@
 
     .btn-blue {
       background: var(--blue);
-      color: #fff;
+      color: var(--on-blue);
       border: none;
       border-radius: 8px;
       padding: 7px 10px;
@@ -616,7 +617,7 @@
 
     .mode-btn.active {
       background: var(--blue);
-      color: #ffffff;
+      color: var(--on-blue);
     }
 
     .mode-btn.rest-active.active {
@@ -1394,7 +1395,7 @@
 
     .whey-add-btn {
       background: var(--blue);
-      color: #ffffff;
+      color: var(--on-blue);
       border: none;
       border-radius: 8px;
       padding: 7px 10px;
@@ -1834,7 +1835,7 @@
 
     .bar-add-btn {
       background: var(--blue);
-      color: #ffffff;
+      color: var(--on-blue);
       border: none;
       border-radius: 8px;
       padding: 0 10px;
@@ -2079,7 +2080,7 @@
 
     .seg-mini-btn.active {
       background: var(--blue);
-      color: #ffffff;
+      color: var(--on-blue);
     }
 
     .evo-dot {
@@ -2264,7 +2265,7 @@
     .ai-input-row > input { flex: 1; min-width: 0; }
     .ai-input-row .mic-btn { margin-left: 0; }
     .ai-round, .mic-btn { flex: 0 0 34px !important; width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; max-width: 34px !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; font-size: 15px !important; line-height: 1 !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center; justify-content: center; cursor: pointer; }
-    .ai-round { background: linear-gradient(135deg, var(--blue), #7c3aed) !important; color: #fff !important; border: 1px solid transparent !important; }
+    .ai-round { background: linear-gradient(135deg, var(--blue), #7c3aed) !important; color: var(--on-blue) !important; border: 1px solid transparent !important; }
     .ai-row-flex { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
     .ai-row-flex > .ai-input { flex: 1; min-width: 0; }
 
@@ -2725,7 +2726,7 @@
 
     /* ===== Système de boutons : principal / secondaire / icône ===== */
     .btn-blue, .cheat-add-btn, .whey-add-btn, .bar-add-btn {
-      background: var(--blue) !important; color:#fff !important; border:1px solid transparent !important;
+      background: var(--blue) !important; color:var(--on-blue) !important; border:1px solid transparent !important;
       border-radius:12px !important; min-height:38px; padding:0 14px !important; font-size:12px !important; font-weight:800 !important;
       display:inline-flex; align-items:center; justify-content:center; cursor:pointer; white-space:nowrap; position:relative;
     }
@@ -2996,14 +2997,15 @@
           </div>
         </div>
 
-        <div class="cheat-card">
-          <div class="whey-head">
+        <div class="cheat-card" data-acc-card="today_cheats">
+          <div class="whey-head accordion-head keep-enabled" data-acc-key="today_cheats" style="cursor:pointer;">
             <div class="supp-left">
               <span>🍕</span>
               <strong style="font-size:12.5px;">Écarts / Hors plan</strong>
             </div>
-            <span class="tracker-pill pill-salt" id="cheat-summary-pill">Aucun écart</span>
+            <span style="display:flex;align-items:center;gap:6px;"><span class="tracker-pill pill-salt" id="cheat-summary-pill">Aucun écart</span><span class="acc-chevron-pill" data-acc-chev="today_cheats">▶</span></span>
           </div>
+          <div data-acc-body="today_cheats" class="hidden">
           <div class="cheat-row-text">
             <input type="text" id="cheat-text-input" class="cheat-text-input" placeholder="" />
             <button class="ai-btn ai-round" id="btn-cheat-photo" type="button" title="Photo IA" aria-label="Photo IA">📷</button>
@@ -3022,6 +3024,7 @@
             </div>
           </details>
           <div class="cheat-list" id="cheat-list"></div>
+          </div>
         </div>
       </div><div class="col">
         <div class="accordion-card" data-acc-card="today_morning">
@@ -3752,13 +3755,17 @@
     }
 
     const THEMES = {
-      blue:    { label: "Bleu",     primary: "#2563eb", bright: "#3b82f6", soft: "rgba(59, 130, 246, 0.20)" },
-      emerald: { label: "Émeraude", primary: "#059669", bright: "#10b981", soft: "rgba(16, 185, 129, 0.20)" },
-      purple:  { label: "Violet",   primary: "#7c3aed", bright: "#a855f7", soft: "rgba(168, 85, 247, 0.20)" },
-      orange:  { label: "Orange",   primary: "#ea580c", bright: "#f97316", soft: "rgba(249, 115, 22, 0.20)" },
-      rose:    { label: "Rose",     primary: "#e11d48", bright: "#f43f5e", soft: "rgba(244, 63, 94, 0.20)" },
-      cyan:    { label: "Cyan",     primary: "#0284c7", bright: "#38bdf8", soft: "rgba(56, 189, 248, 0.20)" }
+      blue:    { label: "Racer Blue",    primary: "#1f5bff", bright: "#3d7bff", soft: "rgba(61, 123, 255, 0.22)" },
+      volt:    { label: "Volt",          primary: "#c6f000", bright: "#ceff00", soft: "rgba(206, 255, 0, 0.20)", on: "#0b0f14" },
+      emerald: { label: "Green Strike",  primary: "#00d95a", bright: "#1aff7a", soft: "rgba(26, 255, 122, 0.20)", on: "#04130a" },
+      orange:  { label: "Total Orange",  primary: "#ff5a00", bright: "#ff7a1f", soft: "rgba(255, 122, 31, 0.22)" },
+      rose:    { label: "Hyper Pink",    primary: "#ff2d95", bright: "#ff4fa9", soft: "rgba(255, 79, 169, 0.22)" },
+      purple:  { label: "Hyper Violet",  primary: "#7a2cff", bright: "#9b5cff", soft: "rgba(155, 92, 255, 0.22)" },
+      crimson: { label: "Hyper Crimson", primary: "#ff1f3d", bright: "#ff4560", soft: "rgba(255, 69, 96, 0.22)" },
+      jade:    { label: "Hyper Turquoise", primary: "#00e0c0", bright: "#2bffe0", soft: "rgba(43, 255, 224, 0.20)", on: "#031a16" },
+      cyan:    { label: "Laser Blue",    primary: "#00c2ff", bright: "#33d6ff", soft: "rgba(51, 214, 255, 0.20)", on: "#031620" }
     };
+
 
     const FOODS = {
       "Whey isolat": { p: 86.0, f: 1.5, c: 2.0, kcal: 365 },
@@ -4050,6 +4057,7 @@
       root.style.setProperty("--blue", t.primary);
       root.style.setProperty("--blue-bright", t.bright);
       root.style.setProperty("--accent-soft", t.soft);
+      root.style.setProperty("--on-blue", t.on || "#ffffff");
       cfg.theme = key;
       writeStore(CFG_KEY, cfg);
       renderThemeSwatches();
@@ -4144,6 +4152,15 @@
         localStorage.setItem("macrotrack_layout_v3", "1");
       }
     } catch (_) {}
+
+    try {
+      if (!localStorage.getItem("macrotrack_layout_v4")) {
+        collapsedSections.today_cheats = true;
+        writeStore(UI_COLLAPSE_KEY, collapsedSections);
+        localStorage.setItem("macrotrack_layout_v4", "1");
+      }
+    } catch (_) {}
+    if (collapsedSections.today_cheats === undefined) collapsedSections.today_cheats = true;
 
     const autoClosed = new Set();
     let lastLocalEditAt = 0;
@@ -5946,17 +5963,17 @@
 
       const size = 30, cx = 15, cy = 15;
       const rings = [
-        { rad: 12.2, pct: r1, color: "#3b82f6", bg: "#172554" },
-        { rad: 9.0, pct: r2, color: "#38bdf8", bg: "#0c4a6e" },
-        { rad: 5.8, pct: r3, color: "#10b981", bg: "#064e3b" }
+        { rad: 12.2, pct: r1, color: "var(--blue-bright)", op: 1 },
+        { rad: 9.0, pct: r2, color: "var(--blue-bright)", op: 0.7 },
+        { rad: 5.8, pct: r3, color: "var(--blue-bright)", op: 0.45 }
       ];
 
       const circles = rings.map(rg => {
         const circ = 2 * Math.PI * rg.rad;
         const offset = circ * (1 - rg.pct);
         return `
-          <circle cx="${cx}" cy="${cy}" r="${rg.rad}" fill="none" stroke="${rg.bg}" stroke-width="2.3" />
-          <circle cx="${cx}" cy="${cy}" r="${rg.rad}" fill="none" stroke="${rg.color}" stroke-width="2.3"
+          <circle cx="${cx}" cy="${cy}" r="${rg.rad}" fill="none" style="stroke:var(--blue-bright)" stroke-opacity="0.16" stroke-width="2.3" />
+          <circle cx="${cx}" cy="${cy}" r="${rg.rad}" fill="none" style="stroke:${rg.color}" stroke-opacity="${rg.op}" stroke-width="2.3"
             stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
             stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})" />
         `;
