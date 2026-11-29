@@ -2502,7 +2502,9 @@
 
     .toast {
       position: fixed;
-      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 6px);
+      bottom: calc(env(safe-area-inset-bottom) + 92px);
+      display: flex; align-items: center; gap: 12px;
+      pointer-events: auto;
       left: 50%;
       transform: translateX(-50%);
       background: #1e293b;
@@ -2744,6 +2746,11 @@
     .steps-manual-input { height:32px; box-sizing:border-box; border-radius:10px !important; font-size:12px !important; }
     .steps-manual-row .reuse-btn { min-height:0 !important; height:32px; align-self:center; }
 
+    .adv-inner { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+    .sub-adv { border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:10px 12px; background:rgba(255,255,255,.03); }
+    .health-tile-fresh { margin-top:3px; font-size:10px; color:#6b7689; font-weight:600; }
+    .health-tile-fresh.warn { color:#fbbf24; }
+    .toast-undo { background:transparent; border:none; color:var(--blue-bright); font:inherit; font-weight:800; padding:2px 0 2px 4px; cursor:pointer; }
     .ms-select { width:100%; box-sizing:border-box; height:42px; margin:2px 0 10px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#fff; font:inherit; font-size:14px; font-weight:600; padding:0 12px; }
     .ms-body { display:flex; flex-direction:column; gap:6px; }
     .ms-row { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.10); color:#fff; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -3052,6 +3059,17 @@
                   <span class="qty-u">cm</span>
                 </div>
               </div>
+
+              <div class="metric-box-inner" style="grid-column:1 / -1;">
+                <div>
+                  <div class="supp-name">👣 Pas</div>
+                  <div class="weight-meta" id="steps-caption">Auto (Apple Santé)</div>
+                </div>
+                <div class="weight-input-wrap">
+                  <input type="number" id="today-steps-input" class="weight-input" inputmode="numeric" min="0" step="100" placeholder="—" />
+                  <span class="qty-u">pas</span>
+                </div>
+              </div>
             </div>
 
             <div class="sleep-inner-box">
@@ -3339,6 +3357,93 @@
           <div id="score-gauge-box" style="max-width:320px;margin:4px auto 0;"></div>
           <div class="gauge-sub" id="score-gauge-sub"></div>
         </div>
+        <div class="accordion-card" data-acc-card="radar_trends">
+          <div class="accordion-head keep-enabled" data-acc-key="radar_trends">
+            <div class="accordion-head-main">
+              <span style="font-size:14px;">📊</span>
+              <div style="min-width:0;flex:1;">
+                <div class="accordion-title-text">Aujourd'hui vs moyenne</div>
+                <div class="accordion-collapsed-sub" id="summary-radar-trends">Moyenne des 14 jours précédents</div>
+              </div>
+            </div>
+            <span class="acc-chevron-pill" data-acc-chev="radar_trends">▼</span>
+          </div>
+          <div class="accordion-body" data-acc-body="radar_trends">
+            <div id="trend-rows"></div>
+          </div>
+        </div>
+      </div><div class="col">
+        <div class="accordion-card" data-acc-card="radar_coach">
+          <div class="accordion-head keep-enabled" data-acc-key="radar_coach">
+            <div class="accordion-head-main">
+              <span style="font-size:14px;">✨</span>
+              <div style="min-width:0;flex:1;">
+                <div class="accordion-title-text">Analyse IA</div>
+                <div class="accordion-collapsed-sub">Réponses bilan coach</div>
+              </div>
+            </div>
+            <span class="acc-chevron-pill" data-acc-chev="radar_coach">▼</span>
+          </div>
+
+          <div class="accordion-body" data-acc-body="radar_coach">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div class="eyebrow">BILAN HEBDOMADAIRE</div>
+                <strong style="font-size:13px;" id="ai-range-title">Réponse prête pour le coach</strong>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button class="btn-dark" id="btn-copy-ai-weekly" type="button" style="padding:5px 9px;">Copier</button>
+                <button class="ai-btn ai-round" id="btn-ai-weekly" type="button" title="Générer le bilan" aria-label="Générer">✨</button>
+              </div>
+            </div>
+
+            <div class="ai-range-row">
+              <div class="ai-range-inputs">
+                <label class="ai-date-lbl">
+                  Du
+                  <span class="ai-date-host" id="ai-date-from-host"><button type="button" class="ai-date-btn" id="btn-ai-date-from"></button><input type="date" id="ai-date-from" class="hidden" /></span>
+                </label>
+                <label class="ai-date-lbl">
+                  Au
+                  <span class="ai-date-host" id="ai-date-to-host"><button type="button" class="ai-date-btn" id="btn-ai-date-to"></button><input type="date" id="ai-date-to" class="hidden" /></span>
+                </label>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="reuse-btn" id="btn-ai-range-7d" type="button">7 derniers jours</button><button class="reuse-btn" id="btn-ai-range-week" type="button">Semaine passée</button></div>
+            </div>
+
+            <div class="ai-coach-box">
+              <label class="eyebrow" for="coach-question-select">Question du bilan</label>
+              <select id="coach-question-select" class="bar-select" aria-label="Choisir une question du coach">
+                <option value="q04">Q04 — Respect de la diète sur la semaine (%, écarts)</option>
+                <option value="q05">Q05 — Quantité d'eau / jour ? et cafés / énergisantes ?</option>
+                <option value="q08">Q08 — Qualité du système digestif / transit</option>
+                <option value="q15">Q15 — Réussites / difficultés de la semaine ?</option>
+                <option value="q16">Q16 — Objectifs que tu te fixes pour la semaine prochaine ?</option>
+                <option value="q17">Q17 — Autre chose à signaler ? (Stress, nutrition, ressenti...)</option>
+                <option value="q18">Q18 — Cardio effectué ?</option>
+                <option value="full">Synthèse brute complète (tous chiffres vs objectifs)</option>
+              </select>
+
+              <div class="ctx-head">
+                <span class="eyebrow">Contexte de cette question</span>
+                <button class="ctx-clear-all" id="btn-coach-ctx-clear-all" type="button">Tout vider</button>
+              </div>
+              <div class="ai-context-grid">
+                <div class="ctx-row">
+                  <input type="text" id="coach-context-1" class="ai-context-input" placeholder="Contexte 1 (ex : transit fluide, pas de gêne, ou 1 écart pizza...)" enterkeyhint="done" />
+                  <button class="ctx-clear hidden" type="button" data-clear-ctx="coach-context-1" aria-label="Vider le contexte 1">✕</button>
+                </div>
+                <div class="ctx-row">
+                  <input type="text" id="coach-context-2" class="ai-context-input" placeholder="Contexte 2 (ex : fatigue, stress pro, séances cardio/marche...)" enterkeyhint="done" />
+                  <button class="ctx-clear hidden" type="button" data-clear-ctx="coach-context-2" aria-label="Vider le contexte 2">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ai-result-box hidden" id="ai-weekly-result"></div>
+          </div>
+        </div>
+
         <div class="accordion-card" data-acc-card="radar_stats_explorer">
           <div class="accordion-head keep-enabled" data-acc-key="radar_stats_explorer">
             <div class="accordion-head-main">
@@ -3405,22 +3510,6 @@
             </div>
           </div>
         </div>
-      </div><div class="col">
-        <div class="accordion-card" data-acc-card="radar_trends">
-          <div class="accordion-head keep-enabled" data-acc-key="radar_trends">
-            <div class="accordion-head-main">
-              <span style="font-size:14px;">📊</span>
-              <div style="min-width:0;flex:1;">
-                <div class="accordion-title-text">Aujourd'hui vs moyenne</div>
-                <div class="accordion-collapsed-sub" id="summary-radar-trends">Moyenne des 14 jours précédents</div>
-              </div>
-            </div>
-            <span class="acc-chevron-pill" data-acc-chev="radar_trends">▼</span>
-          </div>
-          <div class="accordion-body" data-acc-body="radar_trends">
-            <div id="trend-rows"></div>
-          </div>
-        </div>
         <div class="accordion-card" data-acc-card="radar_spider">
           <div class="accordion-head keep-enabled" data-acc-key="radar_spider">
             <div class="accordion-head-main">
@@ -3441,77 +3530,6 @@
               <div id="radar-svg-box" style="width:100%;max-width:360px;"></div>
               <div class="radar-legend-grid" id="radar-legend"></div>
             </div>
-          </div>
-        </div>
-
-        <div class="accordion-card" data-acc-card="radar_coach">
-          <div class="accordion-head keep-enabled" data-acc-key="radar_coach">
-            <div class="accordion-head-main">
-              <span style="font-size:14px;">✨</span>
-              <div style="min-width:0;flex:1;">
-                <div class="accordion-title-text">Analyse IA</div>
-                <div class="accordion-collapsed-sub">Réponses bilan coach</div>
-              </div>
-            </div>
-            <span class="acc-chevron-pill" data-acc-chev="radar_coach">▼</span>
-          </div>
-
-          <div class="accordion-body" data-acc-body="radar_coach">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <div>
-                <div class="eyebrow">BILAN HEBDOMADAIRE</div>
-                <strong style="font-size:13px;" id="ai-range-title">Réponse prête pour le coach</strong>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <button class="btn-dark" id="btn-copy-ai-weekly" type="button" style="padding:5px 9px;">Copier</button>
-                <button class="ai-btn ai-round" id="btn-ai-weekly" type="button" title="Générer le bilan" aria-label="Générer">✨</button>
-              </div>
-            </div>
-
-            <div class="ai-range-row">
-              <div class="ai-range-inputs">
-                <label class="ai-date-lbl">
-                  Du
-                  <span class="ai-date-host" id="ai-date-from-host"><button type="button" class="ai-date-btn" id="btn-ai-date-from"></button><input type="date" id="ai-date-from" class="hidden" /></span>
-                </label>
-                <label class="ai-date-lbl">
-                  Au
-                  <span class="ai-date-host" id="ai-date-to-host"><button type="button" class="ai-date-btn" id="btn-ai-date-to"></button><input type="date" id="ai-date-to" class="hidden" /></span>
-                </label>
-              </div>
-              <button class="reuse-btn" id="btn-ai-range-7d" type="button">7j terminés</button>
-            </div>
-
-            <div class="ai-coach-box">
-              <label class="eyebrow" for="coach-question-select">Question du bilan</label>
-              <select id="coach-question-select" class="bar-select" aria-label="Choisir une question du coach">
-                <option value="q04">Q04 — Respect de la diète sur la semaine (%, écarts)</option>
-                <option value="q05">Q05 — Quantité d'eau / jour ? et cafés / énergisantes ?</option>
-                <option value="q08">Q08 — Qualité du système digestif / transit</option>
-                <option value="q15">Q15 — Réussites / difficultés de la semaine ?</option>
-                <option value="q16">Q16 — Objectifs que tu te fixes pour la semaine prochaine ?</option>
-                <option value="q17">Q17 — Autre chose à signaler ? (Stress, nutrition, ressenti...)</option>
-                <option value="q18">Q18 — Cardio effectué ?</option>
-                <option value="full">Synthèse brute complète (tous chiffres vs objectifs)</option>
-              </select>
-
-              <div class="ctx-head">
-                <span class="eyebrow">Contexte de cette question</span>
-                <button class="ctx-clear-all" id="btn-coach-ctx-clear-all" type="button">Tout vider</button>
-              </div>
-              <div class="ai-context-grid">
-                <div class="ctx-row">
-                  <input type="text" id="coach-context-1" class="ai-context-input" placeholder="Contexte 1 (ex : transit fluide, pas de gêne, ou 1 écart pizza...)" enterkeyhint="done" />
-                  <button class="ctx-clear hidden" type="button" data-clear-ctx="coach-context-1" aria-label="Vider le contexte 1">✕</button>
-                </div>
-                <div class="ctx-row">
-                  <input type="text" id="coach-context-2" class="ai-context-input" placeholder="Contexte 2 (ex : fatigue, stress pro, séances cardio/marche...)" enterkeyhint="done" />
-                  <button class="ctx-clear hidden" type="button" data-clear-ctx="coach-context-2" aria-label="Vider le contexte 2">✕</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="ai-result-box hidden" id="ai-weekly-result"></div>
           </div>
         </div>
       </div></div>
@@ -3605,11 +3623,14 @@
           <div class="eyebrow">7 DERNIERS JOURS</div>
           <div id="health-week-table" style="margin-top:6px;"></div>
         </div>
-        <details class="panel-card" id="health-diag-details">
+        <details class="panel-card" id="health-adv">
+          <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">⚙️ Réglages avancés</summary>
+          <div class="adv-inner">
+        <details class="sub-adv" id="health-diag-details">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">🩺 Diagnostic Firebase Santé</summary>
           <div class="import-preview-box" id="health-diag-box">Chargement du diagnostic...</div>
         </details>
-        <details class="panel-card">
+        <details class="sub-adv">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">⚙️ Configuration Health Auto Export & Hevy</summary>
           <div class="import-preview-box">1. App Health Auto Export (Premium) → Automations → + → REST API.
 2. URL : https://macrotrack-health.maximeweber007.workers.dev
@@ -3617,7 +3638,7 @@
 4. Hevy Developers → Webhook URL : https://macrotrack-health.maximeweber007.workers.dev/hevy
 5. Hevy Developers → Authorization header : ta clé secrète (HEALTH_KEY).</div>
         </details>
-        <details class="panel-card">
+        <details class="sub-adv">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">📥 Import manuel (secours)</summary>
           <div class="sub-block-dark" style="margin-top:8px;">
             <div class="whey-head">
@@ -3648,6 +3669,8 @@
           </div>
 
           <div class="import-preview-box" id="imports-log-box">Aucun import enregistré pour le moment.</div>
+        </details>
+          </div>
         </details>
       </div></div>
     </div>
@@ -4113,6 +4136,12 @@
         collapsedSections.today_meals_plan = false;
         writeStore(UI_COLLAPSE_KEY, collapsedSections);
         localStorage.setItem("macrotrack_layout_v2", "1");
+      }
+      if (!localStorage.getItem("macrotrack_layout_v3")) {
+        collapsedSections.radar_stats_explorer = true;
+        collapsedSections.radar_spider = true;
+        writeStore(UI_COLLAPSE_KEY, collapsedSections);
+        localStorage.setItem("macrotrack_layout_v3", "1");
       }
     } catch (_) {}
 
@@ -5570,12 +5599,30 @@
       return { valKcal, valP, valC, valF, checkedMeals, checkedFoods, totalFoods, totalMeals: plan.meals.length, targets: plan.targets };
     }
 
-    function toast(msg) {
+    let toastTimer = null;
+    function toast(msg, undoFn) {
       const el = document.getElementById("toast");
       if (!el) return;
-      el.textContent = msg;
+      el.textContent = "";
+      const sp = document.createElement("span");
+      sp.textContent = msg;
+      el.appendChild(sp);
+      if (typeof undoFn === "function") {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "toast-undo"; b.textContent = "Annuler";
+        b.addEventListener("click", () => { el.classList.add("hidden"); undoFn(); });
+        el.appendChild(b);
+      }
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 2400);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), undoFn ? 5000 : 2400);
+    }
+    function undoableToast(msg, snap, iso) {
+      toast(msg, () => {
+        try { store[iso] = JSON.parse(snap); } catch (_) { return; }
+        writeStore(LOGS_KEY, store);
+        persistAndSync(); renderAll();
+      });
     }
 
     function setSyncState(cls, text) {
@@ -6485,16 +6532,23 @@
     function classifyWorkout(w) {
       const n = String((w && w.name) || "").toLowerCase();
       if (w && (w.source === "hevy" || Number(w.volumeKg) > 0 || Number(w.sets) > 0 || (Array.isArray(w.muscles) && w.muscles.length))) return "strength";
-      if (/strength|musculation|lifting|powerlifting|bodybuilding|crossfit/.test(n)) return "strength";
+      if (/strength|musculation|lifting|powerlifting|bodybuilding|crossfit|\bforce\b|fonctionnel|renforcement|muscul/.test(n)) return "strength";
       if (/run|course|jog|walk|marche|hik|randon|cycl|bik|v[ée]lo|swim|nage|rowing|rameur|elliptic|stair|escalier|hiit|interval|cardio|danc|jump|rope|box|ski|skat|tennis|padel|squash|badminton|soccer|football|basket|rugby|surf|paddle|kayak|climb|escalade|golf|volley|handball|boot ?camp|martial/.test(n)) return "cardio";
       return "other";
     }
     
     function mergeTwoWorkouts(a, b) {
       const aHr = Number(a.avgHr) > 0, bHr = Number(b.avgHr) > 0;
-      const base = (bHr && !aHr) ? b : a;
+      let base = (bHr && !aHr) ? b : a;
+      if (a.manualImport && !b.manualImport) base = b;
+      else if (b.manualImport && !a.manualImport) base = a;
       const other = base === a ? b : a;
       const out = { ...other, ...base };
+      const impIds = [];
+      [a, b].forEach(x => { if (x.manualImport) { if (Array.isArray(x._importIds)) impIds.push(...x._importIds); else if (x._id) impIds.push(x._id); } });
+      out.manualImport = Boolean(a.manualImport && b.manualImport);
+      out._importIds = impIds;
+      if (!base.avgHr && other.avgHr) out.avgHr = other.avgHr;
       const otherIsHevy = other.source === "hevy" || Number(other.volumeKg) > 0 || Number(other.sets) > 0 || (Array.isArray(other.muscles) && other.muscles.length > 0);
       if (otherIsHevy) {
         out.source = "hevy";
@@ -6531,12 +6585,27 @@
       return out.map(o => o.w);
     }
     
+    // Heures affichées toujours en heure locale de l'appareil (Hevy envoie de l'UTC, Apple du -10:00)
+    function normaliseWorkoutTimes(w) {
+      const loc = str => {
+        const s = String(str || "");
+        if (!/(Z|[+-]\d{2}:?\d{2})$/.test(s.trim())) return s;
+        const t = parseHaeDate(s);
+        if (t === null) return s;
+        const d = new Date(t), p = n => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      };
+      if (w.start) w.start = loc(w.start);
+      if (w.end) w.end = loc(w.end);
+      return w;
+    }
+
     function getWorkoutsOfDay(iso) {
       const h = getHealthDay(iso);
       if (!h || !h.workouts || typeof h.workouts !== "object") return [];
       const raw = Object.keys(h.workouts)
         .filter(k => h.workouts[k] && typeof h.workouts[k] === "object")
-        .map(k => ({ ...h.workouts[k], _id: k }));
+        .map(k => normaliseWorkoutTimes({ ...h.workouts[k], _id: k }));
       return mergeOverlappingWorkouts(raw).map(w => ({ ...w, kind: classifyWorkout(w) }));
     }
     
@@ -6816,7 +6885,7 @@
           <div class="wk-tags wk-oneline" data-fit="1" style="font-size:9.5px;">${srcTag}${distLine}${recTag}${volTag}${setsTag}</div>
           ${buildWorkoutHrSparkline(w.hrSeries)}
           ${isHevy ? buildHevyExercisesHtml(w) : ""}
-          ${w.manualImport ? `<button type="button" class="reuse-btn" data-del-workout="${escapeHtml(String(w._id || ""))}" data-del-iso="${escapeHtml(String(iso))}" style="margin-top:6px;">Supprimer cette séance</button>` : ""}
+          ${(w.manualImport || (w._importIds && w._importIds.length)) ? `<button type="button" class="reuse-btn" data-del-workout="${escapeHtml(((w._importIds && w._importIds.length) ? w._importIds.join(",") : String(w._id || "")))}" data-del-iso="${escapeHtml(String(iso))}" style="margin-top:6px;">Supprimer cette séance</button>` : ""}
         </div>` : ""}
       </div>`;
     }
@@ -6842,6 +6911,13 @@
     }
     
     
+
+    function freshLine(ts, iso) {
+      if (!ts) return "";
+      const ageH = (Date.now() - Number(ts)) / 3600000;
+      const stale = iso === todayISO() && ageH > 12;
+      return `<div class="health-tile-fresh${stale ? " warn" : ""}">${stale ? "⚠ " : ""}Reçu ${formatAgo(ts)}</div>`;
+    }
 
     function buildMountain(vals, opts = {}) {
       const W = 200, H = 44, pad = 3;
@@ -6944,20 +7020,14 @@
             <div class="health-tile-val">${weightDisplay}</div>
             <div class="health-tile-sub">${(d.weightAuto === true || (!d.weight && h && h.weight)) ? "Auto" : (d.weight ? "&nbsp;" : "Non renseigné")}${(() => { const ws = getWeightSeries(iso, 14).filter(v => v); return ws.length > 1 ? ` • ${ws.length > 1 ? (ws[ws.length-1]-ws[0] > 0 ? "+" : "") + (ws[ws.length-1]-ws[0]).toFixed(1) + " kg" : ""}` : ""; })()}</div>
             ${buildMountain(getWeightSeries(iso, 14), { left: fmtDM(addDaysISO(iso, -13)), right: fmtDM(iso), label: "Poids sur 14 jours" })}
-            <div class="steps-manual-row">
-              <input type="text" id="manual-weight-input" class="steps-manual-input" inputmode="decimal" value="${d.weightAuto === false && d.weight ? Number(d.weight).toFixed(1) : ""}" placeholder="Modifier (kg)..." />
-              <button class="reuse-btn" id="btn-save-manual-weight" type="button">OK</button>
-            </div>
+            ${freshLine(h && h.weight ? healthMeta.ts : null, iso)}
           </div>
           <div class="health-tile">
             <div class="health-tile-lbl">👣 Pas</div>
             <div class="health-tile-val">${effStepsObj.steps > 0 ? effStepsObj.steps.toLocaleString("fr-FR") : "—"}</div>
             <div class="health-tile-sub">${stepsSourceLabel}${avg7Steps.avg !== null ? ` • Moy 7j : ${avg7Steps.avg.toLocaleString("fr-FR")}` : ""}</div>
             ${buildStepsMountain(iso, effStepsObj.steps)}
-            <div class="steps-manual-row">
-              <input type="number" id="manual-steps-input" class="steps-manual-input" inputmode="numeric" min="0" step="100" value="${d.manualSteps || ""}" placeholder="Corriger pas..." />
-              <button class="reuse-btn" id="btn-save-manual-steps" type="button">OK</button>
-            </div>
+            ${freshLine(h && h.steps ? (h.stepsAt || healthMeta.ts) : null, iso)}
           </div>
           <div class="health-tile">
             <div class="health-tile-lbl">📏 Tour de taille</div>
@@ -6968,17 +7038,14 @@
             <div class="health-tile-lbl">💧 Eau</div>
             <div class="health-tile-val">${waterDisplay}</div>
             <div class="health-tile-sub">${h && Number(h.water) > 0 ? "Auto" : "Objectif ~4,0 L"}</div>
+            ${freshLine(h && Number(h.water) > 0 ? healthMeta.ts : null, iso)}
           </div>
           <div class="health-tile wide">
             <div class="health-tile-lbl">🌙 Sommeil</div>
             <div class="health-tile-val">${effSleep ? formatSleepHours(effSleep) : "—"}${effQual !== null ? ` • ${effQual}/100` : ""}</div>
             <div class="health-tile-sub">${escapeHtml([qualLabel, bed].filter(Boolean).join(" • ") || "Aucune donnée")}</div>
             ${s ? buildSleepStageBar(s) : ""}
-            <div class="steps-manual-row">
-              <input type="text" id="manual-sleep-input" class="steps-manual-input" value="${d.sleepAuto === false && d.sleepHours ? formatSleepHours(d.sleepHours) : ""}" placeholder="Durée (ex : 7h45)..." />
-              <input type="number" id="manual-sleep-score" class="steps-manual-input" inputmode="numeric" min="0" max="100" value="${d.sleepQualityManual && d.sleepQuality != null ? d.sleepQuality : ""}" placeholder="Score /100" style="max-width:96px;" />
-              <button class="reuse-btn" id="btn-save-manual-sleep" type="button">OK</button>
-            </div>
+            ${freshLine(s ? healthMeta.ts : null, iso)}
           </div>`;
 
         const saveWeightHandler = () => {
@@ -7847,6 +7914,12 @@
 
       renderSleepCard(day);
       renderHealthStrip();
+      {
+        const sIn = document.getElementById("today-steps-input"), sCap = document.getElementById("steps-caption");
+        const es = getEffectiveSteps(currentDate, day);
+        if (sIn && document.activeElement !== sIn) { sIn.value = day.manualSteps || ""; sIn.placeholder = es.steps > 0 ? String(es.steps) : "—"; }
+        if (sCap) sCap.textContent = es.source === "manual" ? "Saisi à la main" : (es.steps > 0 ? "Auto" : "Non synchronisé");
+      }
 
       const pct = plan.targets.kcal > 0 ? Math.min(100, Math.round((dayStats.valKcal / plan.targets.kcal) * 100)) : 0;
       const pctEl = document.getElementById("hero-pct");
@@ -8413,14 +8486,21 @@
 
     function adjustWater(delta) {
       if (isCurrentDayLocked()) return;
+      const snap = JSON.stringify(getDay(currentDate)), snapIso = currentDate;
       const d = getDay(currentDate);
       const base = getEffectiveWaterLiters(currentDate, d);
       d.water = Math.max(0, Number((base + delta).toFixed(2)));
       d.waterAuto = false;
       persistAndSync(); renderAll();
+      undoableToast(`Eau ${delta > 0 ? "+" : "−"}${Math.abs(delta).toString().replace(".", ",")} L`, snap, snapIso);
     }
     on("qb-water", "click", () => adjustWater(0.5));
-    on("qb-coffee", "click", () => { const b = document.getElementById("coffee-plus"); if (b) b.click(); });
+    on("qb-coffee", "click", () => {
+      const b = document.getElementById("coffee-plus"); if (!b || isCurrentDayLocked()) return;
+      const snap = JSON.stringify(getDay(currentDate)), snapIso = currentDate;
+      b.click();
+      undoableToast("Café ajouté", snap, snapIso);
+    });
     // ---------- Feuille « Valider un repas » (aliment par aliment) ----------
     function openMealSheet() {
       const day = getDay(currentDate);
@@ -8842,6 +8922,15 @@
       renderAll();
     });
 
+    on("today-steps-input", "change", e => {
+      if (isCurrentDayLocked()) return;
+      const v = parseInt(String(e.target.value).trim(), 10);
+      const d = getDay(currentDate);
+      d.manualSteps = (!isNaN(v) && v > 0) ? v : null;
+      persistAndSync(); renderAll();
+      toast(d.manualSteps ? `Pas : ${d.manualSteps.toLocaleString("fr-FR")}` : "Pas manuels effacés");
+    });
+
     on("weight-input", "change", e => {
       if (isCurrentDayLocked()) return;
       const raw = e.target.value.trim().replace(",", ".");
@@ -8952,7 +9041,18 @@
       aiRangeTo = addDaysISO(todayISO(), -1);
       aiRangeFrom = addDaysISO(aiRangeTo, -6);
       syncAiDateInputs(true);
-      toast("Plage réinitialisée sur 7 jours terminés");
+      toast("Plage : 7 derniers jours terminés");
+    });
+
+    on("btn-ai-range-week", "click", () => {
+      const t = todayISO();
+      const [y, m, d] = t.split("-").map(Number);
+      const dow = (new Date(y, m - 1, d).getDay() + 6) % 7;
+      aiCustomRange = true;
+      aiRangeFrom = addDaysISO(t, -dow - 7);
+      aiRangeTo = addDaysISO(aiRangeFrom, 6);
+      syncAiDateInputs(true);
+      toast("Plage : semaine passée (lundi → dimanche)");
     });
 
     function parseAiJson(raw) {
@@ -9729,7 +9829,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const b = e.target.closest && e.target.closest("[data-del-workout]");
       if (!b) return;
       if (!confirm("Supprimer cette séance ?")) return;
-      await saveWorkoutToHealth(b.getAttribute("data-del-iso"), b.getAttribute("data-del-workout"), null);
+      for (const id of b.getAttribute("data-del-workout").split(",").filter(Boolean)) await saveWorkoutToHealth(b.getAttribute("data-del-iso"), id, null);
       renderAll();
     });
 
