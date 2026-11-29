@@ -2544,7 +2544,7 @@
     .health-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid rgba(255,255,255,.05); font-size:11.5px; }
     .health-row:first-child { border-top:none; }
 
-    .mtn { position:relative; margin-top:6px; height:62px; }
+    .mtn { position:relative; margin-top:6px; height:44px; }
     .mtn svg { display:block; width:100%; height:44px; }
     .mtn-dot { position:absolute; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:var(--blue-bright); box-shadow:0 0 0 3px rgba(255,255,255,.08); }
     .mtn-foot { display:flex; justify-content:space-between; margin-top:3px; font-size:9px; color:#6b7689; font-weight:700; }
@@ -2680,6 +2680,12 @@
     .bottom-bar-inner.collapsed { width: 118px; }
     .bottom-bar-inner.collapsed .tab-nav-btn:not(.active) { flex: 0 0 0; padding-left: 0; padding-right: 0; opacity: 0; pointer-events: none; }
     .bottom-bar-inner.collapsed .tab-nav-btn.active { flex: 1 1 auto; }
+    .bottom-bar-inner.collapsed { background: rgba(20,25,38,.45); border-color: rgba(255,255,255,.06); box-shadow: 0 4px 14px rgba(0,0,0,.25); width: 96px; opacity: .8; }
+    .bottom-bar-inner.collapsed .tab-nav-btn.active { background: transparent !important; padding-top: 3px; padding-bottom: 3px; }
+    .bottom-bar-inner.collapsed .tab-nav-btn.active svg { width: 17px; height: 17px; }
+    .bottom-bar-inner.collapsed { gap: 0; justify-content: center; padding-left: 4px; padding-right: 4px; }
+    .bottom-bar-inner.collapsed .tab-nav-btn.active { flex: 1 1 100%; }
+    .tab-nav-btn span { white-space: nowrap; }
       .week-day-num-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; }
     .day-ring { position: absolute; inset: 0; width: 36px; height: 36px; pointer-events: none; }
     .day-ring-fill { stroke: var(--blue-bright); }
@@ -3473,13 +3479,13 @@
       <div class="cols"><div class="col">
         <div class="panel-card">
           <div class="whey-head">
-            <div>
+            <div style="min-width:0;flex:1;">
               <div class="eyebrow">APPLE SANTÉ & FITNESS</div>
-              <strong style="font-size:14.5px;" id="health-day-title">Données du jour</strong>
+              <strong style="font-size:14.5px;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis;" id="health-day-title">Données du jour</strong>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <button class="reuse-btn" id="btn-refresh-health-now" type="button">↻ Synchro</button>
-              <span class="status-pill pill-err" id="health-sync-pill">Jamais synchronisé</span>
+            <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap;">
+              <button class="reuse-btn" id="btn-refresh-health-now" type="button" aria-label="Synchroniser" style="padding:0;width:26px;height:26px;border-radius:50%;line-height:1;display:inline-flex;align-items:center;justify-content:center;">↻</button>
+              <span class="status-pill pill-err" id="health-sync-pill" style="white-space:nowrap;height:26px;display:inline-flex;align-items:center;">Jamais synchronisé</span>
             </div>
           </div>
           <div class="health-tiles" id="health-tiles"></div>
@@ -3583,7 +3589,7 @@
           <circle cx="12" cy="12" r="9"></circle>
           <path d="M12 3v9l6.5 3.5"></path>
         </svg>
-        <span>Radar & Stats</span>
+        <span>Radar</span>
       </button>
       <button class="tab-nav-btn keep-enabled" id="nav-stock" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6749,7 +6755,7 @@
       const W = 200, H = 44, pad = 3;
       const n = vals.length;
       const nums = vals.filter(v => v !== null && v !== undefined && !isNaN(v));
-      const foot = `<div class="mtn-foot"><span>${opts.left || ""}</span><span>${opts.right || ""}</span></div>`;
+      const foot = ``;
       if (nums.length < 2) {
         return `<div class="mtn"><div class="mtn-empty">Pas encore assez de données</div>${foot}</div>`;
       }
@@ -6769,8 +6775,10 @@
         <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient></defs>
         <path d="${area}" fill="url(#${gid})"/>
         <path d="${line}" fill="none" style="stroke:var(--blue-bright)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      </svg><span class="mtn-dot" style="left:${(last[0] / W * 100).toFixed(1)}%;top:${(last[1] / H * 100).toFixed(1)}%"></span>${foot}</div>`;
+      </svg>${foot}</div>`;
     }
+
+    function fmtDM(iso) { return iso.slice(8) + "/" + iso.slice(5, 7); }
 
     function getWeightSeries(iso, days = 14) {
       const out = [];
@@ -6796,7 +6804,7 @@
       }
       const vals = [];
       for (let i = 6; i >= 0; i--) { const v = getEffectiveSteps(addDaysISO(iso, -i)).steps; vals.push(v > 0 ? v : null); }
-      return buildMountain(vals, { zero: true, left: "7 jours", right: "jour", label: "Pas sur 7 jours" });
+      return buildMountain(vals, { zero: true, left: fmtDM(addDaysISO(iso, -6)), right: fmtDM(iso), label: "Pas sur 7 jours" });
     }
 
     function renderHealthTab() {
@@ -6816,11 +6824,11 @@
       const pill = document.getElementById("health-sync-pill");
       if (pill) {
         if (!healthMeta.ts) {
-          pill.textContent = "Jamais synchronisé";
+          pill.textContent = "Jamais";
           pill.className = "status-pill pill-err";
         } else {
           const ageH = (Date.now() - Number(healthMeta.ts)) / 3600000;
-          pill.textContent = `Synchro ${formatAgo(healthMeta.ts)}`;
+          pill.textContent = formatAgo(healthMeta.ts);
           pill.className = "status-pill " + (ageH < 12 ? "pill-ok" : (ageH < 36 ? "pill-warn" : "pill-err"));
         }
       }
@@ -6843,7 +6851,7 @@
             <div class="health-tile-lbl">⚖️ Poids</div>
             <div class="health-tile-val">${weightDisplay}</div>
             <div class="health-tile-sub">${(d.weightAuto === true || (!d.weight && h && h.weight)) ? "Auto" : (d.weight ? "&nbsp;" : "Non renseigné")}${(() => { const ws = getWeightSeries(iso, 14).filter(v => v); return ws.length > 1 ? ` • ${ws.length > 1 ? (ws[ws.length-1]-ws[0] > 0 ? "+" : "") + (ws[ws.length-1]-ws[0]).toFixed(1) + " kg" : ""}` : ""; })()}</div>
-            ${buildMountain(getWeightSeries(iso, 14), { left: "14 jours", right: "jour", label: "Poids sur 14 jours" })}
+            ${buildMountain(getWeightSeries(iso, 14), { left: fmtDM(addDaysISO(iso, -13)), right: fmtDM(iso), label: "Poids sur 14 jours" })}
             <div class="steps-manual-row">
               <input type="text" id="manual-weight-input" class="steps-manual-input" inputmode="decimal" value="${d.weightAuto === false && d.weight ? Number(d.weight).toFixed(1) : ""}" placeholder="Modifier (kg)..." />
               <button class="reuse-btn" id="btn-save-manual-weight" type="button">OK</button>
