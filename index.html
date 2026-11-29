@@ -2751,6 +2751,10 @@
     .steps-manual-row .reuse-btn { min-height:0 !important; height:32px; align-self:center; }
 
     .adv-inner { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+    .diag-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .diag-box { max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; word-break:break-word; max-height:340px; overflow:auto; -webkit-overflow-scrolling:touch; }
+    .sub-adv, .sub-adv * { min-width:0; }
+    .sub-adv { max-width:100%; box-sizing:border-box; }
     .sub-adv { border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:10px 12px; background:rgba(255,255,255,.03); }
     .health-tile-fresh { margin-top:3px; font-size:10px; color:#6b7689; font-weight:600; }
     .health-tile-fresh.warn { color:#fbbf24; }
@@ -3634,7 +3638,11 @@
           <div class="adv-inner">
         <details class="sub-adv" id="health-diag-details">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">🩺 Diagnostic Firebase Santé</summary>
-          <div class="import-preview-box" id="health-diag-box">Chargement du diagnostic...</div>
+          <div class="diag-actions">
+            <button type="button" class="reuse-btn" id="btn-copy-diag">Copier tout</button>
+            <button type="button" class="reuse-btn" id="btn-copy-raw">Copier les données du jour</button>
+          </div>
+          <div class="import-preview-box diag-box" id="health-diag-box">Chargement du diagnostic...</div>
         </details>
         <details class="sub-adv">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">⚙️ Configuration Health Auto Export & Hevy</summary>
@@ -5652,6 +5660,24 @@
       if (msg) msg.textContent = text || "";
     }
 
+    let lastHealthRaw = "";
+    async function copyText(txt, okMsg) {
+      try { await navigator.clipboard.writeText(txt); toast(okMsg || "Copié"); return; } catch (_) {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.style.cssText = "position:fixed;opacity:0;top:0;left:0;";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        const ok = document.execCommand("copy"); ta.remove();
+        toast(ok ? (okMsg || "Copié") : "Copie impossible");
+      } catch (_) { toast("Copie impossible"); }
+    }
+    document.addEventListener("click", e => {
+      const t = e.target.closest && e.target.closest("#btn-copy-diag, #btn-copy-raw");
+      if (!t) return;
+      if (t.id === "btn-copy-diag") copyText(lastHealthDiag || "", "Diagnostic copié");
+      else copyText(lastHealthRaw || "", "Données du jour copiées");
+    });
+
     function updateHealthDiagnostic(statusNote = "") {
       const box = document.getElementById("health-diag-box");
       if (!box) return;
@@ -5675,6 +5701,7 @@
         `Données brutes (${currentDate}) : ${curRaw ? JSON.stringify(curRaw) : "null (aucune donnée pour cette date)"}`
       ].filter(Boolean);
       lastHealthDiag = lines.join("\n");
+      lastHealthRaw = curRaw ? JSON.stringify(curRaw, null, 1) : "null";
       box.textContent = lastHealthDiag;
     }
 
@@ -7943,7 +7970,7 @@
       {
         const sIn = document.getElementById("today-steps-input"), sCap = document.getElementById("steps-caption");
         const es = getEffectiveSteps(currentDate, day);
-        if (sIn && document.activeElement !== sIn) { sIn.value = day.manualSteps || ""; sIn.placeholder = es.steps > 0 ? String(es.steps) : "—"; }
+        if (sIn && document.activeElement !== sIn) { sIn.value = es.steps > 0 ? es.steps : ""; sIn.placeholder = "—"; }
         if (sCap) sCap.textContent = es.source === "manual" ? "Saisi à la main" : (es.steps > 0 ? "Auto" : "Non synchronisé");
       }
 
