@@ -5412,7 +5412,7 @@
         c: (b.c || 0) * dose,
         p: (b.p || 0) * dose,
         f: (b.f || 0) * dose,
-        label: `${dose}× ${b.brand} — ${b.name.replace(/\s*\([^)]+\)$/, "")}`
+        label: `${b.brand} — ${b.name.replace(/\s*\([^)]+\)$/, "")}`
       };
     }
 
@@ -7450,7 +7450,7 @@
                 <span data-booster-time-lbl="${i}">${timeVal}</span>
                 <input type="time" data-direct-booster="${i}" value="${timeVal}" aria-label="Heure de prise" ${day.dayLocked ? "disabled" : ""} />
               </label>
-              <span class="whey-macros-badge">${Math.round(st.caffeineMg)} mg</span>
+              <select class="bar-qty-select entry-dose" data-dose-booster="${i}" aria-label="Dose" ${day.dayLocked ? "disabled" : ""}>${[0.5,1,1.5,2].map(v => `<option value="${v}"${Number(st.dose) === v ? " selected" : ""}>${v}×</option>`).join("")}</select>
               <button class="whey-del-btn" data-del-booster="${i}" type="button" title="Supprimer" ${day.dayLocked ? "disabled" : ""}>×</button>
             </div>
           </div>
@@ -7468,6 +7468,16 @@
             renderBoosters(d);
             renderCaffeineEnergy(d);
           }
+        });
+      });
+
+      listEl.querySelectorAll("[data-dose-booster]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          if (isCurrentDayLocked()) return;
+          const d = getDay(currentDate), e = d.boosters[Number(sel.dataset.doseBooster)];
+          if (!e) return;
+          e.dose = Number(sel.value) || 1;
+          persistAndSync(); renderAll();
         });
       });
 
@@ -7622,16 +7632,27 @@
         return `
           <div class="cheat-item">
             <div style="min-width:0;">
-              <div style="color:#e2e8f0;word-break:break-word;"><strong>${q}× ${escapeHtml(b.brand)}</strong> — ${escapeHtml(b.name)}</div>
+              <div style="color:#e2e8f0;word-break:break-word;"><strong>${escapeHtml(b.brand)}</strong> — ${escapeHtml(b.name)}</div>
               <div class="cheat-item-sub">P ${(b.p * q).toFixed(1)}g • G ${(b.c * q).toFixed(1)}g • L ${(b.f * q).toFixed(1)}g</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <select class="bar-qty-select entry-dose" data-qty-bar="${i}" aria-label="Dose" ${day.dayLocked ? "disabled" : ""}>${[0.5,1,1.5,2].map(v => `<option value="${v}"${Number(q) === v ? " selected" : ""}>${v}×</option>`).join("")}</select>
               <span class="whey-macros-badge">${Math.round(b.kcal * q)} kcal</span>
               <button class="whey-del-btn" data-del-bar="${i}" type="button" title="Supprimer" ${day.dayLocked ? "disabled" : ""}>×</button>
             </div>
           </div>
         `;
       }).join("");
+
+      listEl.querySelectorAll("[data-qty-bar]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          if (isCurrentDayLocked()) return;
+          const e = getDay(currentDate).proteinBars[Number(sel.dataset.qtyBar)];
+          if (!e) return;
+          e.qty = Number(sel.value) || 1;
+          persistAndSync(); renderAll();
+        });
+      });
 
       listEl.querySelectorAll("[data-del-bar]").forEach(btn => {
         btn.addEventListener("click", () => {
