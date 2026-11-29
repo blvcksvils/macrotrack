@@ -2543,6 +2543,20 @@
     .health-chip { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; text-align:center; background:#0e131f; border:1px solid #1e273b; border-radius:999px; padding:5px 8px; font-size:10px; font-weight:700; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
     .health-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid rgba(255,255,255,.05); font-size:11.5px; }
     .health-row:first-child { border-top:none; }
+
+    .mtn { position:relative; margin-top:6px; height:62px; }
+    .mtn svg { display:block; width:100%; height:44px; }
+    .mtn-dot { position:absolute; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:var(--blue-bright); box-shadow:0 0 0 3px rgba(255,255,255,.08); }
+    .mtn-foot { display:flex; justify-content:space-between; margin-top:3px; font-size:9px; color:#6b7689; font-weight:700; }
+    .mtn-empty { height:44px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#6b7689; border:1px dashed #1e293b; border-radius:8px; }
+    .health-tile .steps-manual-row { margin-top:6px; }
+    .wk-muscles { display:flex; flex-wrap:nowrap; gap:3px; margin-top:4px; overflow:hidden; white-space:nowrap; }
+    .wk-muscles .wk-tag { flex:0 0 auto; font-size:inherit; padding:1px 5px; }
+    .wk-muscles.tight { gap:2px; }
+    .wk-muscles.tight .wk-tag { padding:1px 3px; border-color:transparent; background:rgba(59,130,246,.10); }
+    .wk-up { color:#4ade80 !important; background:rgba(34,197,94,.14); border-radius:6px; }
+    .wk-down { color:#f87171 !important; background:rgba(239,68,68,.14); border-radius:6px; }
+    .health-week-grid > span, .health-week-grid > strong { padding:2px 3px; text-align:left; }
     .wk-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
     .wk-tag { font-size:9.5px; font-weight:700; padding:2px 6px; border-radius:999px; background:#0e131f; border:1px solid #1e293b; color:#cbd5e1; }
     .wk-tag.hevy { border-color:rgba(59,130,246,.35); color:#93c5fd; }
@@ -6546,29 +6560,24 @@
         if (!recentAll.length) {
           recentBox.innerHTML = `<div style="color:#7c879c;font-size:11.5px;margin-top:4px;">Aucune séance Hevy enregistrée. Clique sur « ↻ Importer » ou termine une séance dans Hevy.</div>`;
         } else {
-          recentBox.innerHTML = recentAll.map(w => {
-            const mTags = Array.isArray(w.muscles) && w.muscles.length
-              ? w.muscles.map(m => `<span class="wk-tag hevy">${escapeHtml(m)}</span>`).join("")
-              : "";
-            return `
-              <div class="hevy-recent-card">
-                <div class="whey-head">
-                  <div style="min-width:0;">
-                    <strong style="font-size:12px;color:#f8fafc;">${escapeHtml(w.name || "Séance Hevy")}</strong>
-                    <div class="health-tile-sub">${escapeHtml(formatFrenchDate(w.iso))}${w.min ? ` • ${fmtMinutes(w.min)}` : ""}</div>
-                  </div>
-                  <div style="text-align:right;flex-shrink:0;">
-                    <strong style="font-size:12px;color:var(--blue-bright);">${w.volumeKg ? fmtTonnage(w.volumeKg) : ""}</strong>
-                    <div class="health-tile-sub">${w.sets ? `${w.sets} séries` : ""}</div>
-                  </div>
-                </div>
-                ${mTags ? `<div class="wk-tags">${mTags}</div>` : ""}
-                ${buildHevyExercisesHtml(w)}
-              </div>
-            `;
-          }).join("");
+          recentBox.innerHTML = `<div class="wk-group"><div class="wk-group-body">` + recentAll.map(w => buildWorkoutCardHtml({ ...w, kind: "strength", source: "hevy" }, w.iso, true)).join("") + `</div></div>`;
+          fitMuscleLines();
         }
       }
+    }
+
+
+    function fitMuscleLines() {
+      document.querySelectorAll(".wk-muscles[data-fit]").forEach(el => {
+        el.classList.remove("tight");
+        let fs = 9.5; el.style.fontSize = fs + "px";
+        const over = () => el.scrollWidth > el.clientWidth + 1;
+        while (over() && fs > 8) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+        if (over()) {
+          el.classList.add("tight");
+          while (over() && fs > 7) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+        }
+      });
     }
 
     function getWorkoutMinutes(iso) {
@@ -6672,8 +6681,8 @@
       { kind: "other", icon: "⌚", title: "Autres séances • Apple Fitness" }
     ];
     
-    function buildWorkoutCardHtml(w, iso) {
-      const id = String(w._id || w.start || "x").replace(/[^A-Za-z0-9_-]/g, "_");
+    function buildWorkoutCardHtml(w, iso, showDate) {
+      const id = String(w._id || w.start || ((w.iso || "") + (w.name || "x"))).replace(/[^A-Za-z0-9_-]/g, "_");
       const key = `wk_${id}`;
       const open = isFoldOpen(key, true);
       const isHevy = w.source === "hevy" || Number(w.volumeKg) > 0 || (Array.isArray(w.muscles) && w.muscles.length > 0);
@@ -6696,12 +6705,12 @@
       }
       const distLine = distTag ? `<span class="wk-tag">📍 ${distTag}</span>` : "";
       const musclesLine = Array.isArray(w.muscles) && w.muscles.length
-        ? `<div class="health-tile-sub" style="color:#cbd5e1;">Muscles : ${escapeHtml(w.muscles.join(", "))}</div>` : "";
+        ? `<div class="wk-muscles" data-fit="1" style="font-size:9.5px;">${w.muscles.map(m => `<span class="wk-tag hevy">${escapeHtml(m)}</span>`).join("")}</div>` : "";
       const hrLine = `${w.avgHr ? `FC moy. ${Math.round(w.avgHr)} bpm` : ""}${w.maxHr ? ` • max ${Math.round(w.maxHr)} bpm` : ""}${w.kcal ? `${w.avgHr || w.maxHr ? " • " : ""}${Math.round(w.kcal)} kcal` : ""}`;
       return `<div class="wk-card">
         <button type="button" class="wk-head" data-fold="${key}" data-fold-default="1" aria-expanded="${open}">
           <span class="wk-name">${escapeHtml(w.name || "Séance")}</span>
-          <span class="wk-meta">${escapeHtml(timeTxt)}${timeTxt ? " • " : ""}${fmtMinutes(w.min)}</span>
+          <span class="wk-meta">${showDate ? escapeHtml(new Date(...String(w.iso || iso).split("-").map((v,i)=>i===1?v-1:+v)).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})) + " • " : ""}${escapeHtml(timeTxt)}${timeTxt ? " • " : ""}${fmtMinutes(w.min)}</span>
           <span class="wk-chev">${open ? "▾" : "▸"}</span>
         </button>
         ${open ? `<div class="wk-body">
@@ -6735,6 +6744,61 @@
     }
     
     
+
+    function buildMountain(vals, opts = {}) {
+      const W = 200, H = 44, pad = 3;
+      const n = vals.length;
+      const nums = vals.filter(v => v !== null && v !== undefined && !isNaN(v));
+      const foot = `<div class="mtn-foot"><span>${opts.left || ""}</span><span>${opts.right || ""}</span></div>`;
+      if (nums.length < 2) {
+        return `<div class="mtn"><div class="mtn-empty">Pas encore assez de données</div>${foot}</div>`;
+      }
+      let lo = Math.min(...nums), hi = Math.max(...nums);
+      if (opts.zero) lo = 0;
+      if (hi === lo) { hi += 1; lo -= 1; }
+      const span = hi - lo;
+      const xAt = i => pad + (n === 1 ? 0 : (i * (W - 2 * pad)) / (n - 1));
+      const yAt = v => pad + (H - 2 * pad) * (1 - (v - lo) / span);
+      const pts = [];
+      vals.forEach((v, i) => { if (v !== null && v !== undefined && !isNaN(v)) pts.push([xAt(i), yAt(v)]); });
+      let line = "M" + pts.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" L");
+      const area = line + ` L${pts[pts.length - 1][0].toFixed(1)},${H} L${pts[0][0].toFixed(1)},${H} Z`;
+      const last = pts[pts.length - 1];
+      const gid = "mg" + Math.random().toString(36).slice(2, 7);
+      return `<div class="mtn"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${opts.label || "Évolution"}">
+        <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient></defs>
+        <path d="${area}" fill="url(#${gid})"/>
+        <path d="${line}" fill="none" style="stroke:var(--blue-bright)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </svg><span class="mtn-dot" style="left:${(last[0] / W * 100).toFixed(1)}%;top:${(last[1] / H * 100).toFixed(1)}%"></span>${foot}</div>`;
+    }
+
+    function getWeightSeries(iso, days = 14) {
+      const out = [];
+      for (let i = days - 1; i >= 0; i--) {
+        const di = addDaysISO(iso, -i);
+        const dd = store[di] ? getDay(di) : null;
+        const hd = getHealthDay(di);
+        const w = dd && dd.weight ? Number(dd.weight) : (hd && hd.weight ? Number(hd.weight) : null);
+        out.push(w);
+      }
+      return out;
+    }
+
+    function buildStepsMountain(iso, effSteps) {
+      const h = getHealthDay(iso);
+      const byH = h && h.stepsByHour && typeof h.stepsByHour === "object" ? h.stepsByHour : null;
+      if (byH && Object.keys(byH).length >= 2) {
+        const isToday = iso === todayISO();
+        const lastH = isToday ? new Date().getHours() : 23;
+        const vals = []; let cum = 0;
+        for (let k = 0; k <= lastH; k++) { cum += Number(byH[String(k).padStart(2, "0")] || byH[k] || 0); vals.push(cum); }
+        return buildMountain(vals, { zero: true, left: "0h", right: isToday ? `${lastH}h` : "24h", label: "Pas dans la journée" });
+      }
+      const vals = [];
+      for (let i = 6; i >= 0; i--) { const v = getEffectiveSteps(addDaysISO(iso, -i)).steps; vals.push(v > 0 ? v : null); }
+      return buildMountain(vals, { zero: true, left: "7 jours", right: "jour", label: "Pas sur 7 jours" });
+    }
+
     function renderHealthTab() {
       const iso = currentDate;
       const h = getHealthDay(iso);
@@ -6771,14 +6835,15 @@
         const waistDisplay = d.waist ? Number(d.waist).toFixed(1) + " cm" : (h && h.waist ? Number(h.waist).toFixed(1) + " cm" : "—");
         const waterDisplay = effWater.toFixed(2) + " L";
         const stepsSourceLabel = effStepsObj.source === "health_override"
-          ? "⌚ Apple Santé (prioritaire)"
-          : (effStepsObj.source === "health" ? "Auto (Apple Santé)" : (effStepsObj.source === "manual" ? "Saisi manuellement" : "Non synchronisé"));
+          ? "Auto"
+          : (effStepsObj.source === "health" ? "Auto" : (effStepsObj.source === "manual" ? "Saisi manuellement" : "Non synchronisé"));
 
         tiles.innerHTML = `
           <div class="health-tile">
             <div class="health-tile-lbl">⚖️ Poids</div>
             <div class="health-tile-val">${weightDisplay}</div>
-            <div class="health-tile-sub">${d.weightAuto === true ? "Auto (Apple Santé)" : (d.weight ? "" : "Non renseigné")}</div>
+            <div class="health-tile-sub">${(d.weightAuto === true || (!d.weight && h && h.weight)) ? "Auto" : (d.weight ? "&nbsp;" : "Non renseigné")}${(() => { const ws = getWeightSeries(iso, 14).filter(v => v); return ws.length > 1 ? ` • ${ws.length > 1 ? (ws[ws.length-1]-ws[0] > 0 ? "+" : "") + (ws[ws.length-1]-ws[0]).toFixed(1) + " kg" : ""}` : ""; })()}</div>
+            ${buildMountain(getWeightSeries(iso, 14), { left: "14 jours", right: "jour", label: "Poids sur 14 jours" })}
             <div class="steps-manual-row">
               <input type="text" id="manual-weight-input" class="steps-manual-input" inputmode="decimal" value="${d.weightAuto === false && d.weight ? Number(d.weight).toFixed(1) : ""}" placeholder="Modifier (kg)..." />
               <button class="reuse-btn" id="btn-save-manual-weight" type="button">OK</button>
@@ -6788,7 +6853,7 @@
             <div class="health-tile-lbl">👣 Pas</div>
             <div class="health-tile-val">${effStepsObj.steps > 0 ? effStepsObj.steps.toLocaleString("fr-FR") : "—"}</div>
             <div class="health-tile-sub">${stepsSourceLabel}${avg7Steps.avg !== null ? ` • Moy 7j : ${avg7Steps.avg.toLocaleString("fr-FR")}` : ""}</div>
-            ${buildTickBar(effStepsObj.steps, avg7Steps.avg, Math.max(effStepsObj.steps, avg7Steps.avg || 0, 1) * 1.15, "#22c55e")}
+            ${buildStepsMountain(iso, effStepsObj.steps)}
             <div class="steps-manual-row">
               <input type="number" id="manual-steps-input" class="steps-manual-input" inputmode="numeric" min="0" step="100" value="${d.manualSteps || ""}" placeholder="Corriger pas..." />
               <button class="reuse-btn" id="btn-save-manual-steps" type="button">OK</button>
@@ -6797,12 +6862,12 @@
           <div class="health-tile">
             <div class="health-tile-lbl">📏 Tour de taille</div>
             <div class="health-tile-val">${waistDisplay}</div>
-            <div class="health-tile-sub">${d.waistAuto === true ? "Auto (Apple Santé)" : (d.waist ? "" : "Non renseigné")}</div>
+            <div class="health-tile-sub">${(d.waistAuto === true || (!d.waist && h && h.waist)) ? "Auto" : (d.waist ? "" : "Non renseigné")}</div>
           </div>
           <div class="health-tile">
             <div class="health-tile-lbl">💧 Eau</div>
             <div class="health-tile-val">${waterDisplay}</div>
-            <div class="health-tile-sub">${h && Number(h.water) > 0 ? "Auto (Apple Santé)" : "Objectif ~4,0 L"}</div>
+            <div class="health-tile-sub">${h && Number(h.water) > 0 ? "Auto" : "Objectif ~4,0 L"}</div>
           </div>
           <div class="health-tile wide">
             <div class="health-tile-lbl">🌙 Sommeil</div>
@@ -6870,27 +6935,33 @@
 
       const list = document.getElementById("health-workouts-list");
       if (list) list.innerHTML = buildWorkoutsHtml(iso);
+      fitMuscleLines();
 
       renderHevySection();
 
       const wkBox = document.getElementById("health-week-table");
       if (wkBox) {
-        const rows = [];
+        const data = [];
         for (let i = 0; i < 7; i++) {
           const di = addDaysISO(iso, -i);
           const hd = getHealthDay(di);
           const dayObj = store[di] ? getDay(di) : null;
-          const rowSlp = getEffectiveSleepHours(di, dayObj);
-          const rowStp = getEffectiveSteps(di, dayObj).steps;
-          rows.push(`
-            <div class="health-row health-week-grid">
-              <span>${di.slice(8)}/${di.slice(5, 7)}</span>
-              <strong>${rowStp > 0 ? rowStp.toLocaleString("fr-FR") : "—"}</strong>
-              <span>${dayObj && dayObj.weight ? dayObj.weight.toFixed(1) : (hd && hd.weight ? Number(hd.weight).toFixed(1) : "—")}</span>
-              <span>${rowSlp ? formatSleepHours(rowSlp) : "—"}</span>
-              <span>${getWorkoutsOfDay(di).length || "—"}</span>
-            </div>`);
+          const slp = getEffectiveSleepHours(di, dayObj) || 0;
+          const stp = getEffectiveSteps(di, dayObj).steps || 0;
+          const wgt = dayObj && dayObj.weight ? Number(dayObj.weight) : (hd && hd.weight ? Number(hd.weight) : 0);
+          data.push({ di, slp, stp, wgt });
         }
+        const avgOf = k => { const v = data.map(r => r[k]).filter(x => x > 0); return v.length > 1 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+        const av = { stp: avgOf("stp"), wgt: avgOf("wgt"), slp: avgOf("slp") };
+        const cls = (k, v) => (!v || av[k] === null) ? "" : (Math.abs(v - av[k]) < (k === "stp" ? 1 : (k === "wgt" ? 0.05 : 0.01)) ? "" : (v > av[k] ? "wk-up" : "wk-down"));
+        const rows = data.map(r => `
+            <div class="health-row health-week-grid">
+              <span>${r.di.slice(8)}/${r.di.slice(5, 7)}</span>
+              <strong class="${cls("stp", r.stp)}">${r.stp > 0 ? r.stp.toLocaleString("fr-FR") : "—"}</strong>
+              <span class="${cls("wgt", r.wgt)}">${r.wgt ? r.wgt.toFixed(1) : "—"}</span>
+              <span class="${cls("slp", r.slp)}">${r.slp ? formatSleepHours(r.slp) : "—"}</span>
+              <span>${getWorkoutsOfDay(r.di).length || "—"}</span>
+            </div>`);
         wkBox.innerHTML = `<div class="health-row health-week-grid" style="color:#8b95a8;font-size:9.5px;font-weight:800;text-transform:uppercase;"><span>Jour</span><span>Pas</span><span>Poids</span><span>Sommeil</span><span>Séances</span></div>` + rows.join("");
       }
 
