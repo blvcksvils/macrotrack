@@ -2301,6 +2301,34 @@
     .supp-pick-name b { color:var(--blue-bright); margin-right:4px; }
     .supp-pick-rem { font-size:11.5px; color:#8b95a8; white-space:nowrap; font-weight:700; }
     .supp-pick-none { justify-content:center; color:#8b95a8; background:transparent; border-style:dashed; }
+
+    /* ---------- Réorganisation des blocs ---------- */
+    #btn-reorder .ic { width:17px; height:17px; color:var(--blue-bright); }
+    .blk-handle { display:none; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; }
+    body.reorder-on .stock-group-body { display:none !important; }
+    body.reorder-on #tab-today-view, body.reorder-on #tab-radar-view, body.reorder-on #tab-imports-view, body.reorder-on #tab-stock-view { padding-bottom:150px; }
+    body.reorder-on .stock-group-head { touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; padding:14px 12px; min-height:56px; border:1px dashed rgba(255,255,255,.22); border-radius:18px; background:rgba(255,255,255,.05); margin-bottom:8px; }
+    body.reorder-on .stock-group-chev { display:none; }
+    body.reorder-on [data-blk] > *:not(.blk-handle) { display:none !important; }
+    body.reorder-on [data-blk] { padding:0 !important; min-height:0 !important; height:auto !important; }
+    body.reorder-on .blk-handle { display:flex; align-items:center; gap:10px; padding:14px 12px; min-height:56px; box-sizing:border-box; }
+    body.reorder-on [data-blk] { border:1px dashed rgba(255,255,255,.22) !important; background:rgba(255,255,255,.05) !important; margin-bottom:8px; border-radius:18px; position:relative; }
+    .blk-label { flex:1; min-width:0; font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .blk-btn { width:38px; height:38px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07); color:#f8fafc; display:grid; place-items:center; padding:0; cursor:pointer; flex:none; }
+    .blk-btn .ic { width:16px; height:16px; }
+    .blk-grip { touch-action:none; cursor:grab; width:44px; height:38px; border-radius:12px; flex:none; background:radial-gradient(circle, rgba(255,255,255,.55) 1.6px, transparent 2px) 0 0/10px 10px; border:1px solid rgba(255,255,255,.14); }
+    .blk-dragging { z-index:60 !important; box-shadow:0 14px 40px rgba(0,0,0,.55); border-color:var(--blue-bright) !important; transition:none !important; }
+    #reorder-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(86px + env(safe-area-inset-bottom)); z-index:70; display:none; align-items:center; gap:8px; padding:8px 10px 8px 14px; border-radius:999px; background:rgba(20,25,38,.92); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.14); box-shadow:0 10px 30px rgba(0,0,0,.45); font-size:12px; font-weight:700; white-space:nowrap; }
+    body.reorder-on #reorder-bar { display:flex; }
+    #reorder-bar button { border:0; border-radius:999px; padding:8px 12px; font-size:12px; font-weight:800; cursor:pointer; }
+    #reorder-done { background:var(--blue); color:var(--on-blue,#fff); }
+    #reorder-reset { background:rgba(255,255,255,.08); color:#f8fafc; }
+    body.reorder-on #btn-reorder { background:var(--blue) !important; }
+    body.reorder-on #btn-reorder .ic { color:var(--on-blue,#fff); }
+    body.reorder-on .stock-mv { display:inline-flex; }
+    .stock-mv { display:none; gap:4px; margin-left:6px; }
+    .stock-mv span { width:30px; height:28px; border-radius:9px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07); display:grid; place-items:center; }
+    .stock-mv .ic { width:14px; height:14px; }
     @media (min-width: 700px) { #stock-tubs-list { display:block; } }
 
     #tab-stock-view:not(.hidden),
@@ -2718,11 +2746,11 @@
     .gauge-card { background: radial-gradient(90% 70% at 50% 0%, rgba(56,189,248,0.10), transparent 70%), var(--card); }
     .gauge-sub { display: flex; justify-content: center; gap: 14px; font-size: 11px; font-weight: 700; margin-top: 2px; }
 
-    .trend-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+    .trend-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 118px; gap: 4px 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.05); }
     .trend-row:first-child { border-top: none; }
     .trend-title { font-size: 12.5px; font-weight: 800; color: #f1f5f9; }
     .trend-delta { font-size: 10px; color: #8b95a8; margin-top: 2px; }
-    .trend-val { font-size: 19px; color: #fff; text-align: right; min-width: 64px; font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; }
+    .trend-val { font-size: 19px; color: #fff; text-align: right; width: 118px; white-space: nowrap; font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; }
     .trend-spark { line-height: 0; }
     .tickbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 2px; height: 16px; }
     .tickbar .tk { flex: 1; height: 9px; border-radius: 2px; background: rgba(148,163,184,0.22); }
@@ -2981,6 +3009,7 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
         </button>
+        <button class="app-mark keep-enabled" id="btn-reorder" type="button" aria-label="Réorganiser les blocs" title="Réorganiser les blocs"><span>▦</span></button>
         <div>
           <div class="eyebrow">THE ASCEND STANDARD</div>
           <h1 class="app-title">MacroTrack</h1>
@@ -3567,7 +3596,7 @@
               <span style="font-size:14px;">📊</span>
               <div style="min-width:0;flex:1;">
                 <div class="accordion-title-text">Aujourd'hui vs moyenne</div>
-                <div class="accordion-collapsed-sub" id="summary-radar-trends">Moyenne des 14 jours précédents</div>
+                <div class="accordion-collapsed-sub" id="summary-radar-trends">Moyenne des 7 jours précédents</div>
               </div>
             </div>
             <span class="acc-chevron-pill" data-acc-chev="radar_trends">▼</span>
@@ -4386,7 +4415,7 @@
     // À chaque lancement : toutes les sections de tous les onglets démarrent repliées
     document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
     writeStore(UI_COLLAPSE_KEY, collapsedSections);
-    window.__stockClosed = new Set(["booster", "bar", "whey"]);
+    window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
 
     const autoClosed = new Set();
     let lastLocalEditAt = 0;
@@ -5454,7 +5483,7 @@
       box.innerHTML = TREND_METRICS.map(m => {
         const val = clean(cur[m.field]);
         const prevVals = prev.map(p => clean(p[m.field]));
-        const valid = prevVals.filter(v => v !== null);
+        const valid = prevVals.slice(-7).filter(v => v !== null);
         const avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
         const all = [...valid, ...(val !== null ? [val] : [])];
         const maxV = all.length ? (m.zoom ? Math.max(...all) + 1 : Math.max(...all) * 1.08) : 1;
@@ -5462,7 +5491,7 @@
         let delta = "Pas de donnée ce jour";
         if (val !== null && avg !== null) {
           const d = val - avg;
-          delta = `${d >= 0 ? "↑ +" : "↓ −"}${m.fmt(Math.abs(d))} / moyenne de ${m.fmt(avg)}`;
+          delta = `${d >= 0 ? "↑ +" : "↓ −"}${m.fmt(Math.abs(d))} / moy. ${m.fmt(avg)}`;
         } else if (val !== null) {
           delta = "Pas assez d'historique";
         }
@@ -5474,7 +5503,7 @@
         </div>`;
       }).join("");
       const sum = document.getElementById("summary-radar-trends");
-      if (sum) sum.textContent = `${formatFrenchDate(currentDate)} • moyenne des 14 jours précédents`;
+      if (sum) sum.textContent = `${formatFrenchDate(currentDate)} • moyenne des 7 jours précédents`;
     }
 
     function renderRadarChart() {
@@ -6339,7 +6368,7 @@
 
     function getRolling7DayStepsAverage(endIso) {
       const vals = [];
-      for (let i = 0; i < 7; i++) {
+      for (let i = 1; i <= 7; i++) {
         const di = addDaysISO(endIso, -i);
         const s = getEffectiveSteps(di).steps;
         if (s > 0) vals.push(s);
@@ -6350,13 +6379,13 @@
     }
 
     function updateMorningAverages() {
-      const last7 = getRangeSeries(currentDate, 7);
+      const last7 = getRangeSeries(addDaysISO(currentDate, -1), 7);
       const validW7 = last7.filter(p => p.weight !== null);
       const capW = document.getElementById("weight-avg-caption");
       if (capW) {
         if (validW7.length) {
           const avg7 = validW7.reduce((a, b) => a + b.weight, 0) / validW7.length;
-          capW.textContent = `Moy. 7j : ${avg7.toFixed(1)} kg`;
+          capW.textContent = `Moy. 7j préc. : ${avg7.toFixed(1)} kg`;
         } else {
           capW.textContent = "Moy. 7j : —";
         }
@@ -6367,7 +6396,7 @@
       if (capWaist) {
         if (validWaist7.length) {
           const avgWaist = validWaist7.reduce((a, b) => a + b.waist, 0) / validWaist7.length;
-          capWaist.textContent = `Moy. 7j : ${avgWaist.toFixed(1)} cm`;
+          capWaist.textContent = `Moy. 7j préc. : ${avgWaist.toFixed(1)} cm`;
         } else {
           capWaist.textContent = "Moy. 7j : —";
         }
@@ -6712,6 +6741,11 @@
       const all = stockBuildItems();
       const items = all.filter(x => x.tracked);
       const closed = stockCollapsedSet();
+      let secOrder = []; try { secOrder = JSON.parse(localStorage.getItem("macrotrack_stock_order") || "[]") || []; } catch (_) {}
+      const secs = STOCK_SECTIONS.slice().sort((a, b) => {
+        const ia = secOrder.indexOf(a.key), ib = secOrder.indexOf(b.key);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
       const lowItems = items.filter(x => x.level === "red");
       const warnItems = items.filter(x => x.level === "orange");
       const need = lowItems.length + warnItems.length;
@@ -6760,7 +6794,7 @@
           <button type="button" class="stock-step" data-stock-adj="${escapeHtml(it.id)}" data-delta="-1" aria-label="Ajouter au stock">+</button>
         </div>`;
 
-      const sectionHtml = STOCK_SECTIONS.map(sec => {
+      const sectionHtml = secs.map(sec => {
         const tracked = items.filter(x => x.kind === sec.key).sort((a, b) => rank[a.level] - rank[b.level] || a.pct - b.pct || a.name.localeCompare(b.name));
         const untracked = sec.key === "bar" ? all.filter(x => x.kind === "bar" && !x.tracked) : [];
         const isClosed = closed.has(sec.key);
@@ -6841,6 +6875,7 @@
         });
         box.addEventListener("click", e => {
           const gh = e.target.closest("[data-stock-group]");
+          if (gh && document.body.classList.contains("reorder-on")) return;
           if (gh) {
             const g = gh.dataset.stockGroup, set = stockCollapsedSet();
             const wrap = gh.closest(".stock-group");
@@ -7377,8 +7412,8 @@
       const d = getDay(currentDate);
       const avg7Steps = getRolling7DayStepsAverage(currentDate);
       const stepsTxt = effStp.steps > 0
-        ? `${effStp.steps.toLocaleString("fr-FR")} pas${avg7Steps.avg !== null ? ` • Moy 7j : ${avg7Steps.avg.toLocaleString("fr-FR")}` : ""}`
-        : (avg7Steps.avg !== null ? `Moy 7j : ${avg7Steps.avg.toLocaleString("fr-FR")} pas` : "— pas");
+        ? `${effStp.steps.toLocaleString("fr-FR")} pas${avg7Steps.avg !== null ? ` • Moy 7j préc. : ${avg7Steps.avg.toLocaleString("fr-FR")}` : ""}`
+        : (avg7Steps.avg !== null ? `Moy 7j préc. : ${avg7Steps.avg.toLocaleString("fr-FR")} pas` : "— pas");
 
       box.innerHTML = [
         `<span class="health-chip">👣 ${escapeHtml(stepsTxt)}</span>`,
@@ -7607,7 +7642,7 @@
           <div class="health-tile">
             <div class="health-tile-lbl">👣 Pas</div>
             <div class="health-tile-val">${effStepsObj.steps > 0 ? effStepsObj.steps.toLocaleString("fr-FR") : "—"}</div>
-            <div class="health-tile-sub">${stepsSourceLabel}${avg7Steps.avg !== null ? ` • Moy 7j : ${avg7Steps.avg.toLocaleString("fr-FR")}` : ""}</div>
+            <div class="health-tile-sub">${stepsSourceLabel}${avg7Steps.avg !== null ? ` • Moy 7j préc. : ${avg7Steps.avg.toLocaleString("fr-FR")}` : ""}</div>
             ${buildStepsMountain(iso, effStepsObj.steps)}
             ${freshLine(h && h.steps ? (h.stepsAt || healthMeta.ts) : null, iso)}
           </div>
@@ -7621,7 +7656,7 @@
           <div class="health-tile">
             <div class="health-tile-lbl">💧 Eau</div>
             <div class="health-tile-val">${waterDisplay}</div>
-            <div class="health-tile-sub">${subJoin(h && Number(h.water) > 0 ? "Auto" : "", (() => { const wv = getWaterSeries(iso, 7).filter(v => v); return wv.length ? `Moy 7j : ${(wv.reduce((x, y) => x + y, 0) / wv.length).toFixed(1).replace(".", ",")} L` : "Objectif ~4,5 L"; })())}</div>
+            <div class="health-tile-sub">${subJoin(h && Number(h.water) > 0 ? "Auto" : "", (() => { const wv = getWaterSeries(addDaysISO(iso, -1), 7).filter(v => v); return wv.length ? `Moy 7j préc. : ${(wv.reduce((x, y) => x + y, 0) / wv.length).toFixed(1).replace(".", ",")} L` : "Objectif ~4,5 L"; })())}</div>
             ${buildMountain(getWaterSeries(iso, 7), { zero: true, left: fmtDM(addDaysISO(iso, -6)), right: fmtDM(iso), label: "Eau sur 7 jours" })}
             ${freshLine(h && Number(h.water) > 0 ? healthMeta.ts : null, iso)}
           </div>
@@ -9640,8 +9675,29 @@
       }
     }
 
+    // Tout se replie à chaque (ré)ouverture : lancement, ou retour dans l'appli après >= 30 s en arrière-plan
+    function collapseAllMenus() {
+      try {
+        document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
+        writeStore(UI_COLLAPSE_KEY, collapsedSections);
+        autoClosed.clear();
+        window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
+        window.__stockUntrackedOpen = false;
+        hevySummaryCollapsed = true; hevyRecentCollapsed = true;
+        document.querySelectorAll("details[open]").forEach(d => { d.open = false; });
+        applyAccordionStates();
+        if (typeof renderStockTab === "function") renderStockTab();
+        if (typeof renderHevySection === "function") renderHevySection();
+      } catch (_) {}
+    }
+    let __hiddenAt = 0;
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") autoSync();
+      if (document.visibilityState === "hidden") { __hiddenAt = Date.now(); return; }
+      if (document.visibilityState === "visible") {
+        if (__hiddenAt && Date.now() - __hiddenAt >= 30000) collapseAllMenus();
+        __hiddenAt = 0;
+        autoSync();
+      }
     });
     window.addEventListener("focus", () => autoSync());
     window.addEventListener("online", () => autoSync());
@@ -10648,6 +10704,169 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     renderAll();
     autoSync();
   
+    // ---------- Réorganisation des blocs (déplacer / glisser) ----------
+    (function blockReorder() {
+      const KEY = "macrotrack_block_order_v1";
+      const TABS = ["tab-today-view", "tab-radar-view", "tab-imports-view"];
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {}
+      const colsOf = tab => [...document.querySelectorAll("#" + tab + " .cols > .col")];
+      const blocksIn = col => [...col.children].filter(el => el.dataset && el.dataset.blk);
+      const tabOf = el => { const t = el.closest("#tab-today-view, #tab-radar-view, #tab-imports-view"); return t ? t.id : null; };
+
+      // clés stables, attribuées dans l'ordre d'origine
+      const defaultOrder = {};
+      TABS.forEach(tab => {
+        let i = 0;
+        colsOf(tab).forEach(col => [...col.children].forEach(el => {
+          if (!/^(DIV|DETAILS|SECTION)$/.test(el.tagName)) return;
+          el.dataset.blk = el.id || el.dataset.accCard || (tab + "#" + i);
+          i++;
+        }));
+        defaultOrder[tab] = colsOf(tab).map(col => blocksIn(col).map(el => el.dataset.blk));
+      });
+
+      function save(tab) {
+        saved[tab] = colsOf(tab).map(col => blocksIn(col).map(el => el.dataset.blk));
+        try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {}
+      }
+      function applyOrder(tab, order) {
+        const cols = colsOf(tab), map = {};
+        cols.forEach(col => blocksIn(col).forEach(el => { map[el.dataset.blk] = el; }));
+        (order || []).forEach((keys, ci) => { if (cols[ci]) (keys || []).forEach(k => { if (map[k]) cols[ci].appendChild(map[k]); }); });
+      }
+      TABS.forEach(tab => { if (saved[tab]) applyOrder(tab, saved[tab]); });
+
+      const labelOf = el => {
+        const h = el.querySelector(".accordion-head, .whey-head, summary, .eyebrow, .health-tile-lbl, strong");
+        const src = (h || el).textContent || "";
+        const line = src.split("\n").map(x => x.trim()).filter(Boolean)[0] || "Bloc";
+        return line.replace(/\s+/g, " ").slice(0, 46);
+      };
+      function addHandle(el) {
+        if (el.querySelector(":scope > .blk-handle")) return;
+        const h = document.createElement("div");
+        h.className = "blk-handle";
+        h.innerHTML = `<span class="blk-label"></span><span class="blk-grip" aria-hidden="true"></span>`;
+        h.querySelector(".blk-label").textContent = labelOf(el);
+        el.insertBefore(h, el.firstChild);
+      }
+      function move(el, dir) {
+        const tab = tabOf(el);
+        const flat = [];
+        colsOf(tab).forEach(col => blocksIn(col).forEach(x => flat.push(x)));
+        const i = flat.indexOf(el), t = flat[i + dir];
+        if (i < 0 || !t) return;
+        if (dir < 0) t.parentElement.insertBefore(el, t);
+        else t.parentElement.insertBefore(el, t.nextSibling);
+        save(tab);
+        el.scrollIntoView({ block: "nearest", behavior: REDUCED_MOTION ? "auto" : "smooth" });
+      }
+
+      let bar = null;
+      const openedDetails = [];
+      function setMode(on) {
+        document.body.classList.toggle("reorder-on", on);
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.id = "reorder-bar";
+          bar.innerHTML = `<span>Réorganiser</span><button id="reorder-reset" type="button">Réinitialiser</button><button id="reorder-done" type="button">Terminé</button>`;
+          document.body.appendChild(bar);
+          bar.querySelector("#reorder-done").addEventListener("click", () => setMode(false));
+          bar.querySelector("#reorder-reset").addEventListener("click", () => {
+            TABS.forEach(tab => applyOrder(tab, defaultOrder[tab]));
+            saved = {}; try { localStorage.removeItem(KEY); localStorage.removeItem("macrotrack_stock_order"); } catch (_) {}
+            if (typeof renderStockTab === "function") renderStockTab();
+            toast("Ordre d'origine rétabli");
+          });
+        }
+        const all = document.querySelectorAll("[data-blk]");
+        if (on) {
+          all.forEach(el => { addHandle(el); if (el.tagName === "DETAILS" && !el.open) { el.open = true; openedDetails.push(el); } });
+          if (typeof renderStockTab === "function") renderStockTab();
+          try { window.scrollTo(0, 0); } catch (_) {}
+        } else {
+          all.forEach(el => { const h = el.querySelector(":scope > .blk-handle"); if (h) h.remove(); });
+          openedDetails.splice(0).forEach(d => { d.open = false; });
+        }
+      }
+      const btn = document.getElementById("btn-reorder");
+      if (btn) btn.addEventListener("click", () => setMode(!document.body.classList.contains("reorder-on")));
+
+      // glisser-déposer par la poignée
+      let drag = null;
+      document.addEventListener("pointerdown", e => {
+        if (!document.body.classList.contains("reorder-on")) return;
+        let el = null, sel = "", grab = null;
+        const h = e.target.closest(".blk-handle");
+        if (h) { el = h.closest("[data-blk]"); sel = "[data-blk]"; grab = h; }
+        else {
+          const sh = e.target.closest(".stock-group-head");
+          if (sh) { el = sh.closest(".stock-group"); sel = ".stock-group"; grab = sh; }
+        }
+        if (!el) return;
+        e.preventDefault();
+        el.style.transform = "none";
+        const top = el.getBoundingClientRect().top;
+        drag = { el, sel, tab: sel === ".stock-group" ? "stock" : tabOf(el), off: e.clientY - top, x: e.clientX, y: e.clientY, id: e.pointerId, raf: 0 };
+        el.classList.add("blk-dragging");
+        try { grab.setPointerCapture(e.pointerId); } catch (_) {}
+        const loop = () => {
+          if (!drag) return;
+          if (drag.y < 90) window.scrollBy(0, -14);
+          else if (drag.y > window.innerHeight - 150) window.scrollBy(0, 14);
+          place();
+          drag.raf = requestAnimationFrame(loop);
+        };
+        drag.raf = requestAnimationFrame(loop);
+      });
+      function place() {
+        if (!drag) return;
+        const { el } = drag;
+        const isStock = drag.sel === ".stock-group";
+        el.style.transform = "none";
+        el.style.pointerEvents = "none";
+        const under = document.elementFromPoint(drag.x, drag.y);
+        el.style.pointerEvents = "";
+        const target = under && under.closest(drag.sel);
+        const sameScope = t => isStock ? t.parentElement === el.parentElement : tabOf(t) === drag.tab;
+        if (target && target !== el && sameScope(target)) {
+          const r = target.getBoundingClientRect();
+          if (drag.y < r.top + r.height / 2) target.parentElement.insertBefore(el, target);
+          else target.parentElement.insertBefore(el, target.nextSibling);
+        } else if (!target && !isStock) {
+          const col = under && under.closest(".col");
+          if (col && tabOf(col) === drag.tab) {
+            const last = blocksIn(col).filter(x => x !== el).pop();
+            if (!last || drag.y > last.getBoundingClientRect().bottom) col.appendChild(el);
+          }
+        }
+        const natural = el.getBoundingClientRect().top;
+        el.style.transform = `translateY(${drag.y - drag.off - natural}px)`;
+      }
+      document.addEventListener("pointermove", e => {
+        if (!drag) return;
+        e.preventDefault();
+        drag.x = e.clientX; drag.y = e.clientY;
+        place();
+      }, { passive: false });
+      const end = () => {
+        if (!drag) return;
+        cancelAnimationFrame(drag.raf);
+        drag.el.style.transform = "";
+        drag.el.classList.remove("blk-dragging");
+        if (drag.sel === ".stock-group") {
+          const keys = [...drag.el.parentElement.querySelectorAll(":scope > .stock-group")].map(g => (g.querySelector("[data-stock-group]") || {}).dataset ? g.querySelector("[data-stock-group]").dataset.stockGroup : "").filter(Boolean);
+          try { localStorage.setItem("macrotrack_stock_order", JSON.stringify(keys)); } catch (_) {}
+        } else save(drag.tab);
+        drag = null;
+      };
+      document.addEventListener("pointerup", end);
+      document.addEventListener("pointercancel", end);
+
+      window.__setReorderMode = setMode;
+    })();
+
     // ---------- Icônes : remplace les emojis par des pictos SVG au trait (style SF Symbols) ----------
     (function setupIcons() {
       const ICONS = {
@@ -10703,6 +10922,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         chevu: '<path d="M6 15l6-6 6 6"/>',
         arrowup: '<path d="M12 19V5M6 11l6-6 6 6"/>',
         arrowdown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+        layout: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+        sort: '<path d="M8 4v16M8 4L4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5"/>',
         cart: '<path d="M3.5 4.5h2.4l2 10.5h9.6l2-7.5H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>'
       };
       const MAP = {
@@ -10713,7 +10934,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         "🍕": "pizza", "🌅": "sunrise", "🧂": "salt", "🧪": "flask", "🍫": "bar", "🌾": "wheat", "🥑": "leaf",
         "🎯": "target", "🩺": "steth", "⚙": "gear", "📥": "tray", "📋": "clipboard", "🏃": "run", "📍": "pin",
         "🕒": "clock", "✏": "pencil", "🎙": "mic", "✕": "xmark", "❌": "xmark", "✓": "check", "★": "star", "⇄": "swap",
-        "▼": "chevd", "▶": "chevr", "▲": "chevu", "↑": "arrowup", "↓": "arrowdown", "‹": "chevl", "›": "chevr", "🛒": "cart"
+        "▼": "chevd", "▶": "chevr", "▲": "chevu", "↑": "arrowup", "↓": "arrowdown", "‹": "chevl", "›": "chevr", "🛒": "cart", "⇅": "sort", "▦": "layout"
       };
       const keys = Object.keys(MAP);
       const reAll = new RegExp("(" + keys.join("|") + ")️?", "g");
