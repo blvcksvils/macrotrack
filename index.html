@@ -556,6 +556,10 @@
       gap: 6px;
     }
 
+    #btn-refresh-health-now { min-height:26px !important; height:26px !important; width:26px !important; max-height:26px; border-radius:8px !important; flex:0 0 26px; }
+    #btn-refresh-health-now .ic { width:14px; height:14px; }
+    #health-sync-pill { border-radius:8px; }
+    #week-strip-grid { touch-action:pan-y; }
     .status-pill {
       background: var(--accent-soft);
       color: var(--blue-bright);
@@ -2303,28 +2307,33 @@
     .supp-pick-none { justify-content:center; color:#8b95a8; background:transparent; border-style:dashed; }
 
     /* ---------- Réorganisation des blocs ---------- */
-    #btn-reorder .ic { width:17px; height:17px; color:var(--blue-bright); }
-    .blk-handle { display:none; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; }
-    body.reorder-on .stock-group-body { display:none !important; }
-    body.reorder-on #tab-today-view, body.reorder-on #tab-radar-view, body.reorder-on #tab-imports-view, body.reorder-on #tab-stock-view { padding-bottom:150px; }
-    body.reorder-on .stock-group-head { touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; padding:14px 12px; min-height:56px; border:1px dashed rgba(255,255,255,.22); border-radius:18px; background:rgba(255,255,255,.05); margin-bottom:8px; }
+    #btn-options .ic { width:17px; height:17px; color:var(--blue-bright); }
+    body.reorder-on #btn-options { background:var(--blue); }
+    body.reorder-on #btn-options .ic { color:var(--on-blue,#fff); }
+    .opt-item { width:100%; display:flex; align-items:center; gap:11px; padding:12px 12px; border:0; background:transparent; color:#f8fafc; font-size:13.5px; font-weight:700; text-align:left; border-radius:10px; cursor:pointer; }
+    .opt-item + .opt-item { border-top:1px solid rgba(255,255,255,.07); border-radius:0 0 10px 10px; }
+    .opt-item:active { background:rgba(255,255,255,.08); }
+    .opt-item .ic { width:18px; height:18px; color:var(--blue-bright); }
+    .blk-handle { display:none; }
+    body.reorder-on .blk-handle { display:block; position:absolute; left:0; right:0; top:0; height:64px; z-index:6; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; background:transparent; }
+    body.reorder-on .blk-handle::after { content:""; position:absolute; left:50%; top:6px; width:44px; height:5px; margin-left:-22px; border-radius:3px; background:rgba(168,179,199,.75); }
+    body.reorder-on [data-blk], body.reorder-on summary { position:relative; }
+    body.reorder-on [data-blk] .acc-chevron-pill, body.reorder-on [data-blk] [data-acc-chev] { opacity:0; }
+    @keyframes blkJiggle { 0% { transform:rotate(-.35deg); } 50% { transform:rotate(.35deg); } 100% { transform:rotate(-.35deg); } }
+    @media (prefers-reduced-motion: no-preference) {
+      body.reorder-on [data-blk]:not(.blk-dragging), body.reorder-on .stock-group:not(.blk-dragging) { animation: blkJiggle .34s ease-in-out infinite; }
+      body.reorder-on [data-blk]:nth-child(even):not(.blk-dragging) { animation-duration:.4s; animation-direction:reverse; }
+    }
+    body.reorder-on .stock-group-head { touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; position:relative; }
+    body.reorder-on .stock-group-head::after { content:""; position:absolute; right:10px; top:50%; width:24px; height:24px; margin-top:-12px; opacity:.9; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8b3c7' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E") center/contain no-repeat; }
     body.reorder-on .stock-group-chev { display:none; }
-    body.reorder-on [data-blk] > *:not(.blk-handle) { display:none !important; }
-    body.reorder-on [data-blk] { padding:0 !important; min-height:0 !important; height:auto !important; }
-    body.reorder-on .blk-handle { display:flex; align-items:center; gap:10px; padding:14px 12px; min-height:56px; box-sizing:border-box; }
-    body.reorder-on [data-blk] { border:1px dashed rgba(255,255,255,.22) !important; background:rgba(255,255,255,.05) !important; margin-bottom:8px; border-radius:18px; position:relative; }
-    .blk-label { flex:1; min-width:0; font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .blk-btn { width:38px; height:38px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07); color:#f8fafc; display:grid; place-items:center; padding:0; cursor:pointer; flex:none; }
-    .blk-btn .ic { width:16px; height:16px; }
-    .blk-grip { touch-action:none; cursor:grab; width:44px; height:38px; border-radius:12px; flex:none; background:radial-gradient(circle, rgba(255,255,255,.55) 1.6px, transparent 2px) 0 0/10px 10px; border:1px solid rgba(255,255,255,.14); }
-    .blk-dragging { z-index:60 !important; box-shadow:0 14px 40px rgba(0,0,0,.55); border-color:var(--blue-bright) !important; transition:none !important; }
-    #reorder-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(86px + env(safe-area-inset-bottom)); z-index:70; display:none; align-items:center; gap:8px; padding:8px 10px 8px 14px; border-radius:999px; background:rgba(20,25,38,.92); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.14); box-shadow:0 10px 30px rgba(0,0,0,.45); font-size:12px; font-weight:700; white-space:nowrap; }
+    .blk-dragging { z-index:60 !important; animation:none !important; box-shadow:0 22px 50px rgba(0,0,0,.6), 0 0 0 1.5px var(--blue-bright); border-radius:18px; will-change:transform; }
+    body.reorder-on #tab-today-view, body.reorder-on #tab-radar-view, body.reorder-on #tab-imports-view, body.reorder-on #tab-stock-view { padding-bottom:150px; }
+    #reorder-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(86px + env(safe-area-inset-bottom)); z-index:70; display:none; align-items:center; gap:8px; padding:8px 10px; border-radius:999px; background:rgba(20,25,38,.92); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.14); box-shadow:0 10px 30px rgba(0,0,0,.45); font-size:12px; font-weight:700; white-space:nowrap; }
     body.reorder-on #reorder-bar { display:flex; }
     #reorder-bar button { border:0; border-radius:999px; padding:8px 12px; font-size:12px; font-weight:800; cursor:pointer; }
     #reorder-done { background:var(--blue); color:var(--on-blue,#fff); }
     #reorder-reset { background:rgba(255,255,255,.08); color:#f8fafc; }
-    body.reorder-on #btn-reorder { background:var(--blue) !important; }
-    body.reorder-on #btn-reorder .ic { color:var(--on-blue,#fff); }
     body.reorder-on .stock-mv { display:inline-flex; }
     .stock-mv { display:none; gap:4px; margin-left:6px; }
     .stock-mv span { width:30px; height:28px; border-radius:9px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07); display:grid; place-items:center; }
@@ -3009,11 +3018,16 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
         </button>
-        <button class="app-mark keep-enabled" id="btn-reorder" type="button" aria-label="Réorganiser les blocs" title="Réorganiser les blocs"><span>▦</span></button>
+        <button class="app-mark keep-enabled" id="btn-options" type="button" aria-label="Options" title="Options"><span>⚙</span></button>
         <div>
           <div class="eyebrow">THE ASCEND STANDARD</div>
           <h1 class="app-title">MacroTrack</h1>
         </div>
+      </div>
+
+      <div class="theme-popover hidden" id="options-menu" style="left:44px;min-width:230px;padding:6px;">
+        <button type="button" class="opt-item keep-enabled" id="btn-reorder"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><span>Réorganiser les blocs</span></button>
+        <button type="button" class="opt-item keep-enabled" id="btn-fold-all"></button>
       </div>
 
       <div class="theme-popover hidden" id="theme-popover">
@@ -3809,7 +3823,7 @@
               <strong style="font-size:14.5px;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis;" id="health-day-title">Données du jour</strong>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap;">
-              <button class="reuse-btn" id="btn-refresh-health-now" type="button" aria-label="Synchroniser" style="padding:0;width:26px;height:26px;border-radius:50%;line-height:1;display:inline-flex;align-items:center;justify-content:center;">↻</button>
+              <button class="reuse-btn" id="btn-refresh-health-now" type="button" aria-label="Synchroniser" style="padding:0;width:26px;height:26px;min-height:26px !important;border-radius:8px;line-height:1;display:inline-flex;align-items:center;justify-content:center;">↻</button>
               <span class="status-pill pill-err" id="health-sync-pill" style="white-space:nowrap;height:26px;display:inline-flex;align-items:center;">Jamais synchronisé</span>
             </div>
           </div>
@@ -9688,6 +9702,7 @@
         applyAccordionStates();
         if (typeof renderStockTab === "function") renderStockTab();
         if (typeof renderHevySection === "function") renderHevySection();
+        if (window.__paintFoldBtn) window.__paintFoldBtn();
       } catch (_) {}
     }
     let __hiddenAt = 0;
@@ -10737,19 +10752,21 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
       TABS.forEach(tab => { if (saved[tab]) applyOrder(tab, saved[tab]); });
 
-      const labelOf = el => {
-        const h = el.querySelector(".accordion-head, .whey-head, summary, .eyebrow, .health-tile-lbl, strong");
-        const src = (h || el).textContent || "";
-        const line = src.split("\n").map(x => x.trim()).filter(Boolean)[0] || "Bloc";
-        return line.replace(/\s+/g, " ").slice(0, 46);
-      };
       function addHandle(el) {
-        if (el.querySelector(":scope > .blk-handle")) return;
+        const host = el.tagName === "DETAILS" ? el.querySelector(":scope > summary") : el;
+        if (!host || host.querySelector(":scope > .blk-handle")) return;
         const h = document.createElement("div");
         h.className = "blk-handle";
-        h.innerHTML = `<span class="blk-label"></span><span class="blk-grip" aria-hidden="true"></span>`;
-        h.querySelector(".blk-label").textContent = labelOf(el);
-        el.insertBefore(h, el.firstChild);
+        h.setAttribute("aria-label", "Glisser pour déplacer");
+        host.insertBefore(h, host.firstChild);
+        // la poignée se cale sur l'en-tête réel du bloc pour que le ≡ soit aligné avec le titre et le chevron
+        const chev = host.matches("summary") ? null : host.querySelector(".acc-chevron-pill");
+        const head = host.matches("summary") ? host : (host.querySelector(".accordion-head") || host.querySelector(".whey-head"));
+        if (false) {
+        } else if (head) {
+          const hr = head.getBoundingClientRect(), er = host.getBoundingClientRect();
+          if (hr.height > 10) { h.style.top = Math.max(0, hr.top - er.top) + "px"; h.style.height = hr.height + "px"; }
+        }
       }
       function move(el, dir) {
         const tab = tabOf(el);
@@ -10767,10 +10784,11 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const openedDetails = [];
       function setMode(on) {
         document.body.classList.toggle("reorder-on", on);
+        const _lab = document.querySelector("#btn-reorder span:last-child"); if (_lab) _lab.textContent = on ? "Terminer la réorganisation" : "Réorganiser les blocs";
         if (!bar) {
           bar = document.createElement("div");
           bar.id = "reorder-bar";
-          bar.innerHTML = `<span>Réorganiser</span><button id="reorder-reset" type="button">Réinitialiser</button><button id="reorder-done" type="button">Terminé</button>`;
+          bar.innerHTML = `<button id="reorder-reset" type="button">Réinitialiser</button><button id="reorder-done" type="button">OK</button>`;
           document.body.appendChild(bar);
           bar.querySelector("#reorder-done").addEventListener("click", () => setMode(false));
           bar.querySelector("#reorder-reset").addEventListener("click", () => {
@@ -10782,12 +10800,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         }
         const all = document.querySelectorAll("[data-blk]");
         if (on) {
-          all.forEach(el => { addHandle(el); if (el.tagName === "DETAILS" && !el.open) { el.open = true; openedDetails.push(el); } });
-          if (typeof renderStockTab === "function") renderStockTab();
-          try { window.scrollTo(0, 0); } catch (_) {}
+          all.forEach(el => addHandle(el));
         } else {
-          all.forEach(el => { const h = el.querySelector(":scope > .blk-handle"); if (h) h.remove(); });
-          openedDetails.splice(0).forEach(d => { d.open = false; });
+          document.querySelectorAll(".blk-handle").forEach(h => h.remove());
         }
       }
       const btn = document.getElementById("btn-reorder");
@@ -10830,10 +10845,12 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         el.style.pointerEvents = "";
         const target = under && under.closest(drag.sel);
         const sameScope = t => isStock ? t.parentElement === el.parentElement : tabOf(t) === drag.tab;
+        const sibs = [...document.querySelectorAll(drag.sel)].filter(x => x !== el && x.offsetParent && (isStock ? x.parentElement === el.parentElement : tabOf(x) === drag.tab));
+        const before = new Map(sibs.map(x => [x, x.getBoundingClientRect().top]));
         if (target && target !== el && sameScope(target)) {
           const r = target.getBoundingClientRect();
-          if (drag.y < r.top + r.height / 2) target.parentElement.insertBefore(el, target);
-          else target.parentElement.insertBefore(el, target.nextSibling);
+          if (drag.y < r.top + r.height / 2) { if (target.previousElementSibling !== el) target.parentElement.insertBefore(el, target); }
+          else if (target.nextElementSibling !== el) target.parentElement.insertBefore(el, target.nextSibling);
         } else if (!target && !isStock) {
           const col = under && under.closest(".col");
           if (col && tabOf(col) === drag.tab) {
@@ -10841,8 +10858,12 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
             if (!last || drag.y > last.getBoundingClientRect().bottom) col.appendChild(el);
           }
         }
+        if (!REDUCED_MOTION) sibs.forEach(x => {
+          const dy = before.get(x) - x.getBoundingClientRect().top;
+          if (Math.abs(dy) > 1 && x.animate) x.animate([{ transform: `translateY(${dy}px)` }, { transform: "translateY(0)" }], { duration: 230, easing: "cubic-bezier(.2,.8,.2,1)" });
+        });
         const natural = el.getBoundingClientRect().top;
-        el.style.transform = `translateY(${drag.y - drag.off - natural}px)`;
+        el.style.transform = `translateY(${drag.y - drag.off - natural}px) scale(1.025)`;
       }
       document.addEventListener("pointermove", e => {
         if (!drag) return;
@@ -10865,6 +10886,76 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       document.addEventListener("pointercancel", end);
 
       window.__setReorderMode = setMode;
+    })();
+
+    // ---------- Tout déplier / tout replier ----------
+    (function foldAllButton() {
+      const btn = document.getElementById("btn-fold-all");
+      if (!btn) return;
+      const P_UNFOLD = '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>', P_FOLD = '<path d="M7 5l5 5 5-5M7 19l5-5 5 5"/>';
+      const accKeys = () => [...new Set([...document.querySelectorAll("[data-acc-key]")].map(h => h.dataset.accKey))];
+      const anyOpen = () => accKeys().some(k => !collapsedSections[k]) || document.querySelectorAll(".stock-group:not(.is-closed)").length > 0 || !hevySummaryCollapsed || !hevyRecentCollapsed;
+      function paint() {
+        const open = anyOpen();
+        const t = open ? "Tout replier" : "Tout déplier";
+        btn.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24">${open ? P_FOLD : P_UNFOLD}</svg></span><span>${t}</span>`;
+        btn.title = t; btn.setAttribute("aria-label", t);
+      }
+      function setAll(fold) {
+        accKeys().forEach(k => { collapsedSections[k] = fold; });
+        writeStore(UI_COLLAPSE_KEY, collapsedSections);
+        autoClosed.clear();
+        window.__stockClosed = new Set(fold ? ["booster", "bar", "whey", "rice", "creatine", "eaa"] : []);
+        try { localStorage.setItem("macrotrack_stock_closed", JSON.stringify([...window.__stockClosed])); } catch (_) {}
+        hevySummaryCollapsed = fold; hevyRecentCollapsed = fold;
+        document.querySelectorAll("details").forEach(d => { d.open = !fold; });
+        applyAccordionStates();
+        if (typeof renderStockTab === "function") renderStockTab();
+        if (typeof renderHevySection === "function") renderHevySection();
+        paint();
+      }
+      btn.addEventListener("click", () => setAll(anyOpen()));
+      document.addEventListener("click", () => setTimeout(paint, 380));
+      window.__paintFoldBtn = paint;
+      paint();
+    })();
+
+    // ---------- Glisser la bande des jours pour changer de semaine ----------
+    (function weekSwipe() {
+      const strip = document.getElementById("week-strip-grid");
+      if (!strip) return;
+      let sx = 0, sy = 0, tracking = false, swipedAt = 0;
+      strip.addEventListener("pointerdown", e => { tracking = true; sx = e.clientX; sy = e.clientY; });
+      const finish = e => {
+        if (!tracking) return;
+        tracking = false;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        swipedAt = Date.now();
+        const dir = dx < 0 ? 1 : -1;
+        shiftDisplayedWeek(dir);
+        if (!REDUCED_MOTION && strip.animate) strip.animate([{ transform: `translateX(${dir * 36}px)`, opacity: 0.2 }, { transform: "translateX(0)", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" });
+      };
+      strip.addEventListener("pointerup", finish);
+      strip.addEventListener("pointercancel", () => { tracking = false; });
+      // un glissement ne doit pas être pris pour un clic sur un jour
+      strip.addEventListener("click", e => { if (Date.now() - swipedAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+    })();
+
+    // ---------- Menu Options (roue crantée) ----------
+    (function optionsMenu() {
+      const btn = document.getElementById("btn-options"), menu = document.getElementById("options-menu");
+      if (!btn || !menu) return;
+      const close = () => menu.classList.add("hidden");
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const th = document.getElementById("theme-popover"); if (th) th.classList.add("hidden");
+        menu.classList.toggle("hidden");
+      });
+      menu.addEventListener("click", e => { if (e.target.closest(".opt-item")) setTimeout(close, 60); });
+      document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== btn) close(); });
+      const th = document.getElementById("btn-theme-toggle");
+      if (th) th.addEventListener("click", close);
     })();
 
     // ---------- Icônes : remplace les emojis par des pictos SVG au trait (style SF Symbols) ----------
@@ -10904,7 +10995,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         leaf: '<path d="M5 19c0-8 4-14 15-15 0 11-6 15-13 15"/><path d="M5 19c3-4 6-6.5 10-8"/>',
         target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
         steth: '<path d="M6 3.5v5.5a4 4 0 0 0 8 0V3.5M10 13v2a4 4 0 0 0 8 0v-1.5"/><circle cx="18" cy="11.5" r="2"/>',
-        gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+        gear: '<path d="M9.92,5.21 L10.37,2.74 L13.63,2.74 L14.08,5.21 L15.33,5.73 L17.39,4.30 L19.70,6.61 L18.27,8.67 L18.79,9.92 L21.26,10.37 L21.26,13.63 L18.79,14.08 L18.27,15.33 L19.70,17.39 L17.39,19.70 L15.33,18.27 L14.08,18.79 L13.63,21.26 L10.37,21.26 L9.92,18.79 L8.67,18.27 L6.61,19.70 L4.30,17.39 L5.73,15.33 L5.21,14.08 L2.74,13.63 L2.74,10.37 L5.21,9.92 L5.73,8.67 L4.30,6.61 L6.61,4.30 L8.67,5.73 Z"/><circle cx="12" cy="12" r="3.1"/>',
         tray: '<path d="M12 4v10M8 10.5l4 4 4-4M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
         clipboard: '<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><rect x="9" y="3" width="6" height="3.2" rx="1.2"/><path d="M9 11h6M9 15h4"/>',
         run: '<circle cx="14.5" cy="4.8" r="1.7"/><path d="M9 21l3-5-2.5-2.5 2-5 3.5 1.5 2.5 3M12.5 8.5L9 10M14 14l3.5 1.5.5 4.5"/>',
