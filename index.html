@@ -1208,11 +1208,11 @@
     }
 
     .caffeine-pill {
-      background: rgba(244, 63, 94, 0.16);
-      color: #fb7185;
-      border: 1px solid rgba(244, 63, 94, 0.34);
+      background: var(--accent-soft);
+      color: var(--blue-bright);
+      border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
@@ -1369,7 +1369,7 @@
       font-weight: 700;
       color: var(--blue-bright);
       background: var(--accent-soft);
-      border: 1px solid rgba(59, 130, 246, 0.28);
+      border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
       padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
@@ -1388,25 +1388,31 @@
     }
 
     .whey-qty-wrap {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      min-width: 0;
       background: #0e131f;
       border: 1px solid #1f283d;
       border-radius: 8px;
-      padding: 5px 7px;
+      padding: 7px 7px;
     }
 
     .whey-qty-input {
-      width: 46px;
+      width: 100%;
+      min-width: 0;
       background: transparent;
       border: none;
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 800;
+      outline: none;
+      padding: 0;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
       text-align: right;
       font-family: inherit;
+      -moz-appearance: textfield;
     }
+    .whey-qty-input::-webkit-outer-spin-button, .whey-qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
     .whey-add-btn {
       background: var(--blue);
@@ -1562,6 +1568,16 @@
     .cnt-main.plus-energy { background: #e11d48; }
     .cnt-main:active { transform: scale(.97); }
     .cnt-main .cnt-val { font-size: 16px; }
+    /* Caféine & Énergie : même langage visuel que les sélections (thème) */
+    .caf-box { background: color-mix(in srgb, var(--blue) 4%, #0b101a); border: 1px solid color-mix(in srgb, var(--blue) 22%, #1e273b); border-radius: 12px; padding: 10px; }
+    .caf-label { font-size: 12px; }
+    .caf-mg-hint { font-size: 10.5px; color: var(--blue-bright, var(--blue)); font-weight: 700; }
+    .coffee-type-select { background-color: color-mix(in srgb, var(--blue) 7%, #0e131f); border: 1px solid color-mix(in srgb, var(--blue) 38%, #1f283d); border-radius: 8px; padding: 7px 20px 7px 7px; font-size: 11.5px; color: var(--text); margin-top: 8px; background-position: right 6px center; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='7 10 12 15 17 10'%3E%3C/polyline%3E%3C/svg%3E"); }
+    .coffee-type-select:focus { outline: none; border-color: var(--blue-bright, var(--blue)); }
+    .caf-ctrl-row { margin-top: 8px; }
+    .cnt-main { height: 38px; border-radius: 8px; }
+    .cnt-main.plus-coffee, .cnt-main.plus-energy { background: var(--blue); color: var(--on-blue); }
+    .cnt-main.plus-coffee .cnt-val, .cnt-main.plus-energy .cnt-val { color: var(--on-blue); }
     .cnt-val {
       font-size: 13px;
       font-weight: 800;
@@ -1855,6 +1871,14 @@
       background-position: right 6px center;
       text-overflow: ellipsis;
     }
+
+    .bar-select, .bar-qty-select, .whey-qty-wrap {
+      background-color: color-mix(in srgb, var(--blue) 7%, #0e131f);
+      border: 1px solid color-mix(in srgb, var(--blue) 38%, #1f283d);
+    }
+    .bar-select:focus, .bar-qty-select:focus, .whey-qty-wrap:focus-within { outline: none; border-color: var(--blue-bright, var(--blue)); }
+    .whey-qty-input::placeholder { color: var(--text); opacity: 1; }
+    .whey-qty-wrap .qty-u { color: var(--text); font-weight: 600; font-size: 11.5px; }
 
     .bar-add-btn {
       background: var(--blue);
@@ -3458,15 +3482,13 @@
                 </div>
                 <span class="whey-macros-badge" id="whey-preview-macros"></span>
               </div>
-              <div class="whey-select-row">
+              <div class="bar-controls">
                 <select id="whey-protein-select" class="bar-select" aria-label="Choisir une protéine"></select>
-              </div>
-              <div class="whey-controls">
                 <div class="whey-qty-wrap">
-                  <input type="number" id="whey-shake-qty" class="whey-qty-input" inputmode="decimal" min="1" step="1" placeholder="g/ml" />
+                  <input type="number" id="whey-shake-qty" class="whey-qty-input" inputmode="decimal" min="1" step="1" placeholder="0" aria-label="Quantité" />
                   <span class="qty-u" id="whey-qty-unit">g</span>
                 </div>
-                <button class="whey-add-btn" id="btn-add-whey-shake" type="button">+ Ajouter shaker</button>
+                <button class="bar-add-btn" id="btn-add-whey-shake" type="button">+ Ajouter</button>
               </div>
               <div class="whey-shakers-list" id="whey-shakers-list"></div>
             </div>
@@ -3499,7 +3521,7 @@
                   <span>🔥</span>
                   <strong style="font-size:12px;">Booster pré workout</strong>
                 </div>
-                <span class="caffeine-pill" id="booster-preview-pill"></span>
+                <span class="whey-macros-badge" id="booster-preview-pill"></span>
               </div>
               <div class="bar-controls">
                 <select id="booster-select" class="bar-select" aria-label="Choisir un booster"></select>
@@ -3559,7 +3581,7 @@
 
                 <div class="caf-box">
                   <div class="caf-box-head">
-                    <span class="caf-label">Boissons énergisantes</span>
+                    <span class="caf-label">Énergisantes</span>
                     <span class="caf-mg-hint" id="energy-unit-mg-hint">160 mg</span>
                   </div>
                   <select id="energy-type-select" class="coffee-type-select" aria-label="Type de boisson énergisante">
@@ -4074,7 +4096,10 @@
       { id: "bb_rtd_choco", brand: "Barebells (RTD)", name: "Milkshake Chocolat (330ml)", servingG: 330, tubTotalG: 0, unit: "ml", kcal: 57, p: 7.3, c: 3.6, f: 1.3 },
       { id: "bb_rtd_cookies", brand: "Barebells (RTD)", name: "Milkshake Cookies & Cream (330ml)", servingG: 330, tubTotalG: 0, unit: "ml", kcal: 58, p: 7.3, c: 3.8, f: 1.4 },
       { id: "bb_rtd_vanilla", brand: "Barebells (RTD)", name: "Milkshake Vanille (330ml)", servingG: 330, tubTotalG: 0, unit: "ml", kcal: 58, p: 7.3, c: 3.5, f: 1.4 },
-      { id: "bb_rtd_strawberry", brand: "Barebells (RTD)", name: "Milkshake Fraise (330ml)", servingG: 330, tubTotalG: 0, unit: "ml", kcal: 58, p: 7.3, c: 3.5, f: 1.4 }
+      { id: "bb_rtd_strawberry", brand: "Barebells (RTD)", name: "Milkshake Fraise (330ml)", servingG: 330, tubTotalG: 0, unit: "ml", kcal: 58, p: 7.3, c: 3.5, f: 1.4 },
+      { id: "pp_rtd_vanilla", brand: "Premier Protein (RTD)", name: "Vanilla (325ml)", servingG: 325, tubTotalG: 0, unit: "ml", kcal: 49.2, p: 9.23, c: 1.23, f: 0.92 },
+      { id: "pp_rtd_strawberry", brand: "Premier Protein (RTD)", name: "Strawberries & Cream (325ml)", servingG: 325, tubTotalG: 0, unit: "ml", kcal: 49.2, p: 9.23, c: 1.23, f: 0.92 },
+      { id: "pp_rtd_cafelatte", brand: "Premier Protein (RTD)", name: "Café Latte (325ml)", servingG: 325, tubTotalG: 0, unit: "ml", kcal: 49.2, p: 9.23, c: 1.54, f: 0.92 }
     ];
 
     function getWheyById(id) {
@@ -8179,18 +8204,20 @@
       const qtyEl = document.getElementById("protein-bar-qty");
       const metaEl = document.getElementById("bar-preview-meta");
       if (!sel || !metaEl) return;
+      const _pill = document.getElementById("bars-summary-pill");
       if (!sel.value) {
         metaEl.textContent = "";
+        if (_pill && _pill.dataset.day) _pill.textContent = _pill.dataset.day;
         return;
       }
       const b = getBarById(sel.value);
       const q = Math.max(0.5, Number(qtyEl ? qtyEl.value : 1) || 1);
+      if (_pill) _pill.textContent = `${Math.round(b.kcal * q)} kcal • ${(b.p * q).toFixed(0)}g P`;
       metaEl.textContent = `${b.brand} • ${Math.round(b.kcal * q)} kcal • P ${(b.p * q).toFixed(1)}g • G ${(b.c * q).toFixed(1)}g • L ${(b.f * q).toFixed(1)}g`;
     }
 
     function renderProteinBars(day) {
       populateBarSelect();
-      updateBarPreview();
       const pill = document.getElementById("bars-summary-pill");
       const listEl = document.getElementById("bars-list");
       const totalBarKcal = day.proteinBars.reduce((acc, e) => acc + getBarById(e.id).kcal * (Number(e.qty) || 1), 0);
@@ -8201,7 +8228,9 @@
         } else {
           pill.textContent = `${day.proteinBars.length} barre${day.proteinBars.length > 1 ? "s" : ""} • ${Math.round(totalBarP)}g P • ${Math.round(totalBarKcal)} kcal`;
         }
+        pill.dataset.day = pill.textContent;
       }
+      updateBarPreview();
       if (!listEl) return;
       if (!day.proteinBars.length) {
         listEl.innerHTML = "";
