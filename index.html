@@ -3016,6 +3016,10 @@
     .toast { transition: opacity .25s ease, transform .35s var(--spring); }
     .toast:not(.hidden) { animation: toastIn .45s var(--spring); }
     @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px) scale(.94); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+    .stock-sheet { transition: opacity .28s ease, visibility 0s 0s; }
+    .stock-sheet.hidden { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility 0s .35s; }
+    .stock-sheet .stock-sheet-panel { transition: transform .35s var(--ease); }
+    .stock-sheet.hidden .stock-sheet-panel { transform: translateY(100%); }
     .stock-sheet.sheet-in { animation: fadeIn .3s ease; }
     .stock-sheet.sheet-in .stock-sheet-panel { animation: sheetUp .5s var(--ease); }
     @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
@@ -3988,20 +3992,16 @@
         </svg>
         <span>Aujourd'hui</span>
       </button>
+      <button class="tab-nav-btn keep-enabled" id="nav-imports" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span>Santé</span>
+      </button>
       <button class="tab-nav-btn keep-enabled" id="nav-radar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"></circle>
           <path d="M12 3v9l6.5 3.5"></path>
         </svg>
         <span>Radar</span>
-      </button>
-      <button class="tab-nav-btn keep-enabled" id="nav-stock" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-          <line x1="12" y1="22.08" x2="12" y2="12"></line>
-        </svg>
-        <span>Stock</span>
       </button>
       <button class="tab-nav-btn keep-enabled" id="nav-history" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4012,9 +4012,13 @@
         </svg>
         <span>Historique</span>
       </button>
-      <button class="tab-nav-btn keep-enabled" id="nav-imports" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-        <span>Santé</span>
+      <button class="tab-nav-btn keep-enabled" id="nav-stock" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span>Stock</span>
       </button>
     </div>
   </nav>
@@ -8945,7 +8949,7 @@
         .filter(el => !el.classList.contains("hidden") && !el.classList.contains("sticky-stats-bar") && el.offsetParent !== null)
         .slice(0, 12);
       items.forEach((el, i) => {
-        el.animate([{ opacity: 0, transform: "translateY(16px) scale(.985)" }, { opacity: 1, transform: "none" }],
+        el.animate([{ opacity: 0, transform: `translate(${(window.__tabDir || 0) * 26}px, 12px) scale(.985)` }, { opacity: 1, transform: "none" }],
           { duration: 560, delay: i * 45, easing: EASE_OUT, fill: "backwards" });
       });
     }
@@ -8976,7 +8980,7 @@
         requestAnimationFrame(step);
       }).observe(el, { childList: true, characterData: true, subtree: true });
     }
-    ["hero-kcal", "hero-p", "hero-c", "hero-f", "water-val", "salt-val", "header-rings-pct", "hero-pct"].forEach(watchNumber);
+    ["hero-kcal", "hero-p", "hero-c", "hero-f", "water-val", "salt-val", "header-rings-pct", "hero-pct", "qb-water-val", "qb-coffee-val", "coffee-count"].forEach(watchNumber);
 
     // Graphiques : les courbes se dessinent
     (() => {
@@ -9050,7 +9054,15 @@
       lastScrollDir = 0;
       weekAnchor = null;
       renderAll();
-      try { if (prevTab !== tab) animateTabIn(tab); } catch (_) {}
+      try {
+        if (prevTab !== tab) {
+          const ord = ["today", "imports", "radar", "history", "stock"];
+          window.__tabDir = Math.sign(ord.indexOf(tab) - ord.indexOf(prevTab)) || 0;
+          animateTabIn(tab);
+          const ic = document.querySelector(`#nav-${tab} svg`);
+          if (ic && !REDUCED_MOTION && typeof ic.animate === "function") ic.animate([{ transform: "scale(.72) translateY(3px)" }, { transform: "scale(1.16) translateY(-1px)", offset: .55 }, { transform: "scale(1)" }], { duration: 480, easing: "cubic-bezier(.34,1.56,.64,1)" });
+        }
+      } catch (_) {}
     }
 
     let lastScrollY = 0, lastScrollDir = 0, scrollIdleTimer = null, ignoreScroll = false;
