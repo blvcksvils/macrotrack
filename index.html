@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1315" />
+  <meta name="app-build" content="20261201-1400" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3037,12 +3037,23 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
 
-    #badges-card.col-collapsed .bd-body, #history-card.col-collapsed #history-list { display:none; }
-    #badges-card.col-collapsed .bd-head, #history-card.col-collapsed > div:first-child { margin-bottom:0; }
+    #badges-card.col-collapsed .bd-body, #history-card.col-collapsed #history-list, #sync-card.col-collapsed .sy-body, #insights-card.col-collapsed .in-body { display:none; }
+    #badges-card.col-collapsed .bd-head, #sync-card.col-collapsed .bd-head, #insights-card.col-collapsed .bd-head, #history-card.col-collapsed > div:first-child { margin-bottom:0; }
     .trend-val.tv-edit { cursor:pointer; }
     .tv-pen { font-style:normal; font-size:9px; opacity:.45; margin-left:4px; vertical-align:1px; }
     /* Routine matin : remplacée par les corrections dans Radar > Aujourd'hui vs moyenne et les pastilles « À renseigner » */
     [data-acc-card="today_morning"] { display:none !important; }
+    .sy-sub { font-size:11.5px; color:#a8b3c7; margin-bottom:8px; } .sy-sub.warn { color:#f59e0b; }
+    .sy-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid rgba(255,255,255,.06); font-size:12.5px; }
+    .sy-dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; background:#475569; } .sy-ok { background:#34d399; } .sy-warn { background:#f59e0b; } .sy-idle { background:#475569; }
+    .sy-n { font-weight:700; width:68px; flex:0 0 auto; } .sy-t { color:#a8b3c7; min-width:0; }
+    .sy-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .cheat-quick { margin:8px 0 2px; } .cq-label { font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#8b95a8; margin-bottom:5px; }
+    .cq-chips { display:flex; flex-wrap:wrap; gap:6px; } .cq-chip { border:1px solid color-mix(in srgb, var(--blue) 38%, #1f283d); background:color-mix(in srgb, var(--blue) 9%, #0e131f); color:var(--text); border-radius:999px; padding:6px 11px; font:inherit; font-size:11.5px; font-weight:700; }
+    .cq-copy { border-style:dashed; }
+    .todo-nudge { grid-column:1 / -1; font-size:11.5px; color:#a8b3c7; text-align:center; padding:2px 0; }
+    .in-weight { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:4px; } .in-big { font-size:22px; font-weight:800; } .in-sub { font-size:11px; color:#8b95a8; font-weight:600; }
+    .in-list { margin-top:10px; display:grid; gap:6px; } .in-item { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:9px 11px; font-size:12.5px; line-height:1.35; }
     /* Récompenses */
     .bd-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
     .bd-count { font-size:12px; font-weight:800; color:#cbd5e1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding:4px 10px; border-radius:999px; }
@@ -3381,6 +3392,7 @@
               <input type="number" id="cheat-f-input" class="cheat-macro-input" inputmode="decimal" min="0" step="1" placeholder="L (g)" />
             </div>
           </details>
+          <div id="cheat-quick" class="cheat-quick"></div>
           <div class="cheat-list" id="cheat-list"></div>
           </div>
         </div>
@@ -3910,6 +3922,7 @@
     <div id="tab-history-view" class="hidden">
       <div class="panel-card" id="week-recap"></div>
       <div class="panel-card" id="badges-card"></div>
+      <div class="panel-card" id="insights-card"></div>
       <div class="panel-card" id="history-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
@@ -3931,6 +3944,7 @@
 
     <div id="tab-imports-view" class="hidden">
       <div class="cols"><div class="col">
+        <div class="panel-card" id="sync-card"></div>
         <div class="panel-card">
           <div class="whey-head">
             <div style="min-width:0;flex:1;">
@@ -3988,6 +4002,16 @@
         <details class="panel-card" id="health-adv">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">⚙️ Réglages avancés</summary>
           <div class="adv-inner">
+        <details class="sub-adv">
+          <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">💾 Sauvegarde & restauration</summary>
+          <div class="sub-block-dark" style="margin-top:8px;">
+            <div style="font-size:11.5px;color:#a8b3c7;line-height:1.4;margin-bottom:8px;">Exporte tes journées, ton stock et tes préférences dans un fichier. La restauration remplace les données de l'iPhone ; le cloud garde les jours plus récents.</div>
+            <div class="btn-row">
+              <button class="btn-blue" id="btn-export-backup" type="button">Exporter mes données</button>
+              <label class="reuse-btn" style="cursor:pointer;">Restaurer<input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" /></label>
+            </div>
+          </div>
+        </details>
         <details class="sub-adv" id="health-diag-details">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">🩺 Diagnostic Firebase Santé</summary>
           <div class="diag-actions">
@@ -4484,7 +4508,7 @@
     if (!healthMeta || typeof healthMeta !== "object") healthMeta = {};
     let coachCtxStore = readStore(COACH_CTX_KEY, {});
     if (!coachCtxStore || typeof coachCtxStore !== "object") coachCtxStore = {};
-    let coachAnswers = {};
+    let coachAnswers = (() => { try { const h = JSON.parse(localStorage.getItem("macrotrack_coach_hist_v1") || "{}") || {}, o = {}; Object.keys(h).forEach(q => { const a = (h[q] || []).slice().sort((x, y) => y.ts - x.ts)[0]; if (a) o[q] = { text: a.text, range: a.range }; }); return o; } catch (_) { return {}; } })();
     let healthLogData = null;
     let lastHealthDiag = "";
     let hevyRecapDays = 7;
@@ -7093,6 +7117,7 @@
     function renderHistory() {
       try { renderWeekRecap(); } catch (_) {}
       try { renderBadges(); } catch (_) {}
+      try { renderInsights(); } catch (_) {}
       try { applyCollapse("history", false); } catch (_) {}
       const box = document.getElementById("history-list");
       if (!box) return;
@@ -7769,6 +7794,7 @@
     }
 
     function renderHealthTab() {
+      try { renderSyncStatus(); } catch (_) {}
       const iso = currentDate;
       const h = getHealthDay(iso);
       const d = getDay(iso);
@@ -8424,6 +8450,7 @@
     }
 
     function renderCheats(day) {
+      try { renderCheatQuick(day); } catch (_) {}
       const pill = document.getElementById("cheat-summary-pill");
       const listEl = document.getElementById("cheat-list");
       const totalCheatKcal = day.cheats.reduce((acc, c) => acc + (Number(c.kcal) || 0), 0);
@@ -8592,8 +8619,9 @@
       const day = getDay(currentDate);
       if (currentDate > todayISO()) { box.classList.add("hidden"); return; }
       const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && !QV_FIELDS[k].has(day));
-      if (!keys.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-      box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}</span></button>`).join("");
+      let nudge = ""; try { nudge = eveningNudge(); } catch (_) {}
+      if (!keys.length && !nudge) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}</span></button>`).join("") + (nudge ? `<div class="todo-nudge">${escapeHtml(nudge)}</div>` : "");
       box.classList.remove("hidden");
     }
     function openQuickValue(key) {
@@ -10769,6 +10797,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
           .filter(k => k !== qKey && coachAnswers[k] && coachAnswers[k].range === rangeKey && COACH_QUESTION_SPECS[k])
           .map(k => `[${COACH_QUESTION_SPECS[k].title}]\n${coachAnswers[k].text.slice(0, 450)}`).join("\n\n");
 
+        const _lw = coachHistPrevious(qKey, rangeKey), lastWeekAns = _lw ? _lw.text.slice(0, 400) : "";
         const prompt = `Tu écris, à ma place, la réponse à coller dans un formulaire de bilan pour mon coach (Alex). Ça doit sonner comme si je l'avais tapée moi-même, vite, sur mon téléphone. Un vrai message de quelqu'un de naturel, pas un compte rendu.
 Commence IMMÉDIATEMENT par la réponse (aucun salut, aucune formule d'ouverture ou de conclusion).
 Question du formulaire : "${spec.title}"
@@ -10786,7 +10815,7 @@ Règles :
 - Réponds UNIQUEMENT à cette question, uniquement avec les données ci-dessous, sans rien inventer.
 - Ne mentionne pas la journée en cours.
 ${isFull ? "" : `- Les autres questions du formulaire sont traitées séparément : n'aborde AUCUN de leurs sujets.\n${others}`}
-${prev ? `- Réponses DÉJÀ rédigées pour d'autres questions : ne reprends ni leurs faits, ni leurs chiffres, ni leurs tournures, ni leur façon de commencer ou de conclure. Chaque réponse doit avoir sa propre voix.\n${prev}` : ""}
+${lastWeekAns ? `- Ce que j'ai répondu à cette même question la semaine précédente (pour l'évolution : tu peux marquer ce qui a changé ou continué, sans le recopier ni le citer) :\n${lastWeekAns}\n` : ""}${prev ? `- Réponses DÉJÀ rédigées pour d'autres questions : ne reprends ni leurs faits, ni leurs chiffres, ni leurs tournures, ni leur façon de commencer ou de conclure. Chaque réponse doit avoir sa propre voix.\n${prev}` : ""}
 
 Données autorisées pour cette question :
 ${data}
@@ -10797,6 +10826,7 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
         const text = reply.trim();
         resBox.textContent = text;
         coachAnswers[qKey] = { text, range: rangeKey };
+        try { coachHistSave(qKey, rangeKey, text); } catch (_) {}
       } catch (err) {
         resBox.textContent = "Erreur : " + (err.message || "échec");
       } finally {
@@ -11298,7 +11328,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       openQuickValue(k === "sleepHours" ? "sleepHours" : k);
     });
     // Repli des cartes (état mémorisé)
-    const COLLAPSE_MAP = { badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" } };
+    const COLLAPSE_MAP = { badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" }, sync: { card: "sync-card", body: ".sy-body" }, insights: { card: "insights-card", body: ".in-body" } };
     function collapseState() { try { return JSON.parse(localStorage.getItem("macrotrack_collapse_v1") || "{}") || {}; } catch (_) { return {}; } }
     function applyCollapse(key, animate) {
       const cfg = COLLAPSE_MAP[key], card = cfg && document.getElementById(cfg.card);
@@ -11362,6 +11392,238 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           try { localStorage.setItem(KEY, JSON.stringify({ seeded: true, earned: earnedSet })); } catch (_) {}
         } catch (_) {}
       }, 2500);
+    }
+
+
+    // ---------- État de la synchro Santé + doublons ----------
+    function lastWorkoutInfo() {
+      let lastAuto = null, lastAny = null;
+      Object.keys(healthStore || {}).forEach(k => {
+        const m = String(k).match(/^(\d{4}-\d{2}-\d{2})$/); if (!m) return;
+        const wk = healthStore[k] && healthStore[k].workouts; if (!wk || typeof wk !== "object") return;
+        const vals = Object.values(wk).filter(w => w && typeof w === "object");
+        if (!vals.length) return;
+        if (!lastAny || k > lastAny) lastAny = k;
+        if (vals.some(w => !w.manualImport) && (!lastAuto || k > lastAuto)) lastAuto = k;
+      });
+      return { lastAuto, lastAny };
+    }
+    function findWorkoutDuplicates(days = 45) {
+      const out = [], cutoff = addDaysISO(todayISO(), -days);
+      Object.keys(healthStore || {}).forEach(iso => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso < cutoff) return;
+        const wk = healthStore[iso] && healthStore[iso].workouts; if (!wk || typeof wk !== "object") return;
+        const items = Object.keys(wk).filter(id => wk[id] && typeof wk[id] === "object").map(id => {
+          const w = normaliseWorkoutTimes({ ...wk[id], _id: id });
+          const s = parseHaeDate(w.start); let e = parseHaeDate(w.end);
+          if (s !== null && (e === null || e <= s)) e = s + (Number(w.min) || 0) * 60000;
+          return { id, w, s, e, hevy: w.source === "hevy" || Number(w.volumeKg) > 0 || (Array.isArray(w.muscles) && w.muscles.length > 0) };
+        }).filter(x => x.s !== null && !x.hevy).sort((a, b) => a.s - b.s);
+        let cur = null;
+        items.forEach(it => {
+          const prev = cur && cur[cur.length - 1];
+          if (prev) {
+            const ov = Math.min(prev.e, it.e) - Math.max(prev.s, it.s), sh = Math.min(prev.e - prev.s, it.e - it.s);
+            if (sh > 0 && ov / sh >= 0.6 && classifyWorkout(prev.w) === classifyWorkout(it.w)) { cur.push(it); return; }
+          }
+          if (cur && cur.length > 1) out.push({ iso, items: cur });
+          cur = [it];
+        });
+        if (cur && cur.length > 1) out.push({ iso, items: cur });
+      });
+      return out;
+    }
+    async function mergeWorkoutDuplicates() {
+      const groups = findWorkoutDuplicates(); let n = 0;
+      for (const g of groups) {
+        let merged = g.items[0].w;
+        for (let i = 1; i < g.items.length; i++) merged = mergeTwoWorkouts(merged, g.items[i].w);
+        const keep = (g.items.find(x => !x.w.manualImport) || g.items[0]);
+        const clean = { ...merged }; ["_id", "_importIds", "_allIds", "merged", "kind", "iso"].forEach(k => delete clean[k]);
+        await saveWorkoutToHealth(g.iso, keep.id, clean);
+        for (const it of g.items) if (it.id !== keep.id) { await saveWorkoutToHealth(g.iso, it.id, null); n++; }
+      }
+      return n;
+    }
+    function renderSyncStatus() {
+      const box = document.getElementById("sync-card"); if (!box) return;
+      const today = todayISO(), h = getHealthDay(today) || {}, hr = new Date().getHours();
+      const meta = Number(healthMeta && healthMeta.ts) || 0;
+      const ageH = meta ? (Date.now() - meta) / 3600000 : null;
+      const dot = lv => `<span class="sy-dot sy-${lv}"></span>`;
+      const rows = [];
+      const stepsAt = Number(h.stepsAt) || meta;
+      if (Number(h.steps) > 0) rows.push({ lv: (Date.now() - stepsAt) / 3600000 > 8 ? "warn" : "ok", n: "Pas", t: `${Math.round(h.steps).toLocaleString("fr-FR")} • ${stepsAt ? formatAgo(stepsAt) : "reçu"}` });
+      else rows.push({ lv: hr >= 10 ? "warn" : "idle", n: "Pas", t: "Rien reçu aujourd'hui" });
+      if (h.sleep && Number(h.sleep.asleepH) > 0) rows.push({ lv: "ok", n: "Sommeil", t: `${formatSleepHours(h.sleep.asleepH)} reçu cette nuit` });
+      else rows.push({ lv: hr >= 11 ? "warn" : "idle", n: "Sommeil", t: "Pas encore reçu pour cette nuit" });
+      rows.push(Number(h.water) > 0 ? { lv: "ok", n: "Eau", t: `${Number(h.water).toFixed(2).replace(".", ",")} L reçus` } : { lv: "idle", n: "Eau", t: "Rien reçu aujourd'hui" });
+      const caf = Number(h.caffeineMg) > 0 ? Number(h.caffeineMg) : 0;
+      rows.push(caf ? { lv: "ok", n: "Caféine", t: `${Math.round(caf)} mg reçus` } : { lv: "idle", n: "Caféine", t: "Rien reçu aujourd'hui" });
+      let lastW = null;
+      for (let i = 0; i < 14; i++) { const k = addDaysISO(today, -i), hh = getHealthDay(k); if (hh && Number(hh.weight) > 0) { lastW = { k, i }; break; } }
+      rows.push(lastW ? { lv: lastW.i <= 3 ? "ok" : "warn", n: "Poids", t: lastW.i === 0 ? "pesée reçue aujourd'hui" : `dernière pesée il y a ${lastW.i} j` } : { lv: "idle", n: "Poids", t: "Aucune pesée reçue (14 j)" });
+      const lw = lastWorkoutInfo(), gap = lw.lastAuto ? diffDaysISO(lw.lastAuto, today) : null;
+      rows.push(lw.lastAuto
+        ? { lv: gap <= 3 ? "ok" : "warn", n: "Séances", t: gap === 0 ? "séance reçue aujourd'hui" : `dernière séance reçue il y a ${gap} j${gap > 3 ? " : vérifie l'automatisation Entraînements" : ""}` }
+        : { lv: "warn", n: "Séances", t: "Aucune séance reçue automatiquement" });
+      const dups = findWorkoutDuplicates();
+      const allOk = rows.every(r => r.lv !== "warn") && (ageH === null || ageH <= 12);
+      const globalTxt = meta ? `Dernière réception : ${formatAgo(meta)}` : "Aucune réception pour l'instant";
+      box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">SYNCHRO</div><strong style="font-size:14.5px;">État des données reçues</strong></div>
+        <span style="display:flex;align-items:center;gap:8px;"><span class="bd-count">${allOk ? "Tout va bien" : "À vérifier"}</span><span class="acc-chevron-pill" data-collapse="sync" role="button" aria-label="Replier ou déplier">▼</span></span></div>
+        <div class="sy-body"><div class="sy-sub${ageH !== null && ageH > 12 ? " warn" : ""}">${escapeHtml(globalTxt)}${ageH !== null && ageH > 12 ? " • plus de 12 h : vérifie l'automatisation Health Auto Export" : ""}</div>
+        ${rows.map(r => `<div class="sy-row">${dot(r.lv)}<span class="sy-n">${r.n}</span><span class="sy-t">${escapeHtml(r.t)}</span></div>`).join("")}
+        <div class="sy-actions"><button type="button" class="reuse-btn" id="btn-sync-now2">↻ Synchroniser maintenant</button>
+        ${dups.length ? `<button type="button" class="reuse-btn" id="btn-merge-dups">Fusionner ${dups.length} doublon${dups.length > 1 ? "s" : ""} de séance</button>` : ""}</div></div>`;
+      applyCollapse("sync", false);
+    }
+    document.addEventListener("click", async e => {
+      if (e.target.closest && e.target.closest("#btn-sync-now2")) { try { await pullHealthOnly(true); } catch (_) {} renderSyncStatus(); return; }
+      if (e.target.closest && e.target.closest("#btn-merge-dups")) {
+        const n = findWorkoutDuplicates().length;
+        if (!confirm(`Fusionner ${n} doublon${n > 1 ? "s" : ""} de séance ? Les données de chaque paire seront regroupées en une seule séance.`)) return;
+        const r = await mergeWorkoutDuplicates(); renderAll(); renderSyncStatus(); toast(`${r} doublon${r > 1 ? "s" : ""} supprimé${r > 1 ? "s" : ""}`);
+      }
+    });
+
+    // ---------- Sauvegarde / restauration ----------
+    function collectBackup() {
+      const keys = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("macrotrack") && k !== CFG_KEY) keys[k] = localStorage.getItem(k); }
+      return { app: "macrotrack", version: 1, exportedAt: new Date().toISOString(), keys };
+    }
+    async function exportBackup() {
+      const json = JSON.stringify(collectBackup()), name = `macrotrack-${todayISO()}.json`;
+      try {
+        const file = new File([json], name, { type: "application/json" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Sauvegarde MacroTrack" }); toast("Sauvegarde prête"); return; }
+      } catch (err) { if (err && err.name === "AbortError") return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Sauvegarde téléchargée");
+    }
+    function restoreBackupText(text) {
+      let data; try { data = JSON.parse(text); } catch (_) { toast("Fichier illisible"); return false; }
+      if (!data || data.app !== "macrotrack" || !data.keys || typeof data.keys !== "object") { toast("Ce n'est pas une sauvegarde MacroTrack"); return false; }
+      const keys = Object.keys(data.keys).filter(k => k.startsWith("macrotrack") && k !== CFG_KEY && typeof data.keys[k] === "string");
+      if (!keys.length) { toast("Sauvegarde vide"); return false; }
+      if (!confirm(`Restaurer la sauvegarde du ${String(data.exportedAt || "").slice(0, 10)} ? Les données locales seront remplacées. Le cloud garde les jours plus récents.`)) return false;
+      keys.forEach(k => { try { localStorage.setItem(k, data.keys[k]); } catch (_) {} });
+      toast("Sauvegarde restaurée"); setTimeout(() => location.reload(), 700); return true;
+    }
+    document.addEventListener("click", e => {
+      if (e.target.closest && e.target.closest("#btn-export-backup")) exportBackup();
+    });
+    document.addEventListener("change", e => {
+      if (!e.target || e.target.id !== "backup-file-input") return;
+      const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+      const r = new FileReader(); r.onload = () => restoreBackupText(String(r.result || "")); r.readAsText(f);
+    });
+
+    // ---------- Écarts fréquents + copier hier ----------
+    function renderCheatQuick(day) {
+      const box = document.getElementById("cheat-quick"); if (!box) return;
+      const freq = {};
+      Object.keys(store || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k < todayISO() && k >= addDaysISO(todayISO(), -90)).forEach(k => {
+        (store[k].cheats || []).forEach(c => { const key = String(c.text || "").trim().toLowerCase(); if (!key) return; const f = freq[key] || (freq[key] = { n: 0, c }); f.n++; f.c = c; });
+      });
+      const top = Object.values(freq).filter(x => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 5);
+      const yIso = addDaysISO(currentDate, -1), yCh = store[yIso] && Array.isArray(store[yIso].cheats) ? store[yIso].cheats : [];
+      if (!top.length && !yCh.length) { box.innerHTML = ""; return; }
+      box.innerHTML = `<div class="cq-label">Rapide</div><div class="cq-chips">${top.map((x, i) => `<button type="button" class="cq-chip" data-cq="${i}">${escapeHtml(x.c.text)}${x.c.kcal > 0 ? ` · ${Math.round(x.c.kcal)}` : ""}</button>`).join("")}${yCh.length ? `<button type="button" class="cq-chip cq-copy" data-cq-copy>Copier hier (${yCh.length})</button>` : ""}</div>`;
+      box.__top = top.map(x => x.c);
+    }
+    document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest("[data-cq],[data-cq-copy]"); if (!b) return;
+      if (isCurrentDayLocked()) return;
+      const d = getDay(currentDate), box = document.getElementById("cheat-quick");
+      if (b.hasAttribute("data-cq-copy")) {
+        const y = (store[addDaysISO(currentDate, -1)] || {}).cheats || [];
+        y.forEach(c => d.cheats.push({ text: c.text, kcal: c.kcal || 0, p: c.p || 0, c: c.c || 0, f: c.f || 0 }));
+        toast(`${y.length} écart${y.length > 1 ? "s" : ""} copié${y.length > 1 ? "s" : ""}`);
+      } else {
+        const c = box && box.__top && box.__top[Number(b.getAttribute("data-cq"))]; if (!c) return;
+        d.cheats.push({ text: c.text, kcal: c.kcal || 0, p: c.p || 0, c: c.c || 0, f: c.f || 0 }); toast("Écart ajouté");
+      }
+      persistAndSync(); renderAll();
+    });
+
+    // ---------- Tendances : poids lissé + corrélations ----------
+    function weightTrend(days = 60) {
+      const t = todayISO(), pts = [];
+      for (let i = days - 1; i >= 0; i--) {
+        const iso = addDaysISO(t, -i), d = store[iso] ? getDay(iso) : null, h = getHealthDay(iso);
+        const w = d && Number(d.weight) > 0 ? Number(d.weight) : (h && Number(h.weight) > 0 ? Number(h.weight) : null);
+        pts.push({ iso, w });
+      }
+      let ema = null; const sm = pts.map(p => { if (p.w) ema = ema === null ? p.w : ema + 0.2 * (p.w - ema); return ema; });
+      const real = pts.map((p, i) => ({ i, w: p.w })).filter(p => p.w);
+      let perWeek = null; const rec = real.filter(p => p.i >= days - 21);
+      if (rec.length >= 4) { const n = rec.length, mx = rec.reduce((a, p) => a + p.i, 0) / n, my = rec.reduce((a, p) => a + p.w, 0) / n; let nu = 0, de = 0; rec.forEach(p => { nu += (p.i - mx) * (p.w - my); de += (p.i - mx) ** 2; }); if (de > 0) perWeek = (nu / de) * 7; }
+      return { pts, sm, n: real.length, perWeek };
+    }
+    function weightChartSvg(tr) {
+      const first = Math.max(0, tr.pts.findIndex(p => p.w)), P = tr.pts.slice(first), S = tr.sm.slice(first);
+      const W = 300, H = 90, pad = 6, vals = P.map(p => p.w).filter(Boolean).concat(S.filter(Boolean));
+      if (vals.length < 2) return "";
+      const lo = Math.min(...vals) - 0.3, hi = Math.max(...vals) + 0.3, n = P.length;
+      const x = i => pad + (i * (W - 2 * pad)) / (n - 1), y = v => pad + (H - 2 * pad) * (1 - (v - lo) / (hi - lo));
+      const dots = P.map((p, i) => p.w ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="2.2" fill="#8b95a8" opacity=".7"/>` : "").join("");
+      const line = S.map((v, i) => v ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null).filter(Boolean).join(" ");
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:90px;display:block;">${dots}<polyline points="${line}" fill="none" style="stroke:var(--blue-bright)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+    }
+    function computeInsights() {
+      const t = todayISO(), rows = {};
+      for (let i = 89; i >= 1; i--) {
+        const iso = addDaysISO(t, -i), d = store[iso] ? getDay(iso) : null; if (!d) continue;
+        const h = getHealthDay(iso);
+        let late = 0; const lateOf = (it) => { const ts = Number(it && it.ts) || 0; if (ts && new Date(ts).getHours() >= 16) late += Number(it.mg) || 0; };
+        (d.coffeeItems || []).forEach(lateOf); (d.energyItems || []).forEach(lateOf);
+        rows[iso] = { sleep: getEffectiveSleepHours(iso, d) || 0, steps: getEffectiveSteps(iso, d).steps || 0, late, wkMin: getWorkoutMinutes(iso) || 0, kcal: getDayStats(d).valKcal };
+      }
+      const avg = a => a.reduce((x, y) => x + y, 0) / a.length, out = [];
+      const pairs = (fn) => { const a = [], b = []; Object.keys(rows).forEach(iso => { const nx = rows[addDaysISO(iso, 1)]; if (nx) fn(rows[iso], nx, a, b); }); return [a, b]; };
+      let [good, bad] = pairs((r, nx, a, b) => { if (!r.late && r.late !== 0) return; if (nx.sleep > 0) (r.late >= 50 ? b : a).push(nx.sleep); });
+      if (good.length >= 4 && bad.length >= 4 && avg(good) - avg(bad) >= 0.3) out.push(`Les soirs après de la caféine tardive (après 16 h), tu dors environ ${Math.round((avg(good) - avg(bad)) * 60)} min de moins (${bad.length} nuits comparées).`);
+      [good, bad] = pairs((r, nx, a, b) => { if (r.sleep > 0 && nx.wkMin > 0) (r.sleep >= 7 ? a : b).push(nx.wkMin); });
+      if (good.length >= 4 && bad.length >= 4 && Math.abs(avg(good) - avg(bad)) >= 8) out.push(`Après une nuit de 7 h ou plus, tes séances durent en moyenne ${Math.round(Math.abs(avg(good) - avg(bad)))} min ${avg(good) > avg(bad) ? "de plus" : "de moins"}.`);
+      [good, bad] = pairs((r, nx, a, b) => { if (nx.sleep > 0 && r.steps > 0) (r.steps >= 10000 ? a : b).push(nx.sleep); });
+      if (good.length >= 4 && bad.length >= 4 && Math.abs(avg(good) - avg(bad)) >= 0.3) out.push(`Les jours à 10 000 pas ou plus, tu dors ${avg(good) > avg(bad) ? "environ " + Math.round((avg(good) - avg(bad)) * 60) + " min de plus" : "environ " + Math.round((avg(bad) - avg(good)) * 60) + " min de moins"} la nuit suivante.`);
+      return out.slice(0, 3);
+    }
+    let _insightsCache = { t: 0, v: [] };
+    function renderInsights() {
+      const box = document.getElementById("insights-card"); if (!box) return;
+      const tr = weightTrend(60);
+      if (Date.now() - _insightsCache.t > 30000) _insightsCache = { t: Date.now(), v: computeInsights() };
+      const ins = _insightsCache.v, cur = tr.sm.filter(Boolean).pop();
+      const rate = tr.perWeek, rateTxt = rate === null ? "" : `${rate > 0 ? "+" : rate < 0 ? "−" : ""}${(Math.round(Math.abs(rate) * 10) / 10).toLocaleString("fr-FR")} kg / semaine`;
+      box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">TENDANCES</div><strong style="font-size:14.5px;">Poids et enseignements</strong></div><span class="acc-chevron-pill" data-collapse="insights" role="button" aria-label="Replier ou déplier">▼</span></div>
+        <div class="in-body">${tr.n >= 3 ? `<div class="in-weight"><div><div class="in-big">${(Math.round(cur * 10) / 10).toLocaleString("fr-FR")} kg</div><div class="in-sub">tendance lissée${rateTxt ? " • " + rateTxt : ""}</div></div></div>${weightChartSvg(tr)}<div class="in-sub" style="margin-top:2px;">Points gris : pesées. Ligne : tendance lissée.</div>` : `<div class="wr-empty">Pas assez de pesées pour tracer une tendance.</div>`}
+        ${ins.length ? `<div class="in-list">${ins.map(t => `<div class="in-item">${escapeHtml(t)}</div>`).join("")}</div><div class="in-sub">Des tendances observées sur tes données, pas des preuves.</div>` : `<div class="in-sub" style="margin-top:8px;">Pas encore assez de données pour dégager des tendances fiables.</div>`}</div>`;
+      applyCollapse("insights", false);
+    }
+
+    // ---------- Mémoire du bilan coach ----------
+    const COACH_HIST_KEY = "macrotrack_coach_hist_v1";
+    function coachHistRead() { try { return JSON.parse(localStorage.getItem(COACH_HIST_KEY) || "{}") || {}; } catch (_) { return {}; } }
+    function coachHistSave(qKey, rangeKey, text) {
+      const h = coachHistRead(); const arr = (h[qKey] || []).filter(x => x.range !== rangeKey);
+      arr.push({ range: rangeKey, text, ts: Date.now() }); h[qKey] = arr.slice(-4);
+      try { localStorage.setItem(COACH_HIST_KEY, JSON.stringify(h)); } catch (_) {}
+    }
+    function coachHistPrevious(qKey, rangeKey) {
+      const arr = (coachHistRead()[qKey] || []).filter(x => x.range !== rangeKey).sort((a, b) => b.ts - a.ts);
+      return arr[0] || null;
+    }
+
+    // ---------- Rappel du soir ----------
+    function eveningNudge() {
+      if (currentDate !== todayISO() || new Date().getHours() < 20) return "";
+      const d = getDay(currentDate), st = getDayStats(d), bits = [];
+      const left = st.totalMeals - st.checkedMeals; if (left > 0) bits.push(`${left} repas à valider`);
+      const w = getEffectiveWaterLiters(currentDate, d); if (w < 3.5) bits.push(`eau ${w.toFixed(1).replace(".", ",")} L`);
+      return bits.length ? `Avant de finir la journée : ${bits.join(" • ")}` : "";
     }
 
     // ---------- Mise à jour de l'app (sans toucher au cache de sw.js) ----------
