@@ -7523,20 +7523,22 @@
     function buildWorkoutsHtml(iso) {
       const wk = getWorkoutsOfDay(iso);
       if (!wk.length) return `<div style="color:#7c879c;font-size:11.5px;">Aucune séance ce jour-là.</div>`;
-      return WK_GROUPS.map(g => {
-        const items = wk.filter(w => w.kind === g.kind);
+      const _hv = w => w.source === "hevy" || Number(w.volumeKg) > 0 || (Array.isArray(w.muscles) && w.muscles.length > 0);
+      const _groups = [
+        { kind: "strength", sub: "hevy", icon: "🏋️", title: "Musculation • Hevy", pick: w => w.kind === "strength" && _hv(w) },
+        { kind: "strength", sub: "apple", icon: "🏋️", title: "Renforcement • Apple Fitness", pick: w => w.kind === "strength" && !_hv(w) },
+        { kind: "cardio", sub: "", icon: "🏃", title: "Cardio • Apple Fitness", pick: w => w.kind === "cardio" },
+        { kind: "other", sub: "", icon: "⌚", title: "Autres séances • Apple Fitness", pick: w => w.kind === "other" }
+      ];
+      return _groups.map(g => {
+        const items = wk.filter(g.pick);
         if (!items.length) return "";
-        const key = `wkg_${g.kind}`;
+        const key = `wkg_${g.kind}${g.sub ? "_" + g.sub : ""}`;
         const open = isFoldOpen(key, true);
         const totalMin = items.reduce((a, w) => a + (Number(w.min) || 0), 0);
         return `<div class="wk-group">
           <button type="button" class="wk-group-head${open ? " open" : ""}" data-fold="${key}" data-fold-default="1" aria-expanded="${open}">
-            <span class="wk-group-title">${g.icon} ${(() => {
-              if (g.kind !== "strength") return g.title;
-              const hv = w => w.source === "hevy" || Number(w.volumeKg) > 0 || (Array.isArray(w.muscles) && w.muscles.length > 0);
-              const nH = items.filter(hv).length;
-              return nH === items.length ? "Musculation • Hevy" : (nH === 0 ? "Musculation • Apple Fitness" : "Musculation • Hevy & Apple Fitness");
-            })()}</span>
+            <span class="wk-group-title">${g.icon} ${g.title}</span>
             <span class="wk-group-meta">${items.length} séance${items.length > 1 ? "s" : ""} • ${fmtMinutes(totalMin)}</span>
             <span class="wk-chev">${open ? "▾" : "▸"}</span>
           </button>
