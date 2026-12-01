@@ -7531,7 +7531,12 @@
         const totalMin = items.reduce((a, w) => a + (Number(w.min) || 0), 0);
         return `<div class="wk-group">
           <button type="button" class="wk-group-head${open ? " open" : ""}" data-fold="${key}" data-fold-default="1" aria-expanded="${open}">
-            <span class="wk-group-title">${g.icon} ${g.title}</span>
+            <span class="wk-group-title">${g.icon} ${(() => {
+              if (g.kind !== "strength") return g.title;
+              const hv = w => w.source === "hevy" || Number(w.volumeKg) > 0 || (Array.isArray(w.muscles) && w.muscles.length > 0);
+              const nH = items.filter(hv).length;
+              return nH === items.length ? "Musculation • Hevy" : (nH === 0 ? "Musculation • Apple Fitness" : "Musculation • Hevy & Apple Fitness");
+            })()}</span>
             <span class="wk-group-meta">${items.length} séance${items.length > 1 ? "s" : ""} • ${fmtMinutes(totalMin)}</span>
             <span class="wk-chev">${open ? "▾" : "▸"}</span>
           </button>
@@ -8071,9 +8076,17 @@
           if (d.boosters[idx] && inp.value) {
             d.boosters[idx].ts = timeInputToTs(currentDate, inp.value);
             persistAndSync();
-            renderBoosters(d);
+            // on ne reconstruit pas la liste ici : ça fermerait le sélecteur d'heure avant les minutes
+            const lbl = listEl.querySelector(`[data-booster-time-lbl="${idx}"]`);
+            if (lbl) lbl.textContent = inp.value;
             renderCaffeineEnergy(d);
           }
+        });
+        inp.addEventListener("blur", () => {
+          setTimeout(() => {
+            if (document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-direct-booster]")) return;
+            renderBoosters(getDay(currentDate));
+          }, 250);
         });
       });
 
