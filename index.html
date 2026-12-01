@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1100" />
+  <meta name="app-build" content="20261201-1130" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3037,6 +3037,33 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
 
+    /* Récompenses */
+    .bd-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .bd-count { font-size:12px; font-weight:800; color:#cbd5e1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding:4px 10px; border-radius:999px; }
+    .bd-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px; }
+    .bd-item { display:flex; flex-direction:column; align-items:center; gap:6px; background:none; border:0; padding:0; color:inherit; font:inherit; text-align:center; cursor:pointer; min-width:0; }
+    .bd-name { font-size:11px; font-weight:700; line-height:1.2; color:#e5e9f2; max-width:100%; }
+    .bd-item.locked .bd-name { color:#8b95a8; }
+    .bd-prog { width:70%; height:4px; border-radius:2px; background:rgba(255,255,255,.1); overflow:hidden; }
+    .bd-prog i { display:block; height:100%; background:var(--blue); border-radius:2px; }
+    .bd-more { margin-top:12px; width:100%; padding:9px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#fff; font:inherit; font-weight:700; font-size:12px; }
+    .medal { --c1:#e5e7eb; --c2:#7b8494; position:relative; width:var(--ms,64px); height:var(--ms,64px); border-radius:50%; background:radial-gradient(circle at 32% 26%, var(--c1), var(--c2) 78%); box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.55), inset 0 -4px 8px rgba(0,0,0,.28); display:flex; align-items:center; justify-content:center; transform:perspective(500px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .25s var(--ease); }
+    .medal::before { content:""; position:absolute; inset:7%; border-radius:50%; border:2px solid rgba(255,255,255,.38); box-shadow:inset 0 0 0 2px rgba(0,0,0,.12); }
+    .medal::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 210deg, transparent 0 18%, rgba(255,255,255,.4) 26%, transparent 34% 62%, rgba(255,255,255,.22) 70%, transparent 78%); mix-blend-mode:soft-light; pointer-events:none; }
+    .medal svg { position:relative; z-index:1; width:48%; height:48%; stroke:#fff; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+    .medal svg .f { fill:#fff; stroke:none; }
+    .medal.locked { filter:grayscale(1) brightness(.5); opacity:.85; box-shadow:0 4px 10px rgba(0,0,0,.4), inset 0 1px 2px rgba(255,255,255,.2); }
+    .medal.t-bronze { --c1:#f0b27a; --c2:#8a4b22; } .medal.t-silver { --c1:#f1f5f9; --c2:#7b8494; } .medal.t-gold { --c1:#fde68a; --c2:#b7791f; }
+    .medal.t-blue { --c1:#7dd3fc; --c2:#1d4ed8; } .medal.t-green { --c1:#86efac; --c2:#15803d; } .medal.t-purple { --c1:#c4b5fd; --c2:#6d28d9; }
+    .medal.t-orange { --c1:#fdba74; --c2:#c2410c; } .medal.t-cyan { --c1:#67e8f9; --c2:#0e7490; }
+    .bd-detail { text-align:center; padding:6px 6px 4px; }
+    .bd-detail .medal { margin:0 auto; }
+    .bd-detail h3 { margin:14px 0 4px; font-size:18px; }
+    .bd-detail p { margin:0 0 12px; color:#a8b3c7; font-size:13px; line-height:1.4; }
+    .bd-detail .bd-prog { width:60%; margin:0 auto 6px; height:6px; }
+    .bd-detail .st { font-size:12px; font-weight:700; color:#cbd5e1; }
+    .medal.pop { animation:medalPop .7s var(--spring); }
+    @keyframes medalPop { from { transform:scale(.3) rotate(-30deg); opacity:0; } to { transform:none; opacity:1; } }
     /* Mise à jour + bilan hebdo */
     .upd-banner { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 142px); z-index:70; display:flex; align-items:center; gap:12px; padding:8px 8px 8px 16px; border-radius:999px; background:rgba(30,41,59,.72); -webkit-backdrop-filter:blur(20px) saturate(170%); backdrop-filter:blur(20px) saturate(170%); border:1px solid rgba(255,255,255,.16); box-shadow:0 10px 28px rgba(0,0,0,.4); color:#fff; font-size:12px; font-weight:600; white-space:nowrap; animation:toastIn .45s var(--spring); }
     .upd-banner button { background:var(--blue); color:var(--on-blue); border:0; border-radius:999px; padding:7px 14px; font:inherit; font-weight:800; cursor:pointer; }
@@ -3876,6 +3903,7 @@
 
     <div id="tab-history-view" class="hidden">
       <div class="panel-card" id="week-recap"></div>
+      <div class="panel-card" id="badges-card"></div>
       <div class="panel-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
@@ -7051,6 +7079,7 @@
 
     function renderHistory() {
       try { renderWeekRecap(); } catch (_) {}
+      try { renderBadges(); } catch (_) {}
       const box = document.getElementById("history-list");
       if (!box) return;
       const keys = Object.keys(store)
@@ -8902,6 +8931,7 @@
     }
 
     function renderAll() {
+      try { scheduleBadgeCheck(); } catch (_) {}
       const day = getDay(currentDate);
       renderHeaderRings(day, getDayStats(day));
 
@@ -11128,6 +11158,150 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       weekRecapOffset = Math.min(0, weekRecapOffset + Number(b.getAttribute("data-wr-nav")));
       renderWeekRecap();
     });
+
+
+    // ---------- Récompenses ----------
+    const BADGE_ICONS = {
+      star: '<polygon points="12 3 14.8 9 21 9.7 16.4 14 17.7 20.5 12 17.2 6.3 20.5 7.6 14 3 9.7 9.2 9"/>',
+      cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+      flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .2 1.3.8 2 1.6 2.4C10.3 8.5 11 5.5 12 3z"/>',
+      plate: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+      bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+      drop: '<path d="M12 3.5c3.5 4 6 6.8 6 10a6 6 0 0 1-12 0c0-3.2 2.5-6 6-10z"/>',
+      steps: '<ellipse cx="8.5" cy="14" rx="2.6" ry="4.2"/><ellipse cx="15.5" cy="9" rx="2.6" ry="4.2"/>',
+      dumbbell: '<path d="M6 8v8M3.5 10v4M18 8v8M20.5 10v4M6 12h12"/>',
+      moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+      scale: '<path d="M12 4v14M6 12.5l6 6 6-6"/>',
+      ring: '<circle cx="12" cy="12" r="8"/><path d="M8 12.3l2.7 2.7L16 9.5"/>',
+      trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>'
+    };
+    const BADGES = [
+      { id: "first", name: "Premier pas", desc: "Enregistre ta première journée.", icon: "star", tier: "bronze", goal: 1, m: M => M.loggedDays },
+      { id: "streak7", name: "Régulier", desc: "7 jours de suite avec des données enregistrées.", icon: "cal", tier: "silver", goal: 7, m: M => M.streakLogged },
+      { id: "streak30", name: "Inarrêtable", desc: "30 jours de suite avec des données enregistrées.", icon: "flame", tier: "gold", goal: 30, m: M => M.streakLogged },
+      { id: "fullweek", name: "Semaine pleine", desc: "Une semaine du lundi au dimanche sans aucun jour vide.", icon: "ring", tier: "blue", goal: 1, m: M => M.fullWeeks },
+      { id: "plate", name: "Assiette complète", desc: "7 journées avec tous les repas validés.", icon: "plate", tier: "green", goal: 7, m: M => M.mealsAllDays },
+      { id: "prot5", name: "Cap protéines", desc: "Objectif protéines atteint 5 jours de suite.", icon: "bolt", tier: "blue", goal: 5, m: M => M.streakProt },
+      { id: "prot30", name: "Machine à protéines", desc: "Objectif protéines atteint 30 fois au total.", icon: "bolt", tier: "gold", goal: 30, m: M => M.protDays },
+      { id: "water7", name: "Hydraté", desc: "4 L d'eau ou plus pendant 7 jours de suite.", icon: "drop", tier: "cyan", goal: 7, m: M => M.streakWater },
+      { id: "steps10", name: "Marcheur", desc: "Atteins 10 000 pas en une journée.", icon: "steps", tier: "green", goal: 1, m: M => M.steps10Days },
+      { id: "wk1", name: "En mouvement", desc: "Enregistre ta première séance.", icon: "dumbbell", tier: "orange", goal: 1, m: M => M.workouts },
+      { id: "wk4", name: "Semaine active", desc: "4 séances ou plus dans la même semaine.", icon: "dumbbell", tier: "orange", goal: 4, m: M => M.maxWeekWorkouts },
+      { id: "wk50", name: "Centurion", desc: "Cumule 50 séances.", icon: "trophy", tier: "gold", goal: 50, m: M => M.workouts },
+      { id: "sleep5", name: "Sommeil réparateur", desc: "7 h de sommeil ou plus pendant 5 nuits de suite.", icon: "moon", tier: "purple", goal: 5, m: M => M.streakSleep },
+      { id: "w1", name: "Premier kilo", desc: "Perds 1 kg par rapport à ta première pesée.", icon: "scale", tier: "silver", goal: 1, m: M => M.weightLoss, dec: 1, unit: "kg" },
+      { id: "w5", name: "Transformation", desc: "Perds 5 kg par rapport à ta première pesée.", icon: "scale", tier: "gold", goal: 5, m: M => M.weightLoss, dec: 1, unit: "kg" }
+    ];
+    function computeBadgeMetrics() {
+      const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+      const keys = new Set(Object.keys(store || {}).filter(k => isoRe.test(k)));
+      Object.keys(healthStore || {}).forEach(k => { const m = String(k).match(/^(\d{4}-\d{2}-\d{2})/); if (m) keys.add(m[1]); });
+      const rows = {};
+      Array.from(keys).sort().forEach(iso => {
+        const d = store[iso] ? getDay(iso) : null;
+        const st = d ? getDayStats(d) : null;
+        const h = getHealthDay(iso);
+        const w = d && Number(d.weight) > 0 ? Number(d.weight) : (h && Number(h.weight) > 0 ? Number(h.weight) : null);
+        rows[iso] = {
+          logged: !!(d && hasDayData(d, st)),
+          prot: !!(st && st.targets && st.targets.p && st.valP >= st.targets.p * 0.9),
+          meals: !!(st && st.totalMeals > 0 && st.checkedMeals >= st.totalMeals),
+          water: d || h ? getEffectiveWaterLiters(iso, d) >= 4 : false,
+          steps: getEffectiveSteps(iso, d).steps >= 10000,
+          sleep: (getEffectiveSleepHours(iso, d || {}) || 0) >= 7,
+          wk: getWorkoutsOfDay(iso).length, w
+        };
+      });
+      const isos = Object.keys(rows).sort();
+      const longest = pred => {
+        let best = 0, run = 0, prev = null;
+        isos.forEach(iso => {
+          if (rows[iso][pred]) { run = (prev && addDaysISO(prev, 1) === iso) ? run + 1 : 1; prev = iso; if (run > best) best = run; }
+          else { run = 0; prev = null; }
+        });
+        return best;
+      };
+      const cnt = pred => isos.filter(i => rows[i][pred]).length;
+      const weeks = {};
+      isos.forEach(iso => {
+        const [y, m, dd] = iso.split("-").map(Number), dt = new Date(y, m - 1, dd);
+        const mon = addDaysISO(iso, -((dt.getDay() + 6) % 7));
+        const w = weeks[mon] || (weeks[mon] = { wk: 0, logged: 0 });
+        w.wk += rows[iso].wk; if (rows[iso].logged) w.logged++;
+      });
+      const today = todayISO();
+      const ws = isos.map(i => rows[i].w).filter(Boolean);
+      return {
+        loggedDays: cnt("logged"), streakLogged: longest("logged"), streakProt: longest("prot"), protDays: cnt("prot"),
+        streakWater: longest("water"), streakSleep: longest("sleep"), mealsAllDays: cnt("meals"), steps10Days: cnt("steps"),
+        workouts: isos.reduce((a, i) => a + rows[i].wk, 0),
+        maxWeekWorkouts: Object.values(weeks).reduce((a, w) => Math.max(a, w.wk), 0),
+        fullWeeks: Object.keys(weeks).filter(mon => weeks[mon].logged >= 7 && addDaysISO(mon, 6) <= today).length,
+        weightLoss: ws.length >= 2 ? Math.max(0, ws[0] - Math.min(...ws)) : 0
+      };
+    }
+    function badgeState() {
+      const M = computeBadgeMetrics();
+      return BADGES.map(b => { const cur = Number(b.m(M)) || 0; return { ...b, cur, earned: cur >= b.goal, pct: Math.max(0, Math.min(1, cur / b.goal)) }; });
+    }
+    function medalHtml(b, size) {
+      return `<div class="medal t-${b.tier}${b.earned ? "" : " locked"}" style="--ms:${size}px"><svg viewBox="0 0 24 24" aria-hidden="true">${BADGE_ICONS[b.icon] || ""}</svg></div>`;
+    }
+    function badgeProgressTxt(b) {
+      const f = v => b.dec ? (Math.round(v * 10) / 10).toLocaleString("fr-FR") : Math.floor(v).toLocaleString("fr-FR");
+      return b.earned ? "Obtenue" : `${f(Math.min(b.cur, b.goal))} / ${f(b.goal)}${b.unit ? " " + b.unit : ""}`;
+    }
+    let badgesExpanded = false;
+    function renderBadges() {
+      const box = document.getElementById("badges-card");
+      if (!box) return;
+      const list = badgeState();
+      const sorted = list.slice().sort((a, b) => (b.earned - a.earned) || (b.pct - a.pct));
+      const shown = badgesExpanded ? sorted : sorted.slice(0, 6);
+      const nEarned = list.filter(b => b.earned).length;
+      box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">RÉCOMPENSES</div><strong style="font-size:14.5px;">Médailles</strong></div><span class="bd-count">${nEarned} / ${list.length}</span></div>
+        <div class="bd-grid">${shown.map(b => `<button type="button" class="bd-item${b.earned ? "" : " locked"}" data-badge="${b.id}">${medalHtml(b, 62)}<span class="bd-name">${escapeHtml(b.name)}</span>${b.earned ? "" : `<span class="bd-prog"><i style="width:${Math.round(b.pct * 100)}%"></i></span>`}</button>`).join("")}</div>
+        ${list.length > 6 ? `<button type="button" class="bd-more" data-badges-more>${badgesExpanded ? "Réduire" : `Tout afficher (${list.length})`}</button>` : ""}`;
+    }
+    function openBadgeDetail(id) {
+      const b = badgeState().find(x => x.id === id);
+      if (!b) return;
+      const sh = document.createElement("div");
+      sh.className = "stock-sheet sheet-in";
+      sh.innerHTML = `<div class="stock-sheet-panel"><div class="bd-detail">${medalHtml(b, 150)}<h3>${escapeHtml(b.name)}</h3><p>${escapeHtml(b.desc)}</p>${b.earned ? "" : `<div class="bd-prog"><i style="width:${Math.round(b.pct * 100)}%"></i></div>`}<div class="st">${escapeHtml(badgeProgressTxt(b))}</div></div></div>`;
+      document.body.appendChild(sh);
+      setTimeout(() => sh.classList.remove("sheet-in"), 700);
+      const medal = sh.querySelector(".medal");
+      if (b.earned && medal && !REDUCED_MOTION) {
+        medal.classList.add("pop");
+        const move = e => { const r = medal.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; const x = (t.clientX - r.left) / r.width - .5, y = (t.clientY - r.top) / r.height - .5; medal.style.setProperty("--ry", (x * 28) + "deg"); medal.style.setProperty("--rx", (-y * 28) + "deg"); };
+        const reset = () => { medal.style.setProperty("--ry", "0deg"); medal.style.setProperty("--rx", "0deg"); };
+        medal.addEventListener("touchmove", move, { passive: true }); medal.addEventListener("touchend", reset); medal.addEventListener("mousemove", move); medal.addEventListener("mouseleave", reset);
+      }
+      const close = () => { sh.classList.add("hidden"); setTimeout(() => sh.remove(), 450); };
+      sh.addEventListener("click", e => { if (e.target === sh) close(); });
+    }
+    document.addEventListener("click", e => {
+      const it = e.target.closest && e.target.closest("[data-badge]");
+      if (it) { openBadgeDetail(it.getAttribute("data-badge")); return; }
+      if (e.target.closest && e.target.closest("[data-badges-more]")) { badgesExpanded = !badgesExpanded; renderBadges(); }
+    });
+    // Détecte les nouvelles médailles (sans notification au tout premier calcul)
+    let _badgeTimer = null;
+    function scheduleBadgeCheck() {
+      clearTimeout(_badgeTimer);
+      _badgeTimer = setTimeout(() => {
+        try {
+          const KEY = "macrotrack_badges_v1";
+          let sv = {}; try { sv = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {}
+          const earnedSet = sv.earned || {};
+          const fresh = badgeState().filter(b => b.earned && !earnedSet[b.id]);
+          fresh.forEach(b => { earnedSet[b.id] = true; });
+          if (sv.seeded && fresh.length) toast(`🏅 Nouvelle médaille : ${fresh.map(b => b.name).join(", ")}`);
+          try { localStorage.setItem(KEY, JSON.stringify({ seeded: true, earned: earnedSet })); } catch (_) {}
+        } catch (_) {}
+      }, 2500);
+    }
 
     // ---------- Mise à jour de l'app (sans toucher au cache de sw.js) ----------
     (function setupUpdateCheck() {
