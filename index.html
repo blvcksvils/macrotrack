@@ -2879,6 +2879,28 @@
     .ai-date-btn { background:#07090f; border:1px solid #1f283d; color:var(--text); border-radius:8px; padding:6px 10px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
   
     /* ===== Barre de raccourcis ===== */
+    .todo-missing { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin:0 0 10px; }
+    .todo-missing.hidden { display:none; }
+    .todo-missing .todo-chip:only-child { grid-column:1 / -1; }
+    .todo-chip { display:flex; align-items:center; justify-content:center; gap:8px; height:46px; padding:0 12px; border-radius:14px; border:1px solid color-mix(in srgb, var(--blue) 38%, #1f283d); background:color-mix(in srgb, var(--blue) 9%, #0e131f); color:var(--text); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .todo-chip svg { width:18px; height:18px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .todo-chip:active { transform:scale(.97); }
+    .qv-sheet-panel { padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+    .qv-title { font-size:15px; font-weight:800; }
+    .qv-sub { font-size:11px; color:#8b95a8; margin:0 4px 6px; }
+    .qv-wheel-wrap { position:relative; height:180px; margin:6px 0 12px; }
+    .qv-wheel { height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:none; padding:72px 0; box-sizing:border-box; }
+    .qv-wheel::-webkit-scrollbar { display:none; }
+    .qv-item { height:36px; line-height:36px; text-align:center; scroll-snap-align:center; scroll-snap-stop:always; font-size:20px; font-weight:700; color:#6b7686; }
+    .qv-item.sel { color:#fff; }
+    #qv-sheet { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(0,0,0,.6); touch-action:none; }
+    #qv-sheet .qv-wheel { touch-action:pan-y; }
+    .qv-band { position:absolute; left:0; right:0; top:72px; height:36px; border-radius:10px; background:color-mix(in srgb, var(--blue) 16%, transparent); border:1px solid color-mix(in srgb, var(--blue) 40%, transparent); pointer-events:none; }
+    .qv-unit { position:absolute; right:22%; top:72px; line-height:36px; font-size:13px; font-weight:700; color:var(--blue-bright, var(--blue)); pointer-events:none; }
+    .qv-fade { position:absolute; left:0; right:0; height:64px; pointer-events:none; }
+    .qv-fade.t { top:0; background:linear-gradient(rgba(20,25,38,.96), rgba(20,25,38,0)); }
+    .qv-fade.b { bottom:0; background:linear-gradient(rgba(20,25,38,0), rgba(20,25,38,.96)); }
+    .qv-ok { width:100%; height:48px; border:0; border-radius:14px; background:var(--blue); color:var(--on-blue); font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
     .quick-bar { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:0 0 10px; }
     .qb-btn { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:5px; height:72px; padding:0 12px; border-radius:16px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); color:#fff; font:inherit; text-align:left; cursor:pointer; min-width:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     .qb-btn:active { transform:scale(.97); }
@@ -3221,6 +3243,8 @@
         <button type="button" class="qb-btn" id="qb-coffee"><span class="qb-ico">☕</span><span class="qb-txt"><b id="qb-coffee-val">0</b><i>+1 café</i></span></button>
         <button type="button" class="qb-btn" id="qb-meal"><span class="qb-ico">🍽️</span><span class="qb-txt"><b id="qb-meal-val">Repas</b><i>Choisir…</i></span></button>
       </div>
+
+      <div id="todo-missing" class="todo-missing hidden" aria-label="Données à renseigner"></div>
 
       <div class="cols"><div class="col">
         <div class="accordion-card" data-acc-card="today_meals_plan">
@@ -8426,6 +8450,84 @@
       }
     }
 
+    const QV_ICON = {
+      sleep: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+      waist: '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg>'
+    };
+    const QV_FIELDS = {
+      sleepQuality: { label: "Score de sommeil", unit: "/100", icon: "sleep", min: 0, max: 100, step: 1, def: 80, dec: 0,
+        has: d => Number(d.sleepQuality) > 0,
+        apply: (d, v) => { d.sleepQuality = Math.min(100, Math.max(0, Math.round(v))); d.sleepQualityManual = true; d.sleepManualAt = Date.now(); },
+        toast: v => `Score de sommeil : ${Math.round(v)}/100` },
+      waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.5, def: 85, dec: 1,
+        has: d => Number(d.waist) > 0,
+        apply: (d, v) => { d.waist = Number(v.toFixed(1)); d.waistAuto = false; },
+        toast: v => `Tour de taille : ${v.toFixed(1)} cm` }
+    };
+    function renderMissingChips() {
+      const box = document.getElementById("todo-missing");
+      if (!box) return;
+      const day = getDay(currentDate);
+      if (currentDate > todayISO()) { box.classList.add("hidden"); return; }
+      const keys = Object.keys(QV_FIELDS).filter(k => !QV_FIELDS[k].has(day));
+      if (!keys.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}</span></button>`).join("");
+      box.classList.remove("hidden");
+    }
+    function openQuickValue(key) {
+      const f = QV_FIELDS[key]; if (!f) return;
+      if (isCurrentDayLocked()) { toast("Journée figée 🔒"); return; }
+      // valeur de départ : dernière valeur connue avant ce jour
+      let start = f.def;
+      const prev = Object.keys(store).filter(k => k < currentDate && store[k] && f.has(store[k])).sort().pop();
+      if (prev) start = Number(store[prev][key === "sleepQuality" ? "sleepQuality" : "waist"]) || f.def;
+      start = Math.min(f.max, Math.max(f.min, Math.round(start / f.step) * f.step));
+      const vals = [];
+      for (let v = f.min; v <= f.max + 1e-9; v += f.step) vals.push(Number(v.toFixed(f.dec)));
+      let sheet = document.getElementById("qv-sheet");
+      if (!sheet) { sheet = document.createElement("div"); sheet.id = "qv-sheet"; sheet.className = "stock-sheet hidden"; document.body.appendChild(sheet); }
+      sheet.innerHTML = `<div class="stock-sheet-panel qv-sheet-panel">
+        <div class="stock-sheet-head"><strong class="qv-title">${f.label}</strong><button class="reuse-btn" data-qv-close type="button">✕ Fermer</button></div>
+        <div class="qv-sub">Fais défiler la roue puis valide.</div>
+        <div class="qv-wheel-wrap">
+          <div class="qv-band"></div>
+          <div class="qv-wheel" id="qv-wheel">${vals.map(v => `<div class="qv-item" data-v="${v}">${f.dec ? v.toFixed(f.dec).replace(".", ",") : v}</div>`).join("")}</div>
+          <span class="qv-unit">${f.unit}</span>
+          <div class="qv-fade t"></div><div class="qv-fade b"></div>
+        </div>
+        <button type="button" class="qv-ok" id="qv-ok">Valider</button>
+      </div>`;
+      sheet.classList.remove("hidden");
+      const _prevOv = document.body.style.overflow; document.body.style.overflow = "hidden";
+      const wheel = sheet.querySelector("#qv-wheel");
+      const items = [...wheel.querySelectorAll(".qv-item")];
+      let cur = vals.indexOf(start); if (cur < 0) cur = 0;
+      const paint = () => items.forEach((el, i) => el.classList.toggle("sel", i === cur));
+      wheel.scrollTop = cur * 36; paint();
+      let tmr = null;
+      wheel.addEventListener("scroll", () => {
+        const i = Math.min(vals.length - 1, Math.max(0, Math.round(wheel.scrollTop / 36)));
+        if (i !== cur) { cur = i; paint(); try { navigator.vibrate && navigator.vibrate(4); } catch (_) {} }
+      }, { passive: true });
+      items.forEach((el, i) => el.addEventListener("click", () => { wheel.scrollTo({ top: i * 36, behavior: "smooth" }); }));
+      const close = () => { sheet.classList.add("hidden"); document.body.style.overflow = _prevOv; };
+      sheet.ontouchmove = e => { if (!e.target.closest("#qv-wheel")) e.preventDefault(); };
+      sheet.onclick = e => { if (e.target === sheet || e.target.closest("[data-qv-close]")) close(); };
+      sheet.querySelector("#qv-ok").onclick = () => {
+        const v = vals[cur];
+        const d = getDay(currentDate);
+        f.apply(d, v);
+        persistAndSync(); renderAll(); close();
+        toast(f.toast(v));
+      };
+    }
+    (function todoChipsInit() {
+      document.addEventListener("click", e => {
+        const b = e.target.closest && e.target.closest("[data-qv]");
+        if (b) openQuickValue(b.dataset.qv);
+      });
+    })();
+
     function renderTodayTab() {
       const day = getDay(currentDate);
       const isToday = currentDate === todayISO();
@@ -8613,6 +8715,7 @@
 
       renderSleepCard(day);
       renderHealthStrip();
+      renderMissingChips();
       {
         const sIn = document.getElementById("today-steps-input"), sCap = document.getElementById("steps-caption");
         const es = getEffectiveSteps(currentDate, day);
