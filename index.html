@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1155" />
+  <meta name="app-build" content="20261201-1230" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10568,27 +10568,27 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
     const COACH_QUESTION_SPECS = {
       q04: {
         title: "Respect de la diète sur la semaine (en %, note tes écarts aussi)",
-        instruction: "Donne un pourcentage de respect du plan en utilisant le chiffre « Respect du plan alimentaire » fourni, et cite uniquement les écarts alimentaires réellement notés. Garde une approche posée et pragmatique : ne te focalise pas sur l'écart de calories à l'unité près ni sur les variations de tables nutritionnelles, mets l'accent sur la constance globale sur le plan prévu. Rien sur l'eau, le sommeil, le poids, l'entraînement ni la digestion."
+        instruction: "Donne un pourcentage approximatif de respect du plan à partir du chiffre « Respect du plan alimentaire » fourni, et cite les écarts alimentaires réellement notés, s'il y en a. Rien sur l'eau, le sommeil, le poids, l'entraînement ni la digestion."
       },
       q05: {
         title: "Quantité d'eau par jour ? et cafés/boissons énergisantes prises ?",
-        instruction: "Réponds avec la moyenne d'eau par jour (en gardant du recul : repère global autour de ~4 L/j sans te crisper sur chaque centilitre) et le nombre de cafés et de boissons énergisantes (caféine si utile). Rien sur l'alimentation, le sommeil, le poids ni l'entraînement."
+        instruction: "Réponds avec l'eau moyenne par jour et le nombre de cafés et de boissons énergisantes. Rien sur l'alimentation, le sommeil, le poids ni l'entraînement."
       },
       q08: {
         title: "Qualité du système digestif/transit",
-        instruction: "Décris le transit et la digestion UNIQUEMENT à partir du contexte utilisateur. Les données fournies servent seulement d'appui très bref sans micro-contrôle. S'il n'y a aucun contexte, dis simplement que rien de particulier n'est à signaler."
+        instruction: "Décris le transit et la digestion UNIQUEMENT à partir du contexte utilisateur, en une phrase ou deux. S'il n'y a aucun contexte, dis simplement que tout va bien ou que rien de particulier n'est à signaler."
       },
       q15: {
         title: "Quelles ont été tes réussites/difficultés de la semaine ?",
-        instruction: "Mets en avant 2 ou 3 réussites et 1 difficulté, chiffrées, à partir du corps (poids, tour de taille), de la régularité/progression à l'entraînement (séances, tonnage Hevy, groupes musculaires, pas) et du sommeil, plus le contexte. Priorise les fondations et la constance étape par étape sans micro-contrôle. Ne détaille ni l'alimentation ni l'hydratation."
+        instruction: "Mets en avant 2 ou 3 réussites et 1 difficulté, à partir du corps (poids, tour de taille), de l'entraînement (séances, groupes musculaires, pas) et du sommeil, plus le contexte. Ne détaille ni l'alimentation ni l'hydratation."
       },
       q16: {
         title: "Quels sont les objectifs que tu te fixes pour la semaine prochaine ?",
-        instruction: "Propose 2 ou 3 objectifs concrets et réalistes pour la semaine PROCHAINE, centrés sur les fondations (régularité/progression aux entraînements, constance sur le plan alimentaire, repère d'hydratation global ~4 L/j) et les intentions du contexte. Pas de bilan de la semaine passée, uniquement des objectifs futurs."
+        instruction: "Propose 2 ou 3 objectifs concrets, simples et réalistes pour la semaine PROCHAINE, en t'appuyant sur les intentions du contexte et sur ce qui mérite vraiment d'être amélioré d'après les données. Pas de bilan de la semaine passée, uniquement des objectifs futurs."
       },
       q17: {
         title: "Autre chose à signaler ? (Stress, nutrition, ressenti...)",
-        instruction: "Signale seulement ce qui n'est couvert par aucune autre question : sommeil, ressenti, stress, énergie, caféine tardive ou lâcher-prise sur la charge mentale/micro-contrôle, selon les données et le contexte. Reste bref."
+        instruction: "Signale seulement ce qui n'est couvert par aucune autre question : sommeil, ressenti, stress, énergie, caféine tardive, selon les données et le contexte. Reste bref ; si rien de particulier, dis-le simplement."
       },
       q18: {
         title: "Cardio effectué ?",
@@ -10596,7 +10596,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       },
       full: {
         title: "Synthèse brute complète (tous chiffres vs objectifs)",
-        instruction: "Présente de façon claire, directe et fidèle les chiffres bruts de la période analysée face aux objectifs (poids, taille, calories/macros, eau ~4 L/j, sel 6g, sommeil 8h, pas, séances, suppléments, écarts), en gardant le cap sur la régularité d'entraînement, la constance alimentaire et le lâcher-prise sur la précision à l'unité, avec le contexte utilisateur s'il est renseigné."
+        instruction: "Présente de façon claire et directe les chiffres bruts de la période analysée face aux objectifs (poids, taille, calories/macros, eau, sel, sommeil, pas, séances, suppléments, écarts), avec le contexte utilisateur s'il est renseigné."
       }
     };
 
@@ -10743,27 +10743,24 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
           .filter(k => k !== qKey && coachAnswers[k] && coachAnswers[k].range === rangeKey && COACH_QUESTION_SPECS[k])
           .map(k => `[${COACH_QUESTION_SPECS[k].title}]\n${coachAnswers[k].text.slice(0, 450)}`).join("\n\n");
 
-        const prompt = `Tu écris, à ma place, la réponse à coller dans un formulaire de bilan pour mon coach (Alex). Ça doit sonner comme si je l'avais tapée moi-même à la main, rapidement.
+        const prompt = `Tu écris, à ma place, la réponse à coller dans un formulaire de bilan pour mon coach (Alex). Ça doit sonner comme si je l'avais tapée moi-même, vite, sur mon téléphone. Un vrai message de quelqu'un de naturel, pas un compte rendu.
 Commence IMMÉDIATEMENT par la réponse (aucun salut, aucune formule d'ouverture ou de conclusion).
 Question du formulaire : "${spec.title}"
 Consigne : ${spec.instruction}
 
-Style obligatoire :
-- Première personne ("je"), ton simple, naturel et détendu, phrases courtes, comme un message écrit vite. Pas de ton de rapport.
-- GÉNÉRALISTE : 2 à 4 phrases maximum. Donne l'impression d'ensemble, pas le détail. Pas de liste à puces, pas de gras, pas de titres, pas d'emoji, pas de tirets longs, pas de tableau.
-- Chiffres ARRONDIS et approximatifs ("environ 4 litres", "autour de 2 400 kcal", "7 à 8 h de sommeil", "à peu près 8 000 pas"). Aucun chiffre trop précis : pas de décimales, pas de grammes ou de centilitres exacts, pas de tonnage, pas de fréquence cardiaque, pas de pourcentages précis, pas de dates précises. Au plus 2 ou 3 chiffres dans toute la réponse.
-- Ne détaille pas jour par jour. Évite le vocabulaire de contrôle (calculé, mesuré, relevé, respecté à X %).
-- Ton lâcher-prise : je ne suis pas dans le micro-contrôle, je fais confiance au process, je suis constant, quelques écarts ne changent rien.
-
-Cadre du coach (esprit de la réponse) :
-- Priorité aux fondations (régularité et progression aux entraînements, constance sur le plan alimentaire) avant les détails secondaires.
-- Hydratation : repère global d'environ 4 L par jour, sans se crisper sur chaque centilitre.
+Style :
+- Première personne ("je"), ton simple, chaleureux et détendu, comme je parlerais à mon coach. Phrases courtes, mots de tous les jours, quelques contractions ("j'ai", "c'est", "ça va") sont bienvenues.
+- ${isFull ? "Réponse claire en quelques courtes phrases ou lignes." : "COURT : 1 à 3 phrases, parfois une seule suffit. L'impression d'ensemble plutôt que le détail."} Pas de liste à puces, pas de gras, pas de titres, pas d'emoji, pas de tirets longs, pas de tableau.
+- Chiffres ARRONDIS et approximatifs ("environ 4 litres", "autour de 2 400 kcal", "7 à 8 h de sommeil"). Pas de décimales, pas de grammes exacts, pas de tonnage, pas de fréquence cardiaque, pas de dates précises. Au plus 2 ou 3 chiffres.
+- Le ton doit être naturellement décontracté SANS jamais le dire. N'écris JAMAIS de phrases du genre "je ne me prends pas la tête", "je ne suis pas dans le micro-contrôle", "je lâche prise", "je fais confiance au process", "sans me focaliser sur le détail", "à l'unité près" : c'est le ton qui doit le montrer, pas une déclaration. Ne justifie pas ta réponse et n'explique pas ta façon de suivre mes données.
+- Évite les mots de rapport ou de contrôle ("calculé", "mesuré", "relevé", "respecté à X %") et ne répète pas les mêmes mots-clés ("constance", "régularité"). Varie la façon de commencer tes phrases ; ne commence pas par "Cette semaine".
+- Reste sincère : si une chose s'est moins bien passée, dis-le simplement, sans en faire une histoire.
 
 Règles :
 - Réponds UNIQUEMENT à cette question, uniquement avec les données ci-dessous, sans rien inventer.
 - Ne mentionne pas la journée en cours.
 ${isFull ? "" : `- Les autres questions du formulaire sont traitées séparément : n'aborde AUCUN de leurs sujets.\n${others}`}
-${prev ? `- Réponses DÉJÀ rédigées pour d'autres questions : ne reprends aucun de leurs faits, chiffres, exemples ni tournures.\n${prev}` : ""}
+${prev ? `- Réponses DÉJÀ rédigées pour d'autres questions : ne reprends ni leurs faits, ni leurs chiffres, ni leurs tournures, ni leur façon de commencer ou de conclure. Chaque réponse doit avoir sa propre voix.\n${prev}` : ""}
 
 Données autorisées pour cette question :
 ${data}
