@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1130" />
+  <meta name="app-build" content="20261201-1155" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3037,6 +3037,8 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
 
+    #badges-card.col-collapsed .bd-body, #history-card.col-collapsed #history-list { display:none; }
+    #badges-card.col-collapsed .bd-head, #history-card.col-collapsed > div:first-child { margin-bottom:0; }
     /* Récompenses */
     .bd-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
     .bd-count { font-size:12px; font-weight:800; color:#cbd5e1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding:4px 10px; border-radius:999px; }
@@ -3904,7 +3906,7 @@
     <div id="tab-history-view" class="hidden">
       <div class="panel-card" id="week-recap"></div>
       <div class="panel-card" id="badges-card"></div>
-      <div class="panel-card">
+      <div class="panel-card" id="history-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
             <div class="eyebrow">HISTORIQUE</div>
@@ -3916,6 +3918,7 @@
               <span><span class="evo-dot" style="background:#10b981;"></span>Repos</span>
             </div>
             <button class="btn-dark" id="btn-reset-current" type="button" style="padding:4px 8px;font-size:10.5px;">Reset jour</button>
+            <span class="acc-chevron-pill" data-collapse="history" role="button" aria-label="Replier ou déplier">▼</span>
           </div>
         </div>
         <div id="history-list"></div>
@@ -7080,6 +7083,7 @@
     function renderHistory() {
       try { renderWeekRecap(); } catch (_) {}
       try { renderBadges(); } catch (_) {}
+      try { applyCollapse("history", false); } catch (_) {}
       const box = document.getElementById("history-list");
       if (!box) return;
       const keys = Object.keys(store)
@@ -11259,10 +11263,38 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const sorted = list.slice().sort((a, b) => (b.earned - a.earned) || (b.pct - a.pct));
       const shown = badgesExpanded ? sorted : sorted.slice(0, 6);
       const nEarned = list.filter(b => b.earned).length;
-      box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">RÉCOMPENSES</div><strong style="font-size:14.5px;">Médailles</strong></div><span class="bd-count">${nEarned} / ${list.length}</span></div>
-        <div class="bd-grid">${shown.map(b => `<button type="button" class="bd-item${b.earned ? "" : " locked"}" data-badge="${b.id}">${medalHtml(b, 62)}<span class="bd-name">${escapeHtml(b.name)}</span>${b.earned ? "" : `<span class="bd-prog"><i style="width:${Math.round(b.pct * 100)}%"></i></span>`}</button>`).join("")}</div>
-        ${list.length > 6 ? `<button type="button" class="bd-more" data-badges-more>${badgesExpanded ? "Réduire" : `Tout afficher (${list.length})`}</button>` : ""}`;
+      box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">RÉCOMPENSES</div><strong style="font-size:14.5px;">Médailles</strong></div><span style="display:flex;align-items:center;gap:8px;"><span class="bd-count">${nEarned} / ${list.length}</span><span class="acc-chevron-pill" data-collapse="badges" role="button" aria-label="Replier ou déplier">▼</span></span></div>
+        <div class="bd-body"><div class="bd-grid">${shown.map(b => `<button type="button" class="bd-item${b.earned ? "" : " locked"}" data-badge="${b.id}">${medalHtml(b, 62)}<span class="bd-name">${escapeHtml(b.name)}</span>${b.earned ? "" : `<span class="bd-prog"><i style="width:${Math.round(b.pct * 100)}%"></i></span>`}</button>`).join("")}</div>
+        ${list.length > 6 ? `<button type="button" class="bd-more" data-badges-more>${badgesExpanded ? "Réduire" : `Tout afficher (${list.length})`}</button>` : ""}</div>`;
+      applyCollapse("badges", false);
     }
+    // Repli des cartes (état mémorisé)
+    const COLLAPSE_MAP = { badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" } };
+    function collapseState() { try { return JSON.parse(localStorage.getItem("macrotrack_collapse_v1") || "{}") || {}; } catch (_) { return {}; } }
+    function applyCollapse(key, animate) {
+      const cfg = COLLAPSE_MAP[key], card = cfg && document.getElementById(cfg.card);
+      if (!card) return;
+      const body = card.querySelector(cfg.body), closed = !!collapseState()[key];
+      const chev = card.querySelector("[data-collapse]"); if (chev) chev.textContent = closed ? "▶" : "▼";
+      if (!animate || !body || REDUCED_MOTION || typeof body.animate !== "function") { card.classList.toggle("col-collapsed", closed); return; }
+      body.style.overflow = "hidden";
+      if (closed) {
+        const h = body.getBoundingClientRect().height;
+        body.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 320, easing: EASE_OUT }).onfinish = () => { card.classList.add("col-collapsed"); body.style.overflow = ""; };
+      } else {
+        card.classList.remove("col-collapsed");
+        const h = body.scrollHeight;
+        body.animate([{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: 380, easing: EASE_OUT }).onfinish = () => { body.style.overflow = ""; };
+      }
+    }
+    document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest("[data-collapse]");
+      if (!b) return;
+      const key = b.getAttribute("data-collapse"), st = collapseState();
+      st[key] = !st[key];
+      try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify(st)); } catch (_) {}
+      applyCollapse(key, true);
+    });
     function openBadgeDetail(id) {
       const b = badgeState().find(x => x.id === id);
       if (!b) return;
