@@ -5745,6 +5745,24 @@
         d.coffeeItems.length = d.coffee;
       }
 
+      // Caféine remontée d'Apple Santé (HiCoffee, montre…) : fusionnée avec les cafés saisis à la main
+      try {
+        const hh = healthStore && (healthStore[key] || null);
+        let hItems = [];
+        if (hh && hh.caffeineItems && typeof hh.caffeineItems === "object") {
+          hItems = Object.keys(hh.caffeineItems).map(t => ({ t: Number(t), mg: Number(hh.caffeineItems[t]) })).filter(x => x.t > 0 && x.mg > 0).sort((x, y) => x.t - y.t);
+        } else if (hh && Number(hh.caffeineMg) > 0) {
+          hItems = [{ t: defaultTs, mg: Number(hh.caffeineMg) }];
+        }
+        const manual = d.coffeeItems.filter(it => !(it && it.src === "health"));
+        const hv = hItems.map(x => ({ mg: Math.round(x.mg), name: "Apple Santé", ts: (x.t === defaultTs - 12 * 3600000 ? defaultTs : x.t), src: "health" }));
+        if (hv.length || manual.length !== d.coffeeItems.length) {
+          d.coffeeItems = manual.concat(hv);
+          d.coffee = d.coffeeItems.length;
+          d.coffeeLogs = d.coffeeItems.map(it => it.ts);
+        }
+      } catch (_) {}
+
       if (d.energyItems.length < d.energyDrinks) {
         for (let i = d.energyItems.length; i < d.energyDrinks; i++) {
           d.energyItems.push({ id: "monster_ultra", mg: 160, kcal: 11, c: 4.4, name: "Monster Ultra (500ml)", ts: d.energyLogs[i] || defaultTs });
@@ -9701,20 +9719,22 @@
       b.addEventListener("contextmenu", e => e.preventDefault());
       b.addEventListener("click", e => { if (held) { held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     }
+    function removeLastManualCoffee(d) {
+      let i = d.coffeeItems.length - 1;
+      while (i >= 0 && d.coffeeItems[i] && d.coffeeItems[i].src === "health") i--;
+      if (i < 0) { if (d.coffee > 0) toast("Café remonté d'Apple Santé : à supprimer dans Santé"); return; }
+      d.coffeeItems.splice(i, 1); d.coffee = d.coffeeItems.length; d.coffeeLogs = d.coffeeItems.map(it => it.ts);
+      persistAndSync(); renderAll();
+    }
     const coffeeMinusFn = () => {
       if (isCurrentDayLocked()) return;
       const d = getDay(currentDate);
-      if (d.coffee > 0) { d.coffee -= 1; d.coffeeLogs.pop(); d.coffeeItems.pop(); persistAndSync(); renderAll(); }
+      removeLastManualCoffee(d);
     };
     on("coffee-minus", "click", () => {
       if (isCurrentDayLocked()) return;
       const d = getDay(currentDate);
-      if (d.coffee > 0) {
-        d.coffee -= 1;
-        d.coffeeLogs.pop();
-        d.coffeeItems.pop();
-        persistAndSync(); renderAll();
-      }
+      removeLastManualCoffee(d);
     });
     on("coffee-plus", "click", () => {
       if (isCurrentDayLocked()) return;
