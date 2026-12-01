@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1230" />
+  <meta name="app-build" content="20261201-1300" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3039,6 +3039,10 @@
 
     #badges-card.col-collapsed .bd-body, #history-card.col-collapsed #history-list { display:none; }
     #badges-card.col-collapsed .bd-head, #history-card.col-collapsed > div:first-child { margin-bottom:0; }
+    .trend-val.tv-edit { cursor:pointer; }
+    .tv-pen { font-style:normal; font-size:9px; opacity:.45; margin-left:4px; vertical-align:1px; }
+    /* Routine matin : remplacée par les corrections dans Radar > Aujourd'hui vs moyenne et les pastilles « À renseigner » */
+    [data-acc-card="today_morning"] { display:none !important; }
     /* Récompenses */
     .bd-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
     .bd-count { font-size:12px; font-weight:800; color:#cbd5e1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding:4px 10px; border-radius:999px; }
@@ -5610,6 +5614,8 @@
       const clean = v => (v !== null && v !== undefined && Number(v) > 0) ? Number(v) : null;
       box.innerHTML = TREND_METRICS.map(m => {
         const val = clean(cur[m.field]);
+        const canEdit = currentDate <= todayISO() && (m.field === "weight" || m.field === "sleepHours" || (m.field === "steps" && getEffectiveSteps(currentDate, store[currentDate] ? getDay(currentDate) : null).source !== "health" && getEffectiveSteps(currentDate, store[currentDate] ? getDay(currentDate) : null).source !== "health_override"));
+        const ed = canEdit;
         const prevVals = prev.map(p => clean(p[m.field]));
         const valid = prevVals.slice(-7).filter(v => v !== null);
         const avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
@@ -5626,7 +5632,7 @@
         return `<div class="trend-row">
           <div style="min-width:0;"><div class="trend-title">${m.icon} ${m.label}</div><div class="trend-delta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(delta)}</div></div>
           <div class="trend-spark">${buildSparkline([...prevVals, val], m.color)}</div>
-          <div class="trend-val">${val !== null ? escapeHtml(m.fmt(val)) : "—"}</div>
+          <div class="trend-val${ed ? " tv-edit" : ""}"${ed ? ` data-edit="${m.field}"` : ""}>${val !== null ? escapeHtml(m.fmt(val)) : "—"}${ed ? `<i class="tv-pen" aria-hidden="true">✎</i>` : ""}</div>
           ${buildTickBar(val || 0, avg, maxV, m.color, lo)}
         </div>`;
       }).join("");
@@ -8561,14 +8567,27 @@
       waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.5, def: 85, dec: 1,
         has: d => Number(d.waist) > 0,
         apply: (d, v) => { d.waist = Number(v.toFixed(1)); d.waistAuto = false; },
-        toast: v => `Tour de taille : ${v.toFixed(1)} cm` }
+        toast: v => `Tour de taille : ${v.toFixed(1)} cm` },
+      // Correction manuelle depuis Radar (pas de pastille « À renseigner »)
+      weight: { chip: false, label: "Poids", unit: "kg", min: 40, max: 200, step: 0.1, def: 80, dec: 1,
+        start: d => Number(d.weight) > 0 ? Number(d.weight) : (Object.keys(store).filter(k => k < currentDate && store[k] && Number(store[k].weight) > 0).sort().map(k => Number(store[k].weight)).pop() || 80),
+        apply: (d, v) => { d.weight = Number(v.toFixed(1)); d.weightAuto = false; },
+        toast: v => `Poids enregistré : ${v.toFixed(1)} kg` },
+      sleepHours: { chip: false, label: "Sommeil", unit: "", min: 2, max: 14, step: 0.25, def: 7.5, dec: 2, fmt: v => formatSleepHours(v),
+        start: d => getEffectiveSleepHours(currentDate, d) || 7.5,
+        apply: (d, v) => { d.sleepHours = Number(v.toFixed(2)); d.sleepAuto = false; d.sleepManualAt = Date.now(); },
+        toast: v => `Sommeil : ${formatSleepHours(v)}` },
+      steps: { chip: false, label: "Pas", unit: "pas", min: 0, max: 40000, step: 100, def: 8000, dec: 0,
+        start: d => Number(d.manualSteps) > 0 ? Number(d.manualSteps) : 8000,
+        apply: (d, v) => { d.manualSteps = v > 0 ? Math.round(v) : null; },
+        toast: v => `Pas : ${Math.round(v).toLocaleString("fr-FR")}` }
     };
     function renderMissingChips() {
       const box = document.getElementById("todo-missing");
       if (!box) return;
       const day = getDay(currentDate);
       if (currentDate > todayISO()) { box.classList.add("hidden"); return; }
-      const keys = Object.keys(QV_FIELDS).filter(k => !QV_FIELDS[k].has(day));
+      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && !QV_FIELDS[k].has(day));
       if (!keys.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
       box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}</span></button>`).join("");
       box.classList.remove("hidden");
@@ -8578,8 +8597,11 @@
       if (isCurrentDayLocked()) { toast("Journée figée 🔒"); return; }
       // valeur de départ : dernière valeur connue avant ce jour
       let start = f.def;
-      const prev = Object.keys(store).filter(k => k < currentDate && store[k] && f.has(store[k])).sort().pop();
-      if (prev) start = Number(store[prev][key === "sleepQuality" ? "sleepQuality" : "waist"]) || f.def;
+      if (f.start) start = f.start(getDay(currentDate));
+      else {
+        const prev = Object.keys(store).filter(k => k < currentDate && store[k] && f.has(store[k])).sort().pop();
+        if (prev) start = Number(store[prev][key === "sleepQuality" ? "sleepQuality" : "waist"]) || f.def;
+      }
       start = Math.min(f.max, Math.max(f.min, Math.round(start / f.step) * f.step));
       const vals = [];
       for (let v = f.min; v <= f.max + 1e-9; v += f.step) vals.push(Number(v.toFixed(f.dec)));
@@ -8590,7 +8612,7 @@
         <div class="qv-sub">Fais défiler la roue puis valide.</div>
         <div class="qv-wheel-wrap">
           <div class="qv-band"></div>
-          <div class="qv-wheel" id="qv-wheel">${vals.map(v => `<div class="qv-item" data-v="${v}">${f.dec ? v.toFixed(f.dec).replace(".", ",") : v}</div>`).join("")}</div>
+          <div class="qv-wheel" id="qv-wheel">${vals.map(v => `<div class="qv-item" data-v="${v}">${f.fmt ? f.fmt(v) : (f.dec ? v.toFixed(f.dec).replace(".", ",") : v)}</div>`).join("")}</div>
           <span class="qv-unit">${f.unit}</span>
           <div class="qv-fade t"></div><div class="qv-fade b"></div>
         </div>
@@ -11265,6 +11287,12 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         ${list.length > 6 ? `<button type="button" class="bd-more" data-badges-more>${badgesExpanded ? "Réduire" : `Tout afficher (${list.length})`}</button>` : ""}</div>`;
       applyCollapse("badges", false);
     }
+    document.addEventListener("click", e => {
+      const t = e.target.closest && e.target.closest("[data-edit]");
+      if (!t) return;
+      const k = t.getAttribute("data-edit");
+      openQuickValue(k === "sleepHours" ? "sleepHours" : k);
+    });
     // Repli des cartes (état mémorisé)
     const COLLAPSE_MAP = { badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" } };
     function collapseState() { try { return JSON.parse(localStorage.getItem("macrotrack_collapse_v1") || "{}") || {}; } catch (_) { return {}; } }
