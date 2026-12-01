@@ -2,6 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
+  <meta name="app-build" content="20261201-1100" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3036,6 +3037,28 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
 
+    /* Mise à jour + bilan hebdo */
+    .upd-banner { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 142px); z-index:70; display:flex; align-items:center; gap:12px; padding:8px 8px 8px 16px; border-radius:999px; background:rgba(30,41,59,.72); -webkit-backdrop-filter:blur(20px) saturate(170%); backdrop-filter:blur(20px) saturate(170%); border:1px solid rgba(255,255,255,.16); box-shadow:0 10px 28px rgba(0,0,0,.4); color:#fff; font-size:12px; font-weight:600; white-space:nowrap; animation:toastIn .45s var(--spring); }
+    .upd-banner button { background:var(--blue); color:var(--on-blue); border:0; border-radius:999px; padding:7px 14px; font:inherit; font-weight:800; cursor:pointer; }
+    .wr-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .wr-nav { display:flex; align-items:center; gap:6px; }
+    .wr-nav button { width:30px; height:30px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#fff; font-size:14px; padding:0; }
+    .wr-nav button:disabled { opacity:.35; }
+    .wr-range { font-size:12px; font-weight:700; color:#cbd5e1; min-width:112px; text-align:center; }
+    .wr-bars { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:78px; margin:4px 0 10px; position:relative; }
+    .wr-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; }
+    .wr-bar { width:100%; max-width:26px; border-radius:6px 6px 3px 3px; background:var(--blue); min-height:3px; transform-origin:bottom; animation:barGrow .6s var(--ease) both; }
+    .wr-bar.off { background:rgba(255,255,255,.1); }
+    .wr-bar.over { background:#f59e0b; }
+    .wr-day { font-size:9.5px; color:#8b95a8; font-weight:700; }
+    .wr-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .wr-tile { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:9px 11px; text-align:center; }
+    .wr-tile .k { font-size:10px; color:#8b95a8; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+    .wr-tile .v { font-size:17px; font-weight:800; margin-top:2px; }
+    .wr-tile .d { font-size:10.5px; color:#8b95a8; font-weight:600; margin-top:1px; }
+    .wr-tile .d.up { color:#34d399; } .wr-tile .d.down { color:#f59e0b; }
+    .wr-empty { color:#7c879c; font-size:12px; text-align:center; padding:14px 0; }
+    @media (prefers-reduced-motion: reduce) { .upd-banner { animation:none; } }
     /* ===== Pleine largeur : on utilise toute la surface de l'écran ===== */
     .app-shell { max-width: none !important; width: 100%; padding-left: calc(6px + env(safe-area-inset-left)) !important; padding-right: calc(6px + env(safe-area-inset-right)) !important; }
     .panel-card, .accordion-card, .stats-explorer-card { padding: 9px; }
@@ -3852,6 +3875,7 @@
     </div>
 
     <div id="tab-history-view" class="hidden">
+      <div class="panel-card" id="week-recap"></div>
       <div class="panel-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
@@ -7026,6 +7050,7 @@
     }
 
     function renderHistory() {
+      try { renderWeekRecap(); } catch (_) {}
       const box = document.getElementById("history-list");
       if (!box) return;
       const keys = Object.keys(store)
@@ -11022,6 +11047,122 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         inp.addEventListener("change", refreshAiDateLabels);
       });
       refreshAiDateLabels();
+    })();
+
+
+    // ---------- Bilan de la semaine ----------
+    let weekRecapOffset = 0;
+    function weekMonday(offset) {
+      const t = todayISO(); const [y, m, d] = t.split("-").map(Number);
+      const dt = new Date(y, m - 1, d); const dow = (dt.getDay() + 6) % 7;
+      return addDaysISO(t, -dow + offset * 7);
+    }
+    function computeWeekStats(mon) {
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const iso = addDaysISO(mon, i);
+        const d = store[iso] ? getDay(iso) : null;
+        if (!d) { days.push({ iso, has: false }); continue; }
+        const st = getDayStats(d);
+        const has = hasDayData(d, st);
+        const h = getHealthDay(iso);
+        const w = Number(d.weight) > 0 ? Number(d.weight) : (h && Number(h.weight) > 0 ? Number(h.weight) : null);
+        days.push({
+          iso, has, kcal: st.valKcal, p: st.valP, tk: st.targets && st.targets.kcal, tp: st.targets && st.targets.p,
+          water: getEffectiveWaterLiters(iso, d), sleep: getEffectiveSleepHours(iso, d) || 0,
+          steps: getEffectiveSteps(iso, d).steps || 0, caf: getCaffeineBreakdown(d).totalMg || 0,
+          wk: getWorkoutsOfDay(iso).length, w
+        });
+      }
+      const act = days.filter(x => x.has);
+      const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+      const nz = (k) => act.map(x => x[k]).filter(v => v > 0);
+      const ws = days.map(x => x.w).filter(Boolean);
+      return {
+        days, n: act.length,
+        kcal: avg(nz("kcal")), p: avg(nz("p")), water: avg(nz("water")), sleep: avg(nz("sleep")), steps: avg(nz("steps")), caf: avg(nz("caf")),
+        workouts: days.reduce((a, x) => a + (x.wk || 0), 0),
+        pOk: act.filter(x => x.tp && x.p >= x.tp * 0.9).length,
+        dW: ws.length >= 2 ? ws[ws.length - 1] - ws[0] : null
+      };
+    }
+    function renderWeekRecap() {
+      const box = document.getElementById("week-recap");
+      if (!box) return;
+      const mon = weekMonday(weekRecapOffset), sun = addDaysISO(mon, 6);
+      const cur = computeWeekStats(mon), prev = computeWeekStats(addDaysISO(mon, -7));
+      const f0 = v => Math.round(v).toLocaleString("fr-FR"), f1 = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR");
+      const range = `${fmtShortFr(mon).replace(/ \d{4}$/, "")} – ${fmtShortFr(sun).replace(/ \d{4}$/, "")}`;
+      const delta = (a, b, fmt, unit, goodUp = true) => {
+        if (a == null || b == null) return "";
+        const diff = a - b; if (Math.abs(diff) < Math.abs(b) * 0.02) return `<div class="d">= sem. préc.</div>`;
+        const up = diff > 0, good = up === goodUp;
+        return `<div class="d ${good ? "up" : "down"}">${up ? "▲" : "▼"} ${fmt(Math.abs(diff))}${unit} vs sem. préc.</div>`;
+      };
+      const tile = (k, v, d = "") => `<div class="wr-tile"><div class="k">${k}</div><div class="v">${v}</div>${d}</div>`;
+      const letters = ["L", "M", "M", "J", "V", "S", "D"];
+      const tk = (cur.days.find(x => x.tk) || {}).tk || 0;
+      const maxK = Math.max(tk, ...cur.days.map(x => x.kcal || 0), 1);
+      const bars = cur.days.map((x, i) => {
+        const h = x.has && x.kcal > 0 ? Math.max(4, Math.round((x.kcal / (maxK * 1.05)) * 100)) : 4;
+        const cls = !x.has ? "off" : (x.tk && x.kcal > x.tk * 1.1 ? "over" : "");
+        return `<div class="wr-col"><div class="wr-bar ${cls}" style="height:${h}%"></div><div class="wr-day">${letters[i]}</div></div>`;
+      }).join("");
+      const head = `<div class="wr-head"><div><div class="eyebrow">BILAN</div><strong style="font-size:14.5px;">Semaine</strong></div>
+        <div class="wr-nav"><button type="button" data-wr-nav="-1" aria-label="Semaine précédente">‹</button><span class="wr-range">${escapeHtml(range)}</span><button type="button" data-wr-nav="1" aria-label="Semaine suivante" ${weekRecapOffset >= 0 ? "disabled" : ""}>›</button></div></div>`;
+      if (!cur.n) { box.innerHTML = head + `<div class="wr-empty">Aucune journée enregistrée cette semaine.</div>`; return; }
+      box.innerHTML = head + `<div class="wr-bars">${bars}</div><div class="wr-grid">
+        ${tile("Calories / jour", cur.kcal != null ? f0(cur.kcal) + " kcal" : "—", tk ? `<div class="d">objectif ${f0(tk)}</div>` : "")}
+        ${tile("Protéines / jour", cur.p != null ? f0(cur.p) + " g" : "—", `<div class="d">${cur.pOk}/${cur.n} jour${cur.n > 1 ? "s" : ""} dans l'objectif</div>`)}
+        ${tile("Eau / jour", cur.water != null ? f1(cur.water) + " L" : "—", delta(cur.water, prev.water, f1, " L"))}
+        ${tile("Sommeil", cur.sleep != null ? formatSleepHours(cur.sleep) : "—", delta(cur.sleep, prev.sleep, v => f1(v), " h"))}
+        ${tile("Pas / jour", cur.steps != null ? f0(cur.steps) : "—", delta(cur.steps, prev.steps, f0, ""))}
+        ${tile("Séances", String(cur.workouts), prev.n ? `<div class="d">${prev.workouts} sem. préc.</div>` : "")}
+        ${tile("Caféine / jour", cur.caf != null ? f0(cur.caf) + " mg" : "—", delta(cur.caf, prev.caf, f0, " mg", false))}
+        ${tile("Poids", cur.dW != null ? (cur.dW > 0 ? "+" : cur.dW < 0 ? "−" : "") + f1(Math.abs(cur.dW)) + " kg" : "—", `<div class="d">sur la semaine</div>`)}
+      </div>`;
+    }
+    document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest("[data-wr-nav]");
+      if (!b || b.disabled) return;
+      weekRecapOffset = Math.min(0, weekRecapOffset + Number(b.getAttribute("data-wr-nav")));
+      renderWeekRecap();
+    });
+
+    // ---------- Mise à jour de l'app (sans toucher au cache de sw.js) ----------
+    (function setupUpdateCheck() {
+      const meta = document.querySelector('meta[name="app-build"]');
+      const cur = meta && meta.content;
+      if (!cur) return;
+      let last = 0, shown = false;
+      async function applyUpdate() {
+        try {
+          if ("serviceWorker" in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+          if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+        } catch (_) {}
+        location.replace(location.pathname + "?u=" + Date.now());
+      }
+      function showBanner() {
+        if (shown) return; shown = true;
+        const el = document.createElement("div");
+        el.className = "upd-banner";
+        el.innerHTML = `<span>Mise à jour disponible</span><button type="button">Installer</button>`;
+        el.querySelector("button").addEventListener("click", () => { el.querySelector("button").textContent = "…"; applyUpdate(); });
+        document.body.appendChild(el);
+      }
+      async function check() {
+        if (shown || Date.now() - last < 120000 || navigator.onLine === false) return;
+        last = Date.now();
+        try {
+          const r = await fetch("./index.html?chk=" + Date.now(), { cache: "no-store" });
+          if (!r.ok) return;
+          const t = await r.text();
+          const m = t.match(/<meta name="app-build" content="([^"]+)"/);
+          if (m && m[1] !== cur) showBanner();
+        } catch (_) {}
+      }
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+      setTimeout(check, 3000);
     })();
 
     if ("serviceWorker" in navigator) {
