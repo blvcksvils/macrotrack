@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1300" />
+  <meta name="app-build" content="20261201-1315" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4795,6 +4795,10 @@
       const manualSteps = dObj && Number(dObj.manualSteps) > 0 ? Math.round(Number(dObj.manualSteps)) : 0;
 
       if (healthSteps > 0) {
+        // correction manuelle depuis Radar : si elle dépasse la valeur d'Apple Santé (synchro partielle), elle prime
+        if (manualSteps > healthSteps && dObj && dObj.manualStepsForce) {
+          return { steps: manualSteps, source: "manual", conflictManual: null };
+        }
         if (manualSteps > 0 && manualSteps !== healthSteps) {
           return { steps: healthSteps, source: "health_override", conflictManual: manualSteps };
         }
@@ -5614,7 +5618,7 @@
       const clean = v => (v !== null && v !== undefined && Number(v) > 0) ? Number(v) : null;
       box.innerHTML = TREND_METRICS.map(m => {
         const val = clean(cur[m.field]);
-        const canEdit = currentDate <= todayISO() && (m.field === "weight" || m.field === "sleepHours" || (m.field === "steps" && getEffectiveSteps(currentDate, store[currentDate] ? getDay(currentDate) : null).source !== "health" && getEffectiveSteps(currentDate, store[currentDate] ? getDay(currentDate) : null).source !== "health_override"));
+        const canEdit = currentDate <= todayISO() && (m.field === "weight" || m.field === "sleepHours" || m.field === "steps");
         const ed = canEdit;
         const prevVals = prev.map(p => clean(p[m.field]));
         const valid = prevVals.slice(-7).filter(v => v !== null);
@@ -8578,9 +8582,9 @@
         apply: (d, v) => { d.sleepHours = Number(v.toFixed(2)); d.sleepAuto = false; d.sleepManualAt = Date.now(); },
         toast: v => `Sommeil : ${formatSleepHours(v)}` },
       steps: { chip: false, label: "Pas", unit: "pas", min: 0, max: 40000, step: 100, def: 8000, dec: 0,
-        start: d => Number(d.manualSteps) > 0 ? Number(d.manualSteps) : 8000,
-        apply: (d, v) => { d.manualSteps = v > 0 ? Math.round(v) : null; },
-        toast: v => `Pas : ${Math.round(v).toLocaleString("fr-FR")}` }
+        start: d => getEffectiveSteps(currentDate, d).steps || 8000,
+        apply: (d, v) => { d.manualSteps = v > 0 ? Math.round(v) : null; d.manualStepsForce = v > 0; },
+        toast: v => { const h = getEffectiveSteps(currentDate, getDay(currentDate)); return h.source === "manual" || h.steps === Math.round(v) ? `Pas : ${Math.round(v).toLocaleString("fr-FR")}` : `Apple Santé indique ${h.steps.toLocaleString("fr-FR")} pas : valeur la plus élevée conservée`; } }
     };
     function renderMissingChips() {
       const box = document.getElementById("todo-missing");
