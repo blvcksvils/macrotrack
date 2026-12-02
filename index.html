@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-0445" />
+  <meta name="app-build" content="20261202-0455" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11231,6 +11231,13 @@ Donne le grammage exact de remplacement pour matcher au mieux les macros princip
       }
     }
 
+    function coachCleanWords(t) {
+      return String(t)
+        .replace(/\bbouffe\b/gi, m => m[0] === "B" ? "Alimentation" : "alimentation")
+        .replace(/\bbouff(er|é|ée|és)(?![\wéèêàâîôûç])/gi, (m, x) => ({ er: "manger", "é": "mangé", "ée": "mangée", "és": "mangés" })[x.toLowerCase()] || "manger")
+        .replace(/\bbosser\b/gi, "travailler")
+        .replace(/\btaf\b/gi, "travail");
+    }
     async function runAiCompleteDay() {
       if (isCurrentDayLocked()) return;
       const inp = document.getElementById("ai-sub-input");
@@ -11516,6 +11523,7 @@ Style :
 - ${isFull ? "Réponse claire en quelques courtes phrases ou lignes." : "COURT : 1 à 3 phrases, parfois une seule suffit. L'impression d'ensemble plutôt que le détail."} Pas de liste à puces, pas de gras, pas de titres, pas d'emoji, pas de tirets longs, pas de tableau.
 - Chiffres ARRONDIS et approximatifs ("environ 4 litres", "autour de 2 400 kcal", "7 à 8 h de sommeil"). Pas de décimales, pas de grammes exacts, pas de tonnage, pas de fréquence cardiaque, pas de dates précises. Au plus 2 ou 3 chiffres.
 - Le ton doit être naturellement décontracté SANS jamais le dire. N'écris JAMAIS de phrases du genre "je ne me prends pas la tête", "je ne suis pas dans le micro-contrôle", "je lâche prise", "je fais confiance au process", "sans me focaliser sur le détail", "à l'unité près" : c'est le ton qui doit le montrer, pas une déclaration. Ne justifie pas ta réponse et n'explique pas ta façon de suivre mes données.
+- Vocabulaire : langage courant mais correct, JAMAIS d'argot ni de mots trop familiers. Interdits : "bouffe", "bouffer", "bouffé", "bosser", "taf", "kiffer", "grave", "mec", "fringale de ouf", "claqué". Dis "alimentation", "repas", "manger", "travailler", "fatigué".
 - Évite les mots de rapport ou de contrôle ("calculé", "mesuré", "relevé", "respecté à X %") et ne répète pas les mêmes mots-clés ("constance", "régularité"). Varie la façon de commencer tes phrases ; ne commence pas par "Cette semaine".
 - Reste sincère : si une chose s'est moins bien passée, dis-le simplement, sans en faire une histoire.
 
@@ -11531,7 +11539,7 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
 
         const reply = await callAI([{ parts: [{ text: prompt }] }], false, { deep: true });
         if (!reply) { resBox.classList.add("hidden"); return; }
-        const text = reply.trim();
+        const text = coachCleanWords(reply.trim());
         resBox.textContent = text;
         coachAnswers[qKey] = { text, range: rangeKey };
         try { coachHistSave(qKey, rangeKey, text); } catch (_) {}
