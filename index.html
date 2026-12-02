@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-0245" />
+  <meta name="app-build" content="20261202-0300" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12644,6 +12644,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         #recov-sheet .rs-cell span{font-size:11px;color:var(--muted-2)}
         #recov-sheet .rs-flag{font-size:12.5px;padding:8px 10px;border-radius:12px;background:var(--card-in);margin-bottom:6px}
         #recov-sheet .rs-ai{font-size:13px;line-height:1.45;white-space:pre-wrap;background:var(--card-in);border-radius:14px;padding:12px;margin-top:10px}
+        #recov-sheet .rs-det{background:var(--card-in);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}
+        #recov-sheet .rs-det summary{cursor:pointer;font-weight:600}
+        #recov-sheet .rs-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(128,128,128,.18);font-size:12px}
+        #recov-sheet .rs-row:first-of-type{margin-top:6px}
         #recov-sheet .rs-note{font-size:10.5px;color:var(--muted-2);margin-top:10px}`;
       document.head.appendChild(css);
 
@@ -12718,7 +12722,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (score < 40 || flags.length >= 2 || streak >= 5) level = "rest";
         else if (score < 70 || flags.length === 1) level = "warn";
         const readyAt = remain > 0 ? new Date(nowMs + remain * 3600000) : null;
-        return { score, remain, level, flags, sessions7, minutes7, restDays7, streak, slpLast, slpAvg3, readyAt, sleepMul };
+        const list = [];
+        per.forEach(({ iso, wk }) => wk.forEach(w => list.push({ d: new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }), n: (w.source === "hevy" ? "Hevy · " : "Fitness · ") + (w.name || "Séance"), m: fmtMinutes(loadOf(w).mins) })));
+        return { list, score, remain, level, flags, sessions7, minutes7, restDays7, streak, slpLast, slpAvg3, readyAt, sleepMul };
       }
 
       const COL = { ok: "#22c55e", warn: "#f59e0b", rest: "#ef4444" };
@@ -12741,7 +12747,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
 
       function aiPrompt(r) {
-        return `Tu es un coach sportif bienveillant. Tutoie l'utilisateur. Analyse sa charge d'entraînement pour éviter la bigorexie (pratique sportive compulsive) et le surentraînement. Données des 7 derniers jours : ${r.sessions7} séances, ${Math.round(r.minutes7)} min au total, ${r.restDays7} jours de repos, ${r.streak} jours d'affilée en cours, sommeil dernière nuit ${r.slpLast ? r.slpLast.toFixed(1) + " h" : "inconnu"}, score de récupération calculé ${r.score}/100 (prêt dans environ ${Math.round(r.remain)} h). Alertes : ${r.flags.join(" ; ") || "aucune"}. Réponds en français, 70 mots maximum : 1) verdict clair (s'entraîner / séance légère / repos), 2) une raison, 3) un conseil concret. Si les signes de compulsion apparaissent (jamais de repos, culpabilité, séances malgré fatigue), invite doucement à lever le pied. Pas d'avis médical.`;
+        return `Tu es un coach sportif bienveillant. Tutoie l'utilisateur. Analyse sa charge d'entraînement pour éviter la bigorexie (pratique sportive compulsive) et le surentraînement. Données des 7 derniers jours : ${r.sessions7} séances, ${Math.round(r.minutes7)} min au total, ${r.restDays7} jours de repos, ${r.streak} jours d'affilée en cours, sommeil dernière nuit ${r.slpLast ? r.slpLast.toFixed(1) + " h" : "inconnu"}, score de récupération calculé ${r.score}/100 (prêt dans environ ${Math.round(r.remain)} h). Alertes : ${r.flags.join(" ; ") || "aucune"}. Réponds en français, 70 mots maximum, ton calme, factuel et bienveillant (pas de ton dramatique, pas d'ordre, pas de supposition sur sa santé mentale), sans markdown ni astérisques : 1) verdict clair (s'entraîner / séance légère / repos), 2) une raison chiffrée, 3) un conseil concret. Reste prudent : ces données peuvent contenir des doublons de séances (Apple Fitness + Hevy). Si la charge est vraiment élevée sans jour de repos, suggère simplement de planifier une pause. Pas d'avis médical.`;
       }
 
       function open() {
@@ -12762,9 +12768,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
             <div class="rs-cell"><b>${r.restDays7}</b><span>jours de repos sur 7</span></div>
             <div class="rs-cell"><b>${hh(r.slpLast)}</b><span>sommeil dernière nuit</span></div>
           </div>
+          ${r.list && r.list.length ? `<details class="rs-det"><summary>Séances comptées (${r.list.length})</summary>${r.list.map(x => `<div class="rs-row"><span>${escapeHtml(x.d)} · ${escapeHtml(x.n)}</span><span>${escapeHtml(x.m)}</span></div>`).join("")}</details>` : ""}
           ${r.flags.map(f => `<div class="rs-flag">⚠️ ${escapeHtml(f)}</div>`).join("")}
           <button type="button" class="rs-btn" id="rs-ai" style="width:100%;margin-top:6px;">✨ ${aiTxt ? "Recalculer l'avis IA" : "Avis IA sur ma récupération"}</button>
-          <div class="rs-ai" id="rs-ai-out" style="${aiTxt ? "" : "display:none"}">${escapeHtml(aiTxt)}</div>
+          <div class="rs-ai" id="rs-ai-out" style="${aiTxt ? "" : "display:none"}">${escapeHtml(String(aiTxt).replace(/\*+/g, ""))}</div>
           <div class="rs-note">Estimation basée sur la durée, l'intensité et le volume de tes séances ainsi que ton sommeil. Ce n'est pas un avis médical.</div></div>`;
         sheet.classList.remove("hidden");
         sheet.querySelector("#rs-close").onclick = () => sheet.classList.add("hidden");
@@ -12784,7 +12791,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
             const t = await callAI([{ role: "user", parts: [{ text: aiPrompt(r) }] }]);
             if (t) {
               const txt = String(t).trim();
-              out.textContent = txt; out.style.display = "";
+              out.textContent = txt.replace(/\*+/g, ""); out.style.display = "";
               try { localStorage.setItem(AI_KEY, JSON.stringify({ key, text: txt })); } catch (_) {}
             }
           } catch (e) { out.textContent = "IA indisponible : " + (e && e.message || "erreur"); out.style.display = ""; }
