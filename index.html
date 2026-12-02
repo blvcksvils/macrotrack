@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1955" />
+  <meta name="app-build" content="20261201-2025" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3176,6 +3176,24 @@
     .meal-card, .tracker-card, .wk-card, .sub-block-dark { box-shadow: none; }
     .cheat-card { box-shadow: 0 8px 24px rgba(0,0,0,.28); }
     .eyebrow { display: block; }
+    /* séances : lignes épurées */
+    .wk-group { border: 0 !important; background: var(--card-in) !important; border-radius: 18px; margin-bottom: 8px; }
+    .wk-group-head { padding: 14px 14px 14px 16px; gap: 8px; min-height: 52px; }
+    .wk-group-title { font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; }
+    .wk-gm-cols { grid-template-columns: 4.9em 6px 3.2em; column-gap: 5px; justify-content: end; font-size: 12px !important; flex: none; color: var(--muted-2); }
+    .wk-gm-cols > span:nth-child(1) { text-align: right; }
+    .wk-gm-cols > span:nth-child(3) { text-align: left; }
+    .wk-gm-cols > span:nth-child(2) { opacity: .5; }
+    .wk-group-head .wk-gm-cols > span:nth-child(3) { color: var(--text); font-weight: 600; }
+    .wk-chev { font-size: 0 !important; width: 7px !important; height: 7px; flex: none; margin: 0 4px 0 1px; border-right: 1.6px solid var(--muted-2); border-bottom: 1.6px solid var(--muted-2); opacity: .8; transform: rotate(-45deg); transition: transform .2s ease; }
+    [aria-expanded="true"] > .wk-chev { transform: translateY(-2px) rotate(45deg); }
+    .wk-group-body { padding: 0 0 6px; }
+    .wk-head { padding: 12px 14px 12px 16px; gap: 8px; }
+    .wk-name { font-weight: 600; }
+    .wk-body { padding: 0 16px 12px; }
+    .wk-card { border-top: 0; }
+    .wk-card + .wk-card::before { content: ""; display: block; height: 1px; margin: 0 16px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+
     .eyebrow.keep-case { text-transform: none; }
     .eyebrow.keep-case::first-letter { text-transform: none; }
     .hevy-recent-head { margin: 14px 0 6px; }
@@ -7996,7 +8014,7 @@
           ${showDate
             ? `<span class="wk-meta wk-meta-cols"><span>${escapeHtml(new Date(...String(w.iso || iso).split("-").map((v,i)=>i===1?v-1:+v)).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}))}</span><span>${escapeHtml(timeTxt)}</span><span>${fmtMinutes(w.min)}</span></span>`
             : `<span class="wk-meta wk-gm-cols"><span>${escapeHtml(timeTxt)}</span><span>${timeTxt ? "•" : ""}</span><span>${fmtMinutes(w.min)}</span></span>`}
-          <span class="wk-chev">${open ? "▾" : "▸"}</span>
+          <span class="wk-chev" aria-hidden="true">›</span>
         </button>
         ${open ? `<div class="wk-body">
           ${hrLine ? `<div class="health-tile-sub">${escapeHtml(hrLine)}</div>` : ""}
@@ -8030,7 +8048,7 @@
           <button type="button" class="wk-group-head${open ? " open" : ""}" data-fold="${key}" data-fold-default="1" aria-expanded="${open}">
             <span class="wk-group-title">${g.icon} ${g.title}</span>
             <span class="wk-group-meta wk-gm-cols"><span>${items.length} séance${items.length > 1 ? "s" : ""}</span><span>•</span><span>${fmtMinutes(totalMin)}</span></span>
-            <span class="wk-chev">${open ? "▾" : "▸"}</span>
+            <span class="wk-chev" aria-hidden="true">›</span>
           </button>
           ${open ? `<div class="wk-group-body">${items.map(w => buildWorkoutCardHtml(w, iso)).join("")}</div>` : ""}
         </div>`;
