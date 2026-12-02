@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1520" />
+  <meta name="app-build" content="20261201-1920" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3136,6 +3136,115 @@
     .bottom-bar-inner.collapsed { width: 96px !important; }
     @media (min-width: 700px) { .bottom-bar { padding-left: calc(14px + env(safe-area-inset-left)) !important; } }
     @media (min-width: 1280px) { .bottom-bar { padding-left: calc(24px + env(safe-area-inset-left)) !important; } .bottom-bar-inner { margin: 0 !important; } }
+
+    /* ===== Style épuré (v2) : cartes sans bordures, typo allégée, accent unique ===== */
+    :root { --card: #10141d; --card-in: rgba(255,255,255,.045); --muted-2: #7f8a9e; }
+    .panel-card, .accordion-card, .hero-macros-card, .tracker-card, .cheat-card, .wk-card, .stats-explorer-card, .sub-block-dark { border-color: transparent !important; }
+    .panel-card, .accordion-card, .stats-explorer-card { border-radius: 20px; background: var(--card); }
+    .accordion-card { padding: 12px 14px; margin-bottom: 10px; }
+    .panel-card { padding: 14px; margin-bottom: 10px; }
+    .hero-macros-card { border-radius: 22px; padding: 14px 15px; background: var(--card); box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+    .meal-card { background: var(--card-in); border-color: transparent !important; border-radius: 16px; padding: 10px 11px; margin-bottom: 8px; }
+    .meal-card.validated { background: rgba(16,185,129,.07); }
+    .macro-tile { background: var(--card-in) !important; border-color: transparent !important; border-radius: 14px; }
+    .tracker-card { background: var(--card-in); border-radius: 14px; }
+    .cheat-card { background: var(--card); border-radius: 20px; padding: 12px 14px; margin-top: 0; margin-bottom: 10px; }
+    .qb-btn { background: var(--card) !important; border-color: transparent !important; border-radius: 20px; }
+    .todo-chip { border-color: transparent !important; background: color-mix(in srgb, var(--blue) 16%, #10141d) !important; border-radius: 16px; font-weight: 600; }
+    .hero-mode-chip { border-color: transparent !important; background: var(--card-in); color: var(--muted-2); }
+    .stock-tile { border-color: transparent !important; background: var(--card-in) !important; }
+    /* typo : moins de gras, plus de capitales espacées */
+    .eyebrow, .hero-eyebrow, .macro-tile-head > span:first-child, .hero-mode-chip {
+      text-transform: lowercase; letter-spacing: 0; font-weight: 600; font-size: 11.5px; color: var(--muted-2); display: inline-block;
+    }
+    .eyebrow::first-letter, .hero-eyebrow #hero-eyebrow-text::first-letter, .macro-tile-head > span:first-child::first-letter, .hero-mode-chip::first-letter { text-transform: uppercase; }
+    .hero-eyebrow #hero-eyebrow-text { text-transform: lowercase; display: inline-block; }
+    .hero-mode-chip { font-size: 10.5px; padding: 3px 8px; }
+    .accordion-title-text, .meal-name { font-weight: 600; }
+    .meal-kcal-pill { font-weight: 600; }
+    .hero-kcal-num { font-size: 30px; font-weight: 600; }
+    .hero-meals-count { font-weight: 600; }
+    .macro-tile-val { font-weight: 600; }
+    .mode-btn, .lock-day-btn { font-weight: 600; }
+    .hero-right-stats { color: var(--muted-2); }
+    .panel-card, .accordion-card, .stats-explorer-card { box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+    .meal-card, .tracker-card, .wk-card, .sub-block-dark { box-shadow: none; }
+    .cheat-card { box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+    .eyebrow { display: block; }
+    .eyebrow.keep-case { text-transform: none; }
+    .eyebrow.keep-case::first-letter { text-transform: none; }
+    .hevy-recent-head { margin: 14px 0 6px; }
+    .theme-popover { background: color-mix(in srgb, var(--card) 97%, transparent) !important; }
+    .theme-swatch-btn.active { color: var(--text) !important; }
+    #week-recap button { border-color: transparent !important; background: var(--card-in) !important; }
+    .mode-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 14px; background: var(--card-in); margin: 8px 0 10px; }
+    #theme-group-seg { grid-template-columns: repeat(2, 1fr); margin-bottom: 6px; }
+    .mode-seg-btn { height: 34px; border: 0 !important; border-radius: 11px; background: transparent !important; color: var(--muted-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .mode-seg-btn.active { background: color-mix(in srgb, var(--blue-bright) 22%, transparent) !important; color: var(--text); }
+    .week-day-cell, .week-day-cell.has-data, .week-day-cell.selected { border-color: transparent !important; }
+    .week-day-cell.has-data { background: rgba(255,255,255,.04); }
+    .week-day-cell.selected { background: color-mix(in srgb, var(--blue-bright) 20%, transparent); }
+    .week-day-cell.is-today:not(.selected) .week-day-num-circle { border: 0; background: color-mix(in srgb, var(--blue-bright) 22%, transparent); color: var(--blue-bright); }
+    .radar-leg-item { border-color: transparent !important; background: var(--card-in) !important; border-radius: 14px; }
+    /* Analyse IA : sélecteur de période + contextes repliables */
+    .ai-range-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; padding-top: 0; border-top: 0; }
+    .ai-range-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 14px; background: var(--card-in); }
+    .ai-preset { height: 34px; border: 0; border-radius: 11px; background: transparent; color: var(--muted-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .ai-preset:active { background: rgba(255,255,255,.08); }
+    .ai-range-inputs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .ai-date-lbl { display: flex; flex-direction: column; align-items: stretch; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted-2); min-width: 0; }
+    .ai-date-host { display: block; }
+    .ai-date-btn { width: 100%; background: var(--card-in) !important; border: 0 !important; border-radius: 12px !important; height: 38px !important; font-weight: 600; }
+    .ai-date-arrow { color: var(--muted-2); padding-top: 16px; }
+    .ai-coach-box { background: transparent !important; border: 0 !important; padding: 0 !important; margin-top: 12px; }
+    .ctx-fold { border-radius: 14px; background: var(--card-in); padding: 0 12px; }
+    .ctx-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; cursor: pointer; list-style: none; }
+    .ctx-sum::-webkit-details-marker { display: none; }
+    .ctx-sum .eyebrow { display: inline-block; }
+    .ctx-sum-r { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-2); font-size: 11.5px; font-weight: 600; }
+    .ctx-chev { transition: transform .25s ease; }
+    .ctx-fold[open] .ctx-chev { transform: rotate(180deg); }
+    .ctx-inner { padding: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+    .ctx-clear-all { border: 0 !important; background: rgba(255,255,255,.07) !important; }
+    .ai-context-input { background: rgba(255,255,255,.07) !important; border-color: transparent !important; border-radius: 12px; }
+    .stock-card, .stock-edit, .stock-step, .stock-new, .stock-untracked, .history-card-item, .bd-more, .sy-row, .import-textarea, .ai-input, .hist-day, .stock-sheet-panel, .ms-row, .field-group input, .field-group select, .field-group textarea, .cal-panel, .theme-popover { border-color: transparent !important; }
+    .stock-card, .history-card-item, .stock-untracked { background: var(--card-in) !important; border-radius: 16px; }
+    .stock-edit, .stock-step, .stock-new, .bd-more, .import-textarea, .ai-input, .field-group input, .field-group select, .field-group textarea, .ms-row { background-color: rgba(255,255,255,.07) !important; }
+    .stock-card.st-blue { background: color-mix(in srgb, var(--blue) 8%, var(--card)) !important; }
+    .sy-row { border-bottom-color: rgba(255,255,255,.05) !important; }
+    .history-card-item.mode-training { border-left: 0 !important; box-shadow: inset 3px 0 0 var(--blue-bright); }
+    .history-card-item.mode-rest { box-shadow: inset 3px 0 0 var(--emerald); }
+    .sub-block-dark { background: var(--card-in) !important; border-radius: 16px; }
+    .caf-box, .bedtime-forecast, .whey-qty-wrap, .whey-macros-badge, .caffeine-pill, .step-btn, select.bar-select, select.bar-qty-select, select.coffee-type-select, .whey-select, .whey-qty, .item-select, .qty-pill, .ai-input, .field-group input, .field-group select { border-color: transparent !important; }
+    .caf-box, .bedtime-forecast { background: rgba(255,255,255,.04) !important; border-radius: 16px; }
+    .step-btn:not(.accent-water):not(.accent-salt), select.bar-select, select.bar-qty-select, select.coffee-type-select, .whey-qty-wrap, .item-select, .qty-pill { background-color: rgba(255,255,255,.07) !important; }
+    .accordion-body { border-top-color: rgba(255,255,255,.05) !important; }
+    .health-tile-lbl, .hevy-kpi-lbl, .wr-tile .k, .cq-label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 11.5px; }
+    /* ===== Allègement global ===== */
+    .app-mark, .activity-rings-btn, .icon-chip, .mic-btn, .btn-dark, .reuse-btn, .seg-mini, .wr-tile, .health-tile, .stock-summary, .import-preview-box, .import-textarea, details.sub-adv, .bottom-bar-inner, .supp-card, .supp-pick-row, .week-day-cell, .hist-day, .stock-group, .mtn-empty { border-color: transparent !important; }
+    .app-mark, .activity-rings-btn, .icon-chip, .mic-btn, .btn-dark, .reuse-btn, .seg-mini, .supp-card, .supp-pick-row { background: var(--card-in) !important; }
+    .wr-tile, .health-tile, .import-preview-box, details.sub-adv, .stock-summary { background: var(--card-in) !important; border-radius: 16px; }
+    .supp-card { border-radius: 16px; padding: 12px 13px; }
+    .supp-card.done { background: rgba(16,185,129,.09) !important; }
+    .mtn-empty { border-style: solid !important; background: rgba(255,255,255,.03); border-radius: 12px; }
+    .health-row.health-week-grid { border-color: rgba(255,255,255,.05) !important; }
+    .stock-group-name { letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 600; }
+    .seg-mini-btn.active, .qb-btn:active { box-shadow: none; }
+    .tickbar { position: relative; display: block; height: 8px; margin: 4px 0 2px; border-radius: 999px; background: rgba(255,255,255,.08); }
+    .tickbar .tk-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width .9s var(--ease); }
+    .tickbar .tk-mk { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #e5e7eb; box-shadow: 0 0 0 2px var(--card); }
+    .mini-track { height: 8px; border-radius: 999px; overflow: hidden; background-color: rgba(255,255,255,.08); -webkit-mask: none; mask: none; }
+    .mini-fill-water, .mini-fill-salt, .mini-fill-caffeine { border-radius: 999px; }
+    .progress-track { height: 8px; margin: 10px 0 12px; border-radius: 999px; overflow: hidden; background-color: rgba(255,255,255,.08); -webkit-mask: none; mask: none; }
+    .progress-fill { border-radius: 999px; }
+    .bd-count, .acc-chevron-pill, .meal-kcal-pill, .sticky-stats-bar, .status-pill { border-color: transparent !important; }
+    .bd-count, .acc-chevron-pill, .meal-kcal-pill { background: var(--card-in) !important; }
+    .sticky-stats-bar { background: var(--card) !important; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+    .date-bar, .mode-switch-wrap, .ai-bar-card, .arrow-btn, .calendar-pick-btn, .lock-day-btn { border-color: transparent !important; }
+    .date-bar, .mode-switch-wrap { background: var(--card) !important; border-radius: 22px; }
+    .arrow-btn, .calendar-pick-btn, .lock-day-btn { background: var(--card-in) !important; }
+    .ai-bar-card { border-radius: 22px; }
+    .eyebrow.brand-eyebrow { text-transform: uppercase !important; letter-spacing: .12em !important; font-size: 9.5px !important; font-weight: 700 !important; color: var(--blue-bright) !important; }
 </style>
 </head>
 <body data-tab="today">
@@ -3152,7 +3261,7 @@
         </button>
         <button class="app-mark keep-enabled" id="btn-options" type="button" aria-label="Options" title="Options"><span>⚙</span></button>
         <div>
-          <div class="eyebrow">THE ASCEND STANDARD</div>
+          <div class="eyebrow brand-eyebrow">THE ASCEND STANDARD</div>
           <h1 class="app-title">MacroTrack</h1>
         </div>
       </div>
@@ -3164,9 +3273,15 @@
 
       <div class="theme-popover hidden" id="theme-popover">
         <div class="whey-head">
-          <span class="eyebrow">THÈME & COULEUR</span>
+          <span class="eyebrow">APPARENCE & COULEUR</span>
           <button class="whey-del-btn keep-enabled" id="btn-close-theme" type="button" style="color:#94a3b8;">×</button>
         </div>
+        <div class="mode-seg" id="mode-seg" role="group" aria-label="Apparence">
+          <button type="button" class="mode-seg-btn keep-enabled" data-mode-pick="dark">Sombre</button>
+          <button type="button" class="mode-seg-btn keep-enabled" data-mode-pick="light">Clair</button>
+          <button type="button" class="mode-seg-btn keep-enabled" data-mode-pick="auto">Auto</button>
+        </div>
+        <div class="mode-seg" id="theme-group-seg" role="group" aria-label="Collection de couleurs" style="margin-top:8px;"></div>
         <div class="theme-swatches" id="theme-swatches"></div>
       </div>
 
@@ -3742,7 +3857,7 @@
             <div class="accordion-head-main">
               <span style="font-size:14px;">📊</span>
               <div style="min-width:0;flex:1;">
-                <div class="accordion-title-text">Aujourd'hui vs moyenne</div>
+                <div class="accordion-title-text">Ma journée</div>
                 <div class="accordion-collapsed-sub" id="summary-radar-trends">Moyenne des 7 jours précédents</div>
               </div>
             </div>
@@ -3769,7 +3884,7 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <div>
                 <div class="eyebrow">BILAN HEBDOMADAIRE</div>
-                <strong style="font-size:13px;" id="ai-range-title">Réponse prête pour le coach</strong>
+                <strong style="font-size:13px;" id="ai-range-title">Message pour le coach</strong>
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
                 <button class="btn-dark" id="btn-copy-ai-weekly" type="button" style="padding:5px 9px;">Copier</button>
@@ -3778,17 +3893,21 @@
             </div>
 
             <div class="ai-range-row">
+              <div class="ai-range-presets">
+                <button class="ai-preset" id="btn-ai-range-7d" type="button">7 derniers jours</button>
+                <button class="ai-preset" id="btn-ai-range-week" type="button">Semaine passée</button>
+              </div>
               <div class="ai-range-inputs">
                 <label class="ai-date-lbl">
-                  Du
+                  <span class="ai-date-cap">Du</span>
                   <span class="ai-date-host" id="ai-date-from-host"><button type="button" class="ai-date-btn" id="btn-ai-date-from"></button><input type="date" id="ai-date-from" class="hidden" /></span>
                 </label>
+                <span class="ai-date-arrow" aria-hidden="true">→</span>
                 <label class="ai-date-lbl">
-                  Au
+                  <span class="ai-date-cap">Au</span>
                   <span class="ai-date-host" id="ai-date-to-host"><button type="button" class="ai-date-btn" id="btn-ai-date-to"></button><input type="date" id="ai-date-to" class="hidden" /></span>
                 </label>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="reuse-btn" id="btn-ai-range-7d" type="button">7 derniers jours</button><button class="reuse-btn" id="btn-ai-range-week" type="button">Semaine passée</button></div>
             </div>
 
             <div class="ai-coach-box">
@@ -3804,10 +3923,10 @@
                 <option value="full">Synthèse brute complète (tous chiffres vs objectifs)</option>
               </select>
 
-              <div class="ctx-head">
-                <span class="eyebrow">Contexte de cette question</span>
-                <button class="ctx-clear-all" id="btn-coach-ctx-clear-all" type="button">Tout vider</button>
-              </div>
+              <details class="ctx-fold" id="ctx-fold">
+                <summary class="ctx-sum"><span class="eyebrow">Contexte de cette question</span><span class="ctx-sum-r"><span class="ctx-count" id="ctx-count">Optionnel</span><span class="ctx-chev">▾</span></span></summary>
+                <div class="ctx-inner">
+                  <div class="ctx-head"><span></span><button class="ctx-clear-all" id="btn-coach-ctx-clear-all" type="button">Tout vider</button></div>
               <div class="ai-context-grid">
                 <div class="ctx-row">
                   <input type="text" id="coach-context-1" class="ai-context-input" placeholder="Contexte 1 (ex : transit fluide, pas de gêne, ou 1 écart pizza...)" enterkeyhint="done" />
@@ -3818,6 +3937,8 @@
                   <button class="ctx-clear hidden" type="button" data-clear-ctx="coach-context-2" aria-label="Vider le contexte 2">✕</button>
                 </div>
               </div>
+                </div>
+              </details>
             </div>
 
             <div class="ai-result-box hidden" id="ai-weekly-result"></div>
@@ -3971,7 +4092,7 @@
         </div>
         <div class="panel-card">
           <div class="whey-head">
-            <div class="eyebrow">SÉANCES DU JOUR (HEVY, CARDIO & APPLE FITNESS)</div>
+            <div class="eyebrow keep-case">Séances du jour (Hevy & Apple Fitness)</div>
             <button class="mic-btn" id="btn-import-workout" type="button" title="Importer une séance depuis une capture Apple Fitness" aria-label="Importer une séance" style="margin-left:0;">📷</button>
           </div>
           <input type="file" id="workout-photo-input" accept="image/*" multiple class="hidden" />
@@ -3981,7 +4102,7 @@
         <div class="panel-card">
           <div class="whey-head">
             <div>
-              <div class="eyebrow">MUSCULATION HEVY</div>
+              <div class="eyebrow keep-case">Musculation Hevy</div>
               <strong style="font-size:14.5px;">Volume & Muscles travaillés</strong>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
@@ -3996,16 +4117,11 @@
           <div id="hevy-collapsible-body">
             <div class="hevy-kpis-grid" id="hevy-kpis-grid"></div>
             <div class="muscle-bars-wrap" id="hevy-muscles-bars"></div>
+            <div class="hevy-recent-head"><span class="eyebrow">Dernières séances</span></div>
+            <div id="hevy-recent-list"></div>
           </div>
         </div>
       </div><div class="col">
-        <div class="panel-card">
-          <div class="whey-head">
-            <div class="eyebrow">DERNIÈRES SÉANCES HEVY</div>
-            <button class="reuse-btn" id="btn-toggle-hevy-recent" type="button" title="Replier / Déplier">▼</button>
-          </div>
-          <div id="hevy-recent-list" style="margin-top:6px;"></div>
-        </div>
         <div class="panel-card">
           <div class="eyebrow">7 DERNIERS JOURS</div>
           <div id="health-week-table" style="margin-top:6px;"></div>
@@ -4119,6 +4235,181 @@
 
   <div class="toast hidden" id="toast"></div>
 
+  <script id="mode-compiler">
+  /* Apparence : sombre neutre (vrai sombre) / clair / auto. Recalcule les couleurs de toute la feuille de style au chargement. */
+  (function () {
+    var root = document.documentElement, MODE_KEY = "macrotrack_mode_v1";
+    var pref = "dark"; try { pref = localStorage.getItem(MODE_KEY) || "dark"; } catch (_) {}
+    var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+    var mode = pref === "auto" ? (mq && mq.matches ? "light" : "dark") : (pref === "light" ? "light" : "dark");
+    window.__modePref = pref; window.__mode = mode;
+    root.setAttribute("data-mode", mode); root.style.colorScheme = mode;
+    root.classList.toggle("dark", mode === "dark");
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", mode === "light" ? "#f2f2f7" : "#000000");
+    /* En thème clair, les couleurs d'accent trop claires sont assombries pour rester lisibles en texte */
+    window.__lightAdjust = function () {
+      if (mode !== "light") return;
+      var cur = root.style.getPropertyValue("--blue-bright").trim(); if (!cur) return;
+      if (!root.__rawBright || root.__lastAdj !== cur) root.__rawBright = cur;
+      var c = parse(cur); if (!c) return; var k = toHsl(c);
+      var l = k.l > .5 ? k.l * .72 : k.l, o = out(fromHsl(k.h, Math.min(1, k.s), l, 1));
+      root.__lastAdj = o; root.style.setProperty("--blue-bright", o);
+    };
+    window.__setMode = function (p) { try { localStorage.setItem(MODE_KEY, p); } catch (_) {} location.reload(); };
+    if (pref === "auto" && mq && mq.addEventListener) mq.addEventListener("change", function () { location.reload(); });
+
+    /* ---- couleurs ---- */
+    function parse(t) {
+      var m;
+      if ((m = /^#([0-9a-f]{3,8})$/i.exec(t))) {
+        var h = m[1];
+        if (h.length === 3 || h.length === 4) h = h.split("").map(function (c) { return c + c; }).join("");
+        if (h.length !== 6 && h.length !== 8) return null;
+        return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1 };
+      }
+      if ((m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,\/]+([\d.]+%?))?\s*\)$/i.exec(t))) {
+        var a = m[4] === undefined ? 1 : (m[4].slice(-1) === "%" ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
+        return { r: +m[1], g: +m[2], b: +m[3], a: a };
+      }
+      if (/^white$/i.test(t)) return { r: 255, g: 255, b: 255, a: 1 };
+      if (/^black$/i.test(t)) return { r: 0, g: 0, b: 0, a: 1 };
+      return null;
+    }
+    function toHsl(c) {
+      var r = c.r / 255, g = c.g / 255, b = c.b / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+      if (d) { s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4); h *= 60; }
+      return { h: h, s: s, l: l };
+    }
+    function fromHsl(h, s, l, a) {
+      var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+      return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255), a: a };
+    }
+    function out(c) {
+      if (c.a >= .995) return "#" + [c.r, c.g, c.b].map(function (v) { return ("0" + Math.max(0, Math.min(255, v)).toString(16)).slice(-2); }).join("");
+      return "rgba(" + c.r + "," + c.g + "," + c.b + "," + (Math.round(c.a * 1000) / 1000) + ")";
+    }
+    function mapDark(c, role) {
+      var k = toHsl(c);
+      if (k.s < .6 && k.l < .3) k.s *= .08; else if (k.s < .3) k.s *= .3; else return c;
+      return fromHsl(k.h, k.s, k.l, c.a);
+    }
+    function mapLight(c, role) {
+      var k = toHsl(c), a = c.a;
+      if (role === "text") {
+        if (k.l >= .5 && k.s < .42) return fromHsl(k.h, k.s * .5, Math.max(.06, (1 - k.l) * .85 + .05), a);
+        if (k.l >= .55 && k.s >= .42) return fromHsl(k.h, k.s, k.l * .72, a);
+        return c;
+      }
+      if (role === "shadow") { if (k.l < .2) return { r: c.r, g: c.g, b: c.b, a: a * .4 }; return c; }
+      if (k.l > .88 && a < .99) return { r: 0, g: 0, b: 0, a: a * .9 };
+      if (a < .99 && k.s >= .4 && k.l < .4) return { r: c.r, g: c.g, b: c.b, a: a * .35 };
+      if (a < .99 && c.r + c.g + c.b < 30) return c;
+      if (k.l < .45 && k.s < .5) return fromHsl(k.h, k.s * .6, .97 - k.l * .45, a);
+      if (k.l < .22 && k.s >= .5) return fromHsl(k.h, k.s * .5, .9, a);
+      return c;
+    }
+    var map = mode === "light" ? mapLight : mapDark;
+    window.__lightAdjust();
+    var TOK = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
+    function mapValue(v, role) {
+      if (!v) return v;
+      TOK.lastIndex = 0;
+      return v.replace(TOK, function (t) { var c = parse(t); if (!c) return t; var o = map(c, role); return o === c ? t : out(o); });
+    }
+    function roleOf(prop) {
+      if (prop === "color" || prop === "fill" || prop === "stroke" || prop === "caret-color" || prop === "-webkit-text-fill-color") return "text";
+      if (prop === "box-shadow" || prop === "text-shadow" || prop === "filter" || prop === "drop-shadow") return "shadow";
+      return "bg";
+    }
+    var PROPS = ["color", "background", "background-color", "background-image", "border", "border-top", "border-bottom", "border-left", "border-right", "border-width", "border-style", "border-top-width", "border-top-style", "border-bottom-width", "border-bottom-style", "border-left-width", "border-left-style", "border-right-width", "border-right-style", "border-color", "border-top-color", "border-bottom-color", "border-left-color", "border-right-color", "outline", "outline-color", "box-shadow", "text-shadow", "fill", "stroke", "caret-color", "-webkit-text-fill-color"];
+    function hasAccentBg(vals) {
+      for (var i = 0; i < vals.length; i++) {
+        var v = vals[i]; if (!v) continue;
+        if (/var\(--(blue|accent|emerald|stat-accent|rose|danger|orange|amber|purple|cyan|indigo)/.test(v)) return true;
+        TOK.lastIndex = 0; var m;
+        while ((m = TOK.exec(v))) { var c = parse(m[0]); if (c && c.a > .6) { var k = toHsl(c); if (k.s > .5 && k.l > .2 && k.l < .8) { TOK.lastIndex = 0; return true; } } }
+        TOK.lastIndex = 0;
+      }
+      return false;
+    }
+    function prefix(sel) {
+      return sel.split(",").map(function (s) {
+        s = s.trim();
+        if (/^(html|:root)$/.test(s)) return 'html[data-mode="' + mode + '"]';
+        if (/^(html|:root)\b/.test(s)) return 'html[data-mode="' + mode + '"]' + s.replace(/^(html|:root)/, "");
+        return 'html[data-mode="' + mode + '"] ' + s;
+      }).join(",");
+    }
+    var outCss = [];
+    function ruleCss(rule) {
+      var st = rule.style, parts = [], vals = [];
+      var skipText = hasAccentBg([st.getPropertyValue("background"), st.getPropertyValue("background-color"), st.getPropertyValue("background-image")]);
+      for (var i = 0; i < PROPS.length; i++) {
+        var p = PROPS[i], v = st.getPropertyValue(p); if (!v) continue;
+        var role = roleOf(p); if (role === "text" && skipText) { parts.push(p + ":" + v + (st.getPropertyPriority(p) ? " !important" : "")); continue; }
+        parts.push(p + ":" + mapValue(v, role) + (st.getPropertyPriority(p) ? " !important" : ""));
+      }
+      return parts.length ? prefix(rule.selectorText) + "{" + parts.join(";") + "}" : "";
+    }
+    function walk(rules, wrap) {
+      var chunk = [];
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        if (r.type === 1) {
+          if (/^(html|:root)$/.test(r.selectorText.trim())) continue;
+          var c = ruleCss(r); if (c) chunk.push(c);
+        } else if (r.type === 4 || r.type === 12) {
+          var inner = walk(r.cssRules, true); if (inner) chunk.push((r.type === 4 ? "@media " : "@supports ") + (r.conditionText || r.media.mediaText) + "{" + inner + "}");
+        }
+      }
+      return chunk.join("\n");
+    }
+    try {
+      for (var s = 0; s < document.styleSheets.length; s++) {
+        var sh = document.styleSheets[s], rules; try { rules = sh.cssRules; } catch (_) { continue; }
+        var css = walk(rules, false); if (css) outCss.push(css);
+      }
+    } catch (_) {}
+    var pal = mode === "light"
+      ? "--bg:#f2f2f7;--card:#ffffff;--card-in:rgba(0,0,0,.045);--muted-2:#6b7280;--text:#111827;--muted:#6b7280;--border:#e5e7eb;"
+      : "--bg:#000000;--card:#1c1c1e;--card-in:rgba(255,255,255,.06);--muted-2:#8e8e93;--text:#f5f5f7;--muted:#98989d;--border:#2c2c2e;";
+    var extra = 'html[data-mode="' + mode + '"]{' + pal + '}\n' +
+      (mode === "light" ? 'html[data-mode="light"] body{background:#f2f2f7}\n' : 'html[data-mode="dark"] body{background:#000}\n');
+    var el = document.createElement("style"); el.id = "mode-sheet"; el.textContent = outCss.join("\n") + "\n" + extra;
+    document.head.appendChild(el);
+
+    /* ---- styles en ligne + attributs SVG ---- */
+    function fixEl(e) {
+      if (e.nodeType !== 1 || e.__mf) return; 
+      var sty = e.getAttribute && e.getAttribute("style");
+      if (sty && /#|rgb|white|black/i.test(sty)) {
+        var decl = sty.split(";"), accent = /background[^:]*:[^;]*(var\(--(blue|accent)|#(1f5bff|3d7bff|2563eb|3b82f6)\b)/i.test(sty), ch = false;
+        decl = decl.map(function (d) {
+          var i = d.indexOf(":"); if (i < 0) return d;
+          var p = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1);
+          if (PROPS.indexOf(p) < 0) return d;
+          var role = roleOf(p); if (role === "text" && accent) return d;
+          var nv = mapValue(v.trim(), role); if (nv !== v.trim()) ch = true; return d.slice(0, i) + ":" + nv;
+        });
+        if (ch) { e.__mf = 1; e.setAttribute("style", decl.join(";")); }
+      }
+      if (e.namespaceURI === "http://www.w3.org/2000/svg") {
+        ["stroke", "fill"].forEach(function (a) { var v = e.getAttribute(a); if (v && /^#|^rgb/i.test(v)) { var nv = mapValue(v, a === "stroke" ? "bg" : (parse(v) && toHsl(parse(v)).l >= .5 ? "text" : "bg")); if (nv !== v) { e.setAttribute(a, nv); e.__mf = 1; } } });
+      }
+    }
+    function fixTree(n) { if (n.nodeType !== 1) return; fixEl(n); var all = n.querySelectorAll ? n.querySelectorAll("[style],svg *") : []; for (var i = 0; i < all.length; i++) fixEl(all[i]); }
+    if (mode === "light" || true) {
+      fixTree(document.body);
+      var pend = false, queue = [];
+      new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.type === "childList") m.addedNodes.forEach(function (n) { queue.push(n); }); }
+        if (!pend && queue.length) { pend = true; requestAnimationFrame(function () { pend = false; var q = queue; queue = []; q.forEach(fixTree); }); }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  })();
+  </script>
+
   <script>
     (function setupAppleIcon() {
       try {
@@ -4161,8 +4452,27 @@
       purple:  { label: "Hyper Violet",  primary: "#7a2cff", bright: "#9b5cff", soft: "rgba(155, 92, 255, 0.22)" },
       crimson: { label: "Hyper Crimson", primary: "#ff1f3d", bright: "#ff4560", soft: "rgba(255, 69, 96, 0.22)" },
       jade:    { label: "Hyper Turquoise", primary: "#00e0c0", bright: "#2bffe0", soft: "rgba(43, 255, 224, 0.20)", on: "#031a16" },
-      cyan:    { label: "Laser Blue",    primary: "#00c2ff", bright: "#33d6ff", soft: "rgba(51, 214, 255, 0.20)", on: "#031620" }
+      cyan:    { label: "Laser Blue",    primary: "#00c2ff", bright: "#33d6ff", soft: "rgba(51, 214, 255, 0.20)", on: "#031620" },
+      univ:    { label: "University Blue", primary: "#4b9cd3", bright: "#6cb4e4", soft: "rgba(108, 180, 228, 0.22)", on: "#04121f" },
+      fire:    { label: "Fire Red",      primary: "#d9261c", bright: "#ff3b2e", soft: "rgba(255, 59, 46, 0.22)" },
+      pine:    { label: "Pine Green",    primary: "#1f7a5a", bright: "#2fa57e", soft: "rgba(47, 165, 126, 0.22)" },
+      court:   { label: "Court Purple",  primary: "#4b2a8f", bright: "#7c4dcf", soft: "rgba(124, 77, 207, 0.24)" },
+      amarillo:{ label: "Amarillo",      primary: "#fdb913", bright: "#ffc72c", soft: "rgba(255, 199, 44, 0.20)", on: "#1a1200" },
+      coolgrey:{ label: "Cool Grey",     primary: "#8e99a8", bright: "#b4bdc9", soft: "rgba(180, 189, 201, 0.20)", on: "#0b0f14" },
+      apblue:  { group: "apple", label: "Apple Blue",   primary: "#0a84ff", bright: "#409cff", soft: "rgba(64, 156, 255, 0.22)" },
+      apmove:  { group: "apple", label: "Move",         primary: "#fa114f", bright: "#ff4577", soft: "rgba(255, 69, 119, 0.22)" },
+      apexer:  { group: "apple", label: "Exercise",     primary: "#92e82a", bright: "#a8f04a", soft: "rgba(168, 240, 74, 0.20)", on: "#0b1403" },
+      apstand: { group: "apple", label: "Stand",        primary: "#1eeaef", bright: "#5ff2f5", soft: "rgba(95, 242, 245, 0.20)", on: "#03181a" },
+      apindigo:{ group: "apple", label: "Indigo",       primary: "#5e5ce6", bright: "#7d7aff", soft: "rgba(125, 122, 255, 0.22)" },
+      apmint:  { group: "apple", label: "Mint",         primary: "#00c7be", bright: "#63e6e2", soft: "rgba(99, 230, 226, 0.20)", on: "#031a18" },
+      aptitan: { group: "apple", label: "Natural Titanium", primary: "#b8aea2", bright: "#d2c8bb", soft: "rgba(210, 200, 187, 0.20)", on: "#14110d" }
     };
+    const THEME_GROUPS = [
+      { id: "nike",  label: "Nike" },
+      { id: "apple", label: "Apple" }
+    ];
+    const themeGroupOf = k => (THEMES[k] && THEMES[k].group) || "nike";
+    let themeGroupView = null;
 
 
     const FOODS = {
@@ -4475,6 +4785,7 @@
       root.style.setProperty("--blue-bright", t.bright);
       root.style.setProperty("--accent-soft", t.soft);
       root.style.setProperty("--on-blue", t.on || "#ffffff");
+      if (window.__lightAdjust) window.__lightAdjust();
       cfg.theme = key;
       writeStore(CFG_KEY, cfg);
       try { localStorage.setItem("macrotrack_theme_vars", JSON.stringify({ blue: t.primary, bright: t.bright, soft: t.soft, on: t.on || "#ffffff" })); } catch (_) {}
@@ -4485,7 +4796,17 @@
     function renderThemeSwatches() {
       const box = document.getElementById("theme-swatches");
       if (!box) return;
-      box.innerHTML = Object.keys(THEMES).map(k => {
+      if (!themeGroupView) themeGroupView = themeGroupOf(cfg.theme);
+      const seg = document.getElementById("theme-group-seg");
+      if (seg) {
+        seg.innerHTML = THEME_GROUPS.map(g => `
+          <button type="button" class="mode-seg-btn keep-enabled ${themeGroupView === g.id ? "active" : ""}" data-theme-group="${g.id}">${g.label}</button>
+        `).join("");
+        seg.querySelectorAll("[data-theme-group]").forEach(b => {
+          b.addEventListener("click", ev => { ev.stopPropagation(); themeGroupView = b.dataset.themeGroup; renderThemeSwatches(); });
+        });
+      }
+      box.innerHTML = Object.keys(THEMES).filter(k => themeGroupOf(k) === themeGroupView).map(k => {
         const t = THEMES[k];
         return `
           <button class="theme-swatch-btn keep-enabled ${cfg.theme === k ? "active" : ""}" data-pick-theme="${k}" type="button">
@@ -5534,17 +5855,12 @@
       return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${area}" fill="${color}" fill-opacity="0.14"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
 
-    function buildTickBar(value, avg, maxV, color, lo = 0, N = 40) {
+    function buildTickBar(value, avg, maxV, color, lo = 0) {
       const span = Math.max(1e-6, maxV - lo);
-      const pos = v => Math.max(0, Math.min(N - 1, Math.round(((v - lo) / span) * (N - 1))));
-      const idx = value > 0 ? pos(value) : -1;
-      const mk = (avg !== null && avg !== undefined && avg > 0) ? pos(avg) : -1;
-      let h = "";
-      for (let i = 0; i < N; i++) {
-        const on = i <= idx;
-        h += `<i class="tk${on ? " on" : ""}${i === mk ? " mk" : ""}"${on ? ` style="background:${color};"` : ""}></i>`;
-      }
-      return `<div class="tickbar">${h}</div>`;
+      const frac = v => Math.max(0, Math.min(1, (v - lo) / span));
+      const w = value > 0 ? Math.max(2, frac(value) * 100) : 0;
+      const mk = (avg !== null && avg !== undefined && avg > 0) ? frac(avg) * 100 : -1;
+      return `<div class="tickbar"><i class="tk-fill" style="width:${w}%;background:linear-gradient(90deg, color-mix(in srgb, ${color} 22%, transparent), ${color});background-size:${w > 0 ? (10000 / w).toFixed(1) : 100}% 100%;background-repeat:no-repeat;"></i>${mk >= 0 ? `<i class="tk-mk" style="left:${mk}%;" title="Moyenne"></i>` : ""}</div>`;
     }
 
     function buildSleepStageBar(s) {
@@ -7432,9 +7748,7 @@
       if (btnTogBody) btnTogBody.textContent = hevySummaryCollapsed ? "▶" : "▼";
 
       const recentBox = document.getElementById("hevy-recent-list");
-      const btnTogRecent = document.getElementById("btn-toggle-hevy-recent");
-      if (recentBox) recentBox.classList.toggle("hidden", hevyRecentCollapsed);
-      if (btnTogRecent) btnTogRecent.textContent = hevyRecentCollapsed ? "▶" : "▼";
+      if (recentBox) recentBox.classList.remove("hidden");
 
       const periodWorkouts = getAllHevyWorkouts(hevyRecapDays);
       const totalSessions = periodWorkouts.length;
@@ -9309,10 +9623,20 @@
       if (el) el.addEventListener(ev, fn);
     };
 
+    (function initModeSeg() {
+      const seg = document.getElementById("mode-seg"); if (!seg) return;
+      seg.querySelectorAll("[data-mode-pick]").forEach(b => {
+        b.classList.toggle("active", b.dataset.modePick === (window.__modePref || "dark"));
+        b.addEventListener("click", () => { if (b.dataset.modePick !== window.__modePref) window.__setMode(b.dataset.modePick); });
+      });
+    })();
     on("btn-theme-toggle", "click", e => {
       e.stopPropagation();
       const pop = document.getElementById("theme-popover");
-      if (pop) pop.classList.toggle("hidden");
+      if (pop) {
+        pop.classList.toggle("hidden");
+        if (!pop.classList.contains("hidden")) { themeGroupView = themeGroupOf(cfg.theme); renderThemeSwatches(); }
+      }
     });
     on("btn-close-theme", "click", () => {
       const pop = document.getElementById("theme-popover");
@@ -10619,6 +10943,12 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       const s = document.getElementById("coach-question-select");
       return s ? s.value : "q04";
     }
+    function syncCtxFold(resetOpen) {
+      const f = document.getElementById("ctx-fold"); if (!f) return;
+      const n = ["coach-context-1", "coach-context-2"].filter(id => { const i = document.getElementById(id); return i && i.value.trim(); }).length;
+      if (resetOpen) f.open = n > 0;
+      const c = document.getElementById("ctx-count"); if (c) c.textContent = n ? (n + " renseigné" + (n > 1 ? "s" : "")) : "Optionnel";
+    }
     function refreshCtxClearBtns() {
       ["coach-context-1", "coach-context-2"].forEach(id => {
         const inp = document.getElementById(id);
@@ -10634,6 +10964,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       if (c1.trim() || c2.trim()) coachCtxStore[k] = [c1, c2]; else delete coachCtxStore[k];
       writeStore(COACH_CTX_KEY, coachCtxStore);
       refreshCtxClearBtns();
+      syncCtxFold(false);
     }
     function loadCoachCtx() {
       const k = getCoachKey();
@@ -10643,6 +10974,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       if (a) a.value = c[0] || "";
       if (b) b.value = c[1] || "";
       refreshCtxClearBtns();
+      syncCtxFold(true);
       const box = document.getElementById("ai-weekly-result");
       if (box) {
         const { start, end } = getNormalizedAiRange();
@@ -10886,6 +11218,7 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
         if (inp) inp.value = "";
       });
       saveCoachCtx();
+      syncCtxFold(true);
     });
     on("coach-context-1", "input", saveCoachCtx);
     on("coach-context-2", "input", saveCoachCtx);
