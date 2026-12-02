@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1920" />
+  <meta name="app-build" content="20261201-1955" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2826,8 +2826,13 @@
     .wk-meta-cols{display:grid;grid-template-columns:6.7em 2.9em 3.3em;column-gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
     .wk-meta-cols > span:nth-child(1){text-align:left}
     .wk-meta-cols > span:nth-child(2), .wk-meta-cols > span:nth-child(3){text-align:right}
-    .wk-chev{color:#8b95a8}
-    .wk-group-body{padding:0 10px 10px}
+    .wk-gm-cols{display:grid;grid-template-columns:5.6em 1em 3.8em;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+    .wk-gm-cols > span:nth-child(1){text-align:right}
+    .wk-gm-cols > span:nth-child(2){text-align:center}
+    .wk-gm-cols > span:nth-child(3){text-align:right}
+    .wk-chev{color:#8b95a8;flex:none;width:1.1em;text-align:center;line-height:1}
+    .wk-group-head .wk-group-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .wk-group-body{padding:0 0 10px}
     .wk-card{border-top:1px solid rgba(255,255,255,.06)}
     .wk-name{font-weight:700;font-size:12.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .wk-body{padding:0 12px 10px}
@@ -7990,7 +7995,7 @@
           <span class="wk-name">${escapeHtml(w.name || "Séance")}</span>
           ${showDate
             ? `<span class="wk-meta wk-meta-cols"><span>${escapeHtml(new Date(...String(w.iso || iso).split("-").map((v,i)=>i===1?v-1:+v)).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}))}</span><span>${escapeHtml(timeTxt)}</span><span>${fmtMinutes(w.min)}</span></span>`
-            : `<span class="wk-meta">${escapeHtml(timeTxt)}${timeTxt ? " • " : ""}${fmtMinutes(w.min)}</span>`}
+            : `<span class="wk-meta wk-gm-cols"><span>${escapeHtml(timeTxt)}</span><span>${timeTxt ? "•" : ""}</span><span>${fmtMinutes(w.min)}</span></span>`}
           <span class="wk-chev">${open ? "▾" : "▸"}</span>
         </button>
         ${open ? `<div class="wk-body">
@@ -8024,7 +8029,7 @@
         return `<div class="wk-group">
           <button type="button" class="wk-group-head${open ? " open" : ""}" data-fold="${key}" data-fold-default="1" aria-expanded="${open}">
             <span class="wk-group-title">${g.icon} ${g.title}</span>
-            <span class="wk-group-meta">${items.length} séance${items.length > 1 ? "s" : ""} • ${fmtMinutes(totalMin)}</span>
+            <span class="wk-group-meta wk-gm-cols"><span>${items.length} séance${items.length > 1 ? "s" : ""}</span><span>•</span><span>${fmtMinutes(totalMin)}</span></span>
             <span class="wk-chev">${open ? "▾" : "▸"}</span>
           </button>
           ${open ? `<div class="wk-group-body">${items.map(w => buildWorkoutCardHtml(w, iso)).join("")}</div>` : ""}
