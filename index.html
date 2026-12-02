@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-0345" />
+  <meta name="app-build" content="20261202-0445" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4158,11 +4158,11 @@
               <span><span class="evo-dot" style="background:#3b82f6;"></span>Training</span>
               <span><span class="evo-dot" style="background:#10b981;"></span>Repos</span>
             </div>
-            <button class="btn-dark" id="btn-reset-current" type="button" style="padding:4px 8px;font-size:10.5px;">Reset jour</button>
             <span class="acc-chevron-pill" data-collapse="history" role="button" aria-label="Replier ou déplier">▼</span>
           </div>
         </div>
         <div id="history-list"></div>
+        <button class="btn-dark" id="btn-reset-current" type="button">Reset jour</button>
       </div>
      </div></div>
     </div>
@@ -9345,7 +9345,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           badgeEl.textContent = day.mode === "rest" ? "🔒 REPOS" : "🔒 ENTRAÎNEMENT";
           badgeEl.className = "status-pill " + (day.mode === "rest" ? "locked-rest" : "locked-training");
         } else {
-          badgeEl.textContent = isToday ? "AUJOURD'HUI" : (currentDate < todayISO() ? "✏️ PASSÉ • MODIFIABLE" : "À VENIR");
+          badgeEl.textContent = isToday ? "AUJOURD'HUI" : (currentDate < todayISO() ? "✏️ PASSÉ" : "À VENIR");
           badgeEl.className = "status-pill";
         }
       }
@@ -12199,7 +12199,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     // ---------- Sauvegarde / restauration ----------
     function collectBackup() {
       const keys = {};
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("macrotrack") && k !== CFG_KEY) keys[k] = localStorage.getItem(k); }
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("macrotrack") && k !== CFG_KEY && !k.startsWith("macrotrack_autobackups")) keys[k] = localStorage.getItem(k); }
       return { app: "macrotrack", version: 1, exportedAt: new Date().toISOString(), keys };
     }
     async function exportBackup() {
@@ -12632,9 +12632,22 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const AI_KEY = "macrotrack_recov_ai_v1";
       const css = document.createElement("style");
       css.textContent = `
-        #recov-chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.12));background:var(--card-in);color:var(--text);font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+        #recov-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.12));background:var(--card-in);color:var(--text);font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.02em;cursor:pointer;white-space:nowrap}
         #recov-chip .rc-dot{width:7px;height:7px;border-radius:50%;background:var(--rc,#22c55e);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc,#22c55e) 25%,transparent)}
         #recov-chip.hidden{display:none}
+        #global-date-bar{padding:7px 10px!important;gap:3px!important;margin-bottom:6px!important}
+        #global-date-bar .date-month-wrap{gap:6px!important;flex-wrap:nowrap!important}
+        #global-date-bar .date-main-label{font-size:14px!important;white-space:nowrap}
+        #global-date-bar .status-pill{white-space:nowrap}
+        #global-date-bar .date-nav-actions{gap:4px!important}
+        #global-date-bar .arrow-btn,#global-date-bar .calendar-pick-btn{width:28px!important;height:28px!important;min-height:28px!important;padding:0!important;border-radius:8px!important;font-size:0!important;gap:0!important}
+        #global-date-bar .arrow-btn{font-size:15px!important}
+        #global-date-bar .calendar-pick-btn svg,#global-date-bar .calendar-pick-btn .ic{width:15px;height:15px}
+        #global-date-bar .week-strip-grid{gap:2px!important}
+        #global-date-bar .week-day-cell{padding:2px 1px 3px!important;gap:1px!important;border-radius:9px!important}
+        #global-date-bar .week-day-name{font-size:9.5px!important}
+        #global-date-bar .week-day-num-wrap,#global-date-bar .day-ring{width:28px!important;height:28px!important}
+        #global-date-bar .week-day-num-circle{width:22px!important;height:22px!important;font-size:11.5px!important}
         #recov-sheet{position:fixed;inset:0;z-index:93;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
         #recov-sheet.hidden{display:none}
         #recov-sheet .rs-panel{width:100%;max-width:560px;max-height:84vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -12749,7 +12762,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const r = last = compute(currentDate);
           chip.classList.remove("hidden");
           chip.style.setProperty("--rc", COL[r.level]);
-          chip.innerHTML = `<span class="rc-dot"></span>${r.level === "rest" ? "Repos conseillé" : r.level === "warn" ? `Récup ${Math.max(1, Math.round(r.remain))} h` : "Prêt"}`;
+          const bd = document.getElementById("date-badge");
+          if (bd) bd.style.display = /^AUJOURD/i.test(bd.textContent.trim()) ? "none" : "";
+          chip.innerHTML = `<span class="rc-dot"></span>${r.level === "rest" ? "Repos" : r.level === "warn" ? `Récup ${Math.max(1, Math.round(r.remain))} h` : "Prêt"}`;
         } catch (e) { chip.classList.add("hidden"); }
       }
 
@@ -12814,6 +12829,75 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         } catch (_) {}
       });
       setTimeout(paint, 300);
+    })();
+
+    /* ---------- Sauvegardes locales automatiques + zone sensible (Historique) ---------- */
+    (function localBackups() {
+      const BK = "macrotrack_autobackups_v1", MAX = 8, MAX_BYTES = 1500000;
+      const css = document.createElement("style");
+      css.textContent = `
+        #local-backups{margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.18)}
+        #local-backups .lb-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+        #local-backups .lb-t{font-size:13px;font-weight:700}
+        #local-backups .lb-s{font-size:11px;color:var(--muted-2)}
+        #local-backups .lb-btn{border:0;background:var(--card-in);color:var(--text);font:inherit;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}
+        #local-backups .lb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card-in);border-radius:12px;padding:9px 12px;margin-top:6px}
+        #local-backups .lb-row b{display:block;font-size:12.5px}
+        #local-backups .lb-row span{font-size:11px;color:var(--muted-2)}
+        #local-backups .lb-danger{margin-top:16px;display:flex;justify-content:center}
+        #local-backups .lb-danger button{border:0;background:transparent;color:var(--muted-2);font:inherit;font-size:11.5px;text-decoration:underline;padding:10px 14px;cursor:pointer}`;
+      document.head.appendChild(css);
+
+      const read = () => { try { const a = JSON.parse(localStorage.getItem(BK) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+      const write = a => { for (;;) { try { localStorage.setItem(BK, JSON.stringify(a)); return true; } catch (_) { if (a.length <= 1) return false; a.pop(); } } };
+      function snapshot(label) {
+        try {
+          const keys = {};
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("macrotrack") && k !== CFG_KEY && !k.startsWith("macrotrack_autobackups") && k !== "macrotrack_wall_css_v1") keys[k] = localStorage.getItem(k);
+          }
+          const size = JSON.stringify(keys).length;
+          if (size > MAX_BYTES) return false;
+          let days = 0; try { days = Object.keys(JSON.parse(keys[LOGS_KEY] || "{}")).length; } catch (_) {}
+          const a = read(); a.unshift({ at: Date.now(), label, days, size, keys });
+          return write(a.slice(0, MAX));
+        } catch (_) { return false; }
+      }
+      window.__snapshotBackup = snapshot;
+
+      const card = document.getElementById("history-card");
+      const box = document.createElement("div");
+      box.id = "local-backups";
+      if (card) card.appendChild(box);
+
+      const oldReset = document.getElementById("btn-reset-current");
+      function paint() {
+        const a = read();
+        const fmt = t => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        box.innerHTML = `<div class="lb-head"><div><div class="lb-t">Sauvegardes locales</div><div class="lb-s">Copie automatique chaque jour, sur cet appareil (${a.length}/${MAX})</div></div><button type="button" class="lb-btn" id="lb-now">Sauvegarder</button></div>
+          ${a.map((b, i) => `<div class="lb-row"><div><b>${escapeHtml(fmt(b.at))}</b><span>${escapeHtml(b.label)} · ${b.days} jours · ${Math.round(b.size / 1024)} Ko</span></div><button type="button" class="lb-btn" data-lb-restore="${i}">Restaurer</button></div>`).join("") || `<div class="lb-s" style="margin-top:6px">Aucune sauvegarde pour le moment.</div>`}
+          <div class="lb-danger"></div>`;
+        const danger = box.querySelector(".lb-danger");
+        if (oldReset) { oldReset.style.cssText = "border:0!important;background:transparent!important;color:var(--muted-2)!important;font-size:11.5px!important;text-decoration:underline;padding:10px 14px!important;box-shadow:none!important;min-height:0!important;width:auto!important"; oldReset.textContent = "Réinitialiser la journée affichée…"; danger.appendChild(oldReset); }
+        box.querySelector("#lb-now").onclick = () => { toast(snapshot("Manuelle") ? "Sauvegarde locale créée" : "Sauvegarde impossible"); paint(); };
+        box.querySelectorAll("[data-lb-restore]").forEach(btn => btn.onclick = () => {
+          const b = read()[Number(btn.dataset.lbRestore)];
+          if (!b || !b.keys) return;
+          if (!confirm(`Restaurer la sauvegarde du ${fmt(b.at)} (${b.days} jours) ? Les données actuelles seront remplacées, mais une copie « Avant restauration » est gardée.`)) return;
+          snapshot("Avant restauration");
+          Object.keys(b.keys).forEach(k => { try { localStorage.setItem(k, b.keys[k]); } catch (_) {} });
+          toast("Sauvegarde restaurée"); setTimeout(() => location.reload(), 700);
+        });
+      }
+      paint();
+      window.__paintLocalBackups = paint;
+
+      // copie automatique : au plus une par 20 h, + une avant chaque « Reset jour »
+      setTimeout(() => { const a = read(); if (!a.length || Date.now() - a[0].at > 20 * 3600000) { snapshot("Auto"); paint(); } }, 4000);
+      document.addEventListener("click", e => {
+        if (e.target && e.target.id === "btn-reset-current") { snapshot("Avant reset jour"); setTimeout(paint, 50); }
+      }, true);
     })();
 
     (function moreOptions() {
