@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-0455" />
+  <meta name="app-build" content="20261202-0510" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,7 +16,7 @@
       if (__tv) {
         var __r = document.documentElement.style;
         __r.setProperty("--blue", __tv.blue); __r.setProperty("--blue-bright", __tv.bright);
-        __r.setProperty("--accent-soft", __tv.soft); __r.setProperty("--on-blue", __tv.on);
+        __r.setProperty("--accent-soft", __tv.soft); __r.setProperty("--on-blue", __tv.on); if (__tv.aiEnd) __r.setProperty("--ai-end", __tv.aiEnd);
         if (__tv.deco) document.documentElement.setAttribute("data-deco", __tv.deco);
         var __w = JSON.parse(localStorage.getItem("macrotrack_wall_css_v1") || "null");
         if (__tv.deco && __w) { var __st = document.createElement("style"); __st.id = "wall-style"; __st.textContent = __w.css; document.head.appendChild(__st); var __m = document.querySelector('meta[name="theme-color"]'); if (__m) __m.setAttribute("content", __w.top); }
@@ -2438,7 +2438,7 @@
     .ai-input-row > input { flex: 1; min-width: 0; }
     .ai-input-row .mic-btn { margin-left: 0; }
     .ai-round, .mic-btn { flex: 0 0 34px !important; width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; max-width: 34px !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; font-size: 15px !important; line-height: 1 !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center; justify-content: center; cursor: pointer; }
-    .ai-round { background: linear-gradient(135deg, var(--blue), #7c3aed) !important; color: var(--on-blue) !important; border: 1px solid transparent !important; }
+    .ai-round { background: linear-gradient(135deg, var(--blue), var(--ai-end, #7c3aed)) !important; background-origin: border-box !important; background-clip: border-box !important; color: var(--on-blue) !important; border: 1px solid transparent !important; }
     .ai-row-flex { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
     .ai-row-flex > .ai-input { flex: 1; min-width: 0; }
 
@@ -2461,7 +2461,7 @@
     }
 
     .ai-btn {
-      background: linear-gradient(135deg, var(--blue), #7c3aed);
+      background: linear-gradient(135deg, var(--blue), var(--ai-end, #7c3aed));
       color: #ffffff;
       border: none;
       border-radius: 8px;
@@ -2809,8 +2809,9 @@
     .tickbar .tk.on { height: 13px; }
     .tickbar .tk.mk { height: 16px; background: #e5e7eb !important; }
 
-    .stage-bar { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .stage-bar span { height: 100%; min-width: 3px; }
+    .stage-bar { display: flex; gap: 0; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .stage-bar span { height: 100%; min-width: 0; flex-basis: 0; border-right: 2px solid var(--card-in, #1c1c1e); box-sizing: border-box; }
+    .stage-bar span:last-child { border-right: 0; }
     .stage-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 9.5px; color: #94a3b8; font-weight: 700; }
     .stage-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
 
@@ -5098,12 +5099,16 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       root.style.setProperty("--blue-bright", t.bright);
       root.style.setProperty("--accent-soft", t.soft);
       root.style.setProperty("--on-blue", t.on || "#ffffff");
+      const _hx = String(t.primary || "").replace("#", ""), _rgb = [0, 2, 4].map(i => parseInt(_hx.slice(i, i + 2), 16) / 255);
+      const _mx = Math.max(..._rgb), _mn = Math.min(..._rgb), _sat = _mx === 0 ? 0 : (_mx - _mn) / _mx;
+      const _aiEnd = _sat < 0.2 ? `color-mix(in srgb, ${t.primary} 55%, #000)` : "";
+      if (_aiEnd) root.style.setProperty("--ai-end", _aiEnd); else root.style.removeProperty("--ai-end");
       if (t.deco) root.setAttribute("data-deco", t.deco); else root.removeAttribute("data-deco");
       applyWall(t);
       if (window.__lightAdjust) window.__lightAdjust();
       cfg.theme = key;
       writeStore(CFG_KEY, cfg);
-      try { localStorage.setItem("macrotrack_theme_vars", JSON.stringify({ blue: t.primary, bright: t.bright, soft: t.soft, on: t.on || "#ffffff", deco: t.deco || "" })); } catch (_) {}
+      try { localStorage.setItem("macrotrack_theme_vars", JSON.stringify({ blue: t.primary, bright: t.bright, soft: t.soft, on: t.on || "#ffffff", deco: t.deco || "", aiEnd: _aiEnd })); } catch (_) {}
       renderThemeSwatches();
       try { if (typeof renderAll === "function" && typeof activeTab !== "undefined") renderAll(); } catch (_) {}
     }
@@ -6190,7 +6195,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         { v: Number(s.awakeH) || 0, c: "#f97316", n: "Éveil" }
       ].filter(p => p.v > 0);
       if (!parts.length) return "";
-      return `<div class="stage-bar">${parts.map(p => `<span title="${p.n}" style="flex:${p.v};background:${p.c};"></span>`).join("")}</div>
+      return `<div class="stage-bar">${parts.map(p => `<span title="${p.n}" style="flex:${p.v} 1 0;background:${p.c};"></span>`).join("")}</div>
         <div class="stage-legend">${parts.map(p => `<span><i style="background:${p.c};"></i>${p.n} ${formatSleepHours(p.v)}</span>`).join("")}</div>`;
     }
 
