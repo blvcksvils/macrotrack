@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-2040" />
+  <meta name="app-build" content="20261201-2140" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3176,6 +3176,63 @@
     .meal-card, .tracker-card, .wk-card, .sub-block-dark { box-shadow: none; }
     .cheat-card { box-shadow: 0 8px 24px rgba(0,0,0,.28); }
     .eyebrow { display: block; }
+    /* options : interrupteurs, blocs masqués, mode compact */
+    .opt-sw { margin-left: auto; flex: none; width: 36px; height: 22px; border-radius: 999px; background: color-mix(in srgb, var(--text) 22%, transparent); position: relative; transition: background .2s ease; }
+    .opt-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .2s ease; }
+    .opt-item[aria-pressed="true"] .opt-sw { background: var(--blue-bright); }
+    .opt-item[aria-pressed="true"] .opt-sw::after { transform: translateX(14px); }
+    #btn-reorder.is-locked { opacity: .45; }
+    .blk-hidden { display: none !important; }
+    #blk-sheet { position: fixed; inset: 0; z-index: 92; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+    #blk-sheet.hidden { display: none; }
+    #blk-sheet .bs-panel { width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; background: var(--card); color: var(--text); border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+    #blk-sheet .bs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    #blk-sheet .bs-title { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+    #blk-sheet .bs-sub { font-size: 12px; color: var(--muted-2); margin-bottom: 10px; }
+    #blk-sheet .bs-btn { border: 0; background: var(--card-in); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+    #blk-sheet .bs-sec { font-size: 12px; font-weight: 600; color: var(--muted-2); margin: 14px 0 4px; }
+    #blk-sheet .bs-row { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; text-align: left; padding: 11px 2px; cursor: pointer; }
+    #blk-sheet .bs-row + .bs-row { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+    #blk-sheet .bs-row > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #blk-sheet .bs-row[aria-pressed="true"] .opt-sw { background: var(--blue-bright); }
+    #blk-sheet .bs-row[aria-pressed="true"] .opt-sw::after { transform: translateX(14px); }
+    body.compact .accordion-card { padding: 7px 12px; margin-bottom: 5px; }
+    body.compact .panel-card { padding: 9px 12px; margin-bottom: 5px; }
+    body.compact .hero-macros-card { padding: 10px 13px; }
+    body.compact .meal-card { padding: 5px 9px; margin-bottom: 4px; }
+    body.compact .item-row { padding: 3px 0; }
+    body.compact .progress-track { margin: 6px 0 8px; }
+    body.compact .wk-group { margin-bottom: 5px; }
+    body.compact .wk-group-head { padding: 9px 14px 9px 16px; min-height: 40px; }
+    body.compact .wk-head { padding: 7px 14px 7px 16px; }
+    body.compact .date-bar, body.compact .mode-switch-wrap { padding-top: 8px; padding-bottom: 8px; }
+    body.compact .stock-tile { padding: 9px; }
+    body.compact .eyebrow { margin-bottom: 2px; }
+    /* compact : niveau 2 */
+    body.compact .top-header { padding: 0 0 4px; }
+    body.compact .date-bar { padding: 8px 12px 4px; margin-bottom: 6px; }
+    body.compact .week-day-cell { padding: 1px 2px 3px; gap: 1px; }
+    body.compact .week-day-num-wrap, body.compact .day-ring { width: 28px; height: 28px; }
+    body.compact .week-day-num-circle { width: 22px; height: 22px; font-size: 11px; }
+    body.compact .mode-switch-wrap { padding: 3px; margin-bottom: 6px; gap: 3px; }
+    body.compact .mode-btn { padding: 5px 6px; }
+    body.compact .ai-bar-card { padding: 5px 8px; margin-bottom: 6px; }
+    body.compact .hero-macros-card { padding: 8px 12px; margin-bottom: 6px; }
+    body.compact .hero-kcal-num { font-size: 24px; }
+    body.compact .macro-tile { padding: 3px 6px; }
+    body.compact .qb-btn { height: 52px; gap: 2px; border-radius: 16px; }
+    body.compact .accordion-card { padding: 4px 12px; margin-bottom: 4px; }
+    body.compact .cheat-card { padding: 7px 12px; margin-bottom: 4px; }
+    body.compact .panel-card { padding: 7px 12px; margin-bottom: 4px; }
+    body.compact .accordion-head { min-height: 0; }
+    body.compact .meal-card { padding: 4px 8px; margin-bottom: 3px; }
+    body.compact .item-row { padding: 2px 0; gap: 5px; }
+    body.compact .progress-track, body.compact .tickbar, body.compact .mini-track { height: 6px; }
+    body.compact .progress-track { margin: 5px 0 6px; }
+    body.compact .wk-group-head { padding: 7px 12px 7px 14px; min-height: 34px; }
+    body.compact .wk-head { padding: 5px 12px 5px 14px; }
+    body.compact .stock-tile { padding: 7px; }
+
     /* séances : lignes épurées */
     .wk-group { border: 0 !important; background: var(--card-in) !important; border-radius: 18px; margin-bottom: 8px; }
     .wk-group-head { padding: 14px 14px 14px 16px; gap: 8px; min-height: 52px; }
@@ -3289,9 +3346,17 @@
         </div>
       </div>
 
-      <div class="theme-popover hidden" id="options-menu" style="left:44px;min-width:230px;padding:6px;">
+      <div class="theme-popover hidden" id="options-menu" style="left:44px;min-width:250px;padding:6px;max-height:calc(100vh - 110px);overflow-y:auto;">
         <button type="button" class="opt-item keep-enabled" id="btn-reorder"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><span>Réorganiser les blocs</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-fold-all"></button>
+        <button type="button" class="opt-item keep-enabled" id="btn-hide-blocks"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span>Masquer / afficher des blocs</span></button>
+        <button type="button" class="opt-item keep-enabled" id="btn-sync-now"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-3.5M4 4v4h4M4 13a8 8 0 0 0 14.5 3.5M20 20v-4h-4"/></svg></span><span>Synchroniser maintenant</span></button>
+        <button type="button" class="opt-item keep-enabled keep-open" id="btn-compact"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v5l-2-2M12 8l2-2M12 21v-5l-2 2M12 16l2 2M4 12h16"/></svg></span><span>Mode compact</span><span class=opt-sw></span></button>
+        <button type="button" class="opt-item keep-enabled" id="btn-export-menu"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></span><span>Exporter mes données</span></button>
+        <button type="button" class="opt-item keep-enabled" id="btn-import-menu"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 13v6h14v-6"/></svg></span><span>Importer une sauvegarde</span></button>
+        <button type="button" class="opt-item keep-enabled keep-open" id="btn-lock-layout"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>Verrouiller la disposition</span><span class=opt-sw></span></button>
+        <button type="button" class="opt-item keep-enabled keep-open" id="btn-fold-startup"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 5l5 5 5-5M7 19l5-5 5 5"/></svg></span><span>Tout replier au démarrage</span><span class=opt-sw></span></button>
+        <input type="file" id="opt-backup-input" accept=".json,application/json" class="hidden" />
       </div>
 
       <div class="theme-popover hidden" id="theme-popover">
@@ -4925,11 +4990,15 @@
       }
     } catch (_) {}
     if (collapsedSections.today_cheats === undefined) collapsedSections.today_cheats = true;
-    // À chaque lancement : toutes les sections de tous les onglets démarrent repliées
-    document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
-    writeStore(UI_COLLAPSE_KEY, collapsedSections);
-    window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
-    try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify({ badges: true, history: true, sync: true, insights: true })); } catch (_) {}
+    // À chaque lancement : toutes les sections de tous les onglets démarrent repliées (désactivable dans le menu Options)
+    const FOLD_START_KEY = "macrotrack_fold_startup_v1";
+    const foldAtStartup = () => { try { return localStorage.getItem(FOLD_START_KEY) !== "0"; } catch (_) { return true; } };
+    if (foldAtStartup()) {
+      document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
+      writeStore(UI_COLLAPSE_KEY, collapsedSections);
+      window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
+      try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify({ badges: true, history: true, sync: true, insights: true })); } catch (_) {}
+    }
 
     const autoClosed = new Set();
     let lastLocalEditAt = 0;
@@ -10388,6 +10457,7 @@
 
     // Tout se replie à chaque (ré)ouverture : lancement, ou retour dans l'appli après >= 30 s en arrière-plan
     function collapseAllMenus() {
+      if (!foldAtStartup()) return;
       try {
         document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
         writeStore(UI_COLLAPSE_KEY, collapsedSections);
@@ -12157,7 +12227,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         }
       }
       const btn = document.getElementById("btn-reorder");
-      if (btn) btn.addEventListener("click", () => setMode(!document.body.classList.contains("reorder-on")));
+      if (btn) btn.addEventListener("click", () => {
+        if (!document.body.classList.contains("reorder-on") && window.__layoutLocked && window.__layoutLocked()) { toast("Disposition verrouillée : déverrouille-la dans les options"); return; }
+        setMode(!document.body.classList.contains("reorder-on"));
+      });
 
       // glisser-déposer par la poignée
       let drag = null;
@@ -12303,10 +12376,134 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const th = document.getElementById("theme-popover"); if (th) th.classList.add("hidden");
         menu.classList.toggle("hidden");
       });
-      menu.addEventListener("click", e => { if (e.target.closest(".opt-item")) setTimeout(close, 60); });
+      menu.addEventListener("click", e => { if (e.target.closest(".opt-item:not(.keep-open)")) setTimeout(close, 60); });
       document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== btn) close(); });
       const th = document.getElementById("btn-theme-toggle");
       if (th) th.addEventListener("click", close);
+    })();
+
+
+    // ---------- Options supplémentaires : blocs masqués, synchro, compact, sauvegarde, verrou, repli au démarrage ----------
+    (function moreOptions() {
+      const K_HIDE = "macrotrack_hidden_blocks_v1", K_COMPACT = "macrotrack_compact_v1", K_LOCK = "macrotrack_layout_lock_v1";
+      const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } };
+      const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+      const press = (id, on) => { const b = document.getElementById(id); if (b) b.setAttribute("aria-pressed", on ? "true" : "false"); };
+
+      // --- Mode compact
+      const compactOn = () => lsGet(K_COMPACT, "0") === "1";
+      const paintCompact = () => { document.body.classList.toggle("compact", compactOn()); press("btn-compact", compactOn()); };
+      paintCompact();
+      const bc = document.getElementById("btn-compact");
+      if (bc) bc.addEventListener("click", () => { lsSet(K_COMPACT, compactOn() ? "0" : "1"); paintCompact(); });
+
+      // --- Verrouiller la disposition
+      const lockOn = () => lsGet(K_LOCK, "0") === "1";
+      window.__layoutLocked = lockOn;
+      const paintLock = () => { press("btn-lock-layout", lockOn()); const r = document.getElementById("btn-reorder"); if (r) r.classList.toggle("is-locked", lockOn()); };
+      paintLock();
+      const bl = document.getElementById("btn-lock-layout");
+      if (bl) bl.addEventListener("click", () => {
+        lsSet(K_LOCK, lockOn() ? "0" : "1");
+        if (lockOn() && document.body.classList.contains("reorder-on") && window.__setReorderMode) window.__setReorderMode(false);
+        paintLock();
+      });
+
+      // --- Tout replier au démarrage
+      const foldOn = () => lsGet(FOLD_START_KEY, "1") !== "0";
+      const paintFold = () => press("btn-fold-startup", foldOn());
+      paintFold();
+      const bf = document.getElementById("btn-fold-startup");
+      if (bf) bf.addEventListener("click", () => { lsSet(FOLD_START_KEY, foldOn() ? "0" : "1"); paintFold(); toast(foldOn() ? "Tout sera replié au démarrage" : "L'appli gardera ses blocs ouverts / repliés"); });
+
+      // --- Synchroniser maintenant
+      const bs = document.getElementById("btn-sync-now");
+      if (bs) bs.addEventListener("click", async () => {
+        if (!navigator.onLine) { toast("Appareil hors ligne"); return; }
+        if (bs.dataset.busy) return;
+        bs.dataset.busy = "1"; toast("Synchronisation…");
+        let ok = true;
+        try { const r = await pullCloud(false); if (r === false) ok = false; } catch (_) { ok = false; }
+        try { const r = await pullHealthOnly(false); if (r === false) ok = false; } catch (_) { ok = false; }
+        try { renderAll(); if (typeof renderSyncStatus === "function") renderSyncStatus(); } catch (_) {}
+        delete bs.dataset.busy;
+        toast(ok ? "Synchronisé" : "Synchronisation incomplète : vérifie l'URL et le UID");
+      });
+
+      // --- Exporter / importer
+      const be = document.getElementById("btn-export-menu");
+      if (be) be.addEventListener("click", () => { try { exportBackup(); } catch (_) { toast("Export impossible"); } });
+      const bi = document.getElementById("btn-import-menu"), fi = document.getElementById("opt-backup-input");
+      if (bi && fi) {
+        bi.addEventListener("click", () => fi.click());
+        fi.addEventListener("change", () => {
+          const f = fi.files && fi.files[0]; fi.value = ""; if (!f) return;
+          const r = new FileReader(); r.onload = () => restoreBackupText(String(r.result || "")); r.readAsText(f);
+        });
+      }
+
+      // --- Masquer / afficher des blocs
+      const TAB_NAMES = { "tab-today-view": "Aujourd'hui", "tab-radar-view": "Radar & Stats", "tab-imports-view": "Santé", "tab-history-view": "Historique" };
+      const clean = t => String(t || "").replace(/[\p{Extended_Pictographic}️‍▼▲▾▸›×]/gu, " ").replace(/\s+/g, " ").trim();
+      const KNOWN = { today_meals_plan: "Plan alimentaire", today_cheats: "Écarts / Hors plan", today_morning: "Routine Matin & Santé", today_hydration_supp: "Eau, Sel & Suppléments", today_shakers_caf: "Shakers, Barres, Booster & Caféine", "score-gauge-card": "Score du jour", radar_trends: "Ma journée", radar_coach: "Analyse IA", radar_stats_explorer: "Métriques & Moyenne journalière", radar_spider: "Radar journalier", "week-recap": "Récap de la semaine", "badges-card": "Badges", "insights-card": "Insights", "history-card": "Historique", "sync-card": "État de la synchro", "health-adv": "Réglages avancés" };
+      const sentence = t => (t.length > 3 && t === t.toUpperCase()) ? t.charAt(0) + t.slice(1).toLowerCase() : t;
+      function labelOf(el) {
+        if (KNOWN[el.dataset.blk]) return KNOWN[el.dataset.blk];
+        const sels = ["summary", ".accordion-title-text", ".whey-head .eyebrow", ".eyebrow", ".hist-head", ".bd-head", ".wr-head", ".accordion-head", "h2", "h3", ".health-tile-lbl"];
+        for (const q of sels) {
+          const n = el.matches(q) ? el : el.querySelector(q);
+          if (n) { const t = sentence(clean(n.textContent)); if (t && t.length > 1) return t.length > 42 ? t.slice(0, 40) + "…" : t; }
+        }
+        return "";
+      }
+      const keyOf = el => (/#\d+$/.test(el.dataset.blk) ? "t:" + labelOf(el) : el.dataset.blk);
+      let hidden = new Set();
+      try { hidden = new Set(JSON.parse(lsGet(K_HIDE, "[]")) || []); } catch (_) {}
+      const saveHidden = () => lsSet(K_HIDE, JSON.stringify([...hidden]));
+      const allBlocks = () => [...document.querySelectorAll("[data-blk]")].filter(el => !el.parentElement.closest("[data-blk]"));
+      function applyHidden() {
+        allBlocks().forEach(el => { const k = keyOf(el); el.classList.toggle("blk-hidden", !!k && k !== "t:" && hidden.has(k)); });
+      }
+      applyHidden();
+      window.__applyHiddenBlocks = applyHidden;
+
+      let sheet = null;
+      function renderSheet() {
+        const groups = {};
+        allBlocks().forEach(el => {
+          const tab = el.closest("#tab-today-view, #tab-radar-view, #tab-imports-view, #tab-history-view");
+          const lab = labelOf(el), k = keyOf(el);
+          if (!tab || !lab || k === "t:") return;
+          (groups[tab.id] = groups[tab.id] || []).push({ k, lab });
+        });
+        const body = Object.keys(TAB_NAMES).filter(t => groups[t] && groups[t].length).map(t => {
+          const seen = new Set();
+          const rows = groups[t].filter(r => !seen.has(r.k) && seen.add(r.k)).map(r => `<button type="button" class="bs-row" data-bs-key="${escapeHtml(r.k)}" aria-pressed="${hidden.has(r.k) ? "false" : "true"}"><span>${escapeHtml(r.lab)}</span><span class="opt-sw"></span></button>`).join("");
+          return `<div class="bs-sec">${TAB_NAMES[t]}</div>${rows}`;
+        }).join("");
+        sheet.querySelector(".bs-list").innerHTML = body;
+      }
+      function openSheet() {
+        if (!sheet) {
+          sheet = document.createElement("div");
+          sheet.id = "blk-sheet"; sheet.className = "hidden";
+          sheet.innerHTML = `<div class="bs-panel"><div class="bs-head"><div class="bs-title">Blocs affichés</div><div style="display:flex;gap:8px;"><button type="button" class="bs-btn" id="bs-showall">Tout afficher</button><button type="button" class="bs-btn" id="bs-done">OK</button></div></div><div class="bs-sub">Les blocs masqués ne sont pas supprimés : tu peux les réafficher ici.</div><div class="bs-list"></div></div>`;
+          document.body.appendChild(sheet);
+          sheet.addEventListener("click", e => {
+            if (e.target === sheet || e.target.closest("#bs-done")) { sheet.classList.add("hidden"); return; }
+            if (e.target.closest("#bs-showall")) { hidden.clear(); saveHidden(); applyHidden(); renderSheet(); return; }
+            const row = e.target.closest("[data-bs-key]"); if (!row) return;
+            const k = row.dataset.bsKey;
+            if (hidden.has(k)) hidden.delete(k); else hidden.add(k);
+            saveHidden(); applyHidden();
+            row.setAttribute("aria-pressed", hidden.has(k) ? "false" : "true");
+          });
+        }
+        renderSheet();
+        sheet.classList.remove("hidden");
+      }
+      const bh = document.getElementById("btn-hide-blocks");
+      if (bh) bh.addEventListener("click", () => setTimeout(openSheet, 80));
     })();
 
     // ---------- Icônes : remplace les emojis par des pictos SVG au trait (style SF Symbols) ----------
