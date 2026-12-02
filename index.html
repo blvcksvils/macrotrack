@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261201-1400" />
+  <meta name="app-build" content="20261201-1520" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1677,6 +1677,14 @@
       margin-bottom: 0;
     }
 
+    .meal-body { display:grid; grid-template-rows:1fr; transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
+    .meal-body > .meal-body-in { overflow:hidden; min-height:0; }
+    .meal-card.meal-folded .meal-body { grid-template-rows:0fr; opacity:0; }
+    .meal-card.meal-folded .meal-head { margin-bottom:0; }
+    .meal-fold { display:none; width:26px; height:26px; border-radius:50%; align-items:center; justify-content:center; font-size:11px; color:var(--blue-bright); background:rgba(148,163,184,.12); margin-left:6px; flex:none; transition:transform .3s ease; }
+    .meal-card.meal-done .meal-fold { display:inline-flex; }
+    .meal-card.meal-done:not(.meal-folded) .meal-fold { transform:rotate(180deg); }
+    @media (prefers-reduced-motion: reduce) { .meal-body, .meal-fold { transition:none; } }
     .meal-card.validated {
       border-color: rgba(16, 185, 129, 0.45);
     }
@@ -2340,8 +2348,8 @@
     .opt-item:active { background:rgba(255,255,255,.08); }
     .opt-item .ic { width:18px; height:18px; color:var(--blue-bright); }
     .blk-handle { display:none; }
-    body.reorder-on .blk-handle { display:block; position:absolute; left:0; right:0; top:0; height:64px; z-index:6; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; background:transparent; }
-    body.reorder-on .blk-handle::after { content:""; position:absolute; left:50%; top:6px; width:44px; height:5px; margin-left:-22px; border-radius:3px; background:rgba(168,179,199,.75); }
+    body.reorder-on .blk-handle { display:block; position:absolute !important; left:0; right:0; top:0 !important; height:100% !important; z-index:6; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; background:transparent; }
+    body.reorder-on .blk-handle::after { content:""; position:absolute; left:50%; top:-1px; width:36px; height:4px; margin-left:-18px; border-radius:3px; background:rgba(168,179,199,.75); }
     body.reorder-on [data-blk], body.reorder-on summary { position:relative; }
     body.reorder-on [data-blk] .acc-chevron-pill, body.reorder-on [data-blk] [data-acc-chev] { opacity:0; }
     @keyframes blkJiggle { 0% { transform:rotate(-.35deg); } 50% { transform:rotate(.35deg); } 100% { transform:rotate(-.35deg); } }
@@ -2669,6 +2677,7 @@
     .wk-zbar span { display:block; min-width:3px; }
     .wk-zleg { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px; font-size:10px; color:#a8b3c7; }
     .wk-zleg i { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; }
+    #tab-history-view .cols { display:block; }
     .toast {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom) + 92px);
@@ -3920,11 +3929,12 @@
     </div>
 
     <div id="tab-history-view" class="hidden">
+     <div class="cols"><div class="col">
       <div class="panel-card" id="week-recap"></div>
       <div class="panel-card" id="badges-card"></div>
       <div class="panel-card" id="insights-card"></div>
       <div class="panel-card" id="history-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <div class="hist-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
             <div class="eyebrow">HISTORIQUE</div>
             <strong style="font-size:14.5px;">Journées</strong>
@@ -3940,6 +3950,7 @@
         </div>
         <div id="history-list"></div>
       </div>
+     </div></div>
     </div>
 
     <div id="tab-imports-view" class="hidden">
@@ -4572,6 +4583,7 @@
     document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
     writeStore(UI_COLLAPSE_KEY, collapsedSections);
     window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
+    try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify({ badges: true, history: true, sync: true, insights: true })); } catch (_) {}
 
     const autoClosed = new Set();
     let lastLocalEditAt = 0;
@@ -7118,6 +7130,7 @@
       try { renderWeekRecap(); } catch (_) {}
       try { renderBadges(); } catch (_) {}
       try { renderInsights(); } catch (_) {}
+      try { window.__blkRefreshHandles && window.__blkRefreshHandles(); } catch (_) {}
       try { applyCollapse("history", false); } catch (_) {}
       const box = document.getElementById("history-list");
       if (!box) return;
@@ -7794,7 +7807,7 @@
     }
 
     function renderHealthTab() {
-      try { renderSyncStatus(); } catch (_) {}
+      try { renderSyncStatus(); window.__blkRefreshHandles && window.__blkRefreshHandles(); } catch (_) {}
       const iso = currentDate;
       const h = getHealthDay(iso);
       const d = getDay(iso);
@@ -8801,15 +8814,33 @@
               <input type="checkbox" class="meal-checkbox" data-meal="${m.id}" ${st.checked ? "checked" : ""} ${day.dayLocked ? "disabled" : ""} />
               <h3 class="meal-name">${escapeHtml(m.name)}</h3>
             </div>
-            <span class="meal-kcal-pill">${Math.round(mValKcal)} / ${Math.round(mKcal)} KCAL</span>
+            <span style="display:flex;align-items:center;"><span class="meal-kcal-pill">${Math.round(mValKcal)} / ${Math.round(mKcal)} KCAL</span><span class="meal-fold" data-fold-meal="${m.id}" role="button" aria-label="Replier ou déplier le repas">▼</span></span>
           </div>
+          <div class="meal-body"><div class="meal-body-in">
           ${rows}
           <div class="meal-summary-bar">
             <div class="meal-sum-box"><strong style="color:var(--blue-bright);">P ${mValP.toFixed(1)}g</strong> <span style="color:#64748b;">/${mP.toFixed(0)}g</span></div>
             <div class="meal-sum-box"><strong style="color:#fb923c;">C ${mValC.toFixed(1)}g</strong> <span style="color:#64748b;">/${mC.toFixed(0)}g</span></div>
             <div class="meal-sum-box"><strong style="color:#38bdf8;">L ${mValF.toFixed(1)}g</strong> <span style="color:#64748b;">/${mF.toFixed(0)}g</span></div>
           </div>
+          </div></div>
         `;
+        // Repas entièrement validé : il se replie tout seul (la coche reste visible), un chevron permet de le rouvrir
+        {
+          const fk = currentDate + "|" + m.id;
+          window.__mealFold = window.__mealFold || { prev: {}, open: new Set() };
+          const F = window.__mealFold;
+          const done = m.items.length > 0 && st.checked && m.items.every((_, idx) => isItemValidated(st, st.items[idx]));
+          card.dataset.mealCard = m.id;
+          if (done) {
+            card.classList.add("meal-done");
+            if (!F.open.has(fk)) {
+              if (F.prev[fk] === false && !REDUCED_MOTION) setTimeout(() => { const c = document.querySelector('.meal-card[data-meal-card="' + m.id + '"]'); if (c && c.classList.contains("meal-done") && !F.open.has(fk)) c.classList.add("meal-folded"); }, 650);
+              else card.classList.add("meal-folded");
+            }
+          } else F.open.delete(fk);
+          F.prev[fk] = done;
+        }
         mealsEl.appendChild(card);
       });
 
@@ -8919,8 +8950,14 @@
 
       mealsEl.querySelectorAll(".meal-head").forEach(head => {
         head.addEventListener("click", e => {
-          if (isCurrentDayLocked()) return;
           if (e.target.classList.contains("meal-checkbox")) return;
+          const fb = e.target.closest && e.target.closest(".meal-fold");
+          if (fb) {
+            const fk = currentDate + "|" + head.dataset.toggleMeal, F = window.__mealFold, card = head.closest(".meal-card");
+            if (F.open.has(fk)) { F.open.delete(fk); card.classList.add("meal-folded"); } else { F.open.add(fk); card.classList.remove("meal-folded"); }
+            return;
+          }
+          if (isCurrentDayLocked()) return;
           const mSt = getDay(currentDate).meals[head.dataset.toggleMeal];
           const next = !mSt.checked;
           mSt.checked = next;
@@ -10007,6 +10044,7 @@
         writeStore(UI_COLLAPSE_KEY, collapsedSections);
         autoClosed.clear();
         window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
+        try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify({ badges: true, history: true, sync: true, insights: true })); Object.keys(COLLAPSE_MAP).forEach(k => applyCollapse(k, false)); } catch (_) {}
         window.__stockUntrackedOpen = false;
         hevySummaryCollapsed = true; hevyRecentCollapsed = true;
         document.querySelectorAll("details[open]").forEach(d => { d.open = false; });
@@ -11676,12 +11714,12 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     // ---------- Réorganisation des blocs (déplacer / glisser) ----------
     (function blockReorder() {
       const KEY = "macrotrack_block_order_v1";
-      const TABS = ["tab-today-view", "tab-radar-view", "tab-imports-view"];
+      const TABS = ["tab-today-view", "tab-radar-view", "tab-imports-view", "tab-history-view"];
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {}
       const colsOf = tab => [...document.querySelectorAll("#" + tab + " .cols > .col")];
       const blocksIn = col => [...col.children].filter(el => el.dataset && el.dataset.blk);
-      const tabOf = el => { const t = el.closest("#tab-today-view, #tab-radar-view, #tab-imports-view"); return t ? t.id : null; };
+      const tabOf = el => { const t = el.closest("#tab-today-view, #tab-radar-view, #tab-imports-view, #tab-history-view"); return t ? t.id : null; };
 
       // clés stables, attribuées dans l'ordre d'origine
       const defaultOrder = {};
@@ -11715,7 +11753,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         host.insertBefore(h, host.firstChild);
         // la poignée se cale sur l'en-tête réel du bloc pour que le ≡ soit aligné avec le titre et le chevron
         const chev = host.matches("summary") ? null : host.querySelector(".acc-chevron-pill");
-        const head = host.matches("summary") ? host : (host.querySelector(".accordion-head") || host.querySelector(".whey-head"));
+        const head = host.matches("summary") ? host : (host.querySelector(".accordion-head") || host.querySelector(".whey-head") || host.querySelector(".bd-head") || host.querySelector(".wr-head") || host.querySelector(".hist-head"));
         if (false) {
         } else if (head) {
           const hr = head.getBoundingClientRect(), er = host.getBoundingClientRect();
@@ -11753,6 +11791,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           });
         }
         const all = document.querySelectorAll("[data-blk]");
+        window.__blkRefreshHandles = () => { if (document.body.classList.contains("reorder-on")) document.querySelectorAll("[data-blk]").forEach(el => addHandle(el)); };
         if (on) {
           all.forEach(el => addHandle(el));
         } else {
