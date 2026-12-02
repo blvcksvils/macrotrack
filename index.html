@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-0300" />
+  <meta name="app-build" content="20261202-0345" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10873,7 +10873,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       throw new Error("Réponse IA illisible");
     }
 
-    async function callAI(contents, jsonMode = false) {
+    async function callAI(contents, jsonMode = false, opts = {}) {
       const workerUrl = (cfg.aiUrl || "").trim().replace(/\/+$/, "");
       if (!workerUrl) {
         toast("Ajoute l'URL du Worker IA dans Cloud");
@@ -10881,31 +10881,38 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (p) p.classList.remove("hidden");
         return null;
       }
-      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+      const models = opts.deep ? ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"] : ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
       let lastErr = "";
       for (const model of models) {
         const payload = { model, contents };
         if (jsonMode) payload.generationConfig = { responseMimeType: "application/json" };
+        if (opts.deep && !/lite/.test(model)) payload.generationConfig = { ...(payload.generationConfig || {}), thinkingConfig: /gemini-3/.test(model) ? { thinkingLevel: "medium" } : { thinkingBudget: 4096 } };
         let res;
         try {
-          res = await fetch(workerUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
+          const ac = opts.deep ? new AbortController() : null;
+          const tm = ac ? setTimeout(() => ac.abort(), 45000) : null;
+          try {
+            res = await fetch(workerUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+              signal: ac ? ac.signal : undefined
+            });
+          } finally { if (tm) clearTimeout(tm); }
         } catch (e) {
+          if (opts.deep && e && e.name === "AbortError") { lastErr = "Modèle trop lent (" + model + ")"; continue; }
           throw new Error("Worker IA injoignable (" + (e && e.message ? e.message : "réseau") + ")");
         }
         if (!res.ok) {
           const errTxt = await res.text().catch(() => "");
           lastErr = `HTTP ${res.status} ${errTxt.slice(0, 140)}`;
           // modèle inconnu / paramètre refusé : on essaie le suivant
-          if (res.status === 400 || res.status === 404) continue;
+          if (res.status === 400 || res.status === 404 || res.status === 429 || res.status === 403 || (opts.deep && res.status >= 500)) continue;
           throw new Error(lastErr);
         }
         const data = await res.json().catch(() => null);
         const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-          ? data.candidates[0].content.parts.map(p => p.text || "").join("")
+          ? data.candidates[0].content.parts.filter(p => !p.thought).map(p => p.text || "").join("")
           : (data && (data.text || data.reply || data.output) ? String(data.text || data.reply || data.output) : "");
         if (!text) { lastErr = "Réponse IA vide"; continue; }
         return text;
@@ -11522,7 +11529,7 @@ Données autorisées pour cette question :
 ${data}
 ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question uniquement :\n${contextLines}` : ""}`;
 
-        const reply = await callAI([{ parts: [{ text: prompt }] }], false);
+        const reply = await callAI([{ parts: [{ text: prompt }] }], false, { deep: true });
         if (!reply) { resBox.classList.add("hidden"); return; }
         const text = reply.trim();
         resBox.textContent = text;
@@ -12788,7 +12795,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
               b.disabled = false; b.textContent = "✨ Avis IA sur ma récupération";
               return;
             }
-            const t = await callAI([{ role: "user", parts: [{ text: aiPrompt(r) }] }]);
+            const t = await callAI([{ role: "user", parts: [{ text: aiPrompt(r) }] }], false, { deep: true });
             if (t) {
               const txt = String(t).trim();
               out.textContent = txt.replace(/\*+/g, ""); out.style.display = "";
