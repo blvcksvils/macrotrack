@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-0600" />
+  <meta name="app-build" content="20261203-0700" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9660,7 +9660,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         has: d => Number(d.sleepQuality) > 0,
         apply: (d, v) => { d.sleepQuality = Math.min(100, Math.max(0, Math.round(v))); d.sleepQualityManual = true; d.sleepManualAt = Date.now(); },
         toast: v => `Score de sommeil : ${Math.round(v)}/100` },
-      waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.5, def: 85, dec: 1,
+      waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.5, def: 85, dec: 1, always: true,
+        start: d => Number(d.waist) > 0 ? Number(d.waist) : (Object.keys(store).filter(k => k < currentDate && store[k] && Number(store[k].waist) > 0).sort().map(k => Number(store[k].waist)).pop() || 85),
         has: d => Number(d.waist) > 0,
         apply: (d, v) => { d.waist = Number(v.toFixed(1)); d.waistAuto = false; },
         toast: v => `Tour de taille : ${v.toFixed(1)} cm` },
@@ -9683,10 +9684,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (!box) return;
       const day = getDay(currentDate);
       if (currentDate > todayISO()) { box.classList.add("hidden"); return; }
-      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && !QV_FIELDS[k].has(day));
+      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && (QV_FIELDS[k].always || !QV_FIELDS[k].has(day)));
       let nudge = ""; try { nudge = eveningNudge(); } catch (_) {}
       if (!keys.length && !nudge) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-      box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}</span></button>`).join("") + (nudge ? `<div class="todo-nudge">${escapeHtml(nudge)}</div>` : "");
+      box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}${QV_FIELDS[k].always && QV_FIELDS[k].has(day) ? " · " + Number(day[k]).toFixed(1).replace(".", ",") + " " + QV_FIELDS[k].unit : ""}</span></button>`).join("") + (nudge ? `<div class="todo-nudge">${escapeHtml(nudge)}</div>` : "");
       box.classList.remove("hidden");
     }
     function openQuickValue(key) {
@@ -13506,6 +13507,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .nav-badge{position:absolute;top:2px;left:calc(50% + 7px);box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font:700 10px/16px -apple-system,"SF Pro Text",system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0;transform:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.35);pointer-events:none;z-index:3;animation:nbIn .35s cubic-bezier(.3,1.6,.5,1)}
         .nav-badge.warn{background:#f59e0b;color:#1a1000}
         html:not([data-badges]) .nav-badge{display:none!important}
+        html.nav-lp,html.nav-lp *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
         .bottom-bar,.bottom-bar *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
         .bottom-bar-inner.collapsed .nav-badge{display:none}
         @keyframes nbIn{from{transform:scale(0)}to{transform:scale(1)}}`;
@@ -13538,14 +13540,18 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
       inner.addEventListener("pointerdown", e => {
         const b = e.target.closest(".tab-nav-btn"); if (!b || inner.classList.contains("collapsed")) return;
-        st = { x: e.clientX, y: e.clientY, b }; clearTimeout(timer);
+        st = { x: e.clientX, y: e.clientY, b }; clearTimeout(timer); lock();
         try { getSelection().removeAllRanges(); } catch (_) {}
         timer = setTimeout(() => { if (st) { const bb = st.b; st = null; swallowUntil = Date.now() + 5000; window.__navLong = true; open(bb); } }, 430);
       });
+      const lock = () => { document.documentElement.classList.add("nav-lp"); window.__lpActive = true; clearInterval(window.__lpIv); window.__lpIv = setInterval(() => { try { getSelection().removeAllRanges(); } catch (_) {} }, 40); };
+      const unlock = () => { setTimeout(() => { document.documentElement.classList.remove("nav-lp"); window.__lpActive = false; clearInterval(window.__lpIv); try { getSelection().removeAllRanges(); } catch (_) {} }, 700); };
+      document.addEventListener("selectstart", e => { if (window.__lpActive) e.preventDefault(); }, true);
+      document.addEventListener("contextmenu", e => { if (window.__lpActive) e.preventDefault(); }, true);
       const cancel = () => { clearTimeout(timer); st = null; };
       inner.addEventListener("pointermove", e => { if (st && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 9) cancel(); });
-      inner.addEventListener("pointerup", () => { cancel(); if (window.__navLong) setTimeout(() => { window.__navLong = false; swallowUntil = Date.now() + 350; }, 0); });
-      inner.addEventListener("pointercancel", cancel);
+      inner.addEventListener("pointerup", () => { cancel(); unlock(); if (window.__navLong) setTimeout(() => { window.__navLong = false; swallowUntil = Date.now() + 350; }, 0); });
+      inner.addEventListener("pointercancel", () => { cancel(); unlock(); });
       inner.addEventListener("selectstart", e => e.preventDefault());
       inner.addEventListener("touchstart", e => { if (e.target.closest(".tab-nav-btn")) { try { getSelection().removeAllRanges(); } catch (_) {} } }, { passive: true });
       inner.addEventListener("contextmenu", e => { if (e.target.closest(".tab-nav-btn")) e.preventDefault(); });
