@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-1900" />
+  <meta name="app-build" content="20261203-1940" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7474,10 +7474,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const effWater = getEffectiveWaterLiters(iso, d);
         let adherence = null;
         if (d && hasDayData(d, st)) {
-          const cScore = Math.min(100, (st.valKcal / STAT_METRICS_META.calories.goal) * 100);
-          const wScore = Math.min(100, (effWater / 4.5) * 100);
-          const sScore = ((d.creatine ? 50 : 0) + (d.eaa ? 50 : 0));
-          adherence = Math.round((cScore + wScore + sScore) / 3);
+          adherence = Math.round(getDayGlobalScore(iso));
         }
         const effSleep = getEffectiveSleepHours(iso, d);
         const effQual = getEffectiveSleepQuality(iso, d);
@@ -10612,7 +10609,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         <div class="stock-sheet-panel">
           <div class="stock-sheet-head">
             <strong>Valider un repas</strong>
-            <button class="reuse-btn" data-ms-close type="button">Fermer</button>
           </div>
           <select id="ms-select" class="ms-select">${opts}</select>
           <div class="stock-sheet-body ms-body">${rows}</div>
