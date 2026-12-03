@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-1720" />
+  <meta name="app-build" content="20261203-1800" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2239,31 +2239,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       margin-top: 1px;
     }
 
-    .radar-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 4px;
-    }
 
-    .radar-legend-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      width: 100%;
-      margin-top: 8px;
-    }
 
-    .radar-leg-item {
-      background: #090c13;
-      border: 1px solid #181f30;
-      border-radius: 8px;
-      padding: 5px 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      font-size: 10px;
-    }
 
     .stock-brand-group {
       margin-bottom: 8px;
@@ -2765,7 +2742,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; align-items: start; }
       #history-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; align-items: start; }
       .history-card-item { margin-bottom: 0; }
-      #radar-svg-box { max-width: 520px !important; }
     }
     @media (min-width: 1024px) {
       .app-shell { padding-top: 14px; }
@@ -3159,24 +3135,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     /* Mise à jour + bilan hebdo */
     .upd-banner { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 142px); z-index:70; display:flex; align-items:center; gap:12px; padding:8px 8px 8px 16px; border-radius:999px; background:rgba(30,41,59,.72); -webkit-backdrop-filter:blur(20px) saturate(170%); backdrop-filter:blur(20px) saturate(170%); border:1px solid rgba(255,255,255,.16); box-shadow:0 10px 28px rgba(0,0,0,.4); color:#fff; font-size:12px; font-weight:600; white-space:nowrap; animation:toastIn .45s var(--spring); }
     .upd-banner button { background:var(--blue); color:var(--on-blue); border:0; border-radius:999px; padding:7px 14px; font:inherit; font-weight:800; cursor:pointer; }
-    .wr-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
-    .wr-nav { display:flex; align-items:center; gap:6px; }
-    .wr-nav button { width:30px; height:30px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#fff; font-size:14px; padding:0; }
-    .wr-nav button:disabled { opacity:.35; }
-    .wr-range { font-size:12px; font-weight:700; color:#cbd5e1; min-width:112px; text-align:center; }
-    .wr-bars { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:78px; margin:4px 0 10px; position:relative; }
-    .wr-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; }
-    .wr-bar { width:100%; max-width:26px; border-radius:6px 6px 3px 3px; background:var(--blue); min-height:3px; transform-origin:bottom; animation:barGrow .6s var(--ease) both; }
-    .wr-bar.off { background:rgba(255,255,255,.1); }
-    .wr-bar.over { background:#f59e0b; }
-    .wr-day { font-size:9.5px; color:#8b95a8; font-weight:700; }
-    .wr-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .wr-tile { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:9px 11px; text-align:center; }
-    .wr-tile .k { font-size:10px; color:#8b95a8; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
-    .wr-tile .v { font-size:17px; font-weight:800; margin-top:2px; }
-    .wr-tile .d { font-size:10.5px; color:#8b95a8; font-weight:600; margin-top:1px; }
-    .wr-tile .d.up { color:#34d399; } .wr-tile .d.down { color:#f59e0b; }
-    .wr-empty { color:#7c879c; font-size:12px; text-align:center; padding:14px 0; }
     @media (prefers-reduced-motion: reduce) { .upd-banner { animation:none; } }
     /* ===== Pleine largeur : on utilise toute la surface de l'écran ===== */
     .app-shell { max-width: none !important; width: 100%; padding-left: calc(6px + env(safe-area-inset-left)) !important; padding-right: calc(6px + env(safe-area-inset-right)) !important; }
@@ -3318,7 +3276,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hevy-recent-head { margin: 14px 0 6px; }
     .theme-popover { background: color-mix(in srgb, var(--card) 97%, transparent) !important; }
     .theme-swatch-btn.active { color: var(--text) !important; }
-    #week-recap button { border-color: transparent !important; background: var(--card-in) !important; }
     #mode-seg { grid-template-columns: repeat(4, 1fr) !important; }
     .mode-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 14px; background: var(--card-in); margin: 8px 0 10px; }
     #theme-group-seg { grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; }
@@ -3328,7 +3285,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .week-day-cell.has-data { background: rgba(255,255,255,.04); }
     .week-day-cell.selected { background: color-mix(in srgb, var(--blue-bright) 20%, transparent); }
     .week-day-cell.is-today:not(.selected) .week-day-num-circle { border: 0; background: color-mix(in srgb, var(--blue-bright) 22%, transparent); color: var(--blue-bright); }
-    .radar-leg-item { border-color: transparent !important; background: var(--card-in) !important; border-radius: 14px; }
     /* Analyse IA : sélecteur de période + contextes repliables */
     .ai-range-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; padding-top: 0; border-top: 0; }
     .ai-range-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 14px; background: var(--card-in); }
@@ -3362,11 +3318,10 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .caf-box, .bedtime-forecast { background: rgba(255,255,255,.04) !important; border-radius: 16px; }
     .step-btn:not(.accent-water):not(.accent-salt), select.bar-select, select.bar-qty-select, select.coffee-type-select, .whey-qty-wrap, .item-select, .qty-pill { background-color: rgba(255,255,255,.07) !important; }
     .accordion-body { border-top-color: rgba(255,255,255,.05) !important; }
-    .health-tile-lbl, .hevy-kpi-lbl, .wr-tile .k, .cq-label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 11.5px; }
+    .health-tile-lbl, .hevy-kpi-lbl, .cq-label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 11.5px; }
     /* ===== Allègement global ===== */
-    .app-mark, .activity-rings-btn, .icon-chip, .mic-btn, .btn-dark, .reuse-btn, .seg-mini, .wr-tile, .health-tile, .stock-summary, .import-preview-box, .import-textarea, details.sub-adv, .bottom-bar-inner, .supp-card, .supp-pick-row, .week-day-cell, .hist-day, .stock-group, .mtn-empty { border-color: transparent !important; }
+    .app-mark, .activity-rings-btn, .icon-chip, .mic-btn, .btn-dark, .reuse-btn, .seg-mini,  .health-tile, .stock-summary, .import-preview-box, .import-textarea, details.sub-adv, .bottom-bar-inner, .supp-card, .supp-pick-row, .week-day-cell, .hist-day, .stock-group, .mtn-empty { border-color: transparent !important; }
     .app-mark, .activity-rings-btn, .icon-chip, .mic-btn, .btn-dark, .reuse-btn, .seg-mini, .supp-card, .supp-pick-row { background: var(--card-in) !important; }
-    .wr-tile, .health-tile, .import-preview-box, details.sub-adv, .stock-summary { background: var(--card-in) !important; border-radius: 16px; }
     .supp-card { border-radius: 16px; padding: 12px 13px; }
     .supp-card.done { background: rgba(16,185,129,.09) !important; }
     .mtn-empty { border-style: solid !important; background: rgba(255,255,255,.03); border-radius: 12px; }
@@ -3433,7 +3388,6 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
         <button type="button" class="opt-item keep-enabled" id="btn-fold-all"></button>
         <button type="button" class="opt-item keep-enabled" id="btn-hide-blocks"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span>Masquer / afficher des blocs</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-sync-now"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-3.5M4 4v4h4M4 13a8 8 0 0 0 14.5 3.5M20 20v-4h-4"/></svg></span><span>Synchroniser maintenant</span></button>
-        <button type="button" class="opt-item keep-enabled keep-open" id="btn-compact"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v5l-2-2M12 8l2-2M12 21v-5l-2 2M12 16l2 2M4 12h16"/></svg></span><span>Mode compact</span><span class=opt-sw></span></button>
         <button type="button" class="opt-item keep-enabled hidden" id="btn-undo-reset"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3"/></svg></span><span>Annuler le dernier reset</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-export-menu"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></span><span>Exporter mes données</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-import-menu"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 13v6h14v-6"/></svg></span><span>Importer une sauvegarde</span></button>
@@ -4188,28 +4142,6 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
             </div>
           </div>
         </div>
-        <div class="accordion-card" data-acc-card="radar_spider">
-          <div class="accordion-head keep-enabled" data-acc-key="radar_spider">
-            <div class="accordion-head-main">
-              <span style="font-size:14px;">🎯</span>
-              <div style="min-width:0;flex:1;">
-                <div class="accordion-title-text">Radar journalier</div>
-                <div class="accordion-collapsed-sub" id="summary-radar-global">Équilibre global : 0%</div>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <span class="status-pill" id="radar-score-pill">0%</span>
-              <span class="acc-chevron-pill" data-acc-chev="radar_spider">▼</span>
-            </div>
-          </div>
-
-          <div class="accordion-body" data-acc-body="radar_spider">
-            <div class="radar-wrap">
-              <div id="radar-svg-box" style="width:100%;max-width:360px;"></div>
-              <div class="radar-legend-grid" id="radar-legend"></div>
-            </div>
-          </div>
-        </div>
       </div></div>
     </div>
 
@@ -4228,7 +4160,6 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 
     <div id="tab-history-view" class="hidden">
      <div class="cols"><div class="col">
-      <div class="panel-card" id="week-recap"></div>
       <div class="panel-card" id="badges-card"></div>
       <div class="panel-card" id="insights-card"></div>
       <div class="panel-card" id="history-card">
@@ -4305,16 +4236,6 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
         <details class="panel-card" id="health-adv">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">⚙️ Réglages avancés</summary>
           <div class="adv-inner">
-        <details class="sub-adv">
-          <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">💾 Sauvegarde & restauration</summary>
-          <div class="sub-block-dark" style="margin-top:8px;">
-            <div style="font-size:11.5px;color:#a8b3c7;line-height:1.4;margin-bottom:8px;">Exporte tes journées, ton stock et tes préférences dans un fichier. La restauration remplace les données de l'iPhone ; le cloud garde les jours plus récents.</div>
-            <div class="btn-row">
-              <button class="btn-blue" id="btn-export-backup" type="button">Exporter mes données</button>
-              <label class="reuse-btn" style="cursor:pointer;">Restaurer<input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" /></label>
-            </div>
-          </div>
-        </details>
         <details class="sub-adv" id="health-diag-details">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">🩺 Diagnostic Firebase Santé</summary>
           <div class="diag-actions">
@@ -5510,7 +5431,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       let st = document.getElementById("wall-style");
       const tc = document.querySelector('meta[name="theme-color"]');
       const dark = (window.__mode || "dark") !== "light";
-      const w = t && t.deco ? WALL(t.deco, dark) : null;
+      const wk = t && t.deco ? t.deco + "|" + (dark ? "d" : "l") : "";
+      let w = null;
+      if (wk) {   // même thème et même mode qu'au dernier lancement : on réutilise le fond déjà généré
+        try { const c = JSON.parse(localStorage.getItem(WALL_KEY) || "null"); if (c && c.k === wk && c.css) w = { css: c.css, top: c.top, cached: true }; } catch (_) {}
+        if (!w) w = WALL(t.deco, dark);
+      }
       if (!w) {
         if (st) st.remove();
         try { localStorage.removeItem(WALL_KEY); } catch (_) {}
@@ -5520,7 +5446,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (!st) { st = document.createElement("style"); st.id = "wall-style"; document.head.appendChild(st); }
       st.textContent = w.css;
       if (tc) tc.setAttribute("content", w.top);
-      try { localStorage.setItem(WALL_KEY, JSON.stringify({ css: w.css, top: w.top })); } catch (_) {}
+      if (!w.cached) { try { localStorage.setItem(WALL_KEY, JSON.stringify({ css: w.css, top: w.top, k: wk })); } catch (_) {} }
     }
 
     function applyTheme(themeKey) {
@@ -5623,7 +5549,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       today_meals_plan: false,
       radar_stats_explorer: false,
       radar_trends: false,
-      radar_spider: false,
       radar_coach: false
     });
     if (!collapsedSections || typeof collapsedSections !== "object") collapsedSections = {};
@@ -5638,7 +5563,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
       if (!localStorage.getItem("macrotrack_layout_v3")) {
         collapsedSections.radar_stats_explorer = true;
-        collapsedSections.radar_spider = true;
         writeStore(UI_COLLAPSE_KEY, collapsedSections);
         localStorage.setItem("macrotrack_layout_v3", "1");
       }
@@ -6787,60 +6711,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const sumRadarGlobal = document.getElementById("summary-radar-global");
       if (sumRadarGlobal) sumRadarGlobal.textContent = `Équilibre global : ${avgScore}%`;
       renderScoreGauge(avgScore, axes);
-
-      const w = 360, h = 270, cx = w / 2, cy = h / 2, maxR = 78, n = axes.length;
-      function polar(angleIdx, radius) {
-        const angle = (Math.PI * 2 * angleIdx) / n - Math.PI / 2;
-        return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
-      }
-
-      let gridSvg = "";
-      [0.25, 0.5, 0.75, 1.0].forEach(level => {
-        const pts = axes.map((_, i) => {
-          const p = polar(i, maxR * level);
-          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-        }).join(" ");
-        gridSvg += `<polygon points="${pts}" fill="none" stroke="#1e293b" stroke-width="1" />`;
-      });
-
-      let spokesSvg = "";
-      let labelsSvg = "";
-      axes.forEach((ax, i) => {
-        const outer = polar(i, maxR);
-        spokesSvg += `<line x1="${cx}" y1="${cy}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="#1e293b" stroke-width="1" />`;
-        const lblPos = polar(i, maxR + 18);
-        let anchor = "middle";
-        if (lblPos.x < cx - 10) anchor = "end";
-        else if (lblPos.x > cx + 10) anchor = "start";
-        labelsSvg += `<text x="${lblPos.x.toFixed(1)}" y="${(lblPos.y + 3.5).toFixed(1)}" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="${anchor}">${ax.label}</text>`;
-      });
-
-      const dataPoints = axes.map((ax, i) => {
-        const p = polar(i, (ax.pct / 100) * maxR);
-        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-      }).join(" ");
-
-      const radarTheme = THEMES[cfg.theme] || THEMES.blue;
-      let dotsSvg = "";
-      axes.forEach((ax, i) => {
-        const p = polar(i, (ax.pct / 100) * maxR);
-        dotsSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="${radarTheme.bright}" stroke="#0f172a" stroke-width="1.4" />`;
-      });
-
-      const svgBox = document.getElementById("radar-svg-box");
-      if (svgBox) {
-        svgBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;">${gridSvg}${spokesSvg}<polygon points="${dataPoints}" fill="${radarTheme.soft}" stroke="${radarTheme.bright}" stroke-width="2" />${dotsSvg}${labelsSvg}</svg>`;
-      }
-
-      const legBox = document.getElementById("radar-legend");
-      if (legBox) {
-        legBox.innerHTML = axes.map(ax => `
-          <div class="radar-leg-item">
-            <span style="color:#8b95a8;font-weight:700;">${ax.label}</span>
-            <strong style="color:#f8fafc;">${ax.raw}</strong>
-          </div>
-        `).join("");
-      }
     }
 
     function checkMidnightRollover() {
@@ -8208,7 +8078,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     }
 
     function renderHistory() {
-      try { renderWeekRecap(); } catch (_) {}
       try { renderBadges(); } catch (_) {}
       try { renderInsights(); } catch (_) {}
       try { window.__blkRefreshHandles && window.__blkRefreshHandles(); } catch (_) {}
@@ -12340,83 +12209,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
 
 
     // ---------- Bilan de la semaine ----------
-    let weekRecapOffset = 0;
-    function weekMonday(offset) {
-      const t = todayISO(); const [y, m, d] = t.split("-").map(Number);
-      const dt = new Date(y, m - 1, d); const dow = (dt.getDay() + 6) % 7;
-      return addDaysISO(t, -dow + offset * 7);
-    }
-    function computeWeekStats(mon) {
-      const days = [];
-      for (let i = 0; i < 7; i++) {
-        const iso = addDaysISO(mon, i);
-        const d = store[iso] ? getDay(iso) : null;
-        if (!d) { days.push({ iso, has: false }); continue; }
-        const st = getDayStats(d);
-        const has = hasDayData(d, st);
-        const h = getHealthDay(iso);
-        const w = Number(d.weight) > 0 ? Number(d.weight) : (h && Number(h.weight) > 0 ? Number(h.weight) : null);
-        days.push({
-          iso, has, kcal: st.valKcal, p: st.valP, tk: st.targets && st.targets.kcal, tp: st.targets && st.targets.p,
-          water: getEffectiveWaterLiters(iso, d), sleep: getEffectiveSleepHours(iso, d) || 0,
-          steps: getEffectiveSteps(iso, d).steps || 0, caf: getCaffeineBreakdown(d).totalMg || 0,
-          wk: getWorkoutsOfDay(iso).length, w
-        });
-      }
-      const act = days.filter(x => x.has);
-      const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
-      const nz = (k) => act.map(x => x[k]).filter(v => v > 0);
-      const ws = days.map(x => x.w).filter(Boolean);
-      return {
-        days, n: act.length,
-        kcal: avg(nz("kcal")), p: avg(nz("p")), water: avg(nz("water")), sleep: avg(nz("sleep")), steps: avg(nz("steps")), caf: avg(nz("caf")),
-        workouts: days.reduce((a, x) => a + (x.wk || 0), 0),
-        pOk: act.filter(x => x.tp && x.p >= x.tp * 0.9).length,
-        dW: ws.length >= 2 ? ws[ws.length - 1] - ws[0] : null
-      };
-    }
-    function renderWeekRecap() {
-      const box = document.getElementById("week-recap");
-      if (!box) return;
-      const mon = weekMonday(weekRecapOffset), sun = addDaysISO(mon, 6);
-      const cur = computeWeekStats(mon), prev = computeWeekStats(addDaysISO(mon, -7));
-      const f0 = v => Math.round(v).toLocaleString("fr-FR"), f1 = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR");
-      const range = `${fmtShortFr(mon).replace(/ \d{4}$/, "")} – ${fmtShortFr(sun).replace(/ \d{4}$/, "")}`;
-      const delta = (a, b, fmt, unit, goodUp = true) => {
-        if (a == null || b == null) return "";
-        const diff = a - b; if (Math.abs(diff) < Math.abs(b) * 0.02) return `<div class="d">= sem. préc.</div>`;
-        const up = diff > 0, good = up === goodUp;
-        return `<div class="d ${good ? "up" : "down"}">${up ? "▲" : "▼"} ${fmt(Math.abs(diff))}${unit} vs sem. préc.</div>`;
-      };
-      const tile = (k, v, d = "") => `<div class="wr-tile"><div class="k">${k}</div><div class="v">${v}</div>${d}</div>`;
-      const letters = ["L", "M", "M", "J", "V", "S", "D"];
-      const tk = (cur.days.find(x => x.tk) || {}).tk || 0;
-      const maxK = Math.max(tk, ...cur.days.map(x => x.kcal || 0), 1);
-      const bars = cur.days.map((x, i) => {
-        const h = x.has && x.kcal > 0 ? Math.max(4, Math.round((x.kcal / (maxK * 1.05)) * 100)) : 4;
-        const cls = !x.has ? "off" : (x.tk && x.kcal > x.tk * 1.1 ? "over" : "");
-        return `<div class="wr-col"><div class="wr-bar ${cls}" style="height:${h}%"></div><div class="wr-day">${letters[i]}</div></div>`;
-      }).join("");
-      const head = `<div class="wr-head"><div><div class="eyebrow">BILAN</div><strong style="font-size:14.5px;">Semaine</strong></div>
-        <div class="wr-nav"><button type="button" data-wr-nav="-1" aria-label="Semaine précédente">‹</button><span class="wr-range">${escapeHtml(range)}</span><button type="button" data-wr-nav="1" aria-label="Semaine suivante" ${weekRecapOffset >= 0 ? "disabled" : ""}>›</button></div></div>`;
-      if (!cur.n) { box.innerHTML = head + `<div class="wr-empty">Aucune journée enregistrée cette semaine.</div>`; return; }
-      box.innerHTML = head + `<div class="wr-bars">${bars}</div><div class="wr-grid">
-        ${tile("Calories / jour", cur.kcal != null ? f0(cur.kcal) + " kcal" : "—", tk ? `<div class="d">objectif ${f0(tk)}</div>` : "")}
-        ${tile("Protéines / jour", cur.p != null ? f0(cur.p) + " g" : "—", `<div class="d">${cur.pOk}/${cur.n} jour${cur.n > 1 ? "s" : ""} dans l'objectif</div>`)}
-        ${tile("Eau / jour", cur.water != null ? f1(cur.water) + " L" : "—", delta(cur.water, prev.water, f1, " L"))}
-        ${tile("Sommeil", cur.sleep != null ? formatSleepHours(cur.sleep) : "—", delta(cur.sleep, prev.sleep, v => f1(v), " h"))}
-        ${tile("Pas / jour", cur.steps != null ? f0(cur.steps) : "—", delta(cur.steps, prev.steps, f0, ""))}
-        ${tile("Séances", String(cur.workouts), prev.n ? `<div class="d">${prev.workouts} sem. préc.</div>` : "")}
-        ${tile("Caféine / jour", cur.caf != null ? f0(cur.caf) + " mg" : "—", delta(cur.caf, prev.caf, f0, " mg", false))}
-        ${tile("Poids", cur.dW != null ? (cur.dW > 0 ? "+" : cur.dW < 0 ? "−" : "") + f1(Math.abs(cur.dW)) + " kg" : "—", `<div class="d">sur la semaine</div>`)}
-      </div>`;
-    }
-    document.addEventListener("click", e => {
-      const b = e.target.closest && e.target.closest("[data-wr-nav]");
-      if (!b || b.disabled) return;
-      weekRecapOffset = Math.min(0, weekRecapOffset + Number(b.getAttribute("data-wr-nav")));
-      renderWeekRecap();
-    });
 
 
     // ---------- Récompenses ----------
@@ -12692,7 +12484,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     // ---------- Sauvegarde / restauration ----------
     function collectBackup() {
       const keys = {};
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("macrotrack") && k !== CFG_KEY && !k.startsWith("macrotrack_autobackups")) keys[k] = localStorage.getItem(k); }
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("macrotrack") && k !== CFG_KEY && !/^macrotrack_(autobackups|wall_css|theme_vars|session)/.test(k)) keys[k] = localStorage.getItem(k); }
       return { app: "macrotrack", version: 1, exportedAt: new Date().toISOString(), keys };
     }
     async function exportBackup() {
@@ -13380,7 +13172,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const keys = {};
           for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            if (k && k.startsWith("macrotrack") && k !== CFG_KEY && !k.startsWith("macrotrack_autobackups") && k !== "macrotrack_wall_css_v1") keys[k] = localStorage.getItem(k);
+            if (k && k.startsWith("macrotrack") && k !== CFG_KEY && !/^macrotrack_(autobackups|wall_css|theme_vars|session)/.test(k)) keys[k] = localStorage.getItem(k);
           }
           const size = JSON.stringify(keys).length;
           if (size > MAX_BYTES) return false;
@@ -14118,7 +13910,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       // --- Masquer / afficher des blocs
       const TAB_NAMES = { "tab-today-view": "Aujourd'hui", "tab-radar-view": "Radar & Stats", "tab-imports-view": "Santé", "tab-history-view": "Historique" };
       const clean = t => String(t || "").replace(/[\p{Extended_Pictographic}️‍▼▲▾▸›×]/gu, " ").replace(/\s+/g, " ").trim();
-      const KNOWN = { today_meals_plan: "Plan alimentaire", today_cheats: "Écarts / Hors plan", today_morning: "Routine Matin & Santé", today_hydration_supp: "Eau, Sel & Suppléments", today_shakers_caf: "Shakers, Barres, Booster & Caféine", "score-gauge-card": "Score du jour", radar_trends: "Ma journée", radar_coach: "Analyse IA", radar_stats_explorer: "Métriques & Moyenne journalière", radar_spider: "Radar journalier", "week-recap": "Récap de la semaine", "badges-card": "Badges", "insights-card": "Insights", "history-card": "Historique", "sync-card": "État de la synchro", "health-adv": "Réglages avancés" };
+      const KNOWN = { today_meals_plan: "Plan alimentaire", today_cheats: "Écarts / Hors plan", today_morning: "Routine Matin & Santé", today_hydration_supp: "Eau, Sel & Suppléments", today_shakers_caf: "Shakers, Barres, Booster & Caféine", "score-gauge-card": "Score du jour", radar_trends: "Ma journée", radar_coach: "Analyse IA", radar_stats_explorer: "Métriques & Moyenne journalière", "week-recap": "Récap de la semaine", "badges-card": "Badges", "insights-card": "Insights", "history-card": "Historique", "sync-card": "État de la synchro", "health-adv": "Réglages avancés" };
       const sentence = t => (t.length > 3 && t === t.toUpperCase()) ? t.charAt(0) + t.slice(1).toLowerCase() : t;
       function labelOf(el) {
         if (KNOWN[el.dataset.blk]) return KNOWN[el.dataset.blk];
