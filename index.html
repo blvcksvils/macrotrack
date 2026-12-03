@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-2200" />
+  <meta name="app-build" content="20261202-2700" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -27,10 +27,14 @@
     } catch (e) {}
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <style id="prefs-css">
 html[data-rad=sharp] .panel-card,html[data-rad=sharp] .accordion-card,html[data-rad=sharp] .stats-explorer-card,html[data-rad=sharp] .hero-macros-card,html[data-rad=sharp] .cheat-card,html[data-rad=sharp] .qb-btn,html[data-rad=sharp] .date-bar,html[data-rad=sharp] .mode-switch-wrap,html[data-rad=sharp] .sticky-stats-bar,html[data-rad=sharp] .ai-sub-drawer,html[data-rad=sharp] .ai-bar-card,html[data-rad=sharp] .stock-card,html[data-rad=sharp] .stock-summary,html[data-rad=sharp] .history-card-item,html[data-rad=sharp] .hist-day,html[data-rad=sharp] .metric-box-inner{border-radius:10px!important}
 html[data-rad=round] .panel-card,html[data-rad=round] .accordion-card,html[data-rad=round] .stats-explorer-card,html[data-rad=round] .hero-macros-card,html[data-rad=round] .cheat-card,html[data-rad=round] .qb-btn,html[data-rad=round] .date-bar,html[data-rad=round] .mode-switch-wrap,html[data-rad=round] .sticky-stats-bar,html[data-rad=round] .ai-sub-drawer,html[data-rad=round] .ai-bar-card,html[data-rad=round] .stock-card,html[data-rad=round] .stock-summary,html[data-rad=round] .history-card-item,html[data-rad=round] .hist-day,html[data-rad=round] .metric-box-inner{border-radius:30px!important}
 html[data-font=round] body,html[data-font=round] button,html[data-font=round] input,html[data-font=round] textarea,html[data-font=round] select{font-family:ui-rounded,"SF Pro Rounded","Nunito",-apple-system,sans-serif!important}
+html[data-font=grotesk] *{font-family:"Space Grotesk",ui-sans-serif,-apple-system,system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;font-feature-settings:"tnum" 1}
 html[data-font=serif] body,html[data-font=serif] button,html[data-font=serif] input,html[data-font=serif] textarea,html[data-font=serif] select{font-family:ui-serif,"New York",Georgia,serif!important}
 html[data-dens=airy] .panel-card,html[data-dens=airy] .accordion-card{margin-bottom:16px!important;padding-top:18px!important;padding-bottom:18px!important}
 html[data-dens=airy] .meal-card{margin-bottom:10px!important;padding-top:12px!important;padding-bottom:12px!important}
@@ -47,7 +51,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
   </style>
   <script>
     window.__PREFS_KEY = "macrotrack_prefs_v1";
-    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "sys", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false };
+    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false };
     window.__getPrefs = function () { var p = {}, d = window.__PREFS_DEF, k; try { p = JSON.parse(localStorage.getItem(window.__PREFS_KEY) || "{}") || {}; } catch (e) {} for (k in d) if (p[k] === undefined) p[k] = d[k]; return p; };
     window.__applyPrefs = function () {
       var p = window.__getPrefs(), r = document.documentElement, st = r.style;
@@ -218,6 +222,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78);
       min-width: 215px;
     }
+    #theme-popover { width: min(calc(100vw - 14px), 540px); min-width: 0; box-sizing: border-box; }
 
     .theme-swatches {
       display: grid;
@@ -3298,6 +3303,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .theme-popover { background: color-mix(in srgb, var(--card) 97%, transparent) !important; }
     .theme-swatch-btn.active { color: var(--text) !important; }
     #week-recap button { border-color: transparent !important; background: var(--card-in) !important; }
+    #mode-seg { grid-template-columns: repeat(4, 1fr) !important; }
     .mode-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 14px; background: var(--card-in); margin: 8px 0 10px; }
     #theme-group-seg { grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; }
     .mode-seg-btn { height: 34px; border: 0 !important; border-radius: 11px; background: transparent !important; color: var(--muted-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
@@ -3416,6 +3422,11 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
           <button type="button" class="mode-seg-btn keep-enabled" data-mode-pick="dark">Sombre</button>
           <button type="button" class="mode-seg-btn keep-enabled" data-mode-pick="light">Clair</button>
           <button type="button" class="mode-seg-btn keep-enabled" data-mode-pick="auto">Auto</button>
+          <button type="button" class="mode-seg-btn keep-enabled" id="btn-theme-random">Aléatoire</button>
+        </div>
+        <div class="glass-row lg-row" style="margin:2px 0 6px;">
+          <div class="glass-head"><span>Thème aléatoire au démarrage</span><b id="rs-val">Désactivé</b></div>
+          <button type="button" class="lg-switch keep-enabled" id="rs-switch" role="switch" aria-checked="false" aria-label="Thème aléatoire au démarrage"><i></i></button>
         </div>
         <div class="mode-seg" id="theme-group-seg" role="group" aria-label="Collection de couleurs" style="margin-top:8px;"></div>
         <div class="theme-swatches" id="theme-swatches"></div>
@@ -4593,6 +4604,72 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
         .replace(/'/g, "&#39;");
     }
 
+    // ---------- Camo : motifs de camouflage procéduraux, inspirés de familles de motifs militaires ----------
+    const CAMOS = [
+      { k: "woodland", label: "Woodland", t: "blobs", seed: 3, base: "#66743c", layers: [["#4b3a22", 34, 40, 110], ["#b3a273", 26, 34, 90], ["#1d1d15", 24, 28, 80]] },
+      { k: "desert3", label: "Désert 3C", t: "blobs", seed: 5, base: "#c9b588", layers: [["#a68f63", 30, 50, 130], ["#93a07a", 16, 30, 80], ["#7a6648", 16, 22, 60]] },
+      { k: "multi", label: "Multi-terrain", t: "blobs", seed: 9, base: "#a79b76", layers: [["#6d794d", 30, 46, 120], ["#6a5a3e", 24, 36, 100], ["#cfc4a2", 22, 30, 90], ["#4d5b3a", 14, 26, 70]] },
+      { k: "fleck", label: "Flecktarn", t: "flecks", seed: 4, base: "#6f7f45", layers: [["#3e5127", 240, 7, 17], ["#8a7344", 200, 6, 15], ["#aab47b", 150, 5, 12], ["#1b2017", 140, 5, 12]] },
+      { k: "tiger", label: "Tigerstripe", t: "stripes", seed: 6, base: "#9a9a64", layers: [["#586636", 120, 16, 30], ["#262b18", 96, 9, 20]], ang: -32, len: 190 },
+      { k: "dpm", label: "DPM", t: "stripes", seed: 8, base: "#66704a", layers: [["#8a7650", 44, 18, 38], ["#4a3a22", 40, 16, 34], ["#1f2418", 30, 10, 24]], ang: -12, len: 120, jitter: 55 },
+      { k: "pxforest", label: "Pixel forêt", t: "pixels", seed: 2, cols: ["#3b4a2b", "#667a45", "#a89868", "#1f241a"] },
+      { k: "pxdesert", label: "Pixel désert", t: "pixels", seed: 12, cols: ["#a58d62", "#c9b27c", "#e0d3ac", "#7d6a48"] },
+      { k: "pxurban", label: "Pixel urbain", t: "pixels", seed: 14, cols: ["#4a4d52", "#8a8d91", "#bcbfc3", "#2a2c30"] },
+      { k: "pxnavy", label: "Pixel marine", t: "pixels", seed: 16, cols: ["#1b2638", "#2c3e5a", "#4f6a8a", "#8197b0"] },
+      { k: "splinter", label: "Splinter", t: "splinter", seed: 7, base: "#5b6b3f", layers: [["#3b3224", 30, 60, 150], ["#9aa56a", 26, 50, 130], ["#14170f", 20, 40, 100]] },
+      { k: "flora", label: "Flora", t: "leaves", seed: 10, base: "#6b7a3f", layers: [["#3f5226", 90, 20, 44], ["#8a7a46", 70, 16, 38], ["#b4b27a", 60, 14, 32], ["#171b11", 36, 10, 24]] },
+      { k: "alpin", label: "Alpin", t: "blobs", seed: 11, alpha: .84, base: "#e6eaed", layers: [["#b8c1c8", 34, 40, 110], ["#8b969f", 22, 26, 80], ["#5f6b63", 10, 16, 46]] },
+      { k: "platane", label: "Platane", t: "blobs", sharp: true, seed: 13, base: "#b8a773", layers: [["#5d6b3a", 26, 46, 120], ["#6b4f2a", 22, 36, 100], ["#2a301c", 16, 18, 50]] },
+      { k: "choco", label: "Chocolate chip", t: "blobs", seed: 15, base: "#d2c39a", layers: [["#a89870", 26, 40, 110], ["#5a4632", 70, 8, 20], ["#8f9672", 16, 26, 70]] }
+    ];
+    // ---------- Nuancier : 20 palettes à 4 teintes (dégradé vertical + grain) ----------
+    const PALETTES = [
+      ["ultraviolet", "Ultraviolet", ["#1C023E", "#6307AD", "#8327EA", "#E551C2"]],
+      ["rose", "Rose", ["#0B0B1E", "#3A2A8C", "#E0577E", "#FFC58F"]],
+      ["dusk", "Dusk", ["#0D1B4C", "#6D4CE8", "#FF7A59", "#FFD29D"]],
+      ["sunset", "Sunset", ["#14002E", "#5A189A", "#FF6D00", "#FFD60A"]],
+      ["tangerine", "Tangerine", ["#FE4801", "#FB6001", "#FDAE01", "#FEDB91"]],
+      ["amber", "Amber", ["#691502", "#FEA403", "#FECA2B", "#F8FAEE"]],
+      ["candy", "Candy", ["#A18CD1", "#FBC2EB", "#FF9A9E", "#FAD0C4"]],
+      ["blush", "Blush", ["#4250D8", "#4096E4", "#CDD7E0", "#FDA5F0"]],
+      ["reef", "Reef", ["#015C88", "#02C4A1", "#91E0F7", "#F0C0FD"]],
+      ["lagoon", "Lagoon", ["#03045E", "#0077B6", "#00B4D8", "#CAF0F8"]],
+      ["neon", "Neon", ["#0A0A12", "#7C3AED", "#EC4899", "#22D3EE"]],
+      ["ember", "Ember", ["#5A0104", "#FE0102", "#FD9503", "#FDE9D6"]],
+      ["peach", "Peach", ["#9D8189", "#F4ACB7", "#FFCAD4", "#FFE5D9"]],
+      ["sky", "Sky", ["#2A5CE6", "#5B83EB", "#8EAAF0", "#FFFFFF"]],
+      ["mint", "Mint", ["#04140F", "#0B3D2E", "#2DD4A3", "#E6FFF7"]],
+      ["horizon", "Horizon", ["#0A0D14", "#0C3A78", "#2F8FD8", "#EFC794"]],
+      ["lime", "Lime", ["#0B0B0B", "#1C2A06", "#C9F31D", "#F6FFD9"]],
+      ["orchid", "Orchid", ["#704495", "#FE2785", "#FE687D", "#CFD1DD"]],
+      ["citrus", "Citrus", ["#2B3378", "#0278C2", "#F0FEA6", "#FFED03"]],
+      ["absinthe", "Absinthe", ["#024516", "#06D4CB", "#D1E77D", "#F6CCE9"]],
+      ["carbone", "Carbone", ["#050507", "#0E0F18", "#1B1D2B", "#34374D"]]
+    ];
+    const palRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const palHex = a => "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+    const palMix = (a, b, t) => palRgb(a).map((v, i) => v + (palRgb(b)[i] - v) * t);
+    function palHsl(h) {
+      const [r, g, b] = palRgb(h).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+      let hh = 0; if (d) { hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; if (hh < 0) hh += 360; }
+      return [hh, s, l];
+    }
+    function palFromHsl(h, s, l) {
+      const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+      const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+      return palHex([(r + m) * 255, (g + m) * 255, (b + m) * 255]);
+    }
+    function palAccent(cols) {
+      let best = null, sc = -1;
+      cols.forEach(c => { const [h, s, l] = palHsl(c); const v = s * (1 - Math.abs(l - 0.55) * 1.5); if (v > sc) { sc = v; best = [h, s, l]; } });
+      if (sc < 0.12) return { primary: "#8e99a8", bright: "#b4bdc9", soft: "rgba(180, 189, 201, 0.20)", on: "#0b0f14" };
+      const [h, s, l] = best, ll = Math.max(0.45, Math.min(0.62, l));
+      const primary = palFromHsl(h, Math.max(s, 0.35), ll), bright = palFromHsl(h, Math.max(s, 0.35), Math.min(0.72, ll + 0.12));
+      const rgb = palRgb(primary), lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+      const br = palRgb(bright);
+      return { primary, bright, soft: `rgba(${br[0]}, ${br[1]}, ${br[2]}, 0.22)`, on: lum > 0.6 ? "#0b0f14" : "#ffffff" };
+    }
     const THEMES = {
       blue:    { label: "Racer Blue",    primary: "#1f5bff", bright: "#3d7bff", soft: "rgba(61, 123, 255, 0.22)" },
       volt:    { label: "Volt",          primary: "#c6f000", bright: "#ceff00", soft: "rgba(206, 255, 0, 0.20)", on: "#0b0f14" },
@@ -4631,12 +4708,47 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       france:   { group: "fetes", label: "France",         primary: "#2457c5", bright: "#4f8dff", soft: "rgba(79, 141, 255, 0.22)", deco: "france" },
       usa:      { group: "fetes", label: "États-Unis",     primary: "#d6283b", bright: "#ff5468", soft: "rgba(255, 84, 104, 0.22)", deco: "usa" },
       pirate:   { group: "fetes", label: "Pirate",         primary: "#c99a2e", bright: "#f0c24f", soft: "rgba(240, 194, 79, 0.22)", on: "#1a1200", deco: "pirate" },
-      automne:  { group: "fetes", label: "Automne",        primary: "#c47a2c", bright: "#e0983f", soft: "rgba(224, 152, 63, 0.22)", on: "#1a0f00", deco: "automne" }
+      automne:  { group: "fetes", label: "Automne",        primary: "#c47a2c", bright: "#e0983f", soft: "rgba(224, 152, 63, 0.22)", on: "#1a0f00", deco: "automne" },
+      printemps:{ group: "fetes", label: "Printemps",      primary: "#e8799f", bright: "#ff9bbd", soft: "rgba(255, 155, 189, 0.22)", deco: "printemps" },
+      tahiti:   { group: "fetes", label: "Tahiti",         primary: "#ff7a45", bright: "#ffa05f", soft: "rgba(255, 160, 95, 0.22)", on: "#1a0b00", deco: "tahiti" },
+      aurore:   { group: "fetes", label: "Aurore",         primary: "#2fd9a0", bright: "#5ff0c0", soft: "rgba(95, 240, 192, 0.20)", on: "#03181a", deco: "aurore" },
+      espace:   { group: "fetes", label: "Espace",         primary: "#7c5cff", bright: "#a58bff", soft: "rgba(165, 139, 255, 0.22)", deco: "espace" },
+      ocean:    { group: "fetes", label: "Océan",          primary: "#0a9fd6", bright: "#3cc4f2", soft: "rgba(60, 196, 242, 0.20)", on: "#021722", deco: "ocean" },
+      synthwave:{ group: "fetes", label: "Synthwave",      primary: "#ff2d95", bright: "#ff5fb0", soft: "rgba(255, 95, 176, 0.22)", deco: "synthwave" },
+      tapa:     { group: "fetes", label: "Tapa",           primary: "#b5542a", bright: "#d9784a", soft: "rgba(217, 120, 74, 0.22)", deco: "tapa" },
+      dunes:    { group: "fetes", label: "Dunes",          primary: "#e39a4f", bright: "#f2b76b", soft: "rgba(242, 183, 107, 0.22)", on: "#1a0f00", deco: "dunes" },
+      foret:    { group: "fetes", label: "Forêt",          primary: "#2f9e6e", bright: "#4fc08c", soft: "rgba(79, 192, 140, 0.22)", deco: "foret" }
+    });
+    Object.assign(THEMES, {
+      mgreen: { group: "monster", label: "Original", primary: "#95d600", bright: "#95d600", soft: "rgba(149, 214, 0, 0.22)", on: "#ffffff", deco: "mgreen", dot: "linear-gradient(135deg, #0b0b0b 40%, #95d600 41%, #95d600 58%, #0b0b0b 59%)" },
+      mwhite: { group: "monster", label: "Ultra White", primary: "#e8f4ff", bright: "#e8f4ff", soft: "rgba(232, 244, 255, 0.22)", on: "#ffffff", deco: "mwhite", dot: "linear-gradient(135deg, #0b0b0b 40%, #e8f4ff 41%, #e8f4ff 58%, #0b0b0b 59%)" },
+      mred: { group: "monster", label: "Ultra Red", primary: "#ff2a2a", bright: "#ff2a2a", soft: "rgba(255, 42, 42, 0.22)", on: "#ffffff", deco: "mred", dot: "linear-gradient(135deg, #0b0b0b 40%, #ff2a2a 41%, #ff2a2a 58%, #0b0b0b 59%)" },
+      mblue: { group: "monster", label: "Ultra Blue", primary: "#2f8bff", bright: "#2f8bff", soft: "rgba(47, 139, 255, 0.22)", on: "#ffffff", deco: "mblue", dot: "linear-gradient(135deg, #0b0b0b 40%, #2f8bff 41%, #2f8bff 58%, #0b0b0b 59%)" },
+      mviolet: { group: "monster", label: "Ultra Violet", primary: "#a35cff", bright: "#a35cff", soft: "rgba(163, 92, 255, 0.22)", on: "#ffffff", deco: "mviolet", dot: "linear-gradient(135deg, #0b0b0b 40%, #a35cff 41%, #a35cff 58%, #0b0b0b 59%)" },
+      mparadise: { group: "monster", label: "Ultra Paradise", primary: "#2fe3c8", bright: "#2fe3c8", soft: "rgba(47, 227, 200, 0.22)", on: "#03181a", deco: "mparadise", dot: "linear-gradient(135deg, #0b0b0b 40%, #2fe3c8 41%, #2fe3c8 58%, #0b0b0b 59%)" },
+      mgold: { group: "monster", label: "Ultra Gold", primary: "#ffc21a", bright: "#ffc21a", soft: "rgba(255, 194, 26, 0.22)", on: "#1a1200", deco: "mgold", dot: "linear-gradient(135deg, #0b0b0b 40%, #ffc21a 41%, #ffc21a 58%, #0b0b0b 59%)" },
+      mmango: { group: "monster", label: "Mango Loco", primary: "#ff8a1f", bright: "#ff8a1f", soft: "rgba(255, 138, 31, 0.22)", on: "#1a0b00", deco: "mmango", dot: "linear-gradient(135deg, #0b0b0b 40%, #ff8a1f 41%, #ff8a1f 58%, #0b0b0b 59%)" },
+      mpunch: { group: "monster", label: "Pipeline Punch", primary: "#ff4f9a", bright: "#ff4f9a", soft: "rgba(255, 79, 154, 0.22)", on: "#ffffff", deco: "mpunch", dot: "linear-gradient(135deg, #0b0b0b 40%, #ff4f9a 41%, #ff4f9a 58%, #0b0b0b 59%)" },
+      mjuice: { group: "monster", label: "Juice Khaotic", primary: "#ff6a3d", bright: "#ff6a3d", soft: "rgba(255, 106, 61, 0.22)", on: "#1a0b00", deco: "mjuice", dot: "linear-gradient(135deg, #0b0b0b 40%, #ff6a3d 41%, #ff6a3d 58%, #0b0b0b 59%)" },
+      mlemon: { group: "monster", label: "Aussie Lemonade", primary: "#e6f23a", bright: "#e6f23a", soft: "rgba(230, 242, 58, 0.22)", on: "#0b1200", deco: "mlemon", dot: "linear-gradient(135deg, #0b0b0b 40%, #e6f23a 41%, #e6f23a 58%, #0b0b0b 59%)" },
+      mzero: { group: "monster", label: "Zero Sugar", primary: "#7fe0ff", bright: "#7fe0ff", soft: "rgba(127, 224, 255, 0.22)", on: "#031620", deco: "mzero", dot: "linear-gradient(135deg, #0b0b0b 40%, #7fe0ff 41%, #7fe0ff 58%, #0b0b0b 59%)" }
+    });
+    PALETTES.forEach(([k, label, cols]) => {
+      const a = palAccent(cols);
+      THEMES["pal_" + k] = Object.assign({ group: "pal", label, deco: "pal_" + k, dot: `linear-gradient(160deg, ${cols[0]} 0%, ${cols[1]} 38%, ${cols[2]} 68%, ${cols[3]} 100%)`, cols }, a);
+    });
+    CAMOS.forEach(c => {
+      const cols = c.cols || [c.base].concat(c.layers.map(l => l[0]));
+      const a = palAccent(cols.slice(0, 4));
+      THEMES["camo_" + c.k] = Object.assign({ group: "camo", label: c.label, deco: "camo_" + c.k, dot: `conic-gradient(${cols[0]} 0 25%, ${cols[1]} 0 50%, ${cols[2]} 0 75%, ${cols[3] || cols[0]} 0)`, cols }, a);
     });
     const THEME_GROUPS = [
       { id: "nike",  label: "Nike" },
       { id: "apple", label: "Apple" },
-      { id: "fetes", label: "Fêtes" }
+      { id: "monster", label: "Monsters" },
+      { id: "fetes", label: "Univers" },
+      { id: "pal",   label: "Nuancier" },
+      { id: "camo",  label: "Camo" }
     ];
     const themeGroupOf = k => (THEMES[k] && THEMES[k].group) || "nike";
     let themeGroupView = null;
@@ -5147,21 +5259,210 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
           return { svg: wrap(d ? ["#1a0e05", "#33190a", "#1a0d04"] : ["#fff2dc", "#ffe2bd", "#f8dcb4"], s), glass: [26, 14, 5], top: d ? "#1a0e05" : "#fff2dc" };
         }
       };
+      PALETTES.forEach(([k, , cols]) => {
+        scenes["pal_" + k] = d => {
+          const L = c => d ? c : palHex(palMix(c, "#ffffff", .4));
+          const c = cols.map(L);
+          const stops = [[0, c[0]], [27, c[0]], [43, c[1]], [62, c[2]], [80, c[3]], [100, c[3]]].map(([o, col]) => `<stop offset="${o}%" stop-color="${col}"/>`).join("");
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>` +
+            `<radialGradient id="a"><stop offset="0" stop-color="${c[1]}" stop-opacity=".55"/><stop offset="1" stop-color="${c[1]}" stop-opacity="0"/></radialGradient>` +
+            `<radialGradient id="b"><stop offset="0" stop-color="${c[2]}" stop-opacity=".5"/><stop offset="1" stop-color="${c[2]}" stop-opacity="0"/></radialGradient>` +
+            `<filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs>` +
+            `<rect width="${W}" height="${H}" fill="url(#g)"/><ellipse cx="440" cy="520" rx="330" ry="170" fill="url(#a)"/><ellipse cx="130" cy="800" rx="320" ry="180" fill="url(#b)"/>` +
+            `<rect width="${W}" height="${H}" filter="url(#n)" opacity=".10"/></svg>`;
+          const g0 = palMix(cols[0], cols[1], .5), gl = palMix(palHex(g0), "#000000", .68).map(Math.round);
+          const r0 = palRgb(cols[0]), lt = (0.2126 * r0[0] + 0.7152 * r0[1] + 0.0722 * r0[2]) / 255 > 0.3;
+          return { svg, glass: gl, top: c[0], alpha: d ? (lt ? 0.7 : 0.58) : 0.56, css: d && lt ? "html[data-deco][data-mode] .eyebrow.brand-eyebrow, html[data-deco][data-mode] .app-title { color: #fff !important; text-shadow: 0 1px 10px rgba(0,0,0,.55); }" : "" };
+        };
+      });
+      // --- Nouveaux univers
+      const U = {
+        palm: (x, y, s, fl, c) => { let g = `<g transform="translate(${x} ${y}) scale(${f(fl * s)} ${s})" fill="${c}"><path d="M0,0C10,-120 40,-220 90,-320" stroke="${c}" stroke-width="13" fill="none" stroke-linecap="round"/>`; [-170, -135, -100, -62, -24, 14, 44].forEach(a => { g += `<path transform="translate(90 -320) rotate(${a})" d="M0,0C40,-52 112,-44 158,22C104,-8 50,-8 0,9Z"/>`; }); return g + "</g>"; },
+        ridge: (r, y0, amp, n, c, step) => { let d = `M-20,${H + 20}L-20,${f(y0)}`; for (let x = -20; x <= W + 40; x += step) d += `L${x + step / 2},${f(y0 - r() * amp)}L${x + step},${f(y0 + r() * amp * .3)}`; return `<path d="${d}L${W + 40},${H + 20}Z" fill="${c}"/>`; },
+        blur: (id, sd) => `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${sd}"/></filter>`
+      };
+      Object.assign(scenes, {
+        printemps(d) {
+          const r = rng(71); let s = "";
+          const pc = d ? ["#ffb3c9", "#ff8fb1", "#ffd1e0", "#ffe6ee"] : ["#ff8fb1", "#ff6f9c", "#ffb3c9", "#ffc9d9"];
+          [[-30, 130, 330, 40], [640, 380, 360, 140]].forEach(([x, y, L, a], k) => {
+            s += `<path d="M${x},${y}C${x + (k ? -L * .35 : L * .35)},${y + 20} ${x + (k ? -L * .6 : L * .6)},${y + 90} ${x + (k ? -L : L)},${y + 70}" stroke="${d ? "#3d2220" : "#7a4a3c"}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+            for (let i = 0; i < 26; i++) { const t = r(), bx = x + (k ? -1 : 1) * L * t + (r() - .5) * 90, by = y + 20 + 60 * t + (r() - .5) * 120; s += P.flower(bx, by, 9 + r() * 12, r() * 70, pc[i % 4], "#ffd23b", d ? .78 : .92, 5); }
+          });
+          for (let i = 0; i < 40; i++) s += `<ellipse cx="${f(r() * W)}" cy="${f(300 + r() * 1000)}" rx="${f(4 + r() * 5)}" ry="${f(2.5 + r() * 3)}" fill="${pc[i % 4]}" opacity="${f(.25 + r() * .5)}" transform="rotate(${f(r() * 180)} ${f(r() * W)} ${f(r() * H)})"/>`;
+          return { svg: wrap(d ? ["#1d0f1f", "#3a1530", "#1a0c1c"] : ["#fff0f5", "#ffd9e6", "#fff7fa"], s), glass: [34, 12, 28], top: d ? "#1d0f1f" : "#fff0f5" };
+        },
+        tahiti(d) {
+          const r = rng(52); let s = "";
+          const bg = d ? ["#1a0b3a", "#7a2a6a", "#ff7a45", "#ffcf7a"] : ["#9fb8ff", "#ffb3d9", "#ffc58a", "#fff0b8"];
+          s += `<circle cx="300" cy="800" r="150" fill="#ffe3a0" opacity=".28"/><circle cx="300" cy="800" r="96" fill="${d ? "#fff1c2" : "#fffbe6"}"/>`;
+          [[60, 330, 1.2], [450, 250, .9], [120, 560, .8], [430, 520, 1.1]].forEach(([x, y, k]) => { s += P.cloud(x, y, k, d ? "#ff9a6a" : "#ffe0e6", d ? .3 : .6); });
+          s += `<rect y="800" width="${W}" height="${H - 800}" fill="${d ? "#06303d" : "#7fd6e0"}"/><rect y="800" width="${W}" height="${H - 800}" fill="url(#sea)"/>`;
+          for (let i = 0; i < 26; i++) { const w = 220 - i * 6, y = 806 + i * i * .62 + i * 7; s += `<rect x="${f(300 - w / 2 + (r() - .5) * 30)}" y="${f(y)}" width="${f(w * (.4 + r() * .6))}" height="${f(2 + i * .12)}" rx="1.5" fill="#ffe3a0" opacity="${f(.55 - i * .018)}"/>`; }
+          s += U.palm(-10, 1260, 1.05, 1, d ? "#05020d" : "#2b2a3a") + U.palm(610, 1290, 1.25, -1, d ? "#05020d" : "#2b2a3a");
+          const sea = `<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d ? "#ff9a5a" : "#ffd9a0"}" stop-opacity=".45"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${d ? .55 : .1}"/></linearGradient>`;
+          return { svg: wrap(bg, s, sea), glass: [28, 10, 30], top: d ? "#1a0b3a" : "#9fb8ff" };
+        },
+        aurore(d) {
+          const r = rng(23); let s = "";
+          if (d) for (let i = 0; i < 90; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * 800)}" r="${f(.5 + r() * 1.3)}" fill="#fff" opacity="${f(.25 + r() * .6)}"/>`;
+          const gr = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}" stop-opacity="0"/><stop offset=".45" stop-color="${a}" stop-opacity=".75"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></linearGradient>`;
+          const defs = gr("a1", d ? "#3dffb0" : "#5fe0b8", "#2a9dff") + gr("a2", d ? "#7a5cff" : "#b39bff", "#ff5fd0") + gr("a3", d ? "#2af0e0" : "#6ad9e8", "#3d6bff") + U.blur("bl", 22);
+          [["a1", 240, 0], ["a2", 330, 140], ["a3", 180, 300]].forEach(([id, y0, ph], k) => { let dd = `M-40,${y0 + 360}`; for (let x = -40; x <= W + 40; x += 40) dd += `L${x},${f(y0 + 40 * Math.sin(x / 90 + ph) + 30 * Math.sin(x / 47 + k))}`; dd += `L${W + 40},${y0 + 360}Z`; s += `<path d="${dd}" fill="url(#${id})" filter="url(#bl)" opacity="${d ? .85 : .7}"/>`; });
+          s += U.ridge(r, 1100, 90, 0, d ? "#030a10" : "#4a6a7c", 46) + U.ridge(r, 1200, 60, 0, d ? "#01060a" : "#2f4a5a", 38);
+          return { svg: wrap(d ? ["#020611", "#04121f", "#020a14"] : ["#e8f7f4", "#d9ecff", "#efe7ff"], s, defs), glass: [3, 16, 22], top: d ? "#020611" : "#e8f7f4" };
+        },
+        espace(d) {
+          const r = rng(88); let s = "";
+          const defs = [["n1", "#ff4fd8"], ["n2", "#4a7dff"], ["n3", "#2ad9c8"]].map(([id, c]) => `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${d ? .55 : .4}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("") + `<radialGradient id="pl" cx=".35" cy=".3"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".6" stop-color="#c9704a"/><stop offset="1" stop-color="#4a1f2e"/></radialGradient>`;
+          s += `<ellipse cx="120" cy="260" rx="320" ry="240" fill="url(#n1)"/><ellipse cx="500" cy="640" rx="360" ry="260" fill="url(#n2)"/><ellipse cx="150" cy="1000" rx="320" ry="240" fill="url(#n3)"/>`;
+          for (let i = 0; i < 160; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * H)}" r="${f(.4 + r() * (i % 9 ? 1.1 : 2.4))}" fill="#fff" opacity="${f(.2 + r() * .7)}"/>`;
+          s += `<g transform="translate(420 300) rotate(-18)"><ellipse rx="150" ry="34" fill="none" stroke="#f3d9b0" stroke-width="10" opacity=".4" transform="translate(0 0)"/><circle r="82" fill="url(#pl)"/><path d="M-150,0A150,34 0 0 0 150,0" fill="none" stroke="#f3d9b0" stroke-width="10" opacity=".75"/></g>`;
+          s += `<circle cx="110" cy="860" r="34" fill="#cfd6e8" opacity=".9"/><circle cx="98" cy="850" r="7" fill="#aab3c9" opacity=".7"/><circle cx="124" cy="874" r="5" fill="#aab3c9" opacity=".7"/>`;
+          return { svg: wrap(d ? ["#05030f", "#120a2e", "#05030f"] : ["#2a2352", "#3d2f7a", "#251d4a"], s, defs), glass: [10, 6, 28], top: d ? "#05030f" : "#2a2352" };
+        },
+        ocean(d) {
+          const r = rng(36); let s = "";
+          for (let i = 0; i < 7; i++) { const x = 40 + i * 90 + r() * 50; s += `<path d="M${f(x)},0L${f(x + 90)},0L${f(x + 230)},900L${f(x - 20)},900Z" fill="#fff" opacity="${f(.04 + r() * .05)}"/>`; }
+          for (let i = 0; i < 38; i++) s += `<circle cx="${f(r() * W)}" cy="${f(150 + r() * 1000)}" r="${f(3 + r() * 14)}" fill="none" stroke="#fff" stroke-width="1.6" opacity="${f(.2 + r() * .4)}"/>`;
+          for (let k = 0; k < 14; k++) { const x = 20 + k * 44 + r() * 20, h = 160 + r() * 200; let dd = `M${f(x)},${H}`; for (let y = H; y > H - h; y -= 30) dd += `Q${f(x + (y % 60 ? 18 : -18))},${y - 15} ${f(x)},${y - 30}`; s += `<path d="${dd}" fill="none" stroke="${d ? "#0b5a3c" : "#2fa874"}" stroke-width="${f(5 + r() * 4)}" stroke-linecap="round" opacity=".8"/>`; }
+          for (let i = 0; i < 9; i++) { const x = r() * W, y = 300 + r() * 700, k = 8 + r() * 10; s += `<g transform="translate(${f(x)} ${f(y)}) scale(${r() > .5 ? 1 : -1} 1)" fill="${d ? "#9fe8ff" : "#ffffff"}" opacity=".45"><path d="M0,0C${k},-${k * .7} ${k * 3},-${k * .7} ${k * 3.6},0C${k * 3},${k * .7} ${k},${k * .7} 0,0Z"/><path d="M${k * 3.4},0L${k * 4.8},-${k * .8}L${k * 4.8},${k * .8}Z"/></g>`; }
+          return { svg: wrap(d ? ["#04243f", "#06527a", "#0a7ea6", "#03253a"] : ["#bff2ff", "#7fd6f0", "#4cb8de", "#9be0f2"], s), glass: [2, 26, 44], top: d ? "#04243f" : "#bff2ff" };
+        },
+        synthwave(d) {
+          const r = rng(44); let s = "";
+          const defs = `<linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset=".55" stop-color="#ff5fa8"/><stop offset="1" stop-color="#b13cff"/></linearGradient><mask id="sm"><rect width="600" height="1300" fill="#fff"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect y="${700 + i * 26}" width="600" height="${3 + i * 2.6}" fill="#000"/>`).join("")}</mask>`;
+          if (d) for (let i = 0; i < 60; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * 560)}" r="${f(.5 + r() * 1.2)}" fill="#fff" opacity="${f(.3 + r() * .6)}"/>`;
+          s += `<circle cx="300" cy="730" r="190" fill="url(#sn)" mask="url(#sm)" opacity="${d ? 1 : .85}"/>`;
+          s += U.ridge(r, 820, 100, 0, d ? "#1a0638" : "#b58cff", 70);
+          s += `<rect y="835" width="${W}" height="${H - 835}" fill="${d ? "#0d0220" : "#f2d9ff"}"/>`;
+          for (let i = 0; i <= 14; i++) s += `<line x1="300" y1="835" x2="${f(300 + (i - 7) * 150)}" y2="${H}" stroke="#ff4fd8" stroke-width="1.6" opacity=".75"/>`;
+          for (let i = 1; i < 16; i++) { const y = 835 + Math.pow(i / 16, 2.2) * (H - 835); s += `<line x1="0" y1="${f(y)}" x2="${W}" y2="${f(y)}" stroke="#4adfff" stroke-width="${f(1 + i * .08)}" opacity=".7"/>`; }
+          return { svg: wrap(d ? ["#12002b", "#3b0a5e", "#8f1f9c", "#12002b"] : ["#ffd9f2", "#ffc2e8", "#e8b0ff", "#ffe9f6"], s, defs), glass: [22, 4, 40], top: d ? "#12002b" : "#ffd9f2" };
+        },
+        tapa(d) {
+          const r = rng(19); let s = ""; const ink = d ? "#e9dcc3" : "#2a1a10", rust = d ? "#c4622e" : "#a94d20", bg = d ? ["#1c120b", "#26180e", "#1a1009"] : ["#f1e4cb", "#e8d6b6", "#f3e8d2"];
+          for (let b = 0; b < 15; b++) {
+            const y = 20 + b * 87, t = b % 5; s += `<rect y="${y}" width="${W}" height="3" fill="${ink}" opacity=".7"/>`;
+            if (t === 0) for (let x = 0; x < W; x += 40) s += `<path d="M${x},${y + 8}L${x + 20},${y + 70}L${x + 40},${y + 8}Z" fill="${ink}" opacity=".85"/><path d="M${x + 20},${y + 80}L${x + 40},${y + 22}L${x},${y + 22}Z" fill="${rust}" opacity=".85" transform="translate(0 -4)"/>`;
+            if (t === 1) for (let x = -20; x < W + 40; x += 60) s += `<path d="M${x},${y + 42}L${x + 30},${y + 8}L${x + 60},${y + 42}L${x + 30},${y + 76}Z" fill="none" stroke="${ink}" stroke-width="3"/><circle cx="${x + 30}" cy="${y + 42}" r="6" fill="${rust}"/>`;
+            if (t === 2) { let dd = `M0,${y + 40}`; for (let x = 0; x < W; x += 30) dd += `L${x + 15},${y + (x / 30 % 2 ? 62 : 18)}L${x + 30},${y + 40}`; s += `<path d="${dd}" fill="none" stroke="${ink}" stroke-width="4"/><path d="${dd.replace(/(\d+)\.?\d*(?=\D*$)/, "$1")}" fill="none" stroke="${rust}" stroke-width="2" transform="translate(0 10)" opacity=".9"/>`; }
+            if (t === 3) for (let x = 20; x < W; x += 44) s += `<circle cx="${x}" cy="${y + 42}" r="13" fill="none" stroke="${ink}" stroke-width="3"/><circle cx="${x}" cy="${y + 42}" r="5" fill="${rust}"/>`;
+            if (t === 4) for (let x = 0; x < W; x += 30) s += `<rect x="${x + 4}" y="${y + 14}" width="22" height="${f(30 + r() * 28)}" fill="${x / 30 % 2 ? ink : rust}" opacity=".8"/>`;
+          }
+          return { svg: wrap(bg, s), glass: [28, 16, 8], top: d ? "#1c120b" : "#f1e4cb" };
+        },
+        dunes(d) {
+          const r = rng(63); let s = "";
+          if (d) for (let i = 0; i < 40; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * 380)}" r="${f(.5 + r() * 1.1)}" fill="#fff" opacity="${f(.3 + r() * .5)}"/>`;
+          s += `<circle cx="430" cy="520" r="${d ? 110 : 90}" fill="${d ? "#ffd9a0" : "#fff3c9"}" opacity="${d ? .9 : .9}"/><circle cx="430" cy="520" r="230" fill="#ff9a4a" opacity=".16"/>`;
+          const cols = d ? ["#b5612b", "#8f4720", "#6a3217", "#46200e", "#2a1208"] : ["#f2c98f", "#e6b274", "#d99c5c", "#c88548", "#b77438"];
+          cols.forEach((c, i) => { const y0 = 640 + i * 130; let dd = `M-20,${H + 20}L-20,${y0}`; for (let x = -20; x <= W + 40; x += 20) dd += `L${x},${f(y0 - 55 * Math.sin(x / (140 - i * 12) + i * 2.1) - 22 * Math.sin(x / 53 + i))}`; s += `<path d="${dd}L${W + 40},${H + 20}Z" fill="${c}"/>`; });
+          return { svg: wrap(d ? ["#2b1608", "#7a3f1a", "#e39a4f", "#f7d9a0"] : ["#ffe9c9", "#ffd9a8", "#ffc98a", "#fff0d0"], s), glass: [34, 16, 6], top: d ? "#2b1608" : "#ffe9c9" };
+        },
+        foret(d) {
+          const r = rng(27); let s = "";
+          const fog = `<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${d ? .16 : .45}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+          const cols = d ? ["#14382a", "#0f2e22", "#0a2218", "#06150e"] : ["#9fcfb8", "#7fbfa0", "#5fa886", "#3f8f6c"];
+          cols.forEach((c, k) => { const y = 520 + k * 190, sc = .7 + k * .35; for (let i = 0; i < 6 + k * 2; i++) s += P.pine(r() * W, y + r() * 60, sc * (.7 + r() * .6), c); s += `<rect y="${y - 130}" width="${W}" height="260" fill="url(#fg)"/>`; });
+          if (d) for (let i = 0; i < 40; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * 460)}" r="${f(.5 + r())}" fill="#fff" opacity="${f(.3 + r() * .5)}"/>`;
+          return { svg: wrap(d ? ["#07140f", "#0e2a1f", "#164233", "#0a1b14"] : ["#e6f6ee", "#cfeadb", "#b8dfc8", "#e6f6ee"], s, fog), glass: [4, 22, 14], top: d ? "#07140f" : "#e6f6ee" };
+        }
+      });
+      // --- Monsters : griffes néon sur noir (inspiré de l'univers des canettes, sans logo ni texte)
+      const MON = {"mgreen": ["#95d600", "#2a3d00", "#0b1200"], "mwhite": ["#e8f4ff", "#9fb4c8", "#0a0e14"], "mred": ["#ff2a2a", "#5a0a0a", "#140304"], "mblue": ["#2f8bff", "#0b2a5c", "#030a18"], "mviolet": ["#a35cff", "#2e0f5c", "#0a0414"], "mparadise": ["#2fe3c8", "#0a4a44", "#03100f"], "mgold": ["#ffc21a", "#5c4300", "#140e02"], "mmango": ["#ff8a1f", "#6b2a00", "#160800"], "mpunch": ["#ff4f9a", "#5c1038", "#14040c"], "mjuice": ["#ff6a3d", "#5c1f0f", "#150604"], "mlemon": ["#e6f23a", "#4a5200", "#101200"], "mzero": ["#7fe0ff", "#0c3a52", "#030f16"]};
+      const monScene = (k, dark) => {
+        const [c, m, bk] = MON[k], r = rng(k.length * 97 + c.charCodeAt(2));
+        const fg = dark ? c : m, base = dark ? [bk, "#050505", bk] : ["#f4f4f2", "#ffffff", "#ecebe8"];
+        let s = "";
+        const gl = `<filter id="mg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${dark ? 9 : 4}"/></filter>`;
+        // facettes angulaires façon canette
+        for (let i = 0; i < 9; i++) { const x = r() * W, y = r() * H, a = r() * 6.28, L = 260 + r() * 420; s += `<path d="M${f(x)},${f(y)} L${f(x + Math.cos(a) * L)},${f(y + Math.sin(a) * L)} L${f(x + Math.cos(a + 1.1) * L * .7)},${f(y + Math.sin(a + 1.1) * L * .7)}Z" fill="${fg}" opacity="${dark ? .035 + r() * .05 : .05 + r() * .06}"/>`; }
+        // trame de points
+        for (let y = 40; y < H; y += 26) for (let x = (y / 26 % 2 ? 13 : 0); x < W; x += 26) { const d2 = Math.hypot(x - 80, y - 90); if (d2 < 360 && r() < .55) s += `<circle cx="${x}" cy="${y}" r="${f(Math.max(.5, 3.2 - d2 / 120))}" fill="${fg}" opacity="${dark ? .28 : .3}"/>`; }
+        // trois griffes effilées, inclinées
+        const slash = (x0, y0, x1, y1, w) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L * w, ny = dx / L * w, mx = x0 + dx * .34, my = y0 + dy * .34; return `<path d="M${f(x0)},${f(y0)} Q${f(mx + nx * .9)},${f(my + ny * .9)} ${f(x0 + dx * .62 + nx * .35)},${f(y0 + dy * .62 + ny * .35)} L${f(x1)},${f(y1)} L${f(x0 + dx * .6 - nx * .1)},${f(y0 + dy * .6 - ny * .1)} Q${f(mx - nx * .7)},${f(my - ny * .7)} ${f(x0)},${f(y0)}Z"/>`; };
+        const cl = [[30, 0, 330, 1250, 26], [130, 40, 400, 1180, 22], [225, 110, 470, 1080, 17]].map(a => slash(...a)).join("");
+        s += `<g fill="${fg}" filter="url(#mg)" opacity="${dark ? .75 : .3}">${cl}</g><g fill="${fg}">${cl}</g>`;
+        // filets fins
+        for (let i = 0; i < 6; i++) { const y = 150 + i * 190 + r() * 40; s += `<path d="M${f(380 + r() * 40)},${f(y)} L${W},${f(y - 70)}" stroke="${fg}" stroke-width="${f(1 + r() * 1.5)}" opacity="${dark ? .35 : .4}"/>`; }
+        for (let i = 0; i < 30; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * H)}" r="${f(.8 + r() * 1.6)}" fill="${fg}" opacity="${f(.2 + r() * .4)}"/>`;
+        s += `<rect x="0" y="${H - 14}" width="${W}" height="14" fill="${fg}" opacity=".9"/>`;
+        return { svg: wrap(base, s, gl), glass: dark ? palMix(bk, "#000000", .3).map(Math.round) : [255, 255, 255], top: dark ? bk : "#f4f4f2", alpha: dark ? .66 : .56 };
+      };
+      Object.keys(MON).forEach(k => { scenes[k] = d => monScene(k, d); });
+      // --- Camo
+      const cmSmooth = pts => {
+        const n = pts.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        let d = "", st = m(pts[n - 1], pts[0]); d += `M${f(st[0])},${f(st[1])}`;
+        for (let i = 0; i < n; i++) { const q = m(pts[i], pts[(i + 1) % n]); d += `Q${f(pts[i][0])},${f(pts[i][1])} ${f(q[0])},${f(q[1])}`; }
+        return d + "Z";
+      };
+      const cmBlob = (r, cx, cy, rx, ry, ang, n, sharp) => {
+        const pts = [], ph = r() * 6.28, ph2 = r() * 6.28, ca = Math.cos(ang), sa = Math.sin(ang);
+        for (let i = 0; i < n; i++) {
+          const a = i / n * 6.283, k = 1 + .28 * Math.sin(3 * a + ph) + .18 * Math.sin(5 * a + ph2) + (r() - .5) * .2, x = rx * k * Math.cos(a), y = ry * k * Math.sin(a);
+          pts.push([cx + x * ca - y * sa, cy + x * sa + y * ca]);
+        }
+        return sharp ? "M" + pts.map(q => f(q[0]) + "," + f(q[1])).join("L") + "Z" : cmSmooth(pts);
+      };
+      const cmSvg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
+      const cmNoise = (r, gw, gh) => { const g = []; for (let i = 0; i <= gw; i++) { g.push([]); for (let j = 0; j <= gh; j++) g[i].push(r()); } return (u, v) => { const x = u * gw, y = v * gh, i = Math.min(gw - 1, x | 0), j = Math.min(gh - 1, y | 0), fx = x - i, fy = y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (g[i][j] * (1 - sx) + g[i + 1][j] * sx) * (1 - sy) + (g[i][j + 1] * (1 - sx) + g[i + 1][j + 1] * sx) * sy; }; };
+      const camoBuild = (c, col) => {
+        const r = rng(c.seed * 977 + 13); let body = "";
+        if (c.t === "pixels") {
+          const cs = 16, cw = Math.ceil(W / cs), ch = Math.ceil(H / cs), n1 = cmNoise(r, 4, 9), n2 = cmNoise(r, 9, 20), paths = col.map(() => "");
+          for (let y = 0; y < ch; y++) {
+            let run = null;
+            const flush = () => { if (run) paths[run.k] += `M${run.x * cs} ${y * cs}h${run.w * cs}v${cs}h${-run.w * cs}z`; run = null; };
+            for (let x = 0; x < cw; x++) {
+              const v = n1(x / cw, y / ch) * .55 + n2(x / cw, y / ch) * .45 + (r() - .5) * .16, k = v < .36 ? 0 : v < .5 ? 1 : v < .64 ? 2 : 3;
+              if (run && run.k === k) run.w++; else { flush(); run = { k, x, w: 1 }; }
+            }
+            flush();
+          }
+          body = `<rect width="${W}" height="${H}" fill="${col[0]}"/>` + paths.map((d, i) => i ? `<path d="${d}" fill="${col[i]}"/>` : "").join("");
+        } else {
+          body = `<rect width="${W}" height="${H}" fill="${col[0]}"/>`;
+          c.layers.forEach(([_, n, a, b], li) => {
+            const fill = col[li + 1]; let d = "";
+            for (let i = 0; i < n; i++) {
+              const cx = r() * (W + 80) - 40, cy = r() * (H + 80) - 40, sz = a + r() * (b - a);
+              if (c.t === "blobs") d += cmBlob(r, cx, cy, sz * (.8 + r() * .5), sz * (.35 + r() * .4), r() * 3.14, 20, c.sharp);
+              else if (c.t === "splinter") { const m = 5 + (r() * 3 | 0), ang = r() * 6.28; let q = []; for (let j = 0; j < m; j++) { const a2 = ang + j / m * 6.28 + (r() - .5) * .8, rr = sz * (.45 + r() * .6); q.push([cx + Math.cos(a2) * rr, cy + Math.sin(a2) * rr * .75]); } d += "M" + q.map(z => f(z[0]) + "," + f(z[1])).join("L") + "Z"; }
+              else if (c.t === "flecks") { const rx = a + r() * (b - a), ry = rx * (.45 + r() * .5); d += `M${f(cx - rx)},${f(cy)}a${f(rx)},${f(ry)} 0 1,0 ${f(rx * 2)},0a${f(rx)},${f(ry)} 0 1,0 ${f(-rx * 2)},0`; }
+              else if (c.t === "stripes") { const ang = (c.ang + (r() - .5) * (c.jitter || 14)) * Math.PI / 180, L = c.len * (.5 + r() * .8), ex = cx + Math.cos(ang) * L, ey = cy + Math.sin(ang) * L, bend = (r() - .5) * 60; body += `<path d="M${f(cx)},${f(cy)}Q${f((cx + ex) / 2 + bend)},${f((cy + ey) / 2 - bend)} ${f(ex)},${f(ey)}" stroke="${fill}" stroke-width="${f(sz)}" stroke-linecap="round" fill="none"/>`; }
+              else if (c.t === "leaves") body += P.leaf(cx, cy, sz, r() * 360, fill, 1).replace(/<path d="M0,-\.9V1"[^>]*>/, "");
+            }
+            if (d) body += `<path d="${d}" fill="${fill}"/>`;
+          });
+        }
+        return cmSvg(body);
+      };
+      CAMOS.forEach(c => {
+        scenes["camo_" + c.k] = d => {
+          const cols0 = c.cols || [c.base].concat(c.layers.map(l => l[0])), col = cols0.map(x => d ? x : palHex(palMix(x, "#ffffff", .3)));
+          const svg = camoBuild(c, col), gl = palMix(cols0[0], "#000000", .72).map(Math.round);
+          return { svg, glass: gl, top: palHex(palMix(col[0], "#000000", d ? .35 : 0)), alpha: d ? (c.alpha || .62) : .56 };
+        };
+      });
       return function (deco, dark) {
         const sc = scenes[deco]; if (!sc) return null;
         const o = sc(dark);
+        if (o.svg && !/^(pal_|camo_)/.test(deco)) o.svg = o.svg.replace("</svg>", `<defs><radialGradient id="xv" cx=".5" cy=".4" r=".78"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${dark ? .45 : .1}"/></radialGradient><filter id="xn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="${W}" height="${H}" fill="url(#xv)"/><rect width="${W}" height="${H}" filter="url(#xn)" opacity="${dark ? .08 : .05}"/></svg>`);
         const url = o.url || ("data:image/svg+xml," + encodeURIComponent(o.svg));
         const g = o.glass;
         const vars = dark
-          ? `--card: rgba(${g[0]},${g[1]},${g[2]},.5); --card-in: rgba(255,255,255,.07);`
+          ? `--card: rgba(${g[0]},${g[1]},${g[2]},${o.alpha || .5}); --card-in: rgba(255,255,255,.07);`
           : `--card: rgba(255,255,255,.56); --card-in: rgba(0,0,0,.05);`;
         const css = `html[data-deco][data-mode] { ${vars} }
 html[data-deco]::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: url("${url}") center / cover no-repeat;${o.filter ? " filter: " + o.filter + ";" : ""} }
 html[data-deco] body { background: transparent !important; }
+html[data-deco] .ai-bar-card { background: linear-gradient(135deg, var(--accent-soft), rgba(0,0,0,0) 78%), var(--card) !important; border-color: transparent !important; }
 html[data-deco] body::before { display: none; }
 ${dark ? "html[data-deco] .top-header { text-shadow: 0 1px 8px rgba(0,0,0,.75); }" : ""}
 html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .hero-macros-card, html[data-deco] .cheat-card, html[data-deco] .date-bar, html[data-deco] .mode-switch-wrap, html[data-deco] .ai-bar-card, html[data-deco] .qb-btn { -webkit-backdrop-filter: blur(9px) saturate(140%); backdrop-filter: blur(9px) saturate(140%); }`;
-        return { css, top: o.top };
+        return { css: css + (o.css ? "\n" + o.css : ""), top: o.top };
       };
     })();
     function applyWall(t) {
@@ -5216,11 +5517,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           b.addEventListener("click", ev => { ev.stopPropagation(); themeGroupView = b.dataset.themeGroup; renderThemeSwatches(); });
         });
       }
-      box.innerHTML = Object.keys(THEMES).filter(k => themeGroupOf(k) === themeGroupView).map(k => {
+      box.innerHTML = Object.keys(THEMES).filter(k => themeGroupOf(k) === themeGroupView).sort((a, b) => THEMES[a].label.localeCompare(THEMES[b].label, "fr", { sensitivity: "base" })).map(k => {
         const t = THEMES[k];
         return `
           <button class="theme-swatch-btn keep-enabled ${cfg.theme === k ? "active" : ""}" data-pick-theme="${k}" type="button">
-            <span class="theme-dot" style="background:${t.bright};"></span>
+            <span class="theme-dot" style="background:${t.dot || t.bright};"></span>
             <span>${t.label}</span>
           </button>
         `;
@@ -10050,6 +10351,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         b.addEventListener("click", () => { if (b.dataset.modePick !== window.__modePref) window.__setMode(b.dataset.modePick); });
       });
     })();
+    on("btn-theme-random", "click", e => {
+      e.stopPropagation();
+      const ks = Object.keys(THEMES).filter(k => k !== cfg.theme);
+      const k = ks[Math.floor(Math.random() * ks.length)];
+      themeGroupView = themeGroupOf(k);
+      applyTheme(k);
+      toast(`Thème : ${THEMES[k].label}`);
+    });
     on("btn-theme-toggle", "click", e => {
       e.stopPropagation();
       const pop = document.getElementById("theme-popover");
@@ -12503,6 +12812,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       });
     }
 
+    (function () {
+      let rs = false; try { rs = localStorage.getItem("macrotrack_randstart_v1") === "1"; } catch (_) {}
+      if (rs) { const ks = Object.keys(THEMES).filter(k => k !== cfg.theme); cfg.theme = ks[Math.floor(Math.random() * ks.length)]; }
+      const sw = document.getElementById("rs-switch"), val = document.getElementById("rs-val");
+      const show = () => { if (sw) sw.setAttribute("aria-checked", rs ? "true" : "false"); if (val) val.textContent = rs ? "Activé" : "Désactivé"; };
+      show();
+      if (sw) sw.addEventListener("click", e => { e.stopPropagation(); rs = !rs; try { localStorage.setItem("macrotrack_randstart_v1", rs ? "1" : "0"); } catch (_) {} show(); });
+    })();
     applyTheme(cfg.theme);
     renderAll();
     (() => {
@@ -13094,7 +13411,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "ts", t: "range", l: "Taille du texte", min: 90, max: 125, step: 5, fmt: v => v + " %" },
           { k: "dens", t: "seg", l: "Densité", o: [["compact", "Compacte"], ["normal", "Normale"], ["airy", "Aérée"]] },
           { k: "rad", t: "seg", l: "Arrondi des blocs", o: [["sharp", "Discret"], ["std", "Standard"], ["round", "Très rond"]] },
-          { k: "font", t: "seg", l: "Police", o: [["sys", "Système"], ["round", "Arrondie"], ["serif", "Classique"]] },
+          { k: "font", t: "seg", l: "Police", o: [["grotesk", "Moderne"], ["sys", "Système"], ["round", "Arrondie"], ["serif", "Classique"]] },
           { k: "lgi", t: "range", l: "Intensité du Liquid Glass", s: "S'applique quand Liquid Glass est activé", min: 40, max: 160, step: 10, fmt: v => v + " %" },
           { k: "tabcol", t: "sw", l: "Couleur par onglet", s: "Santé, Radar, Historique et Stock ont chacun leur teinte" },
           { k: "wb", t: "range", l: "Luminosité du fond d'écran", min: 50, max: 130, step: 5, fmt: v => v + " %" },
@@ -13218,6 +13535,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         "html[data-lg] .mode-switch-wrap .mode-btn.active{background-image:linear-gradient(180deg,rgb(255 255 255 / calc(.34*var(--lgi,1))) 0%,rgb(255 255 255 / calc(.06*var(--lgi,1))) 55%,rgba(0,0,0,.08) 100%)!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / calc(.55*var(--lgi,1))),inset 0 -1px 0 rgba(0,0,0,.12),0 2px 8px color-mix(in srgb,var(--blue) 22%,transparent)!important}" +
         "html[data-lg] .mode-switch-wrap .lock-day-btn{background-color:rgb(255 255 255 / .07)!important;background-image:linear-gradient(180deg,rgb(255 255 255 / calc(.14*var(--lgi,1))),rgba(255,255,255,0))!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / calc(.28*var(--lgi,1)))!important}" +
         "html[data-lg][data-mode=light] .mode-switch-wrap .lock-day-btn{background-color:rgb(255 255 255 / .55)!important}" +
+        "html[data-lg][data-deco] :is(" + BLK + "){background-color:color-mix(in srgb,var(--card) calc(var(--glass,1)*100%),transparent)!important}" +
+        "html[data-lg][data-deco]:not([data-mode=light]) :is(" + BLK + "){-webkit-backdrop-filter:blur(calc(24px*var(--lgi,1))) saturate(130%) brightness(.8)!important;backdrop-filter:blur(calc(24px*var(--lgi,1))) saturate(130%) brightness(.8)!important;background-image:linear-gradient(135deg,rgb(255 255 255 / calc(.09*var(--lgi,1))) 0%,rgba(255,255,255,0) 55%)!important}" +
+        "html[data-lg][data-deco]:not([data-mode=light]) .metric-box-inner{background-color:rgba(0,0,0,.3)!important;background-image:none!important}" +
+        "html[data-lg][data-deco]:not([data-mode=light]){--muted:rgba(255,255,255,.78);--muted-2:rgba(255,255,255,.7)}" +
         selA + "{transform:scale(.985);filter:brightness(1.12);transition:transform .15s ease,filter .15s ease}" +
         ".lg-switch{position:relative;width:52px;height:30px;border-radius:999px;border:0;padding:0;background:rgba(120,120,140,.4);transition:background .25s ease;cursor:pointer}" +
         ".lg-switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}" +
