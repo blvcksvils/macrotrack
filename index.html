@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-1535" />
+  <meta name="app-build" content="20261202-2010" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -21,6 +21,9 @@
         var __w = JSON.parse(localStorage.getItem("macrotrack_wall_css_v1") || "null");
         if (__tv.deco && __w) { var __st = document.createElement("style"); __st.id = "wall-style"; __st.textContent = __w.css; document.head.appendChild(__st); var __m = document.querySelector('meta[name="theme-color"]'); if (__m) __m.setAttribute("content", __w.top); }
       }
+      if (localStorage.getItem("macrotrack_lg_v1") === "1") document.documentElement.setAttribute("data-lg", "1");
+      var __g = parseFloat(localStorage.getItem("macrotrack_glass_v1"));
+      if (__g >= 0.1 && __g < 1) { document.documentElement.setAttribute("data-glass", "1"); document.documentElement.style.setProperty("--glass", String(__g)); }
     } catch (e) {}
   </script>
 
@@ -3377,6 +3380,14 @@
         </div>
         <div class="mode-seg" id="theme-group-seg" role="group" aria-label="Collection de couleurs" style="margin-top:8px;"></div>
         <div class="theme-swatches" id="theme-swatches"></div>
+        <div class="glass-row lg-row">
+          <div class="glass-head"><span>Liquid Glass</span><b id="lg-val">Désactivé</b></div>
+          <button type="button" class="lg-switch keep-enabled" id="lg-switch" role="switch" aria-checked="false" aria-label="Liquid Glass"><i></i></button>
+        </div>
+        <div class="glass-row">
+          <div class="glass-head"><span>Transparence des blocs</span><b id="glass-val">Opaque</b></div>
+          <input type="range" id="glass-range" min="10" max="100" step="5" value="100" aria-label="Transparence des blocs">
+        </div>
       </div>
 
       <div class="header-right">
@@ -11861,7 +11872,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           return;
         }
         // déployé : on laisse l'onglet choisi s'afficher puis on replie
-        setTimeout(collapse, 120);
+        clearTimeout(inner.__ct); inner.__ct = setTimeout(collapse, 2000);
       }, true);
       document.addEventListener("click", e => {
         if (!inner.classList.contains("collapsed") && !e.target.closest(".bottom-bar-inner")) collapse();
@@ -12978,6 +12989,153 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       document.addEventListener("click", e => {
         if (e.target && e.target.id === "btn-reset-current") { snapshot("Avant reset jour"); setTimeout(paint, 50); }
       }, true);
+    })();
+
+    /* ---------- Barre du bas : capsule qui glisse + icônes animées (façon Telegram) ---------- */
+    (function liquidGlass() {
+      const K = "macrotrack_lg_v1", root = document.documentElement;
+      const BLK = ".panel-card,.accordion-card,.stats-explorer-card,.hero-macros-card,.cheat-card,.qb-btn,.date-bar,.mode-switch-wrap,.sticky-stats-bar,.ai-sub-drawer,.ai-bar-card,.cloud-panel,.stock-card,.stock-summary,.history-card-item,.hist-day,.bottom-bar-inner,#blk-sheet .bs-panel,#recov-sheet .rs-panel,.stock-sheet-panel,.cal-panel,.theme-popover,.activity-rings-btn,.app-mark,.icon-chip,.todo-chip,.metric-box-inner,.upd-banner,.toast,#reorder-bar";
+      const sel = BLK.split(",").map(x => "html[data-lg] " + x).join(",");
+      const selA = BLK.split(",").filter(x => !/panel|popover|bottom|toast|banner|reorder/.test(x)).map(x => "html[data-lg] " + x + ":active").join(",");
+      const css = document.createElement("style");
+      css.textContent =
+        sel + "{background-color:color-mix(in srgb,var(--card) calc(var(--glass,1)*58%),transparent)!important;" +
+        "background-image:linear-gradient(135deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.04) 34%,rgba(255,255,255,0) 58%,rgba(255,255,255,.05) 100%)!important;" +
+        "-webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.06)!important;backdrop-filter:blur(24px) saturate(190%) brightness(1.06)!important;" +
+        "border-color:rgba(255,255,255,.16)!important;" +
+        "box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.32),inset -1px -1px 0 rgba(255,255,255,.07),inset 0 0 22px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.28)!important}" +
+        "html[data-lg][data-mode=light] :is(" + BLK + "){border-color:rgba(255,255,255,.75)!important;background-image:linear-gradient(135deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,.18) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.2) 100%)!important;" +
+        "box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.4),inset 0 0 22px rgba(255,255,255,.35),0 10px 28px rgba(20,30,60,.14)!important}" +
+        "html[data-lg] .bottom-bar-inner.collapsed{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.3)!important}" +
+        "html[data-lg] .nav-pill{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),color-mix(in srgb,var(--blue) 24%,transparent)!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset 0 0 14px rgba(255,255,255,.1),0 4px 14px color-mix(in srgb,var(--blue) 30%,transparent)!important}" +
+        selA + "{transform:scale(.985);filter:brightness(1.12);transition:transform .15s ease,filter .15s ease}" +
+        ".lg-switch{position:relative;width:52px;height:30px;border-radius:999px;border:0;padding:0;background:rgba(120,120,140,.4);transition:background .25s ease;cursor:pointer}" +
+        ".lg-switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}" +
+        ".lg-switch[aria-checked=true]{background:var(--blue)}.lg-switch[aria-checked=true] i{transform:translateX(22px)}" +
+        ".lg-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.lg-row .glass-head{flex-direction:column;gap:2px;margin:0}";
+      document.head.appendChild(css);
+      const sw = document.getElementById("lg-switch"), val = document.getElementById("lg-val");
+      if (!sw) return;
+      function set(on, save) {
+        on ? root.setAttribute("data-lg", "1") : root.removeAttribute("data-lg");
+        sw.setAttribute("aria-checked", on ? "true" : "false"); val.textContent = on ? "Activé" : "Désactivé";
+        if (save) { try { on ? localStorage.setItem(K, "1") : localStorage.removeItem(K); } catch (_) {} }
+      }
+      set(root.hasAttribute("data-lg"), false);
+      sw.addEventListener("click", () => set(!root.hasAttribute("data-lg"), true));
+    })();
+
+    (function glassBlocks() {
+      const K = "macrotrack_glass_v1";
+      const css = document.createElement("style");
+      const SEL = ".panel-card,.accordion-card,.stats-explorer-card,.hero-macros-card,.cheat-card,.qb-btn,.date-bar,.mode-switch-wrap,.sticky-stats-bar,.ai-sub-drawer,.ai-bar-card,.cloud-panel,.stock-card,.stock-summary,.history-card-item";
+      const sel = SEL.split(",").map(x => "html[data-glass] " + x).join(",");
+      css.textContent = sel + "{background:color-mix(in srgb,var(--card) calc(var(--glass,1)*100%),transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(150%)!important;backdrop-filter:blur(16px) saturate(150%)!important}" +
+        ".glass-row{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}.glass-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:var(--muted)}.glass-head b{color:var(--text);font-weight:700}" +
+        "#glass-range{width:100%;accent-color:var(--blue)}";
+      document.head.appendChild(css);
+      const rng = document.getElementById("glass-range"), val = document.getElementById("glass-val");
+      if (!rng) return;
+      const root = document.documentElement;
+      function apply(pct, save) {
+        const v = Math.max(10, Math.min(100, pct)) / 100;
+        if (v >= 1) { root.removeAttribute("data-glass"); root.style.removeProperty("--glass"); }
+        else { root.setAttribute("data-glass", "1"); root.style.setProperty("--glass", String(v)); }
+        val.textContent = v >= 1 ? "Opaque" : Math.round((1 - v) * 100) + " % transparent";
+        if (save) { try { v >= 1 ? localStorage.removeItem(K) : localStorage.setItem(K, String(v)); } catch (_) {} }
+      }
+      let saved = 1; try { const x = parseFloat(localStorage.getItem(K)); if (x >= 0.1 && x <= 1) saved = x; } catch (_) {}
+      rng.value = Math.round(saved * 100); apply(+rng.value, false);
+      rng.addEventListener("input", () => apply(+rng.value, true));
+    })();
+
+    (function navAnim() {
+      const inner = document.querySelector(".bottom-bar-inner");
+      if (!inner) return;
+      const css = document.createElement("style");
+      css.textContent = `
+        .bottom-bar-inner{position:relative}
+        .bottom-bar-inner .tab-nav-btn{position:relative;z-index:1}
+        .bottom-bar-inner .tab-nav-btn.active{background:transparent!important}
+        .nav-pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;z-index:0;pointer-events:none;
+          background:color-mix(in srgb,var(--blue) 15%,rgba(0,0,0,.18));
+          box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.14),0 2px 10px color-mix(in srgb,var(--blue) 18%,transparent);
+          transition:left .34s cubic-bezier(.3,1.35,.45,1),width .34s cubic-bezier(.3,1.35,.45,1),opacity .2s ease}
+        .nav-pill.stretch{transition:left .14s ease-out,width .14s ease-out}
+        .nav-pill.noanim{transition:none}
+        .bottom-bar-inner.collapsed .nav-pill{opacity:0}
+        .bottom-bar-inner.collapsed{width:60px!important;height:auto}
+        .bottom-bar-inner.collapsed .tab-nav-btn.active span{display:none}
+        .bottom-bar-inner.collapsed .tab-nav-btn.active{padding-top:8px;padding-bottom:8px}
+        .bottom-bar-inner.collapsed .tab-nav-btn.active svg{width:20px;height:20px}
+        .tab-nav-btn svg{transition:transform .18s ease,color .2s ease}
+        .tab-nav-btn:active svg{transform:scale(.82)}
+        .tab-nav-btn.nav-anim svg{animation-duration:.62s;animation-timing-function:cubic-bezier(.3,1.4,.5,1);animation-fill-mode:both;transform-origin:50% 55%}
+        .tab-nav-btn.nav-anim svg *{transform-box:view-box;transform-origin:12px 12px}
+        #nav-today.nav-anim svg{animation-name:navPop}
+        #nav-today.nav-anim svg rect{stroke-dasharray:66;animation:navDraw .6s ease-out both}
+        #nav-today.nav-anim svg path{stroke-dasharray:14;animation:navCheck .5s ease-out .25s both}
+        #nav-imports.nav-anim svg{animation-name:navBeat;animation-duration:.85s;filter:drop-shadow(0 0 0 transparent)}
+        #nav-imports.nav-anim svg path{animation:navFill .85s ease-out both}
+        #nav-radar.nav-anim svg{animation-name:navSpin}
+        #nav-radar.nav-anim svg circle{stroke-dasharray:57;animation:navDraw .6s ease-out both}
+        #nav-radar.nav-anim svg path{animation:navHand .9s cubic-bezier(.3,1.2,.5,1) both}
+        #nav-history.nav-anim svg{animation-name:navWiggle}
+        #nav-history.nav-anim svg line[y1="2"]{animation:navRing .7s cubic-bezier(.3,1.5,.5,1) both}
+        #nav-history.nav-anim svg line[y1="10"]{stroke-dasharray:18;animation:navCheck .5s ease-out .2s both;--d:18}
+        #nav-stock.nav-anim svg{animation-name:navHop;animation-duration:.8s}
+        #nav-stock.nav-anim svg polyline,#nav-stock.nav-anim svg line{stroke-dasharray:24;animation:navDraw2 .6s ease-out .2s both}
+        @keyframes navPop{0%{transform:scale(.55) rotate(-8deg)}55%{transform:scale(1.28) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+        @keyframes navDraw{0%{stroke-dashoffset:66}100%{stroke-dashoffset:0}}
+        @keyframes navDraw2{0%{stroke-dashoffset:24}100%{stroke-dashoffset:0}}
+        @keyframes navCheck{0%{stroke-dashoffset:18}100%{stroke-dashoffset:0}}
+        @keyframes navBeat{0%{transform:scale(1)}16%{transform:scale(1.36)}30%{transform:scale(.95)}46%{transform:scale(1.26)}100%{transform:scale(1)}}
+        @keyframes navFill{0%{fill:transparent}20%{fill:currentColor}46%{fill:currentColor;fill-opacity:.8}100%{fill:currentColor;fill-opacity:.18}}
+        @keyframes navSpin{0%{transform:rotate(-120deg) scale(.6)}70%{transform:rotate(8deg) scale(1.15)}100%{transform:rotate(0) scale(1)}}
+        @keyframes navHand{0%{transform:rotate(-300deg)}100%{transform:rotate(0)}}
+        @keyframes navWiggle{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(-12deg) translateY(-2px)}50%{transform:rotate(9deg) translateY(-3px)}75%{transform:rotate(-4deg) translateY(-1px)}100%{transform:rotate(0) translateY(0)}}
+        @keyframes navRing{0%{transform:translateY(-5px);opacity:0}60%{transform:translateY(2px);opacity:1}100%{transform:translateY(0);opacity:1}}
+        @keyframes navHop{0%{transform:translateY(0) scale(1,1)}22%{transform:translateY(1px) scale(1.16,.8)}50%{transform:translateY(-7px) rotate(180deg) scale(.95,1.1)}80%{transform:translateY(0) rotate(360deg) scale(1.1,.9)}100%{transform:translateY(0) rotate(360deg) scale(1)}}
+        @media (prefers-reduced-motion:reduce){.nav-pill{transition:none}.tab-nav-btn.nav-anim svg,.tab-nav-btn.nav-anim svg path{animation:none!important}}`;
+      document.head.appendChild(css);
+      const pill = document.createElement("i");
+      pill.className = "nav-pill noanim"; pill.setAttribute("aria-hidden", "true");
+      inner.insertBefore(pill, inner.firstChild);
+      const btns = [...inner.querySelectorAll(".tab-nav-btn")];
+      const geo = b => { const r = inner.getBoundingClientRect(), q = b.getBoundingClientRect(); return { l: q.left - r.left - inner.clientLeft, w: q.width }; };
+      let cur = null, t1 = 0;
+      function place(animate) {
+        const a = btns.find(b => b.classList.contains("active"));
+        if (!a || inner.classList.contains("collapsed")) return;
+        const g = geo(a);
+        if (!animate || cur === null) {
+          pill.classList.add("noanim"); pill.style.left = g.l + "px"; pill.style.width = g.w + "px"; void pill.offsetWidth; pill.classList.remove("noanim");
+        } else {
+          const l0 = parseFloat(pill.style.left) || 0, w0 = parseFloat(pill.style.width) || g.w;
+          const L = Math.min(l0, g.l), R = Math.max(l0 + w0, g.l + g.w);
+          clearTimeout(t1);
+          pill.classList.add("stretch"); pill.style.left = L + "px"; pill.style.width = (R - L) + "px";
+          t1 = setTimeout(() => { pill.classList.remove("stretch"); pill.style.left = g.l + "px"; pill.style.width = g.w + "px"; }, 130);
+        }
+        cur = a;
+      }
+      function pop(b) {
+        b.classList.remove("nav-anim"); void b.offsetWidth; b.classList.add("nav-anim");
+        clearTimeout(b.__na); b.__na = setTimeout(() => b.classList.remove("nav-anim"), 1100);
+      }
+      const mo = new MutationObserver(ms => {
+        ms.forEach(m => {
+          const b = m.target;
+          if (b.classList.contains("active") && !(m.oldValue || "").split(" ").includes("active")) { place(true); pop(b); }
+        });
+        if (ms.some(m => m.target === inner)) setTimeout(() => place(false), 320);
+      });
+      btns.forEach(b => mo.observe(b, { attributes: true, attributeFilter: ["class"], attributeOldValue: true }));
+      mo.observe(inner, { attributes: true, attributeFilter: ["class"] });
+      if (window.ResizeObserver) new ResizeObserver(() => place(false)).observe(inner);
+      window.addEventListener("resize", () => place(false));
+      requestAnimationFrame(() => { place(false); setTimeout(() => place(false), 250); });
+      window.__navPlace = place;
     })();
 
     (function moreOptions() {
