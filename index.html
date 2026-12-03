@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-1450" />
+  <meta name="app-build" content="20261202-1535" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5263,7 +5263,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     // À chaque lancement : toutes les sections de tous les onglets démarrent repliées (désactivable dans le menu Options)
     const FOLD_START_KEY = "macrotrack_fold_startup_v1";
     const foldAtStartup = () => { try { return localStorage.getItem(FOLD_START_KEY) !== "0"; } catch (_) { return true; } };
-    if (foldAtStartup()) {
+    const SESS_KEY = "macrotrack_session_v1";
+    window.__sess = (() => { try { const x = JSON.parse(localStorage.getItem(SESS_KEY) || "null"); if (x && Date.now() - x.at < 5 * 60000) return x; } catch (_) {} return null; })();
+    if (foldAtStartup() && !window.__sess) {
       document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
       writeStore(UI_COLLAPSE_KEY, collapsedSections);
       window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
@@ -10754,11 +10756,15 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (window.__paintFoldBtn) window.__paintFoldBtn();
       } catch (_) {}
     }
+    function saveSession() { try { localStorage.setItem(SESS_KEY, JSON.stringify({ tab: activeTab, y: Math.round(window.scrollY || 0), date: currentDate, at: Date.now() })); } catch (_) {} }
+    window.addEventListener("pagehide", saveSession);
+    let __scrT = 0;
+    window.addEventListener("scroll", () => { clearTimeout(__scrT); __scrT = setTimeout(saveSession, 400); }, { passive: true });
     let __hiddenAt = 0;
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") { __hiddenAt = Date.now(); return; }
+      if (document.visibilityState === "hidden") { __hiddenAt = Date.now(); saveSession(); return; }
       if (document.visibilityState === "visible") {
-        if (__hiddenAt && Date.now() - __hiddenAt >= 30000) collapseAllMenus();
+        if (__hiddenAt && Date.now() - __hiddenAt >= 5 * 60000) collapseAllMenus();
         __hiddenAt = 0;
         autoSync();
       }
@@ -12442,6 +12448,18 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
 
     applyTheme(cfg.theme);
     renderAll();
+    (() => {
+      const _sw = switchMainTab;
+      switchMainTab = function (t) { const r = _sw.apply(this, arguments); saveSession(); return r; };
+      const x = window.__sess;
+      if (x) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(x.date || "") && x.date !== currentDate) { currentDate = x.date; renderAll(); }
+        if (x.tab && x.tab !== activeTab) _sw(x.tab);
+        const y = Number(x.y) || 0;
+        [60, 350, 900].forEach(ms => setTimeout(() => { if (Math.abs(window.scrollY - y) > 4) window.scrollTo(0, y); }, ms));
+        window.__sess = null;
+      }
+    })();
     autoSync();
   
     // ---------- Réorganisation des blocs (déplacer / glisser) ----------
