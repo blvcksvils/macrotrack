@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-3000" />
+  <meta name="app-build" content="20261203-0600" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -51,14 +51,14 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
   </style>
   <script>
     window.__PREFS_KEY = "macrotrack_prefs_v1";
-    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false, dock: true };
+    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false, dock: true, badges: true, bk: 24, rem: 7 };
     window.__getPrefs = function () { var p = {}, d = window.__PREFS_DEF, k; try { p = JSON.parse(localStorage.getItem(window.__PREFS_KEY) || "{}") || {}; } catch (e) {} for (k in d) if (p[k] === undefined) p[k] = d[k]; return p; };
     window.__applyPrefs = function () {
       var p = window.__getPrefs(), r = document.documentElement, st = r.style;
       function at(n, on, v) { if (on) r.setAttribute(n, v === undefined ? "1" : v); else r.removeAttribute(n); }
-      st.zoom = p.ts === 100 ? "" : String(p.ts / 100);
+      st.zoom = p.ts === 100 ? "" : String(p.ts / 100); st.setProperty("--zm", String(p.ts / 100));
       at("data-dens", p.dens === "airy", "airy"); at("data-rad", p.rad !== "std", p.rad); at("data-font", p.font !== "sys", p.font);
-      st.setProperty("--lgi", String(p.lgi / 100)); at("data-tabcol", p.tabcol); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-dock", p.dock);
+      st.setProperty("--lgi", String(p.lgi / 100)); at("data-tabcol", p.tabcol); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-dock", p.dock); at("data-badges", p.badges);
       var fx = p.wb !== 100 || p.wbl > 0; at("data-wallfx", fx); st.setProperty("--wb", String(p.wb / 100)); st.setProperty("--wbl", p.wbl + "px");
     };
     try { window.__applyPrefs(); } catch (e) {}
@@ -222,11 +222,15 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78);
       min-width: 215px;
     }
-    #theme-popover { width: min(calc(100vw - 14px), 540px); min-width: 0; box-sizing: border-box; }
+    #theme-popover { width: min(calc((100vw - 14px) / var(--zm, 1)), 540px); min-width: 0; box-sizing: border-box; }
+    #theme-group-seg { display: flex !important; flex-wrap: wrap; justify-content: center; }
+    .theme-swatch-btn { min-width: 0; overflow: hidden; }
+    .theme-swatch-btn span:last-child { overflow: hidden; text-overflow: ellipsis; }
+    #theme-group-seg .mode-seg-btn { flex: 0 0 calc(33.333% - 3px); box-sizing: border-box; }
 
     .theme-swatches {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       margin-top: 6px;
     }
@@ -5162,7 +5166,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
               const fw = walk(id, sg[1]), bw = walk(id, sg[0]);
               const keys = [...bw.reverse(), sg[0], sg[1], ...fw];
               if (keys.length < 5) return;
-              const P2 = keys.map(q => pts[q]);
+              const P2 = keys.map(q => pts[q]).filter((_, q, arr) => q % 3 === 0 || q === arr.length - 1);
               let dd = `M${f(P2[0][0])},${f(P2[0][1])}`;
               for (let q = 1; q < P2.length - 1; q++) { const mxp = (P2[q][0] + P2[q + 1][0]) / 2, myp = (P2[q][1] + P2[q + 1][1]) / 2; dd += `Q${f(P2[q][0])},${f(P2[q][1])} ${f(mxp)},${f(myp)}`; }
               const m = P2[P2.length >> 1], ci = Math.max(1, Math.min(gx - 1, Math.round(m[0] / cs))), cj = Math.max(1, Math.min(gy - 1, Math.round(m[1] / cs)));
@@ -5371,20 +5375,33 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       });
       // --- Monsters : griffes néon sur noir (inspiré de l'univers des canettes, sans logo ni texte)
       const MON = {"mgreen": ["#95d600", "#2a3d00", "#0b1200"], "mwhite": ["#e8f4ff", "#9fb4c8", "#0a0e14"], "mred": ["#ff2a2a", "#5a0a0a", "#140304"], "mblue": ["#2f8bff", "#0b2a5c", "#030a18"], "mviolet": ["#a35cff", "#2e0f5c", "#0a0414"], "mparadise": ["#2fe3c8", "#0a4a44", "#03100f"], "mgold": ["#ffc21a", "#5c4300", "#140e02"], "mmango": ["#ff8a1f", "#6b2a00", "#160800"], "mpunch": ["#ff4f9a", "#5c1038", "#14040c"], "mjuice": ["#ff6a3d", "#5c1f0f", "#150604"], "mlemon": ["#e6f23a", "#4a5200", "#101200"], "mzero": ["#7fe0ff", "#0c3a52", "#030f16"]};
+      const MST = { mgreen: ["A", "hex"], mwhite: ["C", "lines"], mred: ["D", "tri"], mblue: ["B", "circuit"], mviolet: ["E", "dots"], mparadise: ["B", "scales"], mgold: ["C", "hex"], mmango: ["A", "drip"], mpunch: ["E", "tri"], mjuice: ["D", "drip"], mlemon: ["B", "lines"], mzero: ["A", "circuit"] };
       const monScene = (k, dark) => {
-        const [c, m, bk] = MON[k], r = rng(k.length * 97 + c.charCodeAt(2));
+        const [c, m, bk] = MON[k], [cw, mo] = MST[k], r = rng(k.length * 97 + c.charCodeAt(2));
         const fg = dark ? c : m, base = dark ? [bk, "#050505", bk] : ["#f4f4f2", "#ffffff", "#ecebe8"];
         let s = "";
         const gl = `<filter id="mg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${dark ? 9 : 4}"/></filter>`;
-        // facettes angulaires façon canette
         for (let i = 0; i < 9; i++) { const x = r() * W, y = r() * H, a = r() * 6.28, L = 260 + r() * 420; s += `<path d="M${f(x)},${f(y)} L${f(x + Math.cos(a) * L)},${f(y + Math.sin(a) * L)} L${f(x + Math.cos(a + 1.1) * L * .7)},${f(y + Math.sin(a + 1.1) * L * .7)}Z" fill="${fg}" opacity="${dark ? .035 + r() * .05 : .05 + r() * .06}"/>`; }
-        // trame de points
-        for (let y = 40; y < H; y += 26) for (let x = (y / 26 % 2 ? 13 : 0); x < W; x += 26) { const d2 = Math.hypot(x - 80, y - 90); if (d2 < 360 && r() < .55) s += `<circle cx="${x}" cy="${y}" r="${f(Math.max(.5, 3.2 - d2 / 120))}" fill="${fg}" opacity="${dark ? .28 : .3}"/>`; }
-        // trois griffes effilées, inclinées
+        const so = dark ? .3 : .34;
+        // motif de fond propre à la saveur
+        if (mo === "dots") { for (let y = 40; y < H; y += 26) for (let x = (y / 26 % 2 ? 13 : 0); x < W; x += 26) { const d2 = Math.hypot(x - 80, y - 90); if (d2 < 360 && r() < .55) s += `<circle cx="${x}" cy="${y}" r="${f(Math.max(.5, 3.2 - d2 / 120))}" fill="${fg}" opacity="${so}"/>`; } }
+        else if (mo === "hex") { const hr = 34, hh = hr * Math.sqrt(3) / 2; for (let row = 0; row < 24; row++) for (let col = 0; col < 12; col++) { const x = col * hr * 1.5 + 10, y = row * hh * 2 + (col % 2 ? hh : 0); if (x < 80 || r() > .34) continue; let d = ""; for (let i = 0; i < 6; i++) { const an = Math.PI / 3 * i; d += (i ? "L" : "M") + f(x + hr * .92 * Math.cos(an)) + "," + f(y + hr * .92 * Math.sin(an)); } s += `<path d="${d}Z" fill="${r() < .2 ? fg : "none"}" fill-opacity=".18" stroke="${fg}" stroke-opacity="${f(.15 + r() * .3)}" stroke-width="1.4"/>`; } }
+        else if (mo === "tri") { for (let i = 0; i < 26; i++) { const x = r() * W, y = r() * H, z = 24 + r() * 80, a = r() * 6.28; s += `<path d="M${f(x)},${f(y)} L${f(x + Math.cos(a) * z)},${f(y + Math.sin(a) * z)} L${f(x + Math.cos(a + 2.1) * z)},${f(y + Math.sin(a + 2.1) * z)}Z" fill="${r() < .5 ? fg : "none"}" fill-opacity="${f(.08 + r() * .14)}" stroke="${fg}" stroke-opacity=".35" stroke-width="1.2"/>`; } }
+        else if (mo === "lines") { for (let i = 0; i < 34; i++) { const y = r() * H, x = r() * W, L = 80 + r() * 260; s += `<path d="M${f(x)},${f(y)} L${f(x + L)},${f(y - L * .36)}" stroke="${fg}" stroke-width="${f(.8 + r() * 2)}" stroke-linecap="round" opacity="${f(.12 + r() * .3)}"/>`; } }
+        else if (mo === "circuit") { for (let i = 0; i < 16; i++) { let x = r() * W, y = r() * H, d = `M${f(x)},${f(y)}`; for (let j = 0; j < 4; j++) { if (j % 2) y += (r() < .5 ? -1 : 1) * (30 + r() * 80); else x += (r() < .5 ? -1 : 1) * (40 + r() * 110); d += ` L${f(x)},${f(y)}`; } s += `<path d="${d}" fill="none" stroke="${fg}" stroke-width="1.5" stroke-opacity="${f(.2 + r() * .3)}"/><circle cx="${f(x)}" cy="${f(y)}" r="4" fill="${fg}" opacity=".6"/>`; } }
+        else if (mo === "scales") { for (let row = 0; row < 34; row++) for (let col = 0; col < 14; col++) { const x = col * 46 + (row % 2 ? 23 : 0), y = row * 28; if (r() > .26) continue; s += `<path d="M${x - 23},${y} A23,23 0 0 0 ${x + 23},${y}" fill="none" stroke="${fg}" stroke-opacity="${f(.12 + r() * .25)}" stroke-width="1.5"/>`; } }
+        else if (mo === "drip") { for (let i = 0; i < 12; i++) { const x = 20 + r() * (W - 40), L = 60 + r() * 220, w = 5 + r() * 9; s += `<path d="M${f(x - w)},0 L${f(x - w)},${f(L)} Q${f(x - w)},${f(L + w * 1.6)} ${f(x)},${f(L + w * 1.6)} Q${f(x + w)},${f(L + w * 1.6)} ${f(x + w)},${f(L)} L${f(x + w)},0Z" fill="${fg}" opacity="${f(.3 + r() * .4)}"/>`; } }
+        // griffes : plusieurs dispositions
         const slash = (x0, y0, x1, y1, w) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L * w, ny = dx / L * w, mx = x0 + dx * .34, my = y0 + dy * .34; return `<path d="M${f(x0)},${f(y0)} Q${f(mx + nx * .9)},${f(my + ny * .9)} ${f(x0 + dx * .62 + nx * .35)},${f(y0 + dy * .62 + ny * .35)} L${f(x1)},${f(y1)} L${f(x0 + dx * .6 - nx * .1)},${f(y0 + dy * .6 - ny * .1)} Q${f(mx - nx * .7)},${f(my - ny * .7)} ${f(x0)},${f(y0)}Z"/>`; };
-        const cl = [[30, 0, 330, 1250, 26], [130, 40, 400, 1180, 22], [225, 110, 470, 1080, 17]].map(a => slash(...a)).join("");
+        const LAY = {
+          A: [[30, 0, 330, 1250, 26], [130, 40, 400, 1180, 22], [225, 110, 470, 1080, 17]],
+          B: [[570, 0, 270, 1250, 26], [470, 40, 200, 1180, 22], [375, 110, 130, 1080, 17]],
+          C: [[20, 0, 250, 1280, 12], [80, 20, 310, 1250, 10], [140, 40, 370, 1220, 12], [200, 60, 430, 1190, 9], [260, 80, 490, 1160, 11]],
+          D: [[10, 60, 330, 1200, 22], [110, 90, 430, 1150, 18], [590, 60, 270, 1200, 22], [490, 90, 170, 1150, 18]],
+          E: [[150, -20, 250, 1300, 30], [250, 0, 350, 1260, 24], [350, 30, 440, 1200, 18]]
+        };
+        const cl = LAY[cw].map(a => slash(...a)).join("");
         s += `<g fill="${fg}" filter="url(#mg)" opacity="${dark ? .75 : .3}">${cl}</g><g fill="${fg}">${cl}</g>`;
-        // filets fins
         for (let i = 0; i < 6; i++) { const y = 150 + i * 190 + r() * 40; s += `<path d="M${f(380 + r() * 40)},${f(y)} L${W},${f(y - 70)}" stroke="${fg}" stroke-width="${f(1 + r() * 1.5)}" opacity="${dark ? .35 : .4}"/>`; }
         for (let i = 0; i < 30; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * H)}" r="${f(.8 + r() * 1.6)}" fill="${fg}" opacity="${f(.2 + r() * .4)}"/>`;
         s += `<rect x="0" y="${H - 14}" width="${W}" height="14" fill="${fg}" opacity=".9"/>`;
@@ -12631,10 +12648,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const json = JSON.stringify(collectBackup()), name = `macrotrack-${todayISO()}.json`;
       try {
         const file = new File([json], name, { type: "application/json" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Sauvegarde MacroTrack" }); toast("Sauvegarde prête"); return; }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Sauvegarde MacroTrack" }); try { localStorage.setItem("macrotrack_last_export_v1", String(Date.now())); } catch (_) {} toast("Sauvegarde prête"); return; }
       } catch (err) { if (err && err.name === "AbortError") return; }
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = name;
-      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Sauvegarde téléchargée");
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); try { localStorage.setItem("macrotrack_last_export_v1", String(Date.now())); } catch (_) {} toast("Sauvegarde téléchargée");
     }
     function restoreBackupText(text) {
       let data; try { data = JSON.parse(text); } catch (_) { toast("Fichier illisible"); return false; }
@@ -12757,7 +12774,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const d = getDay(currentDate), st = getDayStats(d), bits = [];
       const left = st.totalMeals - st.checkedMeals; if (left > 0) bits.push(`${left} repas à valider`);
       const w = getEffectiveWaterLiters(currentDate, d); if (w < 3.5) bits.push(`eau ${w.toFixed(1).replace(".", ",")} L`);
-      return bits.length ? `Avant de finir la journée : ${bits.join(" • ")}` : "";
+      const tg = st.targets || {}, kLeft = Math.round((tg.kcal || 0) - st.valKcal), pLeft = Math.round((tg.p || 0) - st.valP);
+      if (bits.length && st.checkedFoods > 0) { if (kLeft > 150) bits.push(`il reste ${kLeft} kcal`); if (pLeft > 15) bits.push(`${pLeft} g de protéines à trouver`); }
+      if (bits.length) return `Avant de finir la journée : ${bits.join(" • ")}`;
+      return st.checkedFoods > 0 ? `Journée bouclée : ${Math.round(st.valKcal)} kcal, ${Math.round(st.valP)} g de protéines${tg.p ? " (" + Math.round(st.valP / tg.p * 100) + " % de l'objectif)" : ""}` : "";
     }
 
     // ---------- Mise à jour de l'app (sans toucher au cache de sw.js) ----------
@@ -13287,7 +13307,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
 
     /* ---------- Sauvegardes locales automatiques + zone sensible (Historique) ---------- */
     (function localBackups() {
-      const BK = "macrotrack_autobackups_v1", MAX = 8, MAX_BYTES = 1500000;
+      const BK = "macrotrack_autobackups_v1", MAX = 12, MAX_BYTES = 1500000;
       const css = document.createElement("style");
       css.textContent = `
         #local-backups{margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.18)}
@@ -13329,7 +13349,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       function paint() {
         const a = read();
         const fmt = t => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-        box.innerHTML = `<div class="lb-head"><div><div class="lb-t">Sauvegardes locales</div><div class="lb-s">Copie automatique chaque jour, sur cet appareil (${a.length}/${MAX})</div></div><button type="button" class="lb-btn" id="lb-now">Sauvegarder</button></div>
+        box.innerHTML = `<div class="lb-head"><div><div class="lb-t">Sauvegardes locales</div><div class="lb-s">${({ 0: "Copie automatique désactivée", 6: "Copie automatique toutes les 6 h", 24: "Copie automatique chaque jour", 168: "Copie automatique chaque semaine" })[window.__getPrefs().bk] || "Copie automatique"}, sur cet appareil (${a.length}/${MAX})</div></div><button type="button" class="lb-btn" id="lb-now">Sauvegarder</button></div>
           ${a.map((b, i) => `<div class="lb-row"><div><b>${escapeHtml(fmt(b.at))}</b><span>${escapeHtml(b.label)} · ${b.days} jours · ${Math.round(b.size / 1024)} Ko</span></div><button type="button" class="lb-btn" data-lb-restore="${i}">Restaurer</button></div>`).join("") || `<div class="lb-s" style="margin-top:6px">Aucune sauvegarde pour le moment.</div>`}
           <div class="lb-danger"></div>`;
         const danger = box.querySelector(".lb-danger");
@@ -13348,10 +13368,241 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       window.__paintLocalBackups = paint;
 
       // copie automatique : au plus une par 20 h, + une avant chaque « Reset jour »
-      setTimeout(() => { const a = read(); if (!a.length || Date.now() - a[0].at > 20 * 3600000) { snapshot("Auto"); paint(); } }, 4000);
+      const autoCheck = () => {
+        const h = Number(window.__getPrefs().bk); if (!h) return;
+        const a = read(), gap = (h >= 24 ? h - 4 : h) * 3600000;
+        if (!a.length || Date.now() - a[0].at > gap) { snapshot("Auto"); paint(); }
+      };
+      window.__autoBackupCheck = autoCheck;
+      setTimeout(autoCheck, 4000);
+      setInterval(autoCheck, 30 * 60000);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(autoCheck, 800); });
       document.addEventListener("click", e => {
         if (e.target && e.target.id === "btn-reset-current") { snapshot("Avant reset jour"); setTimeout(paint, 50); }
       }, true);
+    })();
+
+
+    /* ---------- Bilan de la semaine ---------- */
+    window.__weekReport = function (endIso) {
+      const end = endIso || todayISO();
+      const one = iso => {
+        const raw = store && store[iso]; if (!raw || typeof raw !== "object") return { iso, logged: false };
+        const d = getDay(iso), st = getDayStats(d), logged = st.checkedFoods > 0 || (d.cheats || []).length > 0;
+        const sl = getEffectiveSleepHours(iso, d), w = getEffectiveWaterLiters(iso, d), sp = getEffectiveSteps(iso, d);
+        return { iso, logged, kcal: st.valKcal, kg: st.targets.kcal || 0, p: st.valP, pg: st.targets.p || 0, water: w || 0, sleep: sl || 0, steps: sp && sp.steps || 0, weight: d.weight || 0 };
+      };
+      const range = (e, n) => Array.from({ length: n }, (_, i) => one(addDaysISO(e, -(n - 1 - i))));
+      const avg = (a, f, only) => { const v = a.filter(only || (x => x.logged)).map(f).filter(x => x > 0); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; };
+      const sum = a => ({
+        logged: a.filter(x => x.logged).length,
+        kcal: avg(a, x => x.kcal), kg: avg(a, x => x.kg), p: avg(a, x => x.p), pg: avg(a, x => x.pg),
+        water: avg(a, x => x.water), sleep: avg(a, x => x.sleep, x => x.sleep > 0), steps: avg(a, x => x.steps, x => x.steps > 0)
+      });
+      const cur = range(end, 7), prev = range(addDaysISO(end, -7), 7);
+      const w = cur.filter(x => x.weight > 0), wp = prev.filter(x => x.weight > 0);
+      return { end, days: cur, cur: sum(cur), prev: sum(prev), dWeight: w.length >= 2 ? w[w.length - 1].weight - w[0].weight : null, weight: w.length ? w[w.length - 1].weight : (wp.length ? wp[wp.length - 1].weight : 0) };
+    };
+    window.__weekSummaryText = function (r) {
+      const c = r.cur, bits = [];
+      if (!c.logged) return "Aucune journée suivie cette semaine : le bilan se remplira dès que tu valides des repas.";
+      bits.push(`${c.logged} jour${c.logged > 1 ? "s" : ""} suivi${c.logged > 1 ? "s" : ""} sur 7`);
+      if (c.kg) { const k = Math.round(c.kcal / c.kg * 100); bits.push(`calories à ${k} % de l'objectif`); }
+      if (c.pg) { const p = Math.round(c.p / c.pg * 100); bits.push(`protéines à ${p} %`); }
+      if (c.sleep) bits.push(`sommeil moyen ${c.sleep.toFixed(1).replace(".", ",")} h`);
+      let head = c.logged >= 6 ? "Semaine très régulière" : c.logged >= 4 ? "Semaine correcte" : "Semaine à renforcer";
+      if (c.pg && c.p / c.pg < .85) head += ", avec des protéines en dessous de l'objectif";
+      else if (c.pg && c.p / c.pg >= .95) head += ", objectif de protéines tenu";
+      return head + " : " + bits.join(", ") + ".";
+    };
+    (function weekBilan() {
+      const css = document.createElement("style");
+      css.textContent = `.bl-sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:blF .25s ease}
+        .bl-sheet.hidden{display:none}
+        .bl-panel{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:color-mix(in srgb,var(--card) 96%,#000);color:var(--text);border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px);box-shadow:0 -10px 40px rgba(0,0,0,.5);animation:blU .35s cubic-bezier(.3,1.2,.5,1)}
+        .bl-head{display:flex;align-items:center;justify-content:space-between}.bl-head b{font-size:17px}.bl-head small{display:block;color:var(--muted-2);font-size:11.5px;margin-top:2px}
+        .bl-x{border:0;background:var(--card-in);color:var(--text);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
+        .bl-sum{margin:12px 0;font-size:13.5px;line-height:1.45}
+        .bl-chart{background:var(--card-in);border-radius:16px;padding:10px 10px 6px;margin-bottom:10px}
+        .bl-chart small{color:var(--muted-2);font-size:11px}
+        .bl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .bl-tile{background:var(--card-in);border-radius:14px;padding:10px 12px}.bl-tile small{display:block;color:var(--muted-2);font-size:11px}
+        .bl-tile b{font-size:17px}.bl-tile i{display:block;font-style:normal;font-size:11px;margin-top:2px}
+        .bl-up{color:#4ade80}.bl-down{color:#f87171}.bl-eq{color:var(--muted-2)}
+        .bl-nav{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px}.bl-nav button{border:0;background:var(--card-in);color:var(--text);font:inherit;font-size:12px;font-weight:600;border-radius:999px;padding:7px 12px;cursor:pointer}.bl-nav button:disabled{opacity:.35}
+        @keyframes blF{from{opacity:0}to{opacity:1}}@keyframes blU{from{transform:translateY(40px)}to{transform:none}}`;
+      document.head.appendChild(css);
+      let sheet = null, endIso = null;
+      const fr = (n, d = 0) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+      function tile(lab, cur, prev, unit, d, goodUp) {
+        if (!cur) return `<div class="bl-tile"><small>${lab}</small><b>—</b></div>`;
+        let tr = "";
+        if (prev) { const diff = cur - prev, pct = Math.abs(diff) / prev; tr = pct < .03 ? `<i class="bl-eq">stable</i>` : `<i class="${(diff > 0) === goodUp ? "bl-up" : "bl-down"}">${diff > 0 ? "▲" : "▼"} ${fr(Math.abs(diff), d)}</i>`; }
+        return `<div class="bl-tile"><small>${lab}</small><b>${fr(cur, d)}${unit}</b>${tr}</div>`;
+      }
+      function chart(r) {
+        const W = 320, H = 110, bw = 30, gap = (W - bw * 7) / 6, mx = Math.max(1, ...r.days.map(x => Math.max(x.kcal || 0, x.kg || 0))) * 1.08;
+        const names = ["D", "L", "M", "M", "J", "V", "S"];
+        let g = "";
+        r.days.forEach((x, i) => {
+          const px = i * (bw + gap), h = (x.kcal || 0) / mx * (H - 22), gy = H - 18 - (x.kg || 0) / mx * (H - 22);
+          const dn = names[new Date(x.iso + "T12:00:00").getDay()];
+          g += `<rect x="${px}" y="${H - 18 - h}" width="${bw}" height="${Math.max(h, x.logged ? 2 : 0)}" rx="7" fill="var(--blue-bright)" opacity="${x.logged ? .95 : .25}"/>`;
+          if (x.kg) g += `<line x1="${px - 3}" x2="${px + bw + 3}" y1="${gy}" y2="${gy}" stroke="var(--muted-2)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+          g += `<text x="${px + bw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" fill="var(--muted-2)">${dn}</text>`;
+        });
+        return `<div class="bl-chart"><small>Calories par jour (tirets : objectif)</small><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Calories des 7 derniers jours">${g}</svg></div>`;
+      }
+      function paint() {
+        const r = window.__weekReport(endIso), c = r.cur, p = r.prev;
+        const fmt = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+        const atEnd = endIso >= todayISO();
+        sheet.querySelector(".bl-panel").innerHTML = `
+          <div class="bl-head"><div><b>Bilan de la semaine</b><small>${fmt(addDaysISO(r.end, -6))} – ${fmt(r.end)}</small></div><button type="button" class="bl-x keep-enabled" aria-label="Fermer">×</button></div>
+          <div class="bl-nav"><button type="button" data-d="-7">← Semaine précédente</button><button type="button" data-d="7" ${atEnd ? "disabled" : ""}>Semaine suivante →</button></div>
+          <div class="bl-sum">${escapeHtml(window.__weekSummaryText(r))}</div>
+          ${chart(r)}
+          <div class="bl-grid">
+            ${tile("Calories (moy.)", c.kcal, p.kcal, " kcal", 0, true)}
+            ${tile("Protéines (moy.)", c.p, p.p, " g", 0, true)}
+            ${tile("Eau (moy.)", c.water, p.water, " L", 1, true)}
+            ${tile("Sommeil (moy.)", c.sleep, p.sleep, " h", 1, true)}
+            ${tile("Pas (moy.)", c.steps, p.steps, "", 0, true)}
+            <div class="bl-tile"><small>Poids</small><b>${r.weight ? fr(r.weight, 1) + " kg" : "—"}</b>${r.dWeight !== null ? `<i class="bl-eq">${r.dWeight > 0 ? "+" : ""}${fr(r.dWeight, 1)} kg sur la semaine</i>` : ""}</div>
+          </div>`;
+      }
+      function open(iso) {
+        if (!sheet) {
+          sheet = document.createElement("div"); sheet.className = "bl-sheet hidden"; sheet.id = "bl-sheet"; sheet.innerHTML = '<div class="bl-panel"></div>';
+          sheet.addEventListener("click", e => {
+            if (e.target === sheet || e.target.closest(".bl-x")) { sheet.classList.add("hidden"); return; }
+            const b = e.target.closest("[data-d]"); if (b && !b.disabled) { const n = addDaysISO(endIso, Number(b.dataset.d)); endIso = n > todayISO() ? todayISO() : n; paint(); }
+          });
+          document.body.appendChild(sheet);
+        }
+        endIso = iso || todayISO(); paint(); sheet.classList.remove("hidden");
+      }
+      window.__openWeekBilan = open;
+      const menu = document.getElementById("options-menu");
+      if (menu) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "opt-item keep-enabled"; b.id = "btn-bilan";
+        b.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>Bilan de la semaine</span>';
+        b.addEventListener("click", () => { menu.classList.add("hidden"); open(); });
+        menu.insertBefore(b, menu.firstChild);
+      }
+    })();
+
+
+    /* ---------- Barre du bas : actions rapides (appui long) + badges ---------- */
+    (function navQuick() {
+      const inner = document.querySelector(".bottom-bar-inner"); if (!inner) return;
+      const css = document.createElement("style");
+      css.textContent = `.nav-menu{position:fixed;z-index:75;min-width:208px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--card) 94%,#000);box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.1);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);transform-origin:50% 100%;animation:nmIn .26s cubic-bezier(.3,1.4,.5,1)}
+        .nav-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:13.5px;font-weight:600;text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer}
+        .nav-menu button:active{background:var(--accent-soft)}.nav-menu .nm-i{width:22px;text-align:center;font-size:16px}
+        .nav-menu .nm-t{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);padding:6px 12px 2px}
+        .nav-scrim{position:fixed;inset:0;z-index:74}
+        @keyframes nmIn{from{opacity:0;transform:translateY(10px) scale(.88)}to{opacity:1;transform:none}}
+        .nav-badge{position:absolute;top:2px;left:calc(50% + 7px);box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font:700 10px/16px -apple-system,"SF Pro Text",system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0;transform:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.35);pointer-events:none;z-index:3;animation:nbIn .35s cubic-bezier(.3,1.6,.5,1)}
+        .nav-badge.warn{background:#f59e0b;color:#1a1000}
+        html:not([data-badges]) .nav-badge{display:none!important}
+        .bottom-bar,.bottom-bar *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+        .bottom-bar-inner.collapsed .nav-badge{display:none}
+        @keyframes nbIn{from{transform:scale(0)}to{transform:scale(1)}}`;
+      document.head.appendChild(css);
+      const top = () => window.scrollTo({ top: 0, behavior: "smooth" });
+      const goto = (t, fn) => () => { if (typeof activeTab !== "undefined" && activeTab !== t) switchMainTab(t); setTimeout(fn, 60); };
+      const ACTIONS = {
+        "nav-today": [["💧", "+0,5 L d'eau", () => { switchMainTab("today"); document.getElementById("qb-water") && document.getElementById("qb-water").click(); }], ["☕", "+1 café", () => { switchMainTab("today"); document.getElementById("qb-coffee") && document.getElementById("qb-coffee").click(); }], ["🍽️", "Valider un repas", () => { switchMainTab("today"); setTimeout(() => document.getElementById("qb-meal") && document.getElementById("qb-meal").click(), 80); }], ["📊", "Bilan de la semaine", () => window.__openWeekBilan && window.__openWeekBilan()]],
+        "nav-imports": [["↻", "Synchroniser maintenant", () => { const b = document.getElementById("btn-sync-now"); b && b.click(); }], ["⬆️", "Haut de page", top]],
+        "nav-radar": [["📊", "Bilan de la semaine", () => window.__openWeekBilan && window.__openWeekBilan()], ["⬆️", "Haut de page", top]],
+        "nav-history": [["💾", "Sauvegarde locale maintenant", () => { const ok = window.__snapshotBackup && window.__snapshotBackup("Manuelle"); toast(ok ? "Sauvegarde locale créée" : "Sauvegarde impossible"); window.__paintLocalBackups && window.__paintLocalBackups(); }], ["📤", "Exporter mes données", () => exportBackup()], ["📊", "Bilan de la semaine", () => window.__openWeekBilan && window.__openWeekBilan()]],
+        "nav-stock": [["🛒", "Voir les produits à racheter", () => { const c = document.querySelector("#stock-tubs-list .stock-card.st-red, #stock-tubs-list .stock-card.st-orange"); c ? c.scrollIntoView({ behavior: "smooth", block: "center" }) : toast("Aucun produit à racheter"); }], ["⬆️", "Haut de page", top]]
+      };
+      let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
+      function close() { if (menu) { menu.remove(); menu = null; } if (scrim) { scrim.remove(); scrim = null; } }
+      function open(btn) {
+        close();
+        const list = ACTIONS[btn.id]; if (!list) return;
+        try { navigator.vibrate && navigator.vibrate(12); getSelection().removeAllRanges(); } catch (_) {}
+        scrim = document.createElement("div"); scrim.className = "nav-scrim";
+        scrim.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); close(); });
+        menu = document.createElement("div"); menu.className = "nav-menu"; menu.setAttribute("role", "menu");
+        menu.innerHTML = `<div class="nm-t">${btn.querySelector("span") ? btn.querySelector("span").textContent : ""}</div>` + list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span>${a[1]}</span></button>`).join("");
+        menu.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const a = list[Number(b.dataset.i)]; close(); a[2](); });
+        document.body.appendChild(scrim); document.body.appendChild(menu);
+        const r = btn.getBoundingClientRect(), w = menu.offsetWidth;
+        menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+        menu.style.bottom = (window.innerHeight - r.top + 12) + "px";
+        window.__navMenuOpen = true;
+      }
+      inner.addEventListener("pointerdown", e => {
+        const b = e.target.closest(".tab-nav-btn"); if (!b || inner.classList.contains("collapsed")) return;
+        st = { x: e.clientX, y: e.clientY, b }; clearTimeout(timer);
+        try { getSelection().removeAllRanges(); } catch (_) {}
+        timer = setTimeout(() => { if (st) { const bb = st.b; st = null; swallowUntil = Date.now() + 5000; window.__navLong = true; open(bb); } }, 430);
+      });
+      const cancel = () => { clearTimeout(timer); st = null; };
+      inner.addEventListener("pointermove", e => { if (st && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 9) cancel(); });
+      inner.addEventListener("pointerup", () => { cancel(); if (window.__navLong) setTimeout(() => { window.__navLong = false; swallowUntil = Date.now() + 350; }, 0); });
+      inner.addEventListener("pointercancel", cancel);
+      inner.addEventListener("selectstart", e => e.preventDefault());
+      inner.addEventListener("touchstart", e => { if (e.target.closest(".tab-nav-btn")) { try { getSelection().removeAllRanges(); } catch (_) {} } }, { passive: true });
+      inner.addEventListener("contextmenu", e => { if (e.target.closest(".tab-nav-btn")) e.preventDefault(); });
+      inner.addEventListener("click", e => { if (Date.now() < swallowUntil || window.__navLong) { e.stopPropagation(); e.preventDefault(); } }, true);
+      // le glisser-relâcher du Dock ne doit pas se déclencher après un appui long
+      window.__navQuickOpen = open;
+
+      // --- Badges
+      const mk = id => { const b = document.getElementById(id); if (!b) return null; let n = b.querySelector(".nav-badge"); if (!n) { n = document.createElement("i"); n.className = "nav-badge"; n.style.display = "none"; b.appendChild(n); } return n; };
+      const set = (n, txt, cls) => { if (!n) return; if (!txt) { if (n.style.display !== "none") n.style.display = "none"; return; } if (n.textContent !== String(txt) || n.style.display === "none") { n.textContent = txt; n.style.display = ""; } n.className = "nav-badge" + (cls ? " " + cls : ""); };
+      window.__navBadges = function () {
+        try {
+          const t = mk("nav-today"), h = mk("nav-imports"), k = mk("nav-stock");
+          let left = 0; if (typeof currentDate !== "undefined" && currentDate === todayISO()) { const st2 = getDayStats(getDay(currentDate)); left = Math.max(0, st2.totalMeals - st2.checkedMeals); }
+          set(t, left > 0 ? left : "");
+          const ts = Number(healthMeta && healthMeta.ts) || 0;
+          set(h, ts && (Date.now() - ts) / 3600000 > 12 ? "!" : "", "warn");
+          const items = stockBuildItems().filter(x => x.tracked), red = items.filter(x => x.level === "red").length, org = items.filter(x => x.level === "orange").length;
+          set(k, red ? red : (org ? org : ""), red ? "" : "warn");
+        } catch (_) {}
+      };
+      setTimeout(window.__navBadges, 600); setInterval(window.__navBadges, 4000);
+      document.addEventListener("click", () => setTimeout(window.__navBadges, 250), true);
+    })();
+
+    /* ---------- Rappel d'export hors appareil ---------- */
+    (function exportReminder() {
+      const LAST = "macrotrack_last_export_v1", SNZ = "macrotrack_rem_snooze_v1";
+      const css = document.createElement("style");
+      css.textContent = `.rem-banner{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:70;display:flex;align-items:center;gap:10px;padding:11px 12px 11px 14px;border-radius:16px;background:color-mix(in srgb,var(--card) 92%,#000);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);color:var(--text);font-size:12.5px;max-width:540px;margin:0 auto;animation:remIn .4s cubic-bezier(.3,1.3,.5,1)}
+        .rem-banner span{flex:1;line-height:1.3}.rem-banner b{display:block;font-size:13px}
+        .rem-banner button{border:0;border-radius:999px;padding:8px 13px;font:inherit;font-weight:700;font-size:12px;cursor:pointer;background:var(--blue);color:var(--on-blue)}
+        .rem-banner button.ghost{background:transparent;color:var(--muted-2);font-weight:600;padding:8px 6px}
+        @keyframes remIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}`;
+      document.head.appendChild(css);
+      const num = k => { try { return Number(localStorage.getItem(k)) || 0; } catch (_) { return 0; } };
+      window.__exportReminderDue = () => {
+        const d = Number(window.__getPrefs().rem); if (!d) return false;
+        let days = 0; try { days = Object.keys(store || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).length; } catch (_) {}
+        if (days < 3) return false;
+        const last = num(LAST), first = num("macrotrack_rem_first_v1") || (localStorage.setItem("macrotrack_rem_first_v1", String(Date.now())), Date.now());
+        const ref = last || first;
+        return Date.now() - ref > d * 86400000 && Date.now() - num(SNZ) > 86400000;
+      };
+      function show() {
+        if (document.querySelector(".rem-banner")) return;
+        const last = num(LAST), ago = last ? Math.round((Date.now() - last) / 86400000) : null;
+        const el = document.createElement("div"); el.className = "rem-banner";
+        el.innerHTML = `<span><b>Pense à sauvegarder tes données</b>${ago === null ? "Aucun export vers Fichiers pour l'instant" : "Dernier export il y a " + ago + " j"}</span><button type="button" data-a="go">Exporter</button><button type="button" class="ghost" data-a="later">Plus tard</button>`;
+        el.addEventListener("click", e => {
+          const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+          if (a === "later") { try { localStorage.setItem(SNZ, String(Date.now())); } catch (_) {} el.remove(); }
+          else { exportBackup().then(() => { if (num(LAST) > Date.now() - 20000) el.remove(); }); }
+        });
+        document.body.appendChild(el);
+      }
+      setTimeout(() => { try { if (window.__exportReminderDue()) show(); } catch (_) {} }, 7000);
     })();
 
     /* ---------- Barre du bas : capsule qui glisse + icônes animées (façon Telegram) ---------- */
@@ -13403,6 +13654,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .pf-sw{position:relative;flex:none;width:50px;height:30px;border-radius:999px;border:0;padding:0;background:rgba(120,120,140,.4);transition:background .25s;cursor:pointer}
         .pf-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
         .pf-sw[aria-checked=true]{background:var(--blue)}.pf-sw[aria-checked=true] i{transform:translateX(20px)}
+        .pf-sum{font-size:11.5px;color:var(--muted-2);margin:-2px 0 10px;line-height:1.35}
+        .pf-resetall{margin-left:14px}
         .pf-reset{margin-top:10px;border:0;background:transparent;color:var(--muted-2);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px 0}`;
       document.head.appendChild(css);
 
@@ -13414,6 +13667,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "font", t: "seg", l: "Police", o: [["grotesk", "Moderne"], ["sys", "Système"], ["round", "Arrondie"], ["serif", "Classique"]] },
           { k: "lgi", t: "range", l: "Intensité du Liquid Glass", s: "S'applique quand Liquid Glass est activé", min: 40, max: 160, step: 10, fmt: v => v + " %" },
           { k: "tabcol", t: "sw", l: "Couleur par onglet", s: "Santé, Radar, Historique et Stock ont chacun leur teinte" },
+          { k: "badges", t: "sw", l: "Badges de notification", s: "Pastilles sur les icônes de la barre du bas (repas restants, synchro, stock)" },
           { k: "dock", t: "sw", l: "Effet Dock", s: "Les icônes de la barre du bas grossissent sous le doigt, comme le Dock du Mac" },
           { k: "wb", t: "range", l: "Luminosité du fond d'écran", min: 50, max: 130, step: 5, fmt: v => v + " %" },
           { k: "wbl", t: "range", l: "Flou du fond d'écran", min: 0, max: 14, step: 1, fmt: v => v + " px" }
@@ -13424,6 +13678,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "start", t: "seg", l: "Onglet au démarrage", s: "Automatique : l'onglet où tu étais s'il y a moins de 5 min, sinon Aujourd'hui", o: [["auto", "Auto"], ["today", "Jour"], ["imports", "Santé"], ["radar", "Radar"], ["history", "Histo."], ["stock", "Stock"]] },
           { k: "swipe", t: "sw", l: "Glisser pour changer d'onglet", s: "Balayage horizontal sur l'écran" },
           { k: "pull", t: "sw", l: "Tirer vers le bas pour synchroniser", s: "Depuis le haut de la page" },
+          { k: "bk", t: "seg", l: "Sauvegarde automatique", s: "Copie gardée sur cet appareil (12 dernières)", o: [[0, "Jamais"], [6, "6 h"], [24, "Chaque jour"], [168, "Chaque semaine"]] },
+          { k: "rem", t: "seg", l: "Rappel d'export vers Fichiers", s: "Une copie hors de l'appareil protège si le navigateur efface ses données", o: [[0, "Jamais"], [7, "7 j"], [14, "14 j"], [30, "30 j"]] },
           { k: "calm", t: "sw", l: "Réduire les animations", s: "Supprime les mouvements dans toute l'application" }
         ] }
       };
@@ -13452,20 +13708,21 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           if (r.t === "range") return `<div class="pf-row" data-k="${r.k}"><div class="pf-lab"><span>${r.l}</span><span class="pf-val"></span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}<input type="range" min="${r.min}" max="${r.max}" step="${r.step}"></div>`;
           return `<div class="pf-row pf-sw-row" data-k="${r.k}"><div><div class="pf-lab"><span>${r.l}</span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}</div><button type="button" class="pf-sw" role="switch" aria-checked="false"><i></i></button></div>`;
         }).join("");
-        sh.innerHTML = `<div class="pf-panel"><div class="pf-head"><span class="pf-title">${S.title}</span><button type="button" class="pf-x keep-enabled" aria-label="Fermer">×</button></div>${rows}<button type="button" class="pf-reset keep-enabled">Rétablir les valeurs par défaut</button></div>`;
+        sh.innerHTML = `<div class="pf-panel"><div class="pf-head"><span class="pf-title">${S.title}</span><button type="button" class="pf-x keep-enabled" aria-label="Fermer">×</button></div>${rows}<button type="button" class="pf-reset keep-enabled">Rétablir cette page</button> <button type="button" class="pf-reset pf-resetall keep-enabled">Tout réinitialiser</button></div>`;
         document.body.appendChild(sh);
-        const paint = () => S.rows.forEach(r => {
+        const paint = () => { const _d = window.__PREFS_DEF, _c = []; Object.keys(SECTIONS).forEach(sid => SECTIONS[sid].rows.forEach(r => { if (String(current(r.k)) !== String(_d[r.k])) _c.push(r.l); })); let sm = sh.querySelector(".pf-sum"); if (!sm) { sm = document.createElement("div"); sm.className = "pf-sum"; sh.querySelector(".pf-head").after(sm); } sm.textContent = _c.length ? `${_c.length} réglage${_c.length > 1 ? "s" : ""} modifié${_c.length > 1 ? "s" : ""} : ${_c.join(", ")}` : "Tous les réglages sont par défaut"; S.rows.forEach(r => {
           const row = sh.querySelector(`[data-k="${r.k}"]`), v = current(r.k);
           if (r.t === "seg") row.querySelectorAll("button").forEach(b => b.classList.toggle("on", String(b.dataset.v) === String(v)));
           else if (r.t === "range") { row.querySelector("input").value = v; row.querySelector(".pf-val").textContent = r.fmt(+v); }
           else row.querySelector(".pf-sw").setAttribute("aria-checked", v ? "true" : "false");
-        });
+        }); };
         sh.addEventListener("click", e => {
           if (e.target === sh || e.target.closest(".pf-x")) { sh.classList.add("hidden"); return; }
           if (e.target.closest(".pf-reset")) {
-            const d = window.__PREFS_DEF, p = window.__getPrefs();
-            S.rows.forEach(r => { p[r.k] = d[r.k]; });
-            save(p); if (id === "pres") { try { localStorage.setItem(KC, "0"); } catch (_) {} document.body.classList.remove("compact"); }
+            const d = window.__PREFS_DEF, p = window.__getPrefs(), all = e.target.closest(".pf-resetall");
+            if (all && !confirm("Rétablir tous les réglages de Présentation et d'Ergonomie ?")) return;
+            (all ? Object.keys(SECTIONS).flatMap(x => SECTIONS[x].rows) : S.rows).forEach(r => { p[r.k] = d[r.k]; });
+            save(p); if (id === "pres" || all) { try { localStorage.setItem(KC, "0"); } catch (_) {} document.body.classList.remove("compact"); }
             window.__applyPrefs(); if (window.__navCollapse) window.__navCollapse(); paint(); return;
           }
           const row = e.target.closest(".pf-row"); if (!row) return;
