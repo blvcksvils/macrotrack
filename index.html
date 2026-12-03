@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-1640" />
+  <meta name="app-build" content="20261203-1720" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -62,7 +62,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
   </style>
   <script>
     window.__PREFS_KEY = "macrotrack_prefs_v1";
-    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false, dock: true, badges: true, icon: "trait", bk: 24, rem: 7 };
+    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false, dock: true, badges: true, icon: "trait", bk: 24, rem: 7, priming: true };
     window.__getPrefs = function () { var p = {}, d = window.__PREFS_DEF, k; try { p = JSON.parse(localStorage.getItem(window.__PREFS_KEY) || "{}") || {}; } catch (e) {} for (k in d) if (p[k] === undefined) p[k] = d[k]; return p; };
     window.__applyPrefs = function () {
       var p = window.__getPrefs(), r = document.documentElement, st = r.style;
@@ -6718,8 +6718,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       { field: "kcal", label: "Calories", icon: "🔥", color: "#fb7185", fmt: v => `${Math.round(v)} kcal` },
       { field: "p", label: "Protéines", icon: "💪", color: "#10b981", fmt: v => `${Math.round(v)} g` },
       { field: "water", label: "Eau", icon: "💧", color: "#38bdf8", fmt: v => `${v.toFixed(2)} L` },
-      { field: "sleepHours", label: "Sommeil", icon: "🌙", color: "#818cf8", fmt: v => formatSleepHours(v) || "—" },
-      { field: "steps", label: "Pas", icon: "👣", color: "#22c55e", fmt: v => `${Math.round(v).toLocaleString("fr-FR")} pas` },
+      { field: "sleepHours", label: "Sommeil", icon: "🌙", color: "#818cf8", fmt: v => formatSleepHours(v) || "—", judge: true },
+      { field: "steps", label: "Pas", icon: "👣", color: "#22c55e", fmt: v => `${Math.round(v).toLocaleString("fr-FR")} pas`, judge: true },
       { field: "weight", label: "Poids", icon: "⚖️", color: "#38bdf8", fmt: v => `${v.toFixed(1)} kg`, zoom: true }
     ];
 
@@ -6748,7 +6748,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           delta = "Pas assez d'historique";
         }
         return `<div class="trend-row">
-          <div style="min-width:0;"><div class="trend-title">${m.icon} ${m.label}</div><div class="trend-delta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(delta)}</div></div>
+          <div style="min-width:0;"><div class="trend-title">${m.icon} ${m.label}</div><div class="trend-delta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${m.judge && val !== null && avg !== null ? `color:${val < avg ? "#fb7185" : "#34d399"};` : ""}">${escapeHtml(delta)}</div></div>
           <div class="trend-spark">${buildSparkline([...prevVals, val], m.color)}</div>
           <div class="trend-val${ed ? " tv-edit" : ""}"${ed ? ` data-edit="${m.field}"` : ""}>${val !== null ? escapeHtml(m.fmt(val)) : "—"}${ed ? `<i class="tv-pen" aria-hidden="true">✎</i>` : ""}</div>
           ${buildTickBar(val || 0, avg, maxV, m.color, lo)}
@@ -9042,7 +9042,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <div class="health-row health-week-grid">
               <span>${r.di.slice(8)}/${r.di.slice(5, 7)}</span>
               <strong class="${cls("stp", r.stp)}">${r.stp > 0 ? r.stp.toLocaleString("fr-FR") : "—"}</strong>
-              <span class="${cls("wgt", r.wgt)}">${r.wgt ? r.wgt.toFixed(1) : "—"}</span>
+              <span>${r.wgt ? r.wgt.toFixed(1) : "—"}</span>
               <span class="${cls("slp", r.slp)}">${r.slp ? formatSleepHours(r.slp) : "—"}</span>
               <span>${getWorkoutsOfDay(r.di).length || "—"}</span>
             </div>`);
@@ -11842,7 +11842,38 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
     const fmtRnd = (v, step, unit = "") => `environ ${rndTo(v, step).toLocaleString("fr-FR")}${unit ? " " + unit : ""}`;
     const fmtHalf = (v, unit = "") => `environ ${(Math.round(Number(v) * 2) / 2).toString().replace(".", ",")}${unit ? " " + unit : ""}`;
 
+    // Phase de priming : consignes du coach (plan à la lettre, cardio 20 min, ni calories ni pas)
+    const primingOn = () => { try { return window.__getPrefs().priming !== false; } catch (_) { return true; } };
+    const cardioMinOf = iso => { try { return getWorkoutsOfDay(iso).filter(w => !isHevyWorkout(w)).reduce((a, w) => a + (Number(w.min) || 0), 0); } catch (_) { return 0; } };
+    window.__primingOn = primingOn; window.__cardioMin = cardioMinOf;
+    const PRIMING_SPEC = {
+      q04: "Donne un pourcentage approximatif de respect du plan alimentaire à partir du chiffre fourni et cite les écarts réellement notés, s'il y en a. Aucune calorie, aucun chiffre de macros.",
+      q15: "Mets en avant 2 ou 3 réussites et 1 difficulté, en parlant du respect du plan alimentaire, de la régularité du cardio de 20 minutes, du poids ou du tour de taille et du sommeil, plus le contexte. Aucune calorie, aucun pas.",
+      q16: "Propose 2 ou 3 objectifs simples pour la semaine PROCHAINE : suivre le plan à la lettre, faire les 20 minutes de cardio chaque jour, et un point d'amélioration d'après les données. Aucune calorie, aucun pas.",
+      q18: "Indique si les 20 minutes de cardio quotidiennes (vélo, marche inclinée, escalier) ont été faites : combien de jours sur la période, avec la régularité. L'activité en plus (courses, marche) est un bonus qui ne remplace pas le cardio. Ne compte pas la musculation. Aucun pas.",
+      full: "Présente simplement le respect du plan alimentaire, les écarts, la régularité du cardio de 20 minutes, puis poids, tour de taille, eau et sommeil avec le contexte utilisateur. Aucune calorie, aucun pas."
+    };
+    const PRIMING_RULES = "Consignes du coach (phase de priming) : l'objectif est de suivre le plan alimentaire à la lettre, sans regarder les calories. Les remplacements d'aliments se font uniquement avec les alternatives prévues par le coach ou après sa validation. Les pas ne sont pas un critère : seules comptent les 20 minutes de cardio quotidiennes (vélo, marche inclinée ou escalier) ; l'activité en plus, comme les courses, est un bonus et ne remplace pas le cardio. Ne parle JAMAIS de calories, de kcal, de macros chiffrées ni de pas. Évalue le respect du plan, les écarts éventuels et la régularité du cardio. Reste simple.";
+    function primingExtra(qKey, days, n) {
+      if (!["q04", "q15", "q16", "q18", "full"].includes(qKey)) return [];
+      const ok = days.filter(x => cardioMinOf(x.iso) >= 20).length;
+      const out = [`Cardio de 20 min ou plus : ${ok} jour${ok > 1 ? "s" : ""} sur ${n}`];
+      if (qKey !== "q18" && qKey !== "q04") { const pl = days.map(x => x.st.totalFoods ? (x.st.checkedFoods / x.st.totalFoods) * 100 : 0); out.push(`Respect du plan alimentaire : environ ${Math.round((pl.reduce((a, b) => a + b, 0) / (pl.length || 1)) / 5) * 5} %`); }
+      return out;
+    }
+    function primingClean(text) {
+      return text.split("\n").map(l => l.replace(/\s*\(\+\d+ kcal\)/g, "")).filter(l => !/kcal|calorie|macro|\bpas\b|steps|^\s*(Séances cardio|Protéines)/i.test(l) || /^Cardio de 20/.test(l)).join("\n");
+    }
     function buildCoachDataForQuestion(qKey, startIso, endIso) {
+      const raw = buildCoachDataForQuestionRaw(qKey, startIso, endIso);
+      if (!primingOn()) return raw;
+      const { days, span } = getFinishedDaysData(startIso, endIso);
+      const extra = primingExtra(qKey, days, days.length);
+      let body = primingClean(raw);
+      if (qKey === "q18") { const det = days.map(x => `${x.iso.slice(5)} : ${Math.round(cardioMinOf(x.iso))} min`).join("\n"); body += "\nCardio par jour (hors musculation) :\n" + det; }
+      return body + (extra.length ? "\n" + extra.join("\n") : "");
+    }
+    function buildCoachDataForQuestionRaw(qKey, startIso, endIso) {
       if (qKey === "full") return buildRangeCoachReport(startIso, endIso);
       const { days, span, end } = getFinishedDaysData(startIso, endIso);
       const L = [`PÉRIODE ${startIso} → ${end} (${days.length}/${span} jours terminés renseignés)`];
@@ -11967,8 +11998,8 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
         const prompt = `Tu écris, à ma place, la réponse à coller dans un formulaire de bilan pour mon coach (Alex). Ça doit sonner comme si je l'avais tapée moi-même, vite, sur mon téléphone. Un vrai message de quelqu'un de naturel, pas un compte rendu.
 Commence IMMÉDIATEMENT par la réponse (aucun salut, aucune formule d'ouverture ou de conclusion).
 Question du formulaire : "${spec.title}"
-Consigne : ${spec.instruction}
-
+Consigne : ${primingOn() && PRIMING_SPEC[qKey] ? PRIMING_SPEC[qKey] : spec.instruction}
+${primingOn() ? "\n" + PRIMING_RULES + "\n" : ""}
 Style :
 - Première personne ("je"), ton simple, chaleureux et détendu, comme je parlerais à mon coach. Phrases courtes, mots de tous les jours, quelques contractions ("j'ai", "c'est", "ça va") sont bienvenues.
 - ${isFull ? "Réponse claire en quelques courtes phrases ou lignes." : "COURT : 1 à 3 phrases, parfois une seule suffit. L'impression d'ensemble plutôt que le détail."} Pas de liste à puces, pas de gras, pas de titres, pas d'emoji, pas de tirets longs, pas de tableau.
@@ -13410,12 +13441,13 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const raw = store && store[iso]; if (!raw || typeof raw !== "object") return { iso, logged: false };
         const d = getDay(iso), st = getDayStats(d), logged = st.checkedFoods > 0 || (d.cheats || []).length > 0;
         const sl = getEffectiveSleepHours(iso, d), w = getEffectiveWaterLiters(iso, d), sp = getEffectiveSteps(iso, d);
-        return { iso, logged, kcal: st.valKcal, kg: st.targets.kcal || 0, p: st.valP, pg: st.targets.p || 0, water: w || 0, sleep: sl || 0, steps: sp && sp.steps || 0, weight: d.weight || 0 };
+        return { iso, logged, plan: st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0, cheats: (d.cheats || []).length, cardio: cardioMinOf(iso), kcal: st.valKcal, kg: st.targets.kcal || 0, p: st.valP, pg: st.targets.p || 0, water: w || 0, sleep: sl || 0, steps: sp && sp.steps || 0, weight: d.weight || 0 };
       };
       const range = (e, n) => Array.from({ length: n }, (_, i) => one(addDaysISO(e, -(n - 1 - i))));
       const avg = (a, f, only) => { const v = a.filter(only || (x => x.logged)).map(f).filter(x => x > 0); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; };
       const sum = a => ({
         logged: a.filter(x => x.logged).length,
+        plan: avg(a, x => x.plan), cheats: a.reduce((t, x) => t + (x.cheats || 0), 0), cardioDays: a.filter(x => x.cardio >= 20).length,
         kcal: avg(a, x => x.kcal), kg: avg(a, x => x.kg), p: avg(a, x => x.p), pg: avg(a, x => x.pg),
         water: avg(a, x => x.water), sleep: avg(a, x => x.sleep, x => x.sleep > 0), steps: avg(a, x => x.steps, x => x.steps > 0)
       });
@@ -13706,6 +13738,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "navDelay", t: "seg", l: "Repli de la barre du bas", o: [[0, "Jamais"], [2000, "2 s"], [5000, "5 s"], [10000, "10 s"]] },
           { k: "pos", t: "seg", l: "Position de la barre repliée", o: [["left", "Gauche"], ["center", "Centre"], ["right", "Droite"]] },
           { k: "start", t: "seg", l: "Onglet au démarrage", s: "Automatique : l'onglet où tu étais s'il y a moins de 5 min, sinon Aujourd'hui", o: [["auto", "Auto"], ["today", "Jour"], ["imports", "Santé"], ["radar", "Radar"], ["history", "Histo."], ["stock", "Stock"]] },
+          { k: "priming", t: "sw", l: "Consignes du coach (priming)", s: "Analyse IA sans calories ni pas : respect du plan, écarts et cardio de 20 min" },
           { k: "swipe", t: "sw", l: "Glisser pour changer d'onglet", s: "Balayage horizontal sur l'écran" },
           { k: "pull", t: "sw", l: "Tirer vers le bas pour synchroniser", s: "Depuis le haut de la page" },
           { k: "bk", t: "seg", l: "Sauvegarde automatique", s: "Copie gardée sur cet appareil (12 dernières)", o: [[0, "Jamais"], [6, "6 h"], [24, "Chaque jour"], [168, "Chaque semaine"]] },
