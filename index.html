@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-2700" />
+  <meta name="app-build" content="20261202-3000" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -51,14 +51,14 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
   </style>
   <script>
     window.__PREFS_KEY = "macrotrack_prefs_v1";
-    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false };
+    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false, dock: true };
     window.__getPrefs = function () { var p = {}, d = window.__PREFS_DEF, k; try { p = JSON.parse(localStorage.getItem(window.__PREFS_KEY) || "{}") || {}; } catch (e) {} for (k in d) if (p[k] === undefined) p[k] = d[k]; return p; };
     window.__applyPrefs = function () {
       var p = window.__getPrefs(), r = document.documentElement, st = r.style;
       function at(n, on, v) { if (on) r.setAttribute(n, v === undefined ? "1" : v); else r.removeAttribute(n); }
       st.zoom = p.ts === 100 ? "" : String(p.ts / 100);
       at("data-dens", p.dens === "airy", "airy"); at("data-rad", p.rad !== "std", p.rad); at("data-font", p.font !== "sys", p.font);
-      st.setProperty("--lgi", String(p.lgi / 100)); at("data-tabcol", p.tabcol); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm);
+      st.setProperty("--lgi", String(p.lgi / 100)); at("data-tabcol", p.tabcol); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-dock", p.dock);
       var fx = p.wb !== 100 || p.wbl > 0; at("data-wallfx", fx); st.setProperty("--wb", String(p.wb / 100)); st.setProperty("--wbl", p.wbl + "px");
     };
     try { window.__applyPrefs(); } catch (e) {}
@@ -13414,6 +13414,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "font", t: "seg", l: "Police", o: [["grotesk", "Moderne"], ["sys", "Système"], ["round", "Arrondie"], ["serif", "Classique"]] },
           { k: "lgi", t: "range", l: "Intensité du Liquid Glass", s: "S'applique quand Liquid Glass est activé", min: 40, max: 160, step: 10, fmt: v => v + " %" },
           { k: "tabcol", t: "sw", l: "Couleur par onglet", s: "Santé, Radar, Historique et Stock ont chacun leur teinte" },
+          { k: "dock", t: "sw", l: "Effet Dock", s: "Les icônes de la barre du bas grossissent sous le doigt, comme le Dock du Mac" },
           { k: "wb", t: "range", l: "Luminosité du fond d'écran", min: 50, max: 130, step: 5, fmt: v => v + " %" },
           { k: "wbl", t: "range", l: "Flou du fond d'écran", min: 0, max: 14, step: 1, fmt: v => v + " px" }
         ] },
@@ -13667,6 +13668,52 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       window.addEventListener("resize", () => place(false));
       requestAnimationFrame(() => { place(false); setTimeout(() => place(false), 250); });
       window.__navPlace = place;
+    })();
+
+    (function dockFx() {
+      const inner = document.querySelector(".bottom-bar-inner");
+      if (!inner) return;
+      const css = document.createElement("style");
+      css.textContent = `
+        html[data-dock] .bottom-bar, html[data-dock] .bottom-bar-inner:not(.collapsed), html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn { overflow: visible; }
+        html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { position: relative; flex: none; width: calc(16px + var(--dk, 0) * 14px); height: calc(16px + var(--dk, 0) * 14px); margin: calc(var(--dk, 0) * -7px); top: calc(var(--dk, 0) * -7px); transition: width .3s cubic-bezier(.25,.9,.3,1), height .3s cubic-bezier(.25,.9,.3,1), margin .3s cubic-bezier(.25,.9,.3,1), top .3s cubic-bezier(.25,.9,.3,1), color .2s ease; }
+        html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn span { position: relative; top: calc(var(--dk, 0) * -2px); transition: top .3s ease; }
+        html[data-dock] .bottom-bar-inner.docking:not(.collapsed) .tab-nav-btn svg, html[data-dock] .bottom-bar-inner.docking:not(.collapsed) .tab-nav-btn span { transition: none; }
+        html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn:active svg { transform: none; }`;
+      document.head.appendChild(css);
+      const btns = [...inner.querySelectorAll(".tab-nav-btn")];
+      const on = () => document.documentElement.hasAttribute("data-dock") && !inner.classList.contains("collapsed");
+      let down = null, moved = false, swallow = false;
+      const mag = x => btns.forEach(b => {
+        const r = b.getBoundingClientRect(), c = r.left + r.width / 2, d = (x - c) / (r.width * 1.15);
+        b.style.setProperty("--dk", Math.exp(-d * d).toFixed(3));
+      });
+      const reset = () => { inner.classList.remove("docking"); btns.forEach(b => b.style.removeProperty("--dk")); };
+      const under = x => btns.find(b => { const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right; });
+      inner.addEventListener("pointermove", e => {
+        if (!on()) return;
+        if (e.pointerType !== "mouse" && !down) return;
+        if (down && Math.abs(e.clientX - down.x) > 10) moved = true;
+        inner.classList.add("docking"); mag(e.clientX);
+      });
+      inner.addEventListener("pointerdown", e => {
+        if (!on()) return;
+        down = { x: e.clientX }; moved = false; inner.classList.add("docking"); mag(e.clientX);
+      });
+      const end = e => {
+        if (down && moved && e.type === "pointerup") {
+          const t = under(e.clientX);
+          if (t) { swallow = true; setTimeout(() => { swallow = false; }, 400); t.click(); }
+        }
+        down = null; moved = false; reset();
+      };
+      inner.addEventListener("pointerup", end);
+      inner.addEventListener("pointercancel", end);
+      inner.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") reset(); });
+      inner.addEventListener("click", e => { if (swallow && !e.isTrusted === false) { e.stopPropagation(); e.preventDefault(); } }, true);
+      const sync = () => { const d = document.documentElement.hasAttribute("data-dock"); inner.style.touchAction = d ? "none" : ""; if (!d) { down = null; moved = false; reset(); } };
+      new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-dock"] });
+      sync();
     })();
 
     (function moreOptions() {
