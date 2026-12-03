@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-2140" />
+  <meta name="app-build" content="20261202-2200" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7729,6 +7729,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
       const sectionHtml = secs.map(sec => {
         const tracked = items.filter(x => x.kind === sec.key).sort((a, b) => rank[a.level] - rank[b.level] || a.pct - b.pct || a.name.localeCompare(b.name));
+        // l'ordre reste figé tant qu'on est sur l'onglet Stock : un pot ne saute plus sous le doigt quand on retire une dose
+        const fz = window.__stockFreeze || (window.__stockFreeze = {});
+        if (fz[sec.key]) { const ix = fz[sec.key]; tracked.sort((a, b) => (ix.has(a.id) ? ix.get(a.id) : 1e6) - (ix.has(b.id) ? ix.get(b.id) : 1e6)); }
+        else if (tracked.length) fz[sec.key] = new Map(tracked.map((x, i) => [x.id, i]));
         const untracked = sec.key === "bar" ? all.filter(x => x.kind === "bar" && !x.tracked) : [];
         const isClosed = closed.has(sec.key);
         const lows = tracked.filter(x => x.level !== "blue").length;
@@ -12503,7 +12507,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     renderAll();
     (() => {
       const _sw = switchMainTab;
-      switchMainTab = function (t) { const r = _sw.apply(this, arguments); saveSession(); return r; };
+      switchMainTab = function (t) { if (t !== "stock") window.__stockFreeze = null; const r = _sw.apply(this, arguments); saveSession(); return r; };
       const x = window.__sess;
       if (x) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(x.date || "") && x.date !== currentDate) { currentDate = x.date; renderAll(); }
