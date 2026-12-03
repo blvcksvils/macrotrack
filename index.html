@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-2120" />
+  <meta name="app-build" content="20261202-2140" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3365,6 +3365,12 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .date-bar, .mode-switch-wrap { background: var(--card) !important; border-radius: 22px; }
     .arrow-btn, .calendar-pick-btn, .lock-day-btn { background: var(--card-in) !important; }
     .ai-bar-card { border-radius: 22px; }
+    .top-header{min-height:48px}
+    .brand-left>div:last-child{min-width:0;flex:1 1 auto}
+    .eyebrow.brand-eyebrow{white-space:nowrap!important;overflow:hidden;text-overflow:clip}
+    .app-title{white-space:nowrap}
+    @media (max-width:385px){.eyebrow.brand-eyebrow{letter-spacing:.05em!important;font-size:9px!important}}
+    .activity-rings-btn{min-width:76px;justify-content:center}
     .eyebrow.brand-eyebrow { text-transform: uppercase !important; letter-spacing: .12em !important; font-size: 9.5px !important; font-weight: 700 !important; color: var(--blue-bright) !important; }
 </style>
 </head>
