@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-0700" />
+  <meta name="app-build" content="20261203-0900" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9660,9 +9660,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         has: d => Number(d.sleepQuality) > 0,
         apply: (d, v) => { d.sleepQuality = Math.min(100, Math.max(0, Math.round(v))); d.sleepQualityManual = true; d.sleepManualAt = Date.now(); },
         toast: v => `Score de sommeil : ${Math.round(v)}/100` },
-      waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.5, def: 85, dec: 1, always: true,
+      waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.5, def: 85, dec: 1,
         start: d => Number(d.waist) > 0 ? Number(d.waist) : (Object.keys(store).filter(k => k < currentDate && store[k] && Number(store[k].waist) > 0).sort().map(k => Number(store[k].waist)).pop() || 85),
-        has: d => Number(d.waist) > 0,
+        has: d => Number(d.waist) > 0 && d.waistAuto !== true,
         apply: (d, v) => { d.waist = Number(v.toFixed(1)); d.waistAuto = false; },
         toast: v => `Tour de taille : ${v.toFixed(1)} cm` },
       // Correction manuelle depuis Radar (pas de pastille « À renseigner »)
@@ -9684,10 +9684,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (!box) return;
       const day = getDay(currentDate);
       if (currentDate > todayISO()) { box.classList.add("hidden"); return; }
-      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && (QV_FIELDS[k].always || !QV_FIELDS[k].has(day)));
+      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && !QV_FIELDS[k].has(day));
       let nudge = ""; try { nudge = eveningNudge(); } catch (_) {}
       if (!keys.length && !nudge) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-      box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}${QV_FIELDS[k].always && QV_FIELDS[k].has(day) ? " · " + Number(day[k]).toFixed(1).replace(".", ",") + " " + QV_FIELDS[k].unit : ""}</span></button>`).join("") + (nudge ? `<div class="todo-nudge">${escapeHtml(nudge)}</div>` : "");
+      box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}</span></button>`).join("") + (nudge ? `<div class="todo-nudge">${escapeHtml(nudge)}</div>` : "");
       box.classList.remove("hidden");
     }
     function openQuickValue(key) {
@@ -12230,7 +12230,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const inner = document.querySelector(".bottom-bar-inner");
       if (!inner) return;
       inner.classList.add("collapsed");
-      const collapse = () => { if (navDelay() > 0) inner.classList.add("collapsed"); };
+      const collapse = () => { if (navDelay() > 0 && !document.querySelector(".nav-menu")) inner.classList.add("collapsed"); };
       const navDelay = () => { try { return window.__getPrefs().navDelay; } catch (_) { return 2000; } };
       window.__navCollapse = () => { if (navDelay() > 0) collapse(); else inner.classList.remove("collapsed"); };
       if (navDelay() === 0) inner.classList.remove("collapsed");
@@ -13522,7 +13522,11 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         "nav-stock": [["🛒", "Voir les produits à racheter", () => { const c = document.querySelector("#stock-tubs-list .stock-card.st-red, #stock-tubs-list .stock-card.st-orange"); c ? c.scrollIntoView({ behavior: "smooth", block: "center" }) : toast("Aucun produit à racheter"); }], ["⬆️", "Haut de page", top]]
       };
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
-      function close() { if (menu) { menu.remove(); menu = null; } if (scrim) { scrim.remove(); scrim = null; } }
+      function close() {
+        const was = !!menu;
+        if (menu) { menu.remove(); menu = null; } if (scrim) { scrim.remove(); scrim = null; }
+        if (was) { const dl = Number(window.__getPrefs().navDelay) || 0; clearTimeout(inner.__ct); if (dl > 0) inner.__ct = setTimeout(() => window.__navCollapse && window.__navCollapse(), dl); }
+      }
       function open(btn) {
         close();
         const list = ACTIONS[btn.id]; if (!list) return;
