@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-1610" />
+  <meta name="app-build" content="20261203-1640" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3403,6 +3403,11 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
 .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: 21px; height: 21px; }
 html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc(21px + var(--dk, 0) * 14px); height: calc(21px + var(--dk, 0) * 14px); }
 </style>
+<style id="ai-bar-slim">
+.ai-bar-card { display: flex !important; align-items: center; gap: 10px; padding: 7px 10px 7px 14px !important; }
+.ai-bar-card .whey-head { margin: 0 !important; padding: 0 !important; flex: 0 0 auto; }
+.ai-bar-card .ai-input-row { flex: 1; min-width: 0; margin: 0 !important; }
+</style>
 </head>
 <body data-tab="today">
   <div class="app-shell" id="app-shell">
@@ -3560,13 +3565,6 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 
     <div id="tab-today-view" class="lockable-zone">
       <div class="ai-bar-card">
-        <div class="whey-head">
-          <div class="supp-left">
-            <span>✨</span>
-            <strong style="font-size:12px;">IA</strong>
-          </div>
-          <span style="font-size:9.5px;color:#8b95a8;">Eau, pas, sommeil, suppléments...</span>
-        </div>
         <div class="ai-input-row">
           <input type="text" id="ai-nlp-input" class="ai-input" placeholder="" />
           <button class="ai-btn ai-round" id="btn-ai-nlp" type="button" title="Envoyer" aria-label="Envoyer">✨</button>
