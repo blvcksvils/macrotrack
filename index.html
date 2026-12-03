@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-1800" />
+  <meta name="app-build" content="20261203-1900" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -62,7 +62,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
   </style>
   <script>
     window.__PREFS_KEY = "macrotrack_prefs_v1";
-    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false, dock: true, badges: true, icon: "trait", bk: 24, rem: 7, priming: true };
+    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "grotesk", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false, dock: true, badges: true, icon: "trait", bk: 24, rem: 7, priming: true, dashStart: false };
     window.__getPrefs = function () { var p = {}, d = window.__PREFS_DEF, k; try { p = JSON.parse(localStorage.getItem(window.__PREFS_KEY) || "{}") || {}; } catch (e) {} for (k in d) if (p[k] === undefined) p[k] = d[k]; return p; };
     window.__applyPrefs = function () {
       var p = window.__getPrefs(), r = document.documentElement, st = r.style;
@@ -3424,7 +3424,7 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
       </div>
 
       <div class="header-right">
-        <button class="activity-rings-btn keep-enabled" id="btn-header-rings" type="button" title="Basculer Radar & Stats / Aujourd'hui">
+        <button class="activity-rings-btn keep-enabled" id="btn-header-rings" type="button" title="Tableau de bord">
           <div id="header-rings-svg" style="width:28px;height:28px;flex-shrink:0;"></div>
           <div class="rings-meta" style="display:none">
             <span class="rings-pct" id="header-rings-pct">0%</span>
@@ -10345,9 +10345,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       r.readAsText(f);
     });
 
-    on("btn-header-rings", "click", () => {
-      switchMainTab(activeTab === "radar" ? "today" : "radar");
-    });
+    on("btn-header-rings", "click", () => { if (window.__openDash) window.__openDash(); else switchMainTab(activeTab === "radar" ? "today" : "radar"); });
 
     on("btn-prev-date", "click", () => shiftDisplayedWeek(-1));
     on("btn-next-date", "click", () => shiftDisplayedWeek(1));
@@ -13337,6 +13335,95 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     })();
 
 
+
+    /* ---------- Tableau de bord (plein écran, sans scroll) ---------- */
+    (function dashboard() {
+      const css = document.createElement("style");
+      css.textContent = `.dash-sheet{position:fixed;inset:0;z-index:84;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px);box-sizing:border-box;animation:dashU .32s cubic-bezier(.2,.8,.2,1);touch-action:pan-x}
+        .dash-sheet.hidden{display:none}
+        .dash-sheet *{box-sizing:border-box}
+        .dash-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px;flex:none}
+        .dash-top small{display:block;font-size:13px;color:var(--muted-2)}.dash-top b{display:block;font-size:26px;font-weight:700;margin-top:2px}
+        .dash-x{border:0;background:var(--card-in);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
+        .dash-card{background:var(--card);border-radius:22px;padding:14px 16px;min-height:0}
+        .dash-hist{flex:3;display:flex;flex-direction:column;gap:12px;padding:16px 14px 14px}
+        .dash-cols{display:flex;gap:6px;flex:1;min-height:0}
+        .dash-col{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:0;height:100%}
+        .dash-col .n{font-size:15px;font-weight:700}.dash-col .n.off{color:var(--muted-2)}
+        .dash-col .tr{flex:1;min-height:0;width:100%;max-width:34px;border-radius:12px;background:var(--card-in);display:flex;align-items:flex-end}
+        .dash-col .tr i{display:block;width:100%;border-radius:12px;background:var(--blue-bright)}
+        .dash-col.today .tr i{background:var(--blue)}
+        .dash-col .d{font-size:11px;color:var(--muted-2)}.dash-col.today .d{color:var(--text);font-weight:700}
+        .dash-col .cd{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted-2)}.dash-col .cd.ok{background:#4ade80;border-color:#4ade80}.dash-col .cd.no{border-color:transparent}
+        .dash-plan{background:var(--card-in);border-radius:16px;padding:10px 28px;text-align:center;flex:none}
+        .dash-plan small{display:block;font-size:12px;color:var(--muted-2)}.dash-plan b{display:block;font-size:26px;font-weight:700;margin-top:2px}
+        .dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1.5;min-height:0}
+        .dash-tile{display:flex;flex-direction:column;gap:6px}
+        .dash-tile .h{display:flex;align-items:center;gap:8px}.dash-tile .h span{font-size:13px;color:var(--muted-2)}
+        .dash-tile b{font-size:24px;font-weight:700}.dash-tile em{font-style:normal;font-size:12px;color:var(--muted-2)}
+        .dash-mini{display:flex;gap:4px;flex:1;min-height:26px}.dash-mini div{flex:1;display:flex;align-items:flex-end}.dash-mini i{display:block;width:100%;border-radius:4px}
+        .dash-w{flex:1;display:flex;flex-direction:column;gap:6px}
+        .dash-w .r{display:flex;align-items:center;justify-content:space-between}.dash-w .r span{font-size:13px;color:var(--muted-2);display:flex;align-items:center;gap:8px}.dash-w .r b{font-size:20px;font-weight:700}.dash-w .r b small{font-size:12px;font-weight:400;color:var(--muted-2)}
+        .dash-w svg.sp{flex:1;min-height:20px;width:100%}
+        @keyframes dashU{from{transform:translateY(34px);opacity:0}to{transform:none;opacity:1}}`;
+      document.head.appendChild(css);
+      const sheet = document.createElement("div");
+      sheet.className = "dash-sheet hidden"; sheet.id = "dash-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Tableau de bord");
+      document.body.appendChild(sheet);
+      const fr1 = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR");
+      const IC = {
+        drop: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
+        moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+        scale: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9a5 5 0 0 1 7 0M12 12l2-2"/></svg>'
+      };
+      function weekData() {
+        const today = todayISO(), dow = (new Date(today + "T12:00:00").getDay() + 6) % 7, mon = addDaysISO(today, -dow);
+        return Array.from({ length: 7 }, (_, i) => {
+          const iso = addDaysISO(mon, i);
+          if (iso > today || !store[iso]) return { iso, has: false, today: iso === today };
+          const d = getDay(iso), st = getDayStats(d);
+          if (!hasDayData(d, st)) return { iso, has: false, today: iso === today };
+          return { iso, has: true, today: iso === today, score: getDayGlobalScore(iso), plan: st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0,
+            water: getEffectiveWaterLiters(iso, d) || 0, sleep: getEffectiveSleepHours(iso, d) || 0, weight: Number(d.weight) || 0, cardio: window.__cardioMin ? window.__cardioMin(iso) : 0 };
+        });
+      }
+      function paint() {
+        const W = weekData(), have = W.filter(x => x.has), avg = (a, f) => { const v = a.map(f).filter(x => x > 0); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; };
+        const names = ["L", "M", "M", "J", "V", "S", "D"];
+        const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has ? x.score : "–"}</div><div class="tr">${x.has ? `<i style="height:${Math.max(3, x.score)}%"></i>` : ""}</div><div class="cd ${x.has ? (x.cardio >= 20 ? "ok" : "") : "no"}"></div><div class="d">${names[i]}</div></div>`).join("");
+        const plan = have.length ? Math.round(avg(have, x => x.plan)) : 0;
+        const mini = (key, goal, col) => `<div class="dash-mini">${W.map(x => x.has && x[key] > 0 ? `<div><i style="height:${Math.min(100, Math.round(x[key] / goal * 100))}%;background:${col}"></i></div>` : `<div><i style="height:5%;background:var(--card-in)"></i></div>`).join("")}</div>`;
+        const wAvg = avg(have, x => x.water), sAvg = avg(have, x => x.sleep);
+        const ws = have.filter(x => x.weight > 0), wLast = ws.length ? ws[ws.length - 1].weight : 0, wD = ws.length > 1 ? wLast - ws[0].weight : null;
+        let spark = "";
+        if (ws.length > 1) { const vs = ws.map(x => x.weight), mn = Math.min(...vs), mx = Math.max(...vs), sp = Math.max(.3, mx - mn); const pts = ws.map((x, i) => `${(8 + i * (304 / (ws.length - 1))).toFixed(1)},${(52 - (x.weight - mn) / sp * 40).toFixed(1)}`); const lp = pts[pts.length - 1].split(","); spark = `<svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="var(--muted-2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${lp[0]}" cy="${lp[1]}" r="4" fill="var(--text)"/></svg>`; }
+        const dateTxt = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+        sheet.innerHTML = `<div class="dash-top"><div><small>${escapeHtml(dateTxt)}</small><b>Cette semaine</b></div><button type="button" class="dash-x keep-enabled" aria-label="Fermer">×</button></div>
+          <div class="dash-card dash-hist"><div class="dash-cols">${cols}</div><div class="dash-plan"><small>Respect du plan</small><b>${have.length ? plan + " %" : "—"}</b></div></div>
+          <div class="dash-two">
+            <div class="dash-card dash-tile"><div class="h">${IC.drop}<span>Eau (moy.)</span></div><b>${wAvg ? fr1(wAvg) + " L" : "—"}</b>${mini("water", 4.5, "#38bdf8")}<em>Objectif 4,5 L</em></div>
+            <div class="dash-card dash-tile"><div class="h">${IC.moon}<span>Sommeil (moy.)</span></div><b>${sAvg ? formatSleepHours(sAvg) : "—"}</b>${mini("sleep", 8, "#a78bfa")}<em>Objectif 8 h</em></div>
+          </div>
+          <div class="dash-card dash-w"><div class="r"><span>${IC.scale}Poids</span><b>${wLast ? fr1(wLast) + " kg" : "—"}${wD !== null ? ` <small>· ${wD > 0 ? "+" : wD < 0 ? "−" : ""}${fr1(Math.abs(wD))} kg</small>` : ""}</b></div>${spark}</div>`;
+      }
+      function close() { sheet.classList.add("hidden"); }
+      function open() { paint(); sheet.classList.remove("hidden"); }
+      sheet.addEventListener("click", e => { if (e.target.closest(".dash-x")) close(); });
+      let y0 = null;
+      sheet.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
+      sheet.addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) close(); y0 = null; }, { passive: true });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.classList.contains("hidden")) close(); });
+      window.__openDash = open; window.__closeDash = close;
+      const menu = document.getElementById("options-menu");
+      if (menu) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "opt-item keep-enabled"; b.id = "btn-dashboard";
+        b.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></span><span>Tableau de bord</span>';
+        b.addEventListener("click", () => { menu.classList.add("hidden"); open(); });
+        menu.insertBefore(b, menu.firstChild);
+      }
+      try { if (window.__getPrefs().dashStart && !window.__sess) setTimeout(open, 350); } catch (_) {}
+    })();
+
     /* ---------- Barre du bas : actions rapides (appui long) + badges ---------- */
     (function navQuick() {
       const inner = document.querySelector(".bottom-bar-inner"); if (!inner) return;
@@ -13531,6 +13618,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "pos", t: "seg", l: "Position de la barre repliée", o: [["left", "Gauche"], ["center", "Centre"], ["right", "Droite"]] },
           { k: "start", t: "seg", l: "Onglet au démarrage", s: "Automatique : l'onglet où tu étais s'il y a moins de 5 min, sinon Aujourd'hui", o: [["auto", "Auto"], ["today", "Jour"], ["imports", "Santé"], ["radar", "Radar"], ["history", "Histo."], ["stock", "Stock"]] },
           { k: "priming", t: "sw", l: "Consignes du coach (priming)", s: "Analyse IA sans calories ni pas : respect du plan, écarts et cardio de 20 min" },
+          { k: "dashStart", t: "sw", l: "Tableau de bord au démarrage", s: "S'ouvre à chaque lancement de l'application" },
           { k: "swipe", t: "sw", l: "Glisser pour changer d'onglet", s: "Balayage horizontal sur l'écran" },
           { k: "pull", t: "sw", l: "Tirer vers le bas pour synchroniser", s: "Depuis le haut de la page" },
           { k: "bk", t: "seg", l: "Sauvegarde automatique", s: "Copie gardée sur cet appareil (12 dernières)", o: [[0, "Jamais"], [6, "6 h"], [24, "Chaque jour"], [168, "Chaque semaine"]] },
