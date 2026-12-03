@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261202-2010" />
+  <meta name="app-build" content="20261202-2100" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -25,6 +25,39 @@
       var __g = parseFloat(localStorage.getItem("macrotrack_glass_v1"));
       if (__g >= 0.1 && __g < 1) { document.documentElement.setAttribute("data-glass", "1"); document.documentElement.style.setProperty("--glass", String(__g)); }
     } catch (e) {}
+  </script>
+
+  <style id="prefs-css">
+html[data-rad=sharp] .panel-card,html[data-rad=sharp] .accordion-card,html[data-rad=sharp] .stats-explorer-card,html[data-rad=sharp] .hero-macros-card,html[data-rad=sharp] .cheat-card,html[data-rad=sharp] .qb-btn,html[data-rad=sharp] .date-bar,html[data-rad=sharp] .mode-switch-wrap,html[data-rad=sharp] .sticky-stats-bar,html[data-rad=sharp] .ai-sub-drawer,html[data-rad=sharp] .ai-bar-card,html[data-rad=sharp] .stock-card,html[data-rad=sharp] .stock-summary,html[data-rad=sharp] .history-card-item,html[data-rad=sharp] .hist-day,html[data-rad=sharp] .metric-box-inner{border-radius:10px!important}
+html[data-rad=round] .panel-card,html[data-rad=round] .accordion-card,html[data-rad=round] .stats-explorer-card,html[data-rad=round] .hero-macros-card,html[data-rad=round] .cheat-card,html[data-rad=round] .qb-btn,html[data-rad=round] .date-bar,html[data-rad=round] .mode-switch-wrap,html[data-rad=round] .sticky-stats-bar,html[data-rad=round] .ai-sub-drawer,html[data-rad=round] .ai-bar-card,html[data-rad=round] .stock-card,html[data-rad=round] .stock-summary,html[data-rad=round] .history-card-item,html[data-rad=round] .hist-day,html[data-rad=round] .metric-box-inner{border-radius:30px!important}
+html[data-font=round] body,html[data-font=round] button,html[data-font=round] input,html[data-font=round] textarea,html[data-font=round] select{font-family:ui-rounded,"SF Pro Rounded","Nunito",-apple-system,sans-serif!important}
+html[data-font=serif] body,html[data-font=serif] button,html[data-font=serif] input,html[data-font=serif] textarea,html[data-font=serif] select{font-family:ui-serif,"New York",Georgia,serif!important}
+html[data-dens=airy] .panel-card,html[data-dens=airy] .accordion-card{margin-bottom:16px!important;padding-top:18px!important;padding-bottom:18px!important}
+html[data-dens=airy] .meal-card{margin-bottom:10px!important;padding-top:12px!important;padding-bottom:12px!important}
+html[data-dens=airy] .item-row{padding-top:8px!important;padding-bottom:8px!important}
+html[data-dens=airy] .hero-macros-card,html[data-dens=airy] .date-bar,html[data-dens=airy] .mode-switch-wrap,html[data-dens=airy] .ai-bar-card{margin-bottom:14px!important}
+html[data-wallfx][data-deco]::before{filter:brightness(var(--wb,1)) blur(var(--wbl,0px))!important;transform:scale(1.1)}
+html[data-pos=center] .bottom-bar-inner{margin-left:auto!important;margin-right:auto!important}
+html[data-pos=right] .bottom-bar-inner{margin-left:auto!important;margin-right:10px!important}
+html[data-calm] *,html[data-calm] *::before,html[data-calm] *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+html[data-tabcol] body[data-tab=imports]{--blue:#e11d48;--blue-bright:#fb7185;--accent-soft:rgba(251,113,133,.2);--on-blue:#fff}
+html[data-tabcol] body[data-tab=radar]{--blue:#059669;--blue-bright:#34d399;--accent-soft:rgba(52,211,153,.2);--on-blue:#fff}
+html[data-tabcol] body[data-tab=history]{--blue:#d97706;--blue-bright:#fbbf24;--accent-soft:rgba(251,191,36,.2);--on-blue:#1a1203}
+html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--accent-soft:rgba(167,139,250,.2);--on-blue:#fff}
+  </style>
+  <script>
+    window.__PREFS_KEY = "macrotrack_prefs_v1";
+    window.__PREFS_DEF = { ts: 100, dens: "normal", rad: "std", font: "sys", lgi: 100, tabcol: false, wb: 100, wbl: 0, navDelay: 2000, pos: "left", swipe: false, pull: false, start: "auto", calm: false };
+    window.__getPrefs = function () { var p = {}, d = window.__PREFS_DEF, k; try { p = JSON.parse(localStorage.getItem(window.__PREFS_KEY) || "{}") || {}; } catch (e) {} for (k in d) if (p[k] === undefined) p[k] = d[k]; return p; };
+    window.__applyPrefs = function () {
+      var p = window.__getPrefs(), r = document.documentElement, st = r.style;
+      function at(n, on, v) { if (on) r.setAttribute(n, v === undefined ? "1" : v); else r.removeAttribute(n); }
+      st.zoom = p.ts === 100 ? "" : String(p.ts / 100);
+      at("data-dens", p.dens === "airy", "airy"); at("data-rad", p.rad !== "std", p.rad); at("data-font", p.font !== "sys", p.font);
+      st.setProperty("--lgi", String(p.lgi / 100)); at("data-tabcol", p.tabcol); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm);
+      var fx = p.wb !== 100 || p.wbl > 0; at("data-wallfx", fx); st.setProperty("--wb", String(p.wb / 100)); st.setProperty("--wbl", p.wbl + "px");
+    };
+    try { window.__applyPrefs(); } catch (e) {}
   </script>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23000000'/%3E%3Cpath d='M102 28L46 100h42l-10 52 56-72H92l10-52z' fill='%23ffffff'/%3E%3C/svg%3E" />
@@ -11860,7 +11893,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const inner = document.querySelector(".bottom-bar-inner");
       if (!inner) return;
       inner.classList.add("collapsed");
-      const collapse = () => inner.classList.add("collapsed");
+      const collapse = () => { if (navDelay() > 0) inner.classList.add("collapsed"); };
+      const navDelay = () => { try { return window.__getPrefs().navDelay; } catch (_) { return 2000; } };
+      window.__navCollapse = () => { if (navDelay() > 0) collapse(); else inner.classList.remove("collapsed"); };
+      if (navDelay() === 0) inner.classList.remove("collapsed");
       inner.addEventListener("click", e => {
         const btn = e.target.closest(".tab-nav-btn");
         if (!btn) return;
@@ -11872,7 +11908,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           return;
         }
         // déployé : on laisse l'onglet choisi s'afficher puis on replie
-        clearTimeout(inner.__ct); inner.__ct = setTimeout(collapse, 2000);
+        clearTimeout(inner.__ct); if (navDelay() > 0) inner.__ct = setTimeout(collapse, navDelay());
       }, true);
       document.addEventListener("click", e => {
         if (!inner.classList.contains("collapsed") && !e.target.closest(".bottom-bar-inner")) collapse();
@@ -12468,7 +12504,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (x.tab && x.tab !== activeTab) _sw(x.tab);
         const y = Number(x.y) || 0;
         [60, 350, 900].forEach(ms => setTimeout(() => { if (Math.abs(window.scrollY - y) > 4) window.scrollTo(0, y); }, ms));
-        window.__sess = null;
+        window.__sessUsed = true; window.__sess = null;
       }
     })();
     autoSync();
@@ -12992,6 +13028,143 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     })();
 
     /* ---------- Barre du bas : capsule qui glisse + icônes animées (façon Telegram) ---------- */
+    // ---------- Menus Présentation & Ergonomie ----------
+    (function prefsMenus() {
+      const root = document.documentElement;
+      const KC = "macrotrack_compact_v1";
+      const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+      const css = document.createElement("style");
+      css.textContent = `
+        .pf-sheet{position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+        .pf-sheet.hidden{display:none}
+        .pf-panel{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+        .pf-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+        .pf-title{font-size:17px;font-weight:700}
+        .pf-x{border:0;background:var(--card-in);color:var(--text);width:30px;height:30px;border-radius:50%;font-size:17px;cursor:pointer}
+        .pf-row{padding:12px 0;border-top:1px solid rgba(128,128,128,.18)}
+        .pf-row:first-of-type{border-top:0}
+        .pf-lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;font-weight:600}
+        .pf-lab small{font-size:11.5px;font-weight:500;color:var(--muted-2)}
+        .pf-val{color:var(--blue-bright);font-weight:700;font-size:12.5px}
+        .pf-seg{display:flex;gap:4px;margin-top:8px;background:var(--card-in);padding:3px;border-radius:12px}
+        .pf-seg button{flex:1;border:0;background:transparent;color:var(--muted-2);font:inherit;font-size:12px;font-weight:600;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap}
+        .pf-seg button.on{background:var(--blue);color:var(--on-blue,#fff)}
+        .pf-row input[type=range]{width:100%;margin-top:8px;accent-color:var(--blue)}
+        .pf-sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .pf-sw{position:relative;flex:none;width:50px;height:30px;border-radius:999px;border:0;padding:0;background:rgba(120,120,140,.4);transition:background .25s;cursor:pointer}
+        .pf-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+        .pf-sw[aria-checked=true]{background:var(--blue)}.pf-sw[aria-checked=true] i{transform:translateX(20px)}
+        .pf-reset{margin-top:10px;border:0;background:transparent;color:var(--muted-2);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px 0}`;
+      document.head.appendChild(css);
+
+      const SECTIONS = {
+        pres: { title: "Présentation", rows: [
+          { k: "ts", t: "range", l: "Taille du texte", min: 90, max: 125, step: 5, fmt: v => v + " %" },
+          { k: "dens", t: "seg", l: "Densité", o: [["compact", "Compacte"], ["normal", "Normale"], ["airy", "Aérée"]] },
+          { k: "rad", t: "seg", l: "Arrondi des blocs", o: [["sharp", "Discret"], ["std", "Standard"], ["round", "Très rond"]] },
+          { k: "font", t: "seg", l: "Police", o: [["sys", "Système"], ["round", "Arrondie"], ["serif", "Classique"]] },
+          { k: "lgi", t: "range", l: "Intensité du Liquid Glass", s: "S'applique quand Liquid Glass est activé", min: 40, max: 160, step: 10, fmt: v => v + " %" },
+          { k: "tabcol", t: "sw", l: "Couleur par onglet", s: "Santé, Radar, Historique et Stock ont chacun leur teinte" },
+          { k: "wb", t: "range", l: "Luminosité du fond d'écran", min: 50, max: 130, step: 5, fmt: v => v + " %" },
+          { k: "wbl", t: "range", l: "Flou du fond d'écran", min: 0, max: 14, step: 1, fmt: v => v + " px" }
+        ] },
+        ergo: { title: "Ergonomie", rows: [
+          { k: "navDelay", t: "seg", l: "Repli de la barre du bas", o: [[0, "Jamais"], [2000, "2 s"], [5000, "5 s"], [10000, "10 s"]] },
+          { k: "pos", t: "seg", l: "Position de la barre repliée", o: [["left", "Gauche"], ["center", "Centre"], ["right", "Droite"]] },
+          { k: "start", t: "seg", l: "Onglet au démarrage", s: "Automatique : l'onglet où tu étais s'il y a moins de 5 min, sinon Aujourd'hui", o: [["auto", "Auto"], ["today", "Jour"], ["imports", "Santé"], ["radar", "Radar"], ["history", "Histo."], ["stock", "Stock"]] },
+          { k: "swipe", t: "sw", l: "Glisser pour changer d'onglet", s: "Balayage horizontal sur l'écran" },
+          { k: "pull", t: "sw", l: "Tirer vers le bas pour synchroniser", s: "Depuis le haut de la page" },
+          { k: "calm", t: "sw", l: "Réduire les animations", s: "Supprime les mouvements dans toute l'application" }
+        ] }
+      };
+      const save = p => { try { localStorage.setItem(window.__PREFS_KEY, JSON.stringify(p)); } catch (_) {} };
+      function current(k) {
+        const p = window.__getPrefs();
+        if (k === "dens" && lsGet(KC) === "1") return "compact";
+        return p[k];
+      }
+      function setPref(k, v) {
+        const p = window.__getPrefs(); p[k] = v;
+        if (k === "dens") {
+          try { v === "compact" ? localStorage.setItem(KC, "1") : localStorage.setItem(KC, "0"); } catch (_) {}
+          document.body.classList.toggle("compact", v === "compact");
+          const bc = document.getElementById("btn-compact"); if (bc) bc.setAttribute("aria-pressed", v === "compact" ? "true" : "false");
+        }
+        save(p); window.__applyPrefs();
+        if (k === "navDelay" || k === "pos") { if (window.__navCollapse) window.__navCollapse(); setTimeout(() => window.__navPlace && window.__navPlace(false), 350); }
+      }
+      function build(id) {
+        const S = SECTIONS[id];
+        const sh = document.createElement("div"); sh.className = "pf-sheet hidden"; sh.id = "pf-" + id;
+        const rows = S.rows.map(r => {
+          const sub = r.s ? `<small>${r.s}</small>` : "";
+          if (r.t === "seg") return `<div class="pf-row" data-k="${r.k}"><div class="pf-lab"><span>${r.l}</span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}<div class="pf-seg">${r.o.map(o => `<button type="button" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div>`;
+          if (r.t === "range") return `<div class="pf-row" data-k="${r.k}"><div class="pf-lab"><span>${r.l}</span><span class="pf-val"></span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}<input type="range" min="${r.min}" max="${r.max}" step="${r.step}"></div>`;
+          return `<div class="pf-row pf-sw-row" data-k="${r.k}"><div><div class="pf-lab"><span>${r.l}</span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}</div><button type="button" class="pf-sw" role="switch" aria-checked="false"><i></i></button></div>`;
+        }).join("");
+        sh.innerHTML = `<div class="pf-panel"><div class="pf-head"><span class="pf-title">${S.title}</span><button type="button" class="pf-x keep-enabled" aria-label="Fermer">×</button></div>${rows}<button type="button" class="pf-reset keep-enabled">Rétablir les valeurs par défaut</button></div>`;
+        document.body.appendChild(sh);
+        const paint = () => S.rows.forEach(r => {
+          const row = sh.querySelector(`[data-k="${r.k}"]`), v = current(r.k);
+          if (r.t === "seg") row.querySelectorAll("button").forEach(b => b.classList.toggle("on", String(b.dataset.v) === String(v)));
+          else if (r.t === "range") { row.querySelector("input").value = v; row.querySelector(".pf-val").textContent = r.fmt(+v); }
+          else row.querySelector(".pf-sw").setAttribute("aria-checked", v ? "true" : "false");
+        });
+        sh.addEventListener("click", e => {
+          if (e.target === sh || e.target.closest(".pf-x")) { sh.classList.add("hidden"); return; }
+          if (e.target.closest(".pf-reset")) {
+            const d = window.__PREFS_DEF, p = window.__getPrefs();
+            S.rows.forEach(r => { p[r.k] = d[r.k]; });
+            save(p); if (id === "pres") { try { localStorage.setItem(KC, "0"); } catch (_) {} document.body.classList.remove("compact"); }
+            window.__applyPrefs(); if (window.__navCollapse) window.__navCollapse(); paint(); return;
+          }
+          const row = e.target.closest(".pf-row"); if (!row) return;
+          const k = row.dataset.k, def = S.rows.find(r => r.k === k);
+          if (def.t === "seg") { const b = e.target.closest(".pf-seg button"); if (!b) return; const raw = b.dataset.v; setPref(k, typeof window.__PREFS_DEF[k] === "number" ? +raw : raw); paint(); }
+          else if (def.t === "sw") { const sw = e.target.closest(".pf-sw"); if (!sw) return; setPref(k, !window.__getPrefs()[k]); paint(); }
+        });
+        sh.addEventListener("input", e => {
+          const row = e.target.closest(".pf-row"); if (!row || e.target.type !== "range") return;
+          const def = S.rows.find(r => r.k === row.dataset.k); setPref(def.k, +e.target.value); row.querySelector(".pf-val").textContent = def.fmt(+e.target.value);
+        });
+        return { open: () => { paint(); sh.classList.remove("hidden"); } };
+      }
+      const sheets = { pres: build("pres"), ergo: build("ergo") };
+      const menu = document.getElementById("options-menu");
+      if (menu) {
+        const mk = (id, label, svg) => { const b = document.createElement("button"); b.type = "button"; b.className = "opt-item keep-enabled"; b.id = "btn-pf-" + id; b.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24">${svg}</svg></span><span>${label}</span>`; b.addEventListener("click", () => sheets[id].open()); return b; };
+        menu.insertBefore(mk("ergo", "Ergonomie", '<rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M12 17.5h.01"/>'), menu.firstChild);
+        menu.insertBefore(mk("pres", "Présentation", '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/>'), menu.firstChild);
+      }
+
+      // --- Onglet au démarrage
+      try {
+        const st = window.__getPrefs().start;
+        if (st !== "auto" && !window.__sessUsed && typeof switchMainTab === "function" && activeTab !== st) switchMainTab(st);
+      } catch (_) {}
+
+      // --- Gestes : glisser pour changer d'onglet, tirer pour synchroniser
+      const ORDER = ["today", "imports", "radar", "history", "stock"];
+      let g = null;
+      const blocked = t => !t.closest || t.closest("input,textarea,select,canvas,[type=range],#global-date-bar,.pf-sheet,#recov-sheet,#blk-sheet,.stock-sheet,.cal-panel,.theme-popover,#options-menu,.bottom-bar,.modal,[class*='sheet']") || document.body.classList.contains("reorder-on");
+      const hScroll = t => { for (let n = t; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+      document.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1) { g = null; return; }
+        const t = e.touches[0];
+        g = { x: t.clientX, y: t.clientY, at: Date.now(), top: (window.scrollY || 0) <= 0, ok: !blocked(e.target) && !hScroll(e.target), edge: t.clientX < 22 || t.clientX > window.innerWidth - 22 };
+      }, { passive: true });
+      document.addEventListener("touchend", e => {
+        if (!g || !g.ok) { g = null; return; }
+        const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, dt = Date.now() - g.at, P = window.__getPrefs(), gg = g; g = null;
+        if (P.swipe && !gg.edge && Math.abs(dx) > 70 && Math.abs(dy) < 45 && dt < 600) {
+          const i = ORDER.indexOf(activeTab), n = i + (dx < 0 ? 1 : -1);
+          if (i >= 0 && n >= 0 && n < ORDER.length) { switchMainTab(ORDER[n]); window.scrollTo(0, 0); }
+        } else if (P.pull && gg.top && dy > 120 && Math.abs(dx) < 50 && (window.scrollY || 0) <= 0 && dt < 900) {
+          const b = document.getElementById("btn-sync-now"); if (b) b.click();
+        }
+      }, { passive: true });
+    })();
+
     (function liquidGlass() {
       const K = "macrotrack_lg_v1", root = document.documentElement;
       const BLK = ".panel-card,.accordion-card,.stats-explorer-card,.hero-macros-card,.cheat-card,.qb-btn,.date-bar,.mode-switch-wrap,.sticky-stats-bar,.ai-sub-drawer,.ai-bar-card,.cloud-panel,.stock-card,.stock-summary,.history-card-item,.hist-day,.bottom-bar-inner,#blk-sheet .bs-panel,#recov-sheet .rs-panel,.stock-sheet-panel,.cal-panel,.theme-popover,.activity-rings-btn,.app-mark,.icon-chip,.todo-chip,.metric-box-inner,.upd-banner,.toast,#reorder-bar";
@@ -13000,14 +13173,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const css = document.createElement("style");
       css.textContent =
         sel + "{background-color:color-mix(in srgb,var(--card) calc(var(--glass,1)*58%),transparent)!important;" +
-        "background-image:linear-gradient(135deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.04) 34%,rgba(255,255,255,0) 58%,rgba(255,255,255,.05) 100%)!important;" +
-        "-webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.06)!important;backdrop-filter:blur(24px) saturate(190%) brightness(1.06)!important;" +
-        "border-color:rgba(255,255,255,.16)!important;" +
-        "box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.32),inset -1px -1px 0 rgba(255,255,255,.07),inset 0 0 22px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.28)!important}" +
-        "html[data-lg][data-mode=light] :is(" + BLK + "){border-color:rgba(255,255,255,.75)!important;background-image:linear-gradient(135deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,.18) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.2) 100%)!important;" +
-        "box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.4),inset 0 0 22px rgba(255,255,255,.35),0 10px 28px rgba(20,30,60,.14)!important}" +
-        "html[data-lg] .bottom-bar-inner.collapsed{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.3)!important}" +
-        "html[data-lg] .nav-pill{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),color-mix(in srgb,var(--blue) 24%,transparent)!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset 0 0 14px rgba(255,255,255,.1),0 4px 14px color-mix(in srgb,var(--blue) 30%,transparent)!important}" +
+        "background-image:linear-gradient(135deg,rgb(255 255 255 / calc(.17*var(--lgi,1))) 0%,rgb(255 255 255 / calc(.04*var(--lgi,1))) 34%,rgba(255,255,255,0) 58%,rgb(255 255 255 / calc(.05*var(--lgi,1))) 100%)!important;" +
+        "-webkit-backdrop-filter:blur(calc(24px*var(--lgi,1))) saturate(190%) brightness(1.06)!important;backdrop-filter:blur(calc(24px*var(--lgi,1))) saturate(190%) brightness(1.06)!important;" +
+        "border-color:rgb(255 255 255 / calc(.16*var(--lgi,1)))!important;" +
+        "box-shadow:inset 1.5px 1.5px 0 rgb(255 255 255 / calc(.32*var(--lgi,1))),inset -1px -1px 0 rgb(255 255 255 / calc(.07*var(--lgi,1))),inset 0 0 22px rgb(255 255 255 / calc(.05*var(--lgi,1))),0 10px 30px rgba(0,0,0,.28)!important}" +
+        "html[data-lg][data-mode=light] :is(" + BLK + "){border-color:rgb(255 255 255 / calc(.75*var(--lgi,1)))!important;background-image:linear-gradient(135deg,rgb(255 255 255 / calc(.7*var(--lgi,1))) 0%,rgb(255 255 255 / calc(.18*var(--lgi,1))) 38%,rgba(255,255,255,0) 60%,rgb(255 255 255 / calc(.2*var(--lgi,1))) 100%)!important;" +
+        "box-shadow:inset 1.5px 1.5px 0 rgb(255 255 255 / calc(.95*var(--lgi,1))),inset -1px -1px 0 rgb(255 255 255 / calc(.4*var(--lgi,1))),inset 0 0 22px rgb(255 255 255 / calc(.35*var(--lgi,1))),0 10px 28px rgba(20,30,60,.14)!important}" +
+        "html[data-lg] .bottom-bar-inner.collapsed{box-shadow:inset 1.5px 1.5px 0 rgb(255 255 255 / calc(.3*var(--lgi,1))),0 6px 18px rgba(0,0,0,.3)!important}" +
+        "html[data-lg] .nav-pill{background:linear-gradient(180deg,rgb(255 255 255 / calc(.28*var(--lgi,1))),rgb(255 255 255 / calc(.08*var(--lgi,1)))),color-mix(in srgb,var(--blue) 24%,transparent)!important;box-shadow:inset 1px 1px 0 rgb(255 255 255 / calc(.45*var(--lgi,1))),inset 0 0 14px rgb(255 255 255 / calc(.1*var(--lgi,1))),0 4px 14px color-mix(in srgb,var(--blue) 30%,transparent)!important}" +
         selA + "{transform:scale(.985);filter:brightness(1.12);transition:transform .15s ease,filter .15s ease}" +
         ".lg-switch{position:relative;width:52px;height:30px;border-radius:999px;border:0;padding:0;background:rgba(120,120,140,.4);transition:background .25s ease;cursor:pointer}" +
         ".lg-switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}" +
