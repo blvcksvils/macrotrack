@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-0715" />
+  <meta name="app-build" content="20261204-0830" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2848,9 +2848,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .tickbar .tk.on { height: 13px; }
     .tickbar .tk.mk { height: 16px; background: #e5e7eb !important; }
 
-    .stage-bar { display: flex; gap: 0; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .stage-bar span { height: 100%; min-width: 0; flex-basis: 0; border-right: 2px solid var(--card-in, #1c1c1e); box-sizing: border-box; }
-    .stage-bar span:last-child { border-right: 0; }
+    .stage-bar { display: flex; gap: 3px; height: 8px; border-radius: 999px; margin-top: 8px; }
+    .stage-bar span { height: 100%; min-width: 6px; flex-basis: 0; border-radius: 999px; box-sizing: border-box; }
     .stage-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 9.5px; color: #94a3b8; font-weight: 700; }
     .stage-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
 
@@ -3365,6 +3364,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
 html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc(21px + var(--dk, 0) * 14px); height: calc(21px + var(--dk, 0) * 14px); }
 </style>
 <style id="ai-bar-slim">
+#history-card.col-collapsed .hist-head{margin-bottom:0!important}
+.section-head-title-wrap{align-items:center}#btn-reuse-choices{width:28px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:9px;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center}#btn-reuse-choices svg{width:14px;height:14px}
 #week-table-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}#week-table-card>summary::-webkit-details-marker{display:none}
 .gauge-sel{appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;padding-right:26px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa4b5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:12px 12px!important;text-transform:none!important;letter-spacing:0!important}
 .tc-right{min-width:0}.tc-right .ai-bar-card{margin-bottom:8px}
@@ -6565,12 +6566,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function buildSleepStageBar(s) {
       const parts = [
         { v: Number(s.deepH) || 0, c: "#6366f1", n: "Profond" },
-        { v: Number(s.remH) || 0, c: "#a855f7", n: "REM" },
+        { v: Number(s.remH) || 0, c: "#a78bfa", n: "REM" },
         { v: Number(s.coreH) || 0, c: "#38bdf8", n: "Léger" },
-        { v: Number(s.awakeH) || 0, c: "#f97316", n: "Éveil" }
+        { v: Number(s.awakeH) || 0, c: "#f59e0b", n: "Éveil" }
       ].filter(p => p.v > 0);
       if (!parts.length) return "";
-      return `<div class="stage-bar">${parts.map(p => `<span title="${p.n}" style="flex:${p.v} 1 0;background:${p.c};"></span>`).join("")}</div>
+      return `<div class="stage-bar">${parts.map(p => `<span title="${p.n}" style="flex:${p.v} 1 0;background:linear-gradient(90deg, color-mix(in srgb, ${p.c} 72%, transparent), ${p.c});"></span>`).join("")}</div>
         <div class="stage-legend">${parts.map(p => `<span><i style="background:${p.c};"></i>${p.n} ${formatSleepHours(p.v)}</span>`).join("")}</div>`;
     }
 
@@ -7462,20 +7463,19 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const A = dayAxisPcts(currentDate, day, stats);
       const globalPct = getDayGlobalScore(currentDate);
       if (pctEl) pctEl.textContent = `${globalPct}%`;
-      const size = 44, cx = 22, cy = 22, px = 28;
-      const rings = [
-        { rad: 18, pct: wAvg(A, ["kcal", "p", "c", "f"]) / 100, color: "var(--blue-bright)", t: "Nutrition" },
-        { rad: 13.6, pct: wAvg(A, ["water", "salt"]) / 100, color: "#38bdf8", t: "Hydratation" },
-        { rad: 9.2, pct: wAvg(A, ["sleep", "supp"]) / 100, color: "#a78bfa", t: "Récupération" }
+      const size = 44, cx = 22, cy = 20, r = 17, px = 32;
+      const axes = [
+        { pct: wAvg(A, ["kcal", "p", "c", "f"]) / 100, color: "#4ade80", t: "Nutrition" },
+        { pct: wAvg(A, ["water", "salt"]) / 100, color: "#38bdf8", t: "Hydratation" },
+        { pct: wAvg(A, ["sleep", "supp"]) / 100, color: "#a78bfa", t: "Récupération" }
       ];
-      const circles = rings.map(rg => {
-        const circ = 2 * Math.PI * rg.rad;
-        const offset = circ * (1 - Math.max(0, Math.min(1, rg.pct)));
-        return `<circle cx="${cx}" cy="${cy}" r="${rg.rad}" fill="none" stroke="${rg.color}" stroke-opacity="0.18" stroke-width="3" />
-          <circle cx="${cx}" cy="${cy}" r="${rg.rad}" fill="none" stroke="${rg.color}" stroke-width="3" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"><title>${rg.t} ${Math.round(rg.pct * 100)}%</title></circle>`;
-      }).join("");
+      const C = 2 * Math.PI * r, L = C * 0.75, f = Math.max(0, Math.min(1, globalPct / 100));
+      const dots = axes.map((a, k) => `<circle cx="${cx + (k - 1) * 6}" cy="${cy + r + 0.5}" r="1.9" fill="${a.color}" fill-opacity="${(0.22 + 0.78 * Math.max(0, Math.min(1, a.pct))).toFixed(2)}"><title>${a.t} ${Math.round(a.pct * 100)} %</title></circle>`).join("");
       box.style.width = box.style.height = px + "px";
-      box.innerHTML = `<svg viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" style="display:block;">${circles}<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="${globalPct >= 100 ? 13 : 16}" font-weight="800" fill="#fff" style="font-family:inherit">${globalPct}</text></svg>`;
+      box.innerHTML = `<svg viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" style="display:block;" role="img" aria-label="Score du jour ${globalPct} %">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--text)" stroke-opacity="0.14" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${L.toFixed(2)} ${C.toFixed(2)}" transform="rotate(135 ${cx} ${cy})"/>
+        ${f > 0 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--blue-bright)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${(L * f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(135 ${cx} ${cy})"/>` : ""}
+        <text x="${cx - 0.15}" y="${cy + 0.3}" text-anchor="middle" dominant-baseline="central" font-size="${globalPct >= 100 ? 13 : 16}" font-weight="800" fill="var(--text)" font-family="inherit">${globalPct}</text>${dots}</svg>`;
     }
 
     function getRangeSeries(endIso, numDays) {
