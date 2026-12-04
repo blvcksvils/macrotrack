@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-0900" />
+  <meta name="app-build" content="20261204-1010" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -81,7 +81,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     try { window.__applyPrefs(); } catch (e) {}
   </script>
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23000000'/%3E%3Cpath d='M102 28L46 100h42l-10 52 56-72H92l10-52z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201024%201024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2323211f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230a0a0b%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22cr%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%220%22%20y1%3D%22200%22%20x2%3D%220%22%20y2%3D%22820%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f3ecdf%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a99f8e%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22gr%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%220%22%20y1%3D%22200%22%20x2%3D%220%22%20y2%3D%22820%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238ee0a8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233fa76a%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22hl%22%20gradientUnits%3D%22userSpaceOnUse%22%20cx%3D%22535%22%20cy%3D%22505%22%20r%3D%22470%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235fd18b%22%20stop-opacity%3D%220.22%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%235fd18b%22%20stop-opacity%3D%220.11%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235fd18b%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221024%22%20height%3D%221024%22%20rx%3D%22230%22%20fill%3D%22url%28%23bg%29%22%2F%3E%3Ccircle%20cx%3D%22535%22%20cy%3D%22505%22%20r%3D%22470%22%20fill%3D%22url%28%23hl%29%22%2F%3E%3Cpath%20d%3D%22M190%20760V420Q190%20350%20235%20394L347%20516Q388%20560%20429%20516L541%20394Q586%20350%20586%20420V760%22%20stroke%3D%22url%28%23cr%29%22%20stroke-width%3D%2296%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M690%20250H880M785%20250V760%22%20stroke%3D%22url%28%23gr%29%22%20stroke-width%3D%2296%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E" />
   <link rel="apple-touch-icon" id="apple-touch-icon" />
   <link rel="manifest" href="./manifest.json" />
 
@@ -3053,6 +3053,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
       border-color: rgba(255,255,255,.14) !important; box-shadow: 0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
     }
+    .cal-panel { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)), rgba(16,21,33,.95) !important; }
     /* Cartes : reflet fin, sans flou (pas de coût GPU) */
     .panel-card, .meal-card, .accordion-card, .cheat-card, .tracker-card, .wk-card, .sub-block-dark, .stats-explorer-card {
       box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.22);
@@ -4523,18 +4524,18 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
         c.width = 180;
         c.height = 180;
         const ctx = c.getContext("2d");
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(0, 0, 180, 180);
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(102, 28);
-        ctx.lineTo(46, 100);
-        ctx.lineTo(88, 100);
-        ctx.lineTo(78, 152);
-        ctx.lineTo(134, 80);
-        ctx.lineTo(92, 80);
-        ctx.closePath();
-        ctx.fill();
+        const k = 180 / 1024;
+        ctx.scale(k, k);
+        const gB = ctx.createLinearGradient(0, 0, 0, 1024); gB.addColorStop(0, "#23211f"); gB.addColorStop(1, "#0a0a0b");
+        ctx.fillStyle = gB; ctx.fillRect(0, 0, 1024, 1024);
+        const gH = ctx.createRadialGradient(535, 505, 0, 535, 505, 470);
+        gH.addColorStop(0, "rgba(95,209,139,.22)"); gH.addColorStop(.6, "rgba(95,209,139,.11)"); gH.addColorStop(1, "rgba(95,209,139,0)");
+        ctx.fillStyle = gH; ctx.fillRect(0, 0, 1024, 1024);
+        const gC = ctx.createLinearGradient(0, 200, 0, 820); gC.addColorStop(0, "#f3ecdf"); gC.addColorStop(1, "#a99f8e");
+        const gG = ctx.createLinearGradient(0, 200, 0, 820); gG.addColorStop(0, "#8ee0a8"); gG.addColorStop(1, "#3fa76a");
+        ctx.lineWidth = 96; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.strokeStyle = gC; ctx.stroke(new Path2D("M190 760V420Q190 350 235 394L347 516Q388 560 429 516L541 394Q586 350 586 420V760"));
+        ctx.strokeStyle = gG; ctx.stroke(new Path2D("M690 250H880M785 250V760"));
         const iconEl = document.getElementById("apple-touch-icon");
         if (iconEl) iconEl.href = c.toDataURL("image/png");
       } catch (e) {}
@@ -10384,7 +10385,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const sh = document.createElement("div");
       sh.className = "cal-sheet hidden";
       if (align === "left") { sh.style.left = "0"; sh.style.right = "auto"; }
-      host.appendChild(sh);
+      document.body.appendChild(sh);
+      sh.style.position = "fixed"; sh.style.right = "auto"; sh.style.left = "0"; sh.style.top = "0";
+      const closeOnMove = () => { if (!sh.classList.contains("hidden")) sh.classList.add("hidden"); };
+      window.addEventListener("resize", closeOnMove);
+      window.addEventListener("scroll", closeOnMove, { passive: true, capture: true });
       let vy = 0, vm = 0;
 
       function render() {
@@ -10439,7 +10444,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       });
       document.addEventListener("click", ev => {
         if (sh.classList.contains("hidden")) return;
-        if (host.contains(ev.target)) return;
+        if (host.contains(ev.target) || sh.contains(ev.target)) return;
         sh.classList.add("hidden");
       });
 
@@ -10450,21 +10455,15 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           const [y, m] = (getSelected() || todayISO()).split("-").map(Number);
           vy = y; vm = m - 1;
           render();
-          sh.style.transform = "";
-          sh.style.top = "calc(100% + 6px)";
-          sh.style.bottom = "auto";
           sh.classList.remove("hidden");
-          // pas assez de place en bas : on ouvre vers le haut (la page ne s'allonge pas)
-          let pr = sh.querySelector(".cal-panel").getBoundingClientRect();
-          if (pr.bottom > window.innerHeight - 72 && host.getBoundingClientRect().top - pr.height - 6 > 8) {
-            sh.style.top = "auto";
-            sh.style.bottom = "calc(100% + 6px)";
-            pr = sh.querySelector(".cal-panel").getBoundingClientRect();
-          }
-          let shift = 0;
-          if (pr.left < 8) shift = 8 - pr.left;
-          else if (pr.right > window.innerWidth - 8) shift = window.innerWidth - 8 - pr.right;
-          if (shift) sh.style.transform = `translateX(${Math.round(shift)}px)`;
+          const panel = sh.querySelector(".cal-panel");
+          const hr = host.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+          let left = align === "left" ? hr.left : hr.right - pr.width;
+          left = Math.max(8, Math.min(left, window.innerWidth - 8 - pr.width));
+          let top = hr.bottom + 6;
+          if (top + pr.height > window.innerHeight - 72 && hr.top - pr.height - 6 > 8) top = hr.top - pr.height - 6;
+          sh.style.left = Math.round(left) + "px";
+          sh.style.top = Math.round(top) + "px";
         }
       };
     }
