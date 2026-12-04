@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-1940" />
+  <meta name="app-build" content="20261203-2030" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3359,6 +3359,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
 html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc(21px + var(--dk, 0) * 14px); height: calc(21px + var(--dk, 0) * 14px); }
 </style>
 <style id="ai-bar-slim">
+.gauge-sel{appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;padding-right:26px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa4b5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:12px 12px!important;text-transform:none!important;letter-spacing:0!important}
+.tc-right{min-width:0}.tc-right .ai-bar-card{margin-bottom:8px}
 .ai-bar-card { display: flex !important; align-items: center; gap: 10px; padding: 7px 10px 7px 14px !important; }
 .ai-bar-card .whey-head { margin: 0 !important; padding: 0 !important; flex: 0 0 auto; }
 .ai-bar-card .ai-input-row { flex: 1; min-width: 0; margin: 0 !important; }
@@ -3501,6 +3503,15 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
         <input type="date" id="date-input" class="hidden-date-input" />
       </div>
 
+      <div class="tc-right">
+      <div class="lockable-zone" id="ai-bar-zone">
+      <div class="ai-bar-card">
+        <div class="ai-input-row">
+          <input type="text" id="ai-nlp-input" class="ai-input" placeholder="" />
+          <button class="ai-btn ai-round" id="btn-ai-nlp" type="button" title="Envoyer" aria-label="Envoyer">✨</button>
+        </div>
+      </div>
+      </div>
       <div class="mode-switch-wrap" id="global-mode-bar">
         <button class="mode-btn active" id="btn-mode-training" type="button">
           <span>⚡</span>
@@ -3515,16 +3526,10 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
           <span id="lock-day-text" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Figer</span>
         </button>
       </div>
+      </div>
     </div>
 
     <div id="tab-today-view" class="lockable-zone">
-      <div class="ai-bar-card">
-        <div class="ai-input-row">
-          <input type="text" id="ai-nlp-input" class="ai-input" placeholder="" />
-          <button class="ai-btn ai-round" id="btn-ai-nlp" type="button" title="Envoyer" aria-label="Envoyer">✨</button>
-        </div>
-      </div>
-
       <div class="hero-macros-card keep-enabled" id="hero-macros-card" title="Appuyer pour basculer Validé / Restant">
         <div class="hero-top">
           <div>
@@ -3958,19 +3963,6 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
     </div>
 
     <div id="tab-radar-view" class="hidden">
-      <div class="sticky-stats-bar">
-        <div>
-          <div class="eyebrow">ADHÉRENCE</div>
-          <strong style="font-size:13px;" id="adherence-badge">Adhérence 7j : —</strong>
-        </div>
-        <div class="seg-mini" id="adherence-range-mini">
-          <button class="seg-mini-btn active" data-adh-range="7" type="button">7j</button>
-          <button class="seg-mini-btn" data-adh-range="30" type="button">30j</button>
-          <button class="seg-mini-btn" data-adh-range="90" type="button">90j</button>
-          <button class="seg-mini-btn" data-adh-range="all" type="button">Tout</button>
-        </div>
-      </div>
-
       <div class="cols"><div class="col">
         <div class="panel-card gauge-card" id="score-gauge-card">
           <div class="whey-head">
@@ -3978,7 +3970,9 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
               <div class="eyebrow">SCORE DU JOUR</div>
               <strong style="font-size:14.5px;">Équilibre global</strong>
             </div>
-            <span class="status-pill" id="gauge-date-pill">Aujourd'hui</span>
+            <select class="status-pill gauge-sel keep-enabled" id="gauge-range" aria-label="Période du score">
+              <option value="today">Aujourd'hui</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="90">90 jours</option><option value="all">Tout</option>
+            </select>
           </div>
           <div id="score-gauge-box" style="max-width:320px;margin:4px auto 0;"></div>
           <div class="gauge-sub" id="score-gauge-sub"></div>
@@ -6515,12 +6509,24 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">${ticks}<text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="58" fill="#fff" style="font-family:var(--serif);font-weight:600;">${value}</text><text x="${cx}" y="${cy + 46}" text-anchor="middle" font-size="11" font-weight="700" fill="#8b95a8">${escapeHtml(label || "")}</text></svg>`;
     }
 
+    let gaugeMode = "today", lastGauge = null;
     function renderScoreGauge(score, axes) {
+      lastGauge = [score, axes];
       const box = document.getElementById("score-gauge-box");
-      if (box) box.innerHTML = buildTickGauge(score, "sur 100");
-      const pill = document.getElementById("gauge-date-pill");
-      if (pill) pill.textContent = currentDate === todayISO() ? "Aujourd'hui" : formatFrenchDate(currentDate);
+      const sel = document.getElementById("gauge-range");
+      if (sel) {
+        sel.value = gaugeMode;
+        const o = sel.options[0]; if (o) o.textContent = currentDate === todayISO() ? "Aujourd'hui" : formatFrenchDate(currentDate);
+      }
       const sub = document.getElementById("score-gauge-sub");
+      if (gaugeMode !== "today") {
+        const days = getStatSeriesForRange(currentDate, gaugeMode).filter(p => p.adherence !== null);
+        const avg = days.length ? Math.round(days.reduce((a, b) => a + b.adherence, 0) / days.length) : 0;
+        if (box) box.innerHTML = buildTickGauge(avg, "moyenne sur 100");
+        if (sub) sub.innerHTML = `<span style="color:var(--muted-2);">${days.length ? days.length + " jour" + (days.length > 1 ? "s" : "") + " suivi" + (days.length > 1 ? "s" : "") : "Aucune donnée sur la période"}</span>`;
+        return;
+      }
+      if (box) box.innerHTML = buildTickGauge(score, "sur 100");
       if (sub) {
         const sorted = [...axes].sort((a, b) => b.pct - a.pct);
         const best = sorted[0], worst = sorted[sorted.length - 1];
@@ -7538,23 +7544,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     }
 
     function renderRadarPeriodView() {
-      document.querySelectorAll("#adherence-range-mini .seg-mini-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.adhRange === selectedPeriodRange);
-      });
-
-      const pts = getStatSeriesForRange(currentDate, selectedPeriodRange);
-      const adhDays = pts.filter(p => p.adherence !== null);
-      const adhEl = document.getElementById("adherence-badge");
-      const adhLbl = selectedPeriodRange === "all" ? "Tout" : `${selectedPeriodRange}j`;
-      if (adhEl) {
-        if (adhDays.length) {
-          const avgAdh = Math.round(adhDays.reduce((a, b) => a + b.adherence, 0) / adhDays.length);
-          adhEl.textContent = `Adhérence ${adhLbl} : ${avgAdh}%`;
-        } else {
-          adhEl.textContent = `Adhérence ${adhLbl} : —`;
-        }
-      }
-
+      if (lastGauge) renderScoreGauge(lastGauge[0], lastGauge[1]);
       renderStatsExplorer();
       renderRadarChart();
       renderTrendRows();
@@ -10116,6 +10106,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const dateBar = document.getElementById("global-date-bar");
       const topControls = document.querySelector(".top-controls");
       if (modeBar) modeBar.classList.toggle("hidden", hideModeBar);
+      const aiZone = document.getElementById("ai-bar-zone"); if (aiZone) aiZone.classList.toggle("hidden", hideModeBar);
       if (dateBar) dateBar.classList.toggle("hidden", hideDateBar);
       if (topControls) topControls.classList.toggle("single-col", hideModeBar && !hideDateBar);
 
@@ -10228,11 +10219,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       });
     });
 
-    document.querySelectorAll("#adherence-range-mini .seg-mini-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedPeriodRange = btn.dataset.adhRange || "7";
-        renderRadarPeriodView();
-      });
+    document.getElementById("gauge-range").addEventListener("change", e => {
+      gaugeMode = e.target.value;
+      if (gaugeMode !== "today") selectedPeriodRange = gaugeMode;
+      renderRadarPeriodView();
     });
 
     document.querySelectorAll("#hevy-range-mini .seg-mini-btn").forEach(btn => {
@@ -13147,7 +13137,15 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const BK = "macrotrack_autobackups_v1", MAX = 12, MAX_BYTES = 1500000;
       const css = document.createElement("style");
       css.textContent = `
-        #local-backups{margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.18)}
+        #local-backups{margin-top:12px}
+        #local-backups summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        #local-backups summary::-webkit-details-marker{display:none}
+        #local-backups .lb-dot{width:11px;height:11px;border-radius:50%;flex:none;background:#6b7589}
+        #local-backups .lb-dot.ok{background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+        #local-backups .lb-dot.ko{background:#f87171;box-shadow:0 0 0 4px rgba(248,113,113,.2)}
+        #local-backups .lb-chev{margin-left:auto;flex:none;transition:transform .2s;color:var(--muted-2)}
+        #local-backups details[open] .lb-chev{transform:rotate(180deg)}
+        #local-backups .lb-body{margin-top:12px}
         #local-backups .lb-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
         #local-backups .lb-t{font-size:13px;font-weight:700}
         #local-backups .lb-s{font-size:11px;color:var(--muted-2)}
@@ -13161,6 +13159,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
 
       const read = () => { try { const a = JSON.parse(localStorage.getItem(BK) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
       const write = a => { for (;;) { try { localStorage.setItem(BK, JSON.stringify(a)); return true; } catch (_) { if (a.length <= 1) return false; a.pop(); } } };
+      const ST = "macrotrack_autobackups_status";
+      const status = () => { try { return JSON.parse(localStorage.getItem(ST) || "null"); } catch (_) { return null; } };
+      const mark = (ok, label) => { try { localStorage.setItem(ST, JSON.stringify({ ok: !!ok, at: Date.now(), label })); } catch (_) {} return !!ok; };
       function snapshot(label) {
         try {
           const keys = {};
@@ -13169,26 +13170,32 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
             if (k && k.startsWith("macrotrack") && k !== CFG_KEY && !/^macrotrack_(autobackups|wall_css|theme_vars|session)/.test(k)) keys[k] = localStorage.getItem(k);
           }
           const size = JSON.stringify(keys).length;
-          if (size > MAX_BYTES) return false;
+          if (size > MAX_BYTES) return mark(false, label);
           let days = 0; try { days = Object.keys(JSON.parse(keys[LOGS_KEY] || "{}")).length; } catch (_) {}
           const a = read(); a.unshift({ at: Date.now(), label, days, size, keys });
-          return write(a.slice(0, MAX));
-        } catch (_) { return false; }
+          return mark(write(a.slice(0, MAX)), label);
+        } catch (_) { return mark(false, label); }
       }
       window.__snapshotBackup = snapshot;
 
       const card = document.getElementById("history-card");
       const box = document.createElement("div");
       box.id = "local-backups";
-      if (card) card.appendChild(box);
+      box.className = "panel-card"; let isOpen = false;
+      if (card) card.insertAdjacentElement("afterend", box);
 
       const oldReset = document.getElementById("btn-reset-current");
       function paint() {
         const a = read();
         const fmt = t => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-        box.innerHTML = `<div class="lb-head"><div><div class="lb-t">Sauvegardes locales</div><div class="lb-s">${({ 0: "Copie automatique désactivée", 6: "Copie automatique toutes les 6 h", 24: "Copie automatique chaque jour", 168: "Copie automatique chaque semaine" })[window.__getPrefs().bk] || "Copie automatique"}, sur cet appareil (${a.length}/${MAX})</div></div><button type="button" class="lb-btn" id="lb-now">Sauvegarder</button></div>
+        const st = status(), cls = st ? (st.ok ? "ok" : "ko") : "";
+        const sub = st ? (st.ok ? "Dernière sauvegarde réussie : " + fmt(st.at) : "Échec de la dernière sauvegarde (" + fmt(st.at) + ")") : "Aucune sauvegarde effectuée pour le moment";
+        const freq = ({ 0: "Copie automatique désactivée", 6: "Copie automatique toutes les 6 h", 24: "Copie automatique chaque jour", 168: "Copie automatique chaque semaine" })[window.__getPrefs().bk] || "Copie automatique";
+        box.innerHTML = `<details ${isOpen ? "open" : ""}><summary><span class="lb-dot ${cls}" role="img" aria-label="${cls === "ok" ? "Sauvegarde réussie" : cls === "ko" ? "Sauvegarde en échec" : "Aucune sauvegarde"}"></span><div><div class="lb-t">Sauvegardes locales</div><div class="lb-s">${escapeHtml(sub)}</div></div><svg class="lb-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="lb-body"><div class="lb-head"><div class="lb-s">${freq}, sur cet appareil (${a.length}/${MAX})</div><button type="button" class="lb-btn" id="lb-now">Sauvegarder</button></div>
           ${a.map((b, i) => `<div class="lb-row"><div><b>${escapeHtml(fmt(b.at))}</b><span>${escapeHtml(b.label)} · ${b.days} jours · ${Math.round(b.size / 1024)} Ko</span></div><button type="button" class="lb-btn" data-lb-restore="${i}">Restaurer</button></div>`).join("") || `<div class="lb-s" style="margin-top:6px">Aucune sauvegarde pour le moment.</div>`}
-          <div class="lb-danger"></div>`;
+          <div class="lb-danger"></div></div></details>`;
+        box.querySelector("details").addEventListener("toggle", e => { isOpen = e.target.open; });
         const danger = box.querySelector(".lb-danger");
         if (oldReset) { oldReset.style.cssText = "border:0!important;background:transparent!important;color:var(--muted-2)!important;font-size:11.5px!important;text-decoration:underline;padding:10px 14px!important;box-shadow:none!important;min-height:0!important;width:auto!important"; oldReset.textContent = "Réinitialiser la journée affichée…"; danger.appendChild(oldReset); }
         box.querySelector("#lb-now").onclick = () => { toast(snapshot("Manuelle") ? "Sauvegarde locale créée" : "Sauvegarde impossible"); paint(); };
@@ -13220,118 +13227,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     })();
 
 
-    /* ---------- Bilan de la semaine ---------- */
-    window.__weekReport = function (endIso) {
-      const end = endIso || todayISO();
-      const one = iso => {
-        const raw = store && store[iso]; if (!raw || typeof raw !== "object") return { iso, logged: false };
-        const d = getDay(iso), st = getDayStats(d), logged = st.checkedFoods > 0 || (d.cheats || []).length > 0;
-        const sl = getEffectiveSleepHours(iso, d), w = getEffectiveWaterLiters(iso, d), sp = getEffectiveSteps(iso, d);
-        return { iso, logged, plan: st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0, cheats: (d.cheats || []).length, cardio: cardioMinOf(iso), kcal: st.valKcal, kg: st.targets.kcal || 0, p: st.valP, pg: st.targets.p || 0, water: w || 0, sleep: sl || 0, steps: sp && sp.steps || 0, weight: d.weight || 0 };
-      };
-      const range = (e, n) => Array.from({ length: n }, (_, i) => one(addDaysISO(e, -(n - 1 - i))));
-      const avg = (a, f, only) => { const v = a.filter(only || (x => x.logged)).map(f).filter(x => x > 0); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; };
-      const sum = a => ({
-        logged: a.filter(x => x.logged).length,
-        plan: avg(a, x => x.plan), cheats: a.reduce((t, x) => t + (x.cheats || 0), 0), cardioDays: a.filter(x => x.cardio >= 20).length,
-        kcal: avg(a, x => x.kcal), kg: avg(a, x => x.kg), p: avg(a, x => x.p), pg: avg(a, x => x.pg),
-        water: avg(a, x => x.water), sleep: avg(a, x => x.sleep, x => x.sleep > 0), steps: avg(a, x => x.steps, x => x.steps > 0)
-      });
-      const cur = range(end, 7), prev = range(addDaysISO(end, -7), 7);
-      const w = cur.filter(x => x.weight > 0), wp = prev.filter(x => x.weight > 0);
-      return { end, days: cur, cur: sum(cur), prev: sum(prev), dWeight: w.length >= 2 ? w[w.length - 1].weight - w[0].weight : null, weight: w.length ? w[w.length - 1].weight : (wp.length ? wp[wp.length - 1].weight : 0) };
-    };
-    window.__weekSummaryText = function (r) {
-      const c = r.cur, bits = [];
-      if (!c.logged) return "Aucune journée suivie cette semaine : le bilan se remplira dès que tu valides des repas.";
-      bits.push(`${c.logged} jour${c.logged > 1 ? "s" : ""} suivi${c.logged > 1 ? "s" : ""} sur 7`);
-      if (c.kg) { const k = Math.round(c.kcal / c.kg * 100); bits.push(`calories à ${k} % de l'objectif`); }
-      if (c.pg) { const p = Math.round(c.p / c.pg * 100); bits.push(`protéines à ${p} %`); }
-      if (c.sleep) bits.push(`sommeil moyen ${c.sleep.toFixed(1).replace(".", ",")} h`);
-      let head = c.logged >= 6 ? "Semaine très régulière" : c.logged >= 4 ? "Semaine correcte" : "Semaine à renforcer";
-      if (c.pg && c.p / c.pg < .85) head += ", avec des protéines en dessous de l'objectif";
-      else if (c.pg && c.p / c.pg >= .95) head += ", objectif de protéines tenu";
-      return head + " : " + bits.join(", ") + ".";
-    };
-    (function weekBilan() {
-      const css = document.createElement("style");
-      css.textContent = `.bl-sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:blF .25s ease}
-        .bl-sheet.hidden{display:none}
-        .bl-panel{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:color-mix(in srgb,var(--card) 96%,#000);color:var(--text);border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px);box-shadow:0 -10px 40px rgba(0,0,0,.5);animation:blU .35s cubic-bezier(.3,1.2,.5,1)}
-        .bl-head{display:flex;align-items:center;justify-content:space-between}.bl-head b{font-size:17px}.bl-head small{display:block;color:var(--muted-2);font-size:11.5px;margin-top:2px}
-        .bl-x{border:0;background:var(--card-in);color:var(--text);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
-        .bl-sum{margin:12px 0;font-size:13.5px;line-height:1.45}
-        .bl-chart{background:var(--card-in);border-radius:16px;padding:10px 10px 6px;margin-bottom:10px}
-        .bl-chart small{color:var(--muted-2);font-size:11px}
-        .bl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-        .bl-tile{background:var(--card-in);border-radius:14px;padding:10px 12px}.bl-tile small{display:block;color:var(--muted-2);font-size:11px}
-        .bl-tile b{font-size:17px}.bl-tile i{display:block;font-style:normal;font-size:11px;margin-top:2px}
-        .bl-up{color:#4ade80}.bl-down{color:#f87171}.bl-eq{color:var(--muted-2)}
-        .bl-nav{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px}.bl-nav button{border:0;background:var(--card-in);color:var(--text);font:inherit;font-size:12px;font-weight:600;border-radius:999px;padding:7px 12px;cursor:pointer}.bl-nav button:disabled{opacity:.35}
-        @keyframes blF{from{opacity:0}to{opacity:1}}@keyframes blU{from{transform:translateY(40px)}to{transform:none}}`;
-      document.head.appendChild(css);
-      let sheet = null, endIso = null;
-      const fr = (n, d = 0) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-      function tile(lab, cur, prev, unit, d, goodUp) {
-        if (!cur) return `<div class="bl-tile"><small>${lab}</small><b>—</b></div>`;
-        let tr = "";
-        if (prev) { const diff = cur - prev, pct = Math.abs(diff) / prev; tr = pct < .03 ? `<i class="bl-eq">stable</i>` : `<i class="${(diff > 0) === goodUp ? "bl-up" : "bl-down"}">${diff > 0 ? "▲" : "▼"} ${fr(Math.abs(diff), d)}</i>`; }
-        return `<div class="bl-tile"><small>${lab}</small><b>${fr(cur, d)}${unit}</b>${tr}</div>`;
-      }
-      function chart(r) {
-        const W = 320, H = 110, bw = 30, gap = (W - bw * 7) / 6, mx = Math.max(1, ...r.days.map(x => Math.max(x.kcal || 0, x.kg || 0))) * 1.08;
-        const names = ["D", "L", "M", "M", "J", "V", "S"];
-        let g = "";
-        r.days.forEach((x, i) => {
-          const px = i * (bw + gap), h = (x.kcal || 0) / mx * (H - 22), gy = H - 18 - (x.kg || 0) / mx * (H - 22);
-          const dn = names[new Date(x.iso + "T12:00:00").getDay()];
-          g += `<rect x="${px}" y="${H - 18 - h}" width="${bw}" height="${Math.max(h, x.logged ? 2 : 0)}" rx="7" fill="var(--blue-bright)" opacity="${x.logged ? .95 : .25}"/>`;
-          if (x.kg) g += `<line x1="${px - 3}" x2="${px + bw + 3}" y1="${gy}" y2="${gy}" stroke="var(--muted-2)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
-          g += `<text x="${px + bw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" fill="var(--muted-2)">${dn}</text>`;
-        });
-        return `<div class="bl-chart"><small>Calories par jour (tirets : objectif)</small><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Calories des 7 derniers jours">${g}</svg></div>`;
-      }
-      function paint() {
-        const r = window.__weekReport(endIso), c = r.cur, p = r.prev;
-        const fmt = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-        const atEnd = endIso >= todayISO();
-        sheet.querySelector(".bl-panel").innerHTML = `
-          <div class="bl-head"><div><b>Bilan de la semaine</b><small>${fmt(addDaysISO(r.end, -6))} – ${fmt(r.end)}</small></div><button type="button" class="bl-x keep-enabled" aria-label="Fermer">×</button></div>
-          <div class="bl-nav"><button type="button" data-d="-7">← Semaine précédente</button><button type="button" data-d="7" ${atEnd ? "disabled" : ""}>Semaine suivante →</button></div>
-          <div class="bl-sum">${escapeHtml(window.__weekSummaryText(r))}</div>
-          ${chart(r)}
-          <div class="bl-grid">
-            ${tile("Calories (moy.)", c.kcal, p.kcal, " kcal", 0, true)}
-            ${tile("Protéines (moy.)", c.p, p.p, " g", 0, true)}
-            ${tile("Eau (moy.)", c.water, p.water, " L", 1, true)}
-            ${tile("Sommeil (moy.)", c.sleep, p.sleep, " h", 1, true)}
-            ${tile("Pas (moy.)", c.steps, p.steps, "", 0, true)}
-            <div class="bl-tile"><small>Poids</small><b>${r.weight ? fr(r.weight, 1) + " kg" : "—"}</b>${r.dWeight !== null ? `<i class="bl-eq">${r.dWeight > 0 ? "+" : ""}${fr(r.dWeight, 1)} kg sur la semaine</i>` : ""}</div>
-          </div>`;
-      }
-      function open(iso) {
-        if (!sheet) {
-          sheet = document.createElement("div"); sheet.className = "bl-sheet hidden"; sheet.id = "bl-sheet"; sheet.innerHTML = '<div class="bl-panel"></div>';
-          sheet.addEventListener("click", e => {
-            if (e.target === sheet || e.target.closest(".bl-x")) { sheet.classList.add("hidden"); return; }
-            const b = e.target.closest("[data-d]"); if (b && !b.disabled) { const n = addDaysISO(endIso, Number(b.dataset.d)); endIso = n > todayISO() ? todayISO() : n; paint(); }
-          });
-          document.body.appendChild(sheet);
-        }
-        endIso = iso || todayISO(); paint(); sheet.classList.remove("hidden");
-      }
-      window.__openWeekBilan = open;
-      const menu = document.getElementById("options-menu");
-      if (menu) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "opt-item keep-enabled"; b.id = "btn-bilan";
-        b.innerHTML = '<span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>Bilan de la semaine</span>';
-        b.addEventListener("click", () => { menu.classList.add("hidden"); open(); });
-        menu.insertBefore(b, menu.firstChild);
-      }
-    })();
-
-
-
     /* ---------- Tableau de bord (plein écran, sans scroll) ---------- */
     (function dashboard() {
       const css = document.createElement("style");
@@ -13340,6 +13235,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-sheet *{box-sizing:border-box}
         .dash-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px;flex:none}
         .dash-top small{display:block;font-size:13px;color:var(--muted-2)}.dash-top b{display:block;font-size:26px;font-weight:700;margin-top:2px}
+        .dash-btns{display:flex;gap:8px}.dash-nv{border:0;background:var(--card);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;flex:none}.dash-nv:disabled{color:var(--muted-2);opacity:.4;cursor:default}
+        .dash-sum{flex:none;padding:0 4px;font-size:14px;line-height:1.4;color:var(--muted-2)}
         .dash-x{border:0;background:var(--card-in);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
         .dash-card{background:var(--card);border-radius:22px;padding:14px 16px;min-height:0}
         .dash-hist{flex:3;display:flex;flex-direction:column;gap:12px;padding:16px 14px 14px}
@@ -13372,8 +13269,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
         scale: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9a5 5 0 0 1 7 0M12 12l2-2"/></svg>'
       };
+      let off = 0;
       function weekData() {
-        const today = todayISO(), dow = (new Date(today + "T12:00:00").getDay() + 6) % 7, mon = addDaysISO(today, -dow);
+        const today = todayISO(), dow = (new Date(today + "T12:00:00").getDay() + 6) % 7, mon = addDaysISO(today, -dow + off * 7);
         return Array.from({ length: 7 }, (_, i) => {
           const iso = addDaysISO(mon, i);
           if (iso > today || !store[iso]) return { iso, has: false, today: iso === today };
@@ -13382,6 +13280,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           return { iso, has: true, today: iso === today, score: getDayGlobalScore(iso), plan: st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0,
             water: getEffectiveWaterLiters(iso, d) || 0, sleep: getEffectiveSleepHours(iso, d) || 0, weight: Number(d.weight) || 0, cardio: window.__cardioMin ? window.__cardioMin(iso) : 0 };
         });
+      }
+      function summary(W, have, plan) {
+        const el = W.filter(x => x.iso <= todayISO()).length;
+        if (!have.length) return "Aucune journée suivie sur cette semaine.";
+        const ratio = have.length / Math.max(1, el);
+        const head = ratio >= .85 ? "Semaine régulière" : ratio >= .55 ? "Semaine correcte" : "Semaine à renforcer";
+        const cd = have.filter(x => x.cardio >= 20).length;
+        return `${head} : ${have.length} jour${have.length > 1 ? "s" : ""} suivi${have.length > 1 ? "s" : ""} sur ${el}, plan respecté à ${plan} %, cardio fait ${cd} fois sur ${have.length}.`;
       }
       function paint() {
         const W = weekData(), have = W.filter(x => x.has), avg = (a, f) => { const v = a.map(f).filter(x => x > 0); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; };
@@ -13393,8 +13299,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const ws = have.filter(x => x.weight > 0), wLast = ws.length ? ws[ws.length - 1].weight : 0, wD = ws.length > 1 ? wLast - ws[0].weight : null;
         let spark = "";
         if (ws.length > 1) { const vs = ws.map(x => x.weight), mn = Math.min(...vs), mx = Math.max(...vs), sp = Math.max(.3, mx - mn); const pts = ws.map((x, i) => `${(8 + i * (304 / (ws.length - 1))).toFixed(1)},${(52 - (x.weight - mn) / sp * 40).toFixed(1)}`); const lp = pts[pts.length - 1].split(","); spark = `<svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="var(--muted-2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${lp[0]}" cy="${lp[1]}" r="4" fill="var(--text)"/></svg>`; }
-        const dateTxt = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-        sheet.innerHTML = `<div class="dash-top"><div><small>${escapeHtml(dateTxt)}</small><b>Cette semaine</b></div><button type="button" class="dash-x keep-enabled" aria-label="Fermer">×</button></div>
+        const f = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+        const rangeTxt = f(W[0].iso) + " – " + f(W[6].iso), title = off === 0 ? "Cette semaine" : off === -1 ? "Semaine dernière" : "Semaine du " + f(W[0].iso);
+        sheet.innerHTML = `<div class="dash-top"><div><small>${escapeHtml(rangeTxt)}</small><b>${title}</b></div><div class="dash-btns"><button type="button" class="dash-nv keep-enabled" data-off="-1" aria-label="Semaine précédente">‹</button><button type="button" class="dash-nv keep-enabled" data-off="1" aria-label="Semaine suivante" ${off >= 0 ? "disabled" : ""}>›</button><button type="button" class="dash-x keep-enabled" aria-label="Fermer">×</button></div></div>
+          <div class="dash-sum">${escapeHtml(summary(W, have, plan))}</div>
           <div class="dash-card dash-hist"><div class="dash-cols">${cols}</div><div class="dash-plan"><small>Respect du plan</small><b>${have.length ? plan + " %" : "—"}</b></div></div>
           <div class="dash-two">
             <div class="dash-card dash-tile"><div class="h">${IC.drop}<span>Eau (moy.)</span></div><b>${wAvg ? fr1(wAvg) + " L" : "—"}</b>${mini("water", 4.5, "#38bdf8")}<em>Objectif 4,5 L</em></div>
@@ -13403,8 +13311,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           <div class="dash-card dash-w"><div class="r"><span>${IC.scale}Poids</span><b>${wLast ? fr1(wLast) + " kg" : "—"}${wD !== null ? ` <small>· ${wD > 0 ? "+" : wD < 0 ? "−" : ""}${fr1(Math.abs(wD))} kg</small>` : ""}</b></div>${spark}</div>`;
       }
       function close() { sheet.classList.add("hidden"); }
-      function open() { paint(); sheet.classList.remove("hidden"); }
-      sheet.addEventListener("click", e => { if (e.target.closest(".dash-x")) close(); });
+      function open() { off = 0; paint(); sheet.classList.remove("hidden"); }
+      sheet.addEventListener("click", e => { if (e.target.closest(".dash-x")) { close(); return; } const n = e.target.closest(".dash-nv"); if (n && !n.disabled) { off = Math.min(0, off + Number(n.dataset.off)); paint(); } });
       let y0 = null;
       sheet.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
       sheet.addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) close(); y0 = null; }, { passive: true });
@@ -13441,10 +13349,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const top = () => window.scrollTo({ top: 0, behavior: "smooth" });
       const goto = (t, fn) => () => { if (typeof activeTab !== "undefined" && activeTab !== t) switchMainTab(t); setTimeout(fn, 60); };
       const ACTIONS = {
-        "nav-today": [["💧", "+0,5 L d'eau", () => { switchMainTab("today"); document.getElementById("qb-water") && document.getElementById("qb-water").click(); }], ["☕", "+1 café", () => { switchMainTab("today"); document.getElementById("qb-coffee") && document.getElementById("qb-coffee").click(); }], ["🍽️", "Valider un repas", () => { switchMainTab("today"); setTimeout(() => document.getElementById("qb-meal") && document.getElementById("qb-meal").click(), 80); }], ["📊", "Bilan de la semaine", () => window.__openWeekBilan && window.__openWeekBilan()]],
+        "nav-today": [["💧", "+0,5 L d'eau", () => { switchMainTab("today"); document.getElementById("qb-water") && document.getElementById("qb-water").click(); }], ["☕", "+1 café", () => { switchMainTab("today"); document.getElementById("qb-coffee") && document.getElementById("qb-coffee").click(); }], ["🍽️", "Valider un repas", () => { switchMainTab("today"); setTimeout(() => document.getElementById("qb-meal") && document.getElementById("qb-meal").click(), 80); }], ["📊", "Tableau de bord", () => window.__openDash && window.__openDash()]],
         "nav-imports": [["↻", "Synchroniser maintenant", () => { const b = document.getElementById("btn-sync-now"); b && b.click(); }], ["⬆️", "Haut de page", top]],
-        "nav-radar": [["📊", "Bilan de la semaine", () => window.__openWeekBilan && window.__openWeekBilan()], ["⬆️", "Haut de page", top]],
-        "nav-history": [["💾", "Sauvegarde locale maintenant", () => { const ok = window.__snapshotBackup && window.__snapshotBackup("Manuelle"); toast(ok ? "Sauvegarde locale créée" : "Sauvegarde impossible"); window.__paintLocalBackups && window.__paintLocalBackups(); }], ["📤", "Exporter mes données", () => exportBackup()], ["📊", "Bilan de la semaine", () => window.__openWeekBilan && window.__openWeekBilan()]],
+        "nav-radar": [["📊", "Tableau de bord", () => window.__openDash && window.__openDash()], ["⬆️", "Haut de page", top]],
+        "nav-history": [["💾", "Sauvegarde locale maintenant", () => { const ok = window.__snapshotBackup && window.__snapshotBackup("Manuelle"); toast(ok ? "Sauvegarde locale créée" : "Sauvegarde impossible"); window.__paintLocalBackups && window.__paintLocalBackups(); }], ["📤", "Exporter mes données", () => exportBackup()], ["📊", "Tableau de bord", () => window.__openDash && window.__openDash()]],
         "nav-stock": [["🛒", "Voir les produits à racheter", () => { const c = document.querySelector("#stock-tubs-list .stock-card.st-red, #stock-tubs-list .stock-card.st-orange"); c ? c.scrollIntoView({ behavior: "smooth", block: "center" }) : toast("Aucun produit à racheter"); }], ["⬆️", "Haut de page", top]]
       };
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
