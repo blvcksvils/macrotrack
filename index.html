@@ -2,13 +2,19 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-2150" />
+  <meta name="app-build" content="20261204-0700" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MacroTrack" />
   <meta name="theme-color" content="#000000" />
   <title>MacroTrack</title>
+  <style id="boot-hide">html.booting{background:var(--bg,#000)}html.booting body{visibility:hidden}</style>
+  <script>
+    /* Cache la page tant que l'app n'est pas prête (évite d'afficher une mise en page brute au lancement) ; filet de sécurité 2,5 s */
+    document.documentElement.classList.add("booting");
+    setTimeout(function () { document.documentElement.classList.remove("booting"); }, 2500);
+  </script>
   <script>
     /* Applique le thème mémorisé avant le 1er affichage (évite le flash du thème par défaut) */
     try {
@@ -13326,7 +13332,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       sheet.addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) close(); y0 = null; }, { passive: true });
       document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.classList.contains("hidden")) close(); });
       window.__openDash = open; window.__closeDash = close;
-      try { if (window.__getPrefs().dashStart && !window.__sess) setTimeout(open, 350); } catch (_) {}
+      try { if (window.__getPrefs().dashStart && !window.__sess) { sheet.style.animation = "none"; open(); setTimeout(() => { sheet.style.animation = ""; }, 50); } } catch (_) {}
     })();
 
     /* ---------- Barre du bas : actions rapides (appui long) + badges ---------- */
@@ -14090,6 +14096,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       window.__iconize = walk;
     })();
 
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("booting")));
   </script>
 </body>
 </html>
