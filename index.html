@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-1500" />
+  <meta name="app-build" content="20261204-1530" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -6566,6 +6566,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       d.water = Number(d.water) || 0;
       d.salt = Number(d.salt) || 0;
       d.saltAuto = (d.saltAuto && typeof d.saltAuto === "object") ? d.saltAuto : {};
+      d.suppWater = (d.suppWater && typeof d.suppWater === "object") ? d.suppWater : {};
       d.creatine = Boolean(d.creatine);
       d.eaa = Boolean(d.eaa);
       if (!d.creatine) { d.creatineProd = null; }
@@ -7239,6 +7240,15 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const st = d.meals[id];
         if (!(st && st.checked && eligible[id])) { delete d.saltAuto[id]; d.salt = Math.max(0, Math.round(((Number(d.salt) || 0) - 2) * 10) / 10); }
       });
+    }
+    // Eau liée aux compléments : +500 ml pour l'EAA, +250 ml pour la créatine à la validation, retirés si la prise est annulée (une seule fois par prise)
+    const SUPP_WATER_L = { eaa: 0.5, creatine: 0.25 };
+    function syncSuppWater(d, kind, iso) {
+      if (!d || !SUPP_WATER_L[kind]) return;
+      d.suppWater = (d.suppWater && typeof d.suppWater === "object") ? d.suppWater : {};
+      const amt = SUPP_WATER_L[kind], has = Boolean(d.suppWater[kind]), base = getEffectiveWaterLiters(iso || currentDate, d);
+      if (d[kind] && !has) { d.suppWater[kind] = true; d.water = Math.max(0, Number((base + amt).toFixed(2))); d.waterAuto = false; }
+      else if (!d[kind] && has) { delete d.suppWater[kind]; d.water = Math.max(0, Number((base - amt).toFixed(2))); d.waterAuto = false; }
     }
     function persistAndSync() {
       const d = getDay(currentDate);
@@ -10360,6 +10370,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         d[kind] = true;
         d[kind + "Prod"] = prodId || null;
         d[kind + "Ts"] = Date.now();
+        syncSuppWater(d, kind, currentDate);
         persistAndSync(); renderAll();
         const p = list.find(x => x.id === prodId);
         toast(p ? label + " : " + p.brand + " décompté du stock" : label + " validée");
@@ -10401,6 +10412,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const d = getDay(currentDate);
         if (d[kind]) {
           d[kind] = false; d[kind + "Prod"] = null; d[kind + "Ts"] = 0;
+          syncSuppWater(d, kind, currentDate);
           persistAndSync(); renderAll();
         } else {
           openSuppPicker(kind);
@@ -11040,8 +11052,8 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
           day.waterAuto = false;
         }
         if (Number(a.saltDeltaG)) day.salt = Math.max(0, Number((day.salt + Number(a.saltDeltaG)).toFixed(1)));
-        if (typeof a.creatine === "boolean") day.creatine = a.creatine;
-        if (typeof a.eaa === "boolean") day.eaa = a.eaa;
+        if (typeof a.creatine === "boolean") { day.creatine = a.creatine; syncSuppWater(day, "creatine", currentDate); }
+        if (typeof a.eaa === "boolean") { day.eaa = a.eaa; syncSuppWater(day, "eaa", currentDate); }
         if (typeof a.booster === "boolean") day.booster = a.booster;
         if (Array.isArray(a.boosters)) {
           a.boosters.forEach(bs => {
