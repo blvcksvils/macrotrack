@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-1215" />
+  <meta name="app-build" content="20261204-1230" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1286,32 +1286,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       white-space: nowrap;
     }
 
-    .booster-log-card {
-      background: #0e131f;
-      border: 1px solid #1e273b;
-      border-radius: 9px;
-      padding: 7px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .booster-log-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
-      color: #e2e8f0;
-    }
-
-    .time-wheel-row {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      gap: 7px;
-    }
-
     .time-direct-badge {
       position: relative;
       display: inline-flex;
@@ -1337,94 +1311,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       cursor: pointer;
     }
 
-    .h-wheel-wrap {
-      position: relative;
-      height: 32px;
-      background: #080b12;
-      border: 1px solid #1e273b;
-      border-radius: 8px;
-      overflow: hidden;
-      touch-action: pan-y;
-      cursor: ew-resize;
-      user-select: none;
-    }
-
-    .h-wheel-wrap::before,
-    .h-wheel-wrap::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 20px;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .h-wheel-wrap::before {
-      left: 0;
-      background: linear-gradient(90deg, #080b12, transparent);
-    }
-
-    .h-wheel-wrap::after {
-      right: 0;
-      background: linear-gradient(270deg, #080b12, transparent);
-    }
-
-    .h-wheel-pointer {
-      position: absolute;
-      left: 50%;
-      top: 2px;
-      bottom: 2px;
-      width: 2px;
-      background: #f97316;
-      transform: translateX(-50%);
-      z-index: 3;
-      pointer-events: none;
-      border-radius: 2px;
-    }
-
-    .h-wheel-track {
-      display: flex;
-      align-items: center;
-      height: 100%;
-      will-change: transform;
-    }
-
-    .h-wheel-tick {
-      flex: 0 0 44px;
-      width: 44px;
-      text-align: center;
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #64748b;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-    }
-
-    .h-wheel-tick.active {
-      color: #fb923c;
-      font-weight: 800;
-    }
-
-    .h-wheel-tick-bar {
-      width: 1.5px;
-      height: 6px;
-      background: #334155;
-      border-radius: 1px;
-    }
-
-    .h-wheel-tick.major .h-wheel-tick-bar {
-      height: 9px;
-      background: #64748b;
-    }
-
-    .h-wheel-tick.active .h-wheel-tick-bar {
-      background: #f97316;
-    }
-
     .whey-head {
       display: flex;
       align-items: center;
@@ -1441,18 +1327,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
-    }
-
-    .whey-select-row {
-      margin-top: 6px;
-    }
-
-    .whey-controls {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      align-items: center;
-      gap: 7px;
-      margin-top: 6px;
     }
 
     .whey-qty-wrap {
@@ -1481,19 +1355,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       -moz-appearance: textfield;
     }
     .whey-qty-input::-webkit-outer-spin-button, .whey-qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-
-    .whey-add-btn {
-      background: var(--blue);
-      color: var(--on-blue);
-      border: none;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      width: 100%;
-    }
 
     .whey-shakers-list {
       display: flex;
@@ -1603,32 +1464,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       justify-content: space-between;
       margin-top: 6px;
       gap: 4px;
-    }
-
-    .cnt-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: #141a29;
-      border: 1px solid #222c42;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .cnt-btn.plus-coffee {
-      background: #b45309;
-      border-color: #b45309;
-    }
-
-    .cnt-btn.plus-energy {
-      background: #e11d48;
-      border-color: #e11d48;
     }
 
     .cnt-main { flex: 1; height: 34px; border-radius: 10px; border: 1px solid transparent; color: #fff; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -1983,13 +1818,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       margin-bottom: 4px;
     }
 
-    .cheat-inputs {
-      display: grid;
-      grid-template-columns: 1fr 68px auto;
-      gap: 6px;
-      margin-top: 7px;
-    }
-
     .cheat-text-input,
     .cheat-kcal-input {
       background: #090c13;
@@ -2248,65 +2076,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     }
 
 
-
-
-    .stock-brand-group {
-      margin-bottom: 8px;
-    }
-
-    .stock-brand-btn {
-      width: 100%;
-      background: #111624;
-      border: 1px solid #222d44;
-      border-radius: 11px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      color: #f8fafc;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .stock-brand-btn.open {
-      border-color: var(--blue-bright);
-      background: #141c2e;
-    }
-
-    .stock-brand-items {
-      margin-top: 6px;
-      padding-left: 6px;
-      border-left: 2px solid #1f2a42;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .stock-tub-card {
-      background: #090c13;
-      border: 1px solid #181f30;
-      border-radius: 11px;
-      padding: 8px 10px;
-      margin-bottom: 0;
-    }
-
-    .stock-tub-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .stock-controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-
     /* ---------- Stock v2 ---------- */
     .stock-summary { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px; margin-bottom:12px; border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.05); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
     .stock-summary.st-red { background:rgba(244,63,94,.12); border-color:rgba(244,63,94,.35); }
@@ -2412,10 +2181,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     #reorder-bar button { border:0; border-radius:999px; padding:8px 12px; font-size:12px; font-weight:800; cursor:pointer; }
     #reorder-done { background:var(--blue); color:var(--on-blue,#fff); }
     #reorder-reset { background:rgba(255,255,255,.08); color:#f8fafc; }
-    body.reorder-on .stock-mv { display:inline-flex; }
-    .stock-mv { display:none; gap:4px; margin-left:6px; }
-    .stock-mv span { width:30px; height:28px; border-radius:9px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07); display:grid; place-items:center; }
-    .stock-mv .ic { width:14px; height:14px; }
     @media (min-width: 700px) { #stock-tubs-list { display:block; } }
 
     #tab-stock-view:not(.hidden),
@@ -2483,13 +2248,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .ai-round { background: linear-gradient(135deg, var(--blue), var(--ai-end, #7c3aed)) !important; background-origin: border-box !important; background-clip: border-box !important; color: var(--on-blue) !important; border: 1px solid transparent !important; }
     .ai-row-flex { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
     .ai-row-flex > .ai-input { flex: 1; min-width: 0; }
-
-    .ai-sub-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 6px;
-    }
 
     .ai-input {
       background: #07090f;
@@ -2610,18 +2368,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       border-radius: 12px;
       padding: 9px;
       margin-bottom: 8px;
-    }
-
-    .photo-ai-btn {
-      background: rgba(124, 58, 237, 0.18);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.38);
-      border-radius: 8px;
-      padding: 3px 7px;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
     }
 
     .panel-card {
@@ -2758,9 +2504,13 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     @media (min-width: 1280px) {
       .bottom-bar-inner { margin-left: calc((100vw - 1240px) / 2 + 18px) !important; }
     }
-    @media (hover: hover) and (pointer: fine) {
-      button, .accordion-head, [data-fold], .stock-tile, .cal-cell, .week-day-cell { cursor: pointer; transition: filter .15s ease, background-color .15s ease; }
-      button:hover, .stock-tile:hover, .week-day-cell:hover, .cal-cell:hover { filter: brightness(1.18); }
+    @media (hover: hover) and (pointer: fine) {button,
+.accordion-head,
+[data-fold],
+.cal-cell,
+.week-day-cell{ cursor: pointer; transition: filter .15s ease, background-color .15s ease; }button:hover,
+.week-day-cell:hover,
+.cal-cell:hover{ filter: brightness(1.18); }
       .accordion-head:hover { filter: brightness(1.1); }
     }
     @media (min-width: 1280px) {
@@ -2774,8 +2524,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .health-tile-lbl { font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#8b95a8; }
     .health-tile-val { margin-top:4px; font-size:20px; font-weight:600; color:#fff; line-height:1.1; font-family: var(--serif); letter-spacing: -0.01em; }
     .health-tile-sub { margin-top:3px; font-size:10.5px; color:#94a3b8; }
-    .steps-manual-row { display:flex; align-items:center; gap:5px; margin-top:6px; }
-    .steps-manual-input { width:100%; background:#0e131f; border:1px solid #1f283d; border-radius:7px; color:#fff; font-size:11.5px; font-weight:700; padding:4px 7px; font-family:inherit; }
     .auto-badge { display:inline-block; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:999px; margin-left:5px; background:rgba(16,185,129,.16); color:#34d399; border:1px solid rgba(16,185,129,.35); vertical-align:middle; }
     .health-strip { display:flex; flex-wrap:nowrap; width:100%; gap:6px; margin-top:7px; cursor:pointer; }
     .health-chip { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; text-align:center; background:#0e131f; border:1px solid #1e273b; border-radius:999px; padding:5px 8px; font-size:10px; font-weight:700; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
@@ -2784,10 +2532,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
 
     .mtn { position:relative; margin-top:6px; height:44px; }
     .mtn svg { display:block; width:100%; height:44px; }
-    .mtn-dot { position:absolute; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:var(--blue-bright); box-shadow:0 0 0 3px rgba(255,255,255,.08); }
-    .mtn-foot { display:flex; justify-content:space-between; margin-top:3px; font-size:9px; color:#6b7689; font-weight:700; }
     .mtn-empty { height:44px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#6b7689; border:1px dashed #1e293b; border-radius:8px; }
-    .health-tile .steps-manual-row { margin-top:6px; }
     .wk-muscles { display:flex; flex-wrap:nowrap; gap:3px; margin-top:4px; overflow:hidden; white-space:nowrap; }
     .wk-muscles .wk-tag { flex:0 0 auto; font-size:inherit; padding:1px 5px; }
     .wk-tags.wk-oneline { flex-wrap:nowrap; overflow:hidden; white-space:nowrap; }
@@ -2828,7 +2573,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hevy-ex-head { display:flex; justify-content:space-between; gap:6px; font-weight:700; color:#e2e8f0; }
     .hevy-sets-pills { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
     .hevy-set-chip { font-size:9.5px; font-weight:600; padding:1px 6px; border-radius:6px; background:#121724; border:1px solid #1e273b; color:#cbd5e1; }
-    .hevy-recent-card { background:#090c13; border:1px solid #181f30; border-radius:10px; padding:8px 9px; margin-top:6px; }
 
     button { transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.2s ease, border-color 0.2s ease; }
     button:active:not(:disabled) { transform: scale(0.97); }
@@ -2880,12 +2624,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .wk-card{border-top:1px solid rgba(255,255,255,.06)}
     .wk-name{font-weight:700;font-size:12.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .wk-body{padding:0 12px 10px}
-      .stock-tile-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .stock-tile { text-align:left; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); border-radius:18px; padding:12px; color:#fff; cursor:pointer; font:inherit; position:relative; -webkit-tap-highlight-color:transparent; }
-    .stock-tile:active { transform:scale(.97); }
-    .stock-tile-name { font-size:13px; font-weight:800; }
-    .stock-tile-sub { font-size:10.5px; color:#8b95a8; margin-top:2px; }
-    .stock-tile-pct { position:absolute; top:10px; right:12px; font-size:12px; font-weight:800; color:var(--blue-bright); }
     .stock-sheet { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; justify-content:center; }
     .stock-sheet.hidden { display:none; }
     .stock-sheet-panel { width:100%; max-width:540px; max-height:80dvh; display:flex; flex-direction:column; background:rgba(20,25,38,.96); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); border:1px solid rgba(255,255,255,.12); border-radius:22px 22px 0 0; padding:12px 12px calc(14px + env(safe-area-inset-bottom)); }
@@ -2973,10 +2711,10 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .qb-ico { font-size:19px; line-height:1; color:var(--blue-bright); }
     .qb-txt { display:flex; flex-direction:column; min-width:0; width:100%; line-height:1.2;  align-items:center; text-align:center; }
     .qb-txt b { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em; }
-    .qb-txt i { font-style:normal; font-size:10.5px; color:#8b95a8; font-weight:600; }
-
-    /* ===== Système de boutons : principal / secondaire / icône ===== */
-    .btn-blue, .cheat-add-btn, .whey-add-btn, .bar-add-btn {
+    .qb-txt i { font-style:normal; font-size:10.5px; color:#8b95a8; font-weight:600; }/* ===== Système de boutons : principal / secondaire / icône ===== */
+    .btn-blue,
+.cheat-add-btn,
+.bar-add-btn{
       background: var(--blue) !important; color:var(--on-blue) !important; border:1px solid transparent !important;
       border-radius:12px !important; min-height:38px; padding:0 14px !important; font-size:12px !important; font-weight:800 !important;
       display:inline-flex; align-items:center; justify-content:center; cursor:pointer; white-space:nowrap; position:relative;
@@ -2991,12 +2729,17 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .calendar-pick-btn, .lock-day-btn, .ai-date-btn { height:36px !important; padding:0 11px !important; }
     .step-btn { min-height:36px; border-radius:11px !important; font-size:11px !important; position:relative; }
     .ai-round, .mic-btn { flex:0 0 38px !important; width:38px !important; height:38px !important; min-width:38px !important; min-height:38px !important; max-width:38px !important; position:relative; }
-    .mic-btn { background: rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.14) !important; color:#fff !important; }
-    /* zone de tap étendue à 44 px sans agrandir le visuel */
-    .reuse-btn::after, .btn-dark::after, .arrow-btn::after, .calendar-pick-btn::after, .lock-day-btn::after, .step-btn::after, .ai-round::after, .mic-btn::after, .cheat-add-btn::after, .whey-add-btn::after, .bar-add-btn::after { content:""; position:absolute; inset:-4px; }
-    .steps-manual-row { align-items:center; }
-    .steps-manual-input { height:32px; box-sizing:border-box; border-radius:10px !important; font-size:12px !important; }
-    .steps-manual-row .reuse-btn { min-height:0 !important; height:32px; align-self:center; }
+    .mic-btn { background: rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.14) !important; color:#fff !important; }/* zone de tap étendue à 44 px sans agrandir le visuel */
+    .reuse-btn::after,
+.btn-dark::after,
+.arrow-btn::after,
+.calendar-pick-btn::after,
+.lock-day-btn::after,
+.step-btn::after,
+.ai-round::after,
+.mic-btn::after,
+.cheat-add-btn::after,
+.bar-add-btn::after{ content:""; position:absolute; inset:-4px; }
 
     .adv-inner { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
     .diag-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
@@ -3184,7 +2927,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .qb-btn { background: var(--card) !important; border-color: transparent !important; border-radius: 20px; }
     .todo-chip { border-color: transparent !important; background: color-mix(in srgb, var(--blue) 16%, #10141d) !important; border-radius: 16px; font-weight: 600; }
     .hero-mode-chip { border-color: transparent !important; background: var(--card-in); color: var(--muted-2); }
-    .stock-tile { border-color: transparent !important; background: var(--card-in) !important; }
     /* typo : moins de gras, plus de capitales espacées */
     .eyebrow, .hero-eyebrow, .macro-tile-head > span:first-child, .hero-mode-chip {
       text-transform: lowercase; letter-spacing: 0; font-weight: 600; font-size: 11.5px; color: var(--muted-2); display: inline-block;
@@ -3243,7 +2985,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     body.compact .wk-group-head { padding: 9px 14px 9px 16px; min-height: 40px; }
     body.compact .wk-head { padding: 7px 14px 7px 16px; }
     body.compact .date-bar, body.compact .mode-switch-wrap { padding-top: 8px; padding-bottom: 8px; }
-    body.compact .stock-tile { padding: 9px; }
     body.compact .eyebrow { margin-bottom: 2px; }
     /* compact : niveau 2 */
     body.compact .top-header { padding: 0 0 4px; }
@@ -3268,7 +3009,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     body.compact .progress-track { margin: 5px 0 6px; }
     body.compact .wk-group-head { padding: 7px 12px 7px 14px; min-height: 34px; }
     body.compact .wk-head { padding: 5px 12px 5px 14px; }
-    body.compact .stock-tile { padding: 7px; }
 
     /* séances : lignes épurées */
     .wk-group { border: 0 !important; background: var(--card-in) !important; border-radius: 18px; margin-bottom: 8px; }
@@ -3330,8 +3070,21 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .sy-row { border-bottom-color: rgba(255,255,255,.05) !important; }
     .history-card-item.mode-training { border-left: 0 !important; box-shadow: inset 3px 0 0 var(--blue-bright); }
     .history-card-item.mode-rest { box-shadow: inset 3px 0 0 var(--emerald); }
-    .sub-block-dark { background: var(--card-in) !important; border-radius: 16px; }
-    .caf-box, .bedtime-forecast, .whey-qty-wrap, .whey-macros-badge, .caffeine-pill, .step-btn, select.bar-select, select.bar-qty-select, select.coffee-type-select, .whey-select, .whey-qty, .item-select, .qty-pill, .ai-input, .field-group input, .field-group select { border-color: transparent !important; }
+    .sub-block-dark { background: var(--card-in) !important; border-radius: 16px; }.caf-box,
+.bedtime-forecast,
+.whey-qty-wrap,
+.whey-macros-badge,
+.caffeine-pill,
+.step-btn,
+select.bar-select,
+select.bar-qty-select,
+select.coffee-type-select,
+.whey-qty,
+.item-select,
+.qty-pill,
+.ai-input,
+.field-group input,
+.field-group select{ border-color: transparent !important; }
     .caf-box, .bedtime-forecast { background: rgba(255,255,255,.04) !important; border-radius: 16px; }
     .step-btn:not(.accent-water):not(.accent-salt), select.bar-select, select.bar-qty-select, select.coffee-type-select, .whey-qty-wrap, .item-select, .qty-pill { background-color: rgba(255,255,255,.07) !important; }
     .accordion-body { border-top-color: rgba(255,255,255,.05) !important; }
@@ -5515,7 +5268,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     if (!store || typeof store !== "object") store = {};
     let stockMeta = readStore(STOCK_KEY, {});
     if (!stockMeta || typeof stockMeta !== "object") stockMeta = {};
-    let openStockBrands = {};
     let importedRecords = readStore(IMPORTS_KEY, []);
     if (!Array.isArray(importedRecords)) importedRecords = [];
     let foodPrefs = readStore(FOOD_PREFS_KEY, {});
@@ -5607,7 +5359,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         b.classList.toggle("hidden", isSectionClosed(b.dataset.accBody)));
       document.querySelectorAll("[data-acc-chev]").forEach(c =>
         c.textContent = isSectionClosed(c.dataset.accChev) ? "▶" : "▼");
-      if (!isSectionClosed("today_shakers_caf")) requestAnimationFrame(initBoosterWheels);
     }
     function toggleAccordion(key) {
       const wasClosed = isSectionClosed(key);
@@ -5756,19 +5507,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const [y, m, d] = iso.split("-").map(Number);
       const [hh, mm] = (hhmm || "12:00").split(":").map(Number);
       return new Date(y, m - 1, d, hh || 0, mm || 0, 0).getTime();
-    }
-
-    function tsToMinutesOfDay(ts) {
-      const d = ts ? new Date(ts) : new Date();
-      return d.getHours() * 60 + d.getMinutes();
-    }
-
-    function minutesOfDayToTs(iso, totalMin) {
-      const clamped = Math.max(0, Math.min(1425, Math.round(totalMin / 15) * 15));
-      const [y, m, d] = iso.split("-").map(Number);
-      const hh = Math.floor(clamped / 60);
-      const mm = clamped % 60;
-      return new Date(y, m - 1, d, hh, mm, 0).getTime();
     }
 
     function parseSleepHours(raw) {
@@ -8595,12 +8333,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
     }
 
-    const WK_GROUPS = [
-      { kind: "strength", icon: "🏋️", title: "Musculation • Hevy" },
-      { kind: "cardio", icon: "🏃", title: "Cardio • Apple Fitness" },
-      { kind: "other", icon: "⌚", title: "Autres séances • Apple Fitness" }
-    ];
-    
     function buildWorkoutCardHtml(w, iso, showDate, defOpen = true) {
       const id = String(w._id || w.start || ((w.iso || "") + (w.name || "x"))).replace(/[^A-Za-z0-9_-]/g, "_");
       const key = `${showDate ? "wkr" : "wk"}_${id}`;
@@ -9072,112 +8804,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
     }
 
-    function buildHorizontalWheelHtml(idx, currentTs) {
-      const curMin = tsToMinutesOfDay(currentTs);
-      const ticks = [];
-      for (let m = 0; m <= 1425; m += 15) {
-        const hh = String(Math.floor(m / 60)).padStart(2, "0");
-        const mm = String(m % 60).padStart(2, "0");
-        const isMajor = (m % 60 === 0);
-        const isActive = (Math.abs(m - curMin) < 8);
-        ticks.push(`
-          <div class="h-wheel-tick ${isMajor ? "major" : ""} ${isActive ? "active" : ""}" data-min="${m}">
-            <div class="h-wheel-tick-bar"></div>
-            <span>${isMajor ? `${hh}h` : `${mm}`}</span>
-          </div>
-        `);
-      }
-      return `
-        <div class="h-wheel-wrap" data-wheel-booster="${idx}" title="Glisser horizontalement pour régler l'heure">
-          <div class="h-wheel-pointer"></div>
-          <div class="h-wheel-track">${ticks.join("")}</div>
-        </div>
-      `;
-    }
-
-    function positionBoosterWheel(wrap, ts) {
-      const track = wrap.querySelector(".h-wheel-track");
-      if (!track) return;
-      const curMin = tsToMinutesOfDay(ts);
-      const stepIdx = Math.max(0, Math.min(95, Math.round(curMin / 15)));
-      const tickW = 44;
-      const w = wrap.offsetWidth || wrap.getBoundingClientRect().width || 220;
-      const halfWrap = w / 2;
-      const offset = halfWrap - (stepIdx * tickW + tickW / 2);
-      track.style.transform = `translateX(${offset}px)`;
-      track.querySelectorAll(".h-wheel-tick").forEach((el, i) => {
-        el.classList.toggle("active", i === stepIdx);
-      });
-    }
-
-    function initBoosterWheels() {
-      document.querySelectorAll("[data-wheel-booster]").forEach(wrap => {
-        const idx = Number(wrap.dataset.wheelBooster);
-        const d = getDay(currentDate);
-        if (!d.boosters[idx]) return;
-        positionBoosterWheel(wrap, d.boosters[idx].ts);
-
-        if (wrap.dataset.bound === "1") return;
-        wrap.dataset.bound = "1";
-
-        let startX = 0;
-        let startMin = 0;
-        let dragging = false;
-
-        const onStart = clientX => {
-          if (isCurrentDayLocked()) return;
-          dragging = true;
-          startX = clientX;
-          startMin = tsToMinutesOfDay(getDay(currentDate).boosters[idx].ts);
-        };
-
-        const onMove = clientX => {
-          if (!dragging || isCurrentDayLocked()) return;
-          const dx = clientX - startX;
-          const deltaSteps = Math.round(-dx / 44);
-          const nextMin = Math.max(0, Math.min(1425, Math.round((startMin + deltaSteps * 15) / 15) * 15));
-          const newTs = minutesOfDayToTs(currentDate, nextMin);
-          const dayObj = getDay(currentDate);
-          if (dayObj.boosters[idx] && dayObj.boosters[idx].ts !== newTs) {
-            dayObj.boosters[idx].ts = newTs;
-            positionBoosterWheel(wrap, newTs);
-            const lblEl = document.querySelector(`[data-booster-time-lbl="${idx}"]`);
-            const inpEl = document.querySelector(`[data-direct-booster="${idx}"]`);
-            const tStr = tsToTimeInput(newTs);
-            if (lblEl) lblEl.textContent = tStr;
-            if (inpEl) inpEl.value = tStr;
-            renderCaffeineEnergy(dayObj);
-          }
-        };
-
-        const onEnd = () => {
-          if (!dragging) return;
-          dragging = false;
-          persistAndSync();
-        };
-
-        wrap.addEventListener("touchstart", e => {
-          if (e.touches && e.touches[0]) onStart(e.touches[0].clientX);
-        }, { passive: true });
-        wrap.addEventListener("touchmove", e => {
-          if (e.touches && e.touches[0]) onMove(e.touches[0].clientX);
-        }, { passive: true });
-        wrap.addEventListener("touchend", onEnd);
-
-        wrap.addEventListener("mousedown", e => {
-          onStart(e.clientX);
-          const mmHandler = ev => onMove(ev.clientX);
-          const muHandler = () => {
-            window.removeEventListener("mousemove", mmHandler);
-            window.removeEventListener("mouseup", muHandler);
-            onEnd();
-          };
-          window.addEventListener("mousemove", mmHandler);
-          window.addEventListener("mouseup", muHandler);
-        });
-      });
-    }
-
     function renderBoosters(day) {
       populateBoosterSelect();
       updateBoosterPreview();
@@ -9255,7 +8881,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         });
       });
 
-      requestAnimationFrame(initBoosterWheels);
     }
 
     function populateWheySelect() {
@@ -9634,7 +9259,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       let cur = vals.indexOf(start); if (cur < 0) cur = 0;
       const paint = () => items.forEach((el, i) => el.classList.toggle("sel", i === cur));
       wheel.scrollTop = cur * 36; paint();
-      let tmr = null;
       wheel.addEventListener("scroll", () => {
         const i = Math.min(vals.length - 1, Math.max(0, Math.round(wheel.scrollTop / 36)));
         if (i !== cur) { cur = i; paint(); try { navigator.vibrate && navigator.vibrate(4); } catch (_) {} }
@@ -11773,7 +11397,6 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       const cheats = days.flatMap(x => (x.d.cheats || []).map(c => `${x.iso.slice(5)} ${c.text}${c.kcal ? ` (+${Math.round(c.kcal)} kcal)` : ""}`));
       const water = days.map(x => getEffectiveWaterLiters(x.iso, x.d));
       const sleeps = days.map(x => getEffectiveSleepHours(x.iso, x.d)).filter(v => v > 0);
-      const quals = days.map(x => getEffectiveSleepQuality(x.iso, x.d)).filter(v => v !== null && v !== undefined);
       const steps = days.map(x => getEffectiveSteps(x.iso, x.d).steps).filter(v => v > 0);
       const weights = days.map(x => x.d.weight).filter(v => v > 0);
       const waists = days.map(x => x.d.waist).filter(v => v > 0);
@@ -11787,8 +11410,6 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       };
       const tK = avg(days.map(x => x.st.targets.kcal || 2388));
       const tP = avg(days.map(x => x.st.targets.p || 217));
-      const tC = avg(days.map(x => x.st.targets.c || 255));
-      const tF = avg(days.map(x => x.st.targets.f || 56));
 
       switch (qKey) {
         case "q04": {
@@ -12782,7 +12403,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
 
       let bar = null;
-      const openedDetails = [];
       function setMode(on) {
         document.body.classList.toggle("reorder-on", on);
         const _lab = document.querySelector("#btn-reorder span:last-child"); if (_lab) _lab.textContent = on ? "Terminer la réorganisation" : "Réorganiser les blocs";
