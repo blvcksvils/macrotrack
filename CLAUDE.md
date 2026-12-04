@@ -1,0 +1,18 @@
+# MacroTrack (« The Ascend Standard »)
+
+Application web installable (PWA) de suivi des macros, tout le code est dans un seul fichier : `index.html`.
+Fichiers du dépôt : `index.html`, `sw.js`, `manifest.json`.
+Version en ligne : https://blvcksvils.github.io/macrotrack/ (GitHub Pages).
+
+## Langue et ton
+- Répondre en français, en tutoyant (à Tahiti tout le monde se tutoie).
+- Fuseau horaire de l'utilisateur : Pacific/Tahiti.
+- Pour tous les textes écrits à sa place (messages, bilans pour le coach) : langage courant mais correct, jamais d'argot ni de mots trop familiers.
+- Le bilan hebdomadaire est envoyé au coach Alex le jeudi : chiffres généraux et arrondis, texte qui se lit comme écrit à la main.
+
+## Façon de travailler
+- Ne rien changer qui n'a pas été demandé.
+- Après chaque modification de `index.html`, incrémenter la balise `<meta name="app-build" content="AAAAMMJJ-HHMM">`.
+- Tester dans un navigateur (Playwright, émulation iPhone 14) avant de livrer.
+- Ne pas annoncer que les tests passent : signaler seulement un problème ou une limite.
+- Ne jamais pousser directement sur la branche principale : travailler sur une branche, puis l'utilisateur relit et fusionne (la fusion met à jour la version en ligne).
