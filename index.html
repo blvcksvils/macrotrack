@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-1430" />
+  <meta name="app-build" content="20261204-1500" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13178,17 +13178,18 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-sheet *{box-sizing:border-box}
         .dash-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px;flex:none}
         .dash-top small{display:block;font-size:13px;color:var(--muted-2)}.dash-top b{display:block;font-size:26px;font-weight:700;margin-top:2px}
-        .dash-btns{display:flex;gap:8px}.dash-nv{border:0;background:var(--card);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;flex:none}.dash-nv:disabled{color:var(--muted-2);opacity:.4;cursor:default}
+        .dash-btns{display:flex;gap:8px}
         .dash-sum{flex:none;padding:0 4px;font-size:14px;line-height:1.4;color:var(--muted-2)}
         .dash-x{border:0;background:var(--card-in);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
         .dash-card{background:var(--card);border-radius:22px;padding:14px 16px;min-height:0}
-        .dash-hist{flex:3;display:flex;flex-direction:column;gap:12px;padding:16px 14px 14px}
+        .dash-hist{flex:3;display:flex;flex-direction:column;gap:12px;padding:16px 14px 14px;touch-action:none;overflow:hidden}
         .dash-cols{display:flex;gap:6px;flex:1;min-height:0}
         .dash-col{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:0;height:100%}
         .dash-col .n{font-size:15px;font-weight:700}.dash-col .n.off{color:var(--muted-2)}
         .dash-col .tr{flex:1;min-height:0;width:100%;max-width:34px;border-radius:12px;background:var(--card-in);display:flex;align-items:flex-end}
         .dash-col .tr i{display:block;width:100%;border-radius:12px;background:var(--blue-bright)}
         .dash-col.today .tr i{background:var(--blue)}
+        .dash-col .d sup{font-size:.72em;margin-left:1px;position:relative;top:-.5em;vertical-align:baseline;line-height:0}
         .dash-col .d{font-size:11px;color:var(--muted-2)}.dash-col.today .d{color:var(--text);font-weight:700}
         .dash-col .cd{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted-2)}.dash-col .cd.ok{background:#4ade80;border-color:#4ade80}.dash-col .cd.no{border-color:transparent}
         .dash-plan{background:var(--card-in);border-radius:16px;padding:10px 28px;text-align:center;flex:none}
@@ -13235,7 +13236,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       function paint() {
         const W = weekData(), have = W.filter(x => x.has), avg = (a, f) => { const v = a.map(f).filter(x => x > 0); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; };
         const names = ["L", "M", "M", "J", "V", "S", "D"];
-        const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has ? x.score : "–"}</div><div class="tr">${x.has ? `<i style="height:${Math.max(3, x.score)}%"></i>` : ""}</div><div class="cd ${x.has ? (x.cardio >= 20 ? "ok" : "") : "no"}"></div><div class="d">${names[i]}</div></div>`).join("");
+        const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has ? x.score : "–"}</div><div class="tr">${x.has ? `<i style="height:${Math.max(3, x.score)}%"></i>` : ""}</div><div class="cd ${x.has ? (x.cardio >= 20 ? "ok" : "") : "no"}"></div><div class="d">${names[i]}<sup>${Number(x.iso.slice(8))}</sup></div></div>`).join("");
         const plan = have.length ? Math.round(avg(have, x => x.plan)) : 0;
         const mini = (key, goal, col) => `<div class="dash-mini">${W.map(x => x.has && x[key] > 0 ? `<div><i style="height:${Math.min(100, Math.round(x[key] / goal * 100))}%;background:${col}"></i></div>` : `<div><i style="height:5%;background:var(--card-in)"></i></div>`).join("")}</div>`;
         const wAvg = avg(have, x => x.water), sAvg = avg(have, x => x.sleep);
@@ -13244,7 +13245,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (ws.length > 1) { const vs = ws.map(x => x.weight), mn = Math.min(...vs), mx = Math.max(...vs), sp = Math.max(.3, mx - mn); const pts = ws.map((x, i) => `${(8 + i * (304 / (ws.length - 1))).toFixed(1)},${(52 - (x.weight - mn) / sp * 40).toFixed(1)}`); const lp = pts[pts.length - 1].split(","); spark = `<svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="var(--muted-2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${lp[0]}" cy="${lp[1]}" r="4" fill="var(--text)"/></svg>`; }
         const f = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
         const rangeTxt = f(W[0].iso) + " – " + f(W[6].iso), title = off === 0 ? "Cette semaine" : off === -1 ? "Semaine dernière" : "Semaine du " + f(W[0].iso);
-        sheet.innerHTML = `<div class="dash-top"><div><small>${escapeHtml(rangeTxt)}</small><b>${title}</b></div><div class="dash-btns"><button type="button" class="dash-nv keep-enabled" data-off="-1" aria-label="Semaine précédente">‹</button><button type="button" class="dash-nv keep-enabled" data-off="1" aria-label="Semaine suivante" ${off >= 0 ? "disabled" : ""}>›</button><button type="button" class="dash-x keep-enabled" aria-label="Fermer">×</button></div></div>
+        sheet.innerHTML = `<div class="dash-top"><div><small>${escapeHtml(rangeTxt)}</small><b>${title}</b></div><div class="dash-btns"><button type="button" class="dash-x keep-enabled" aria-label="Fermer">×</button></div></div>
           <div class="dash-sum">${escapeHtml(summary(W, have, plan))}</div>
           <div class="dash-card dash-hist"><div class="dash-cols">${cols}</div><div class="dash-plan"><small>Respect du plan</small><b>${have.length ? plan + " %" : "—"}</b></div></div>
           <div class="dash-two">
@@ -13255,7 +13256,45 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
       function close() { sheet.classList.add("hidden"); }
       function open() { off = 0; paint(); sheet.classList.remove("hidden"); }
-      sheet.addEventListener("click", e => { if (e.target.closest(".dash-x")) { close(); return; } const n = e.target.closest(".dash-nv"); if (n && !n.disabled) { off = Math.min(0, off + Number(n.dataset.off)); paint(); } });
+      sheet.addEventListener("click", e => { if (e.target.closest(".dash-x")) close(); });
+      // glisser sur l'histogramme : semaine précédente (vers la droite) / suivante (vers la gauche)
+      let sw = null, swBusy = false;
+      const kids = h => Array.from(h.children);
+      const setX = (h, x, anim) => kids(h).forEach(k => {
+        k.style.transition = anim ? "transform .24s cubic-bezier(.2,.8,.2,1), opacity .24s" : "none";
+        k.style.transform = x ? `translateX(${x}px)` : "";
+        k.style.opacity = x ? String(Math.max(.25, 1 - Math.abs(x) / 320)) : "";
+      });
+      sheet.addEventListener("pointerdown", e => {
+        const h = e.target.closest(".dash-hist"); if (!h || sw || swBusy) return;
+        sw = { h, id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), on: false };
+      });
+      sheet.addEventListener("pointermove", e => {
+        if (!sw || e.pointerId !== sw.id) return;
+        const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+        if (!sw.on) {
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { sw.on = true; try { sw.h.setPointerCapture(e.pointerId); } catch (_) {} } else return;
+        }
+        setX(sw.h, dx < 0 && off >= 0 ? dx * .25 : dx, false);
+      });
+      const endSw = (e, ok) => {
+        if (!sw || e.pointerId !== sw.id) return;
+        const s = sw; sw = null;
+        if (!s.on) return;
+        const dx = e.clientX - s.x, v = Math.abs(dx) / Math.max(1, Date.now() - s.t), dir = dx > 0 ? -1 : 1;
+        if (ok && (dir < 0 || off < 0) && (Math.abs(dx) > 70 || (Math.abs(dx) > 30 && v > .5))) {
+          const out = (dx > 0 ? 1 : -1) * s.h.offsetWidth * .45;
+          swBusy = true; setX(s.h, out, true);
+          setTimeout(() => {
+            off = Math.min(0, off + dir); paint();
+            const h2 = sheet.querySelector(".dash-hist");
+            if (h2) kids(h2).forEach(k => k.animate([{ transform: `translateX(${-out * .6}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }));
+            setTimeout(() => { swBusy = false; }, 200);
+          }, 130);
+        } else setX(s.h, 0, true);
+      };
+      sheet.addEventListener("pointerup", e => endSw(e, true));
+      sheet.addEventListener("pointercancel", e => endSw(e, false));
       let y0 = null;
       sheet.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
       sheet.addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) close(); y0 = null; }, { passive: true });
