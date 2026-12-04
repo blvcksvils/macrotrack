@@ -15,4 +15,5 @@ Version en ligne : https://blvcksvils.github.io/macrotrack/ (GitHub Pages).
 - Après chaque modification de `index.html`, incrémenter la balise `<meta name="app-build" content="AAAAMMJJ-HHMM">`.
 - Tester dans un navigateur (Playwright, émulation iPhone 14) avant de livrer.
 - Ne pas annoncer que les tests passent : signaler seulement un problème ou une limite.
-- Ne jamais pousser directement sur la branche principale : travailler sur une branche, puis l'utilisateur relit et fusionne (la fusion met à jour la version en ligne).
+- Publier directement sur la branche principale (`main`) une fois les tests faits : la version en ligne se met à jour aussitôt. Un commit par modification, avec un message clair en français, pour pouvoir annuler un changement précis (`git revert`). Ne jamais réécrire l'historique (pas de `push --force`).
+- Avant de modifier, partir de la dernière version du dépôt.
