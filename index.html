@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-1230" />
+  <meta name="app-build" content="20261204-1430" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3062,6 +3062,34 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .ctx-fold[open] .ctx-chev { transform: rotate(180deg); }
     .ctx-inner { padding: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
     .ctx-clear-all { border: 0 !important; background: rgba(255,255,255,.07) !important; }
+    .bf-fold { margin-top: 12px; }
+    .bf-inner { gap: 0; padding: 0 0 4px; }
+    .bf-row { padding: 11px 0; border-top: 1px solid var(--border); }
+    .bf-row:first-child { border-top: 0; }
+    .bf-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
+    .bf-h.bf-h-s { min-height: 24px; }
+    .bf-q { font-size: 13px; font-weight: 600; min-width: 0; }
+    .bf-q b { color: var(--muted-2); font-weight: 700; font-size: 11px; letter-spacing: .04em; margin-right: 6px; }
+    .bf-sub { font-size: 11px; color: var(--muted-2); font-weight: 500; margin-top: 1px; }
+    .bf-v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted-2); white-space: nowrap; }
+    .bf-v.on { color: var(--text); }
+    .bf-scale { display: flex; gap: 3px; margin-top: 8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: 0; border-radius: 9px; cursor: pointer; }
+    .bf-scale:focus-visible { box-shadow: 0 0 0 2px var(--blue-bright); }
+    .bf-c { flex: 1; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--border); font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--muted-2); transition: background .12s, color .12s; }
+    .bf-c.fill { background: var(--accent-soft); color: var(--text); }
+    .bf-c.sel { background: var(--blue); color: var(--on-blue); }
+    .bf-ends { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted-2); margin-top: 4px; }
+    .bf-in-w { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+    .bf-in { width: 92px; height: 34px; border: 0; border-radius: 10px; background: var(--border); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; text-align: right; padding: 0 10px; }
+    .bf-u { font-size: 12px; color: var(--muted-2); min-width: 22px; }
+    .bf-sug { margin-top: 6px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--text); font: inherit; font-size: 11.5px; font-weight: 600; padding: 6px 11px; cursor: pointer; text-align: left; line-height: 1.25; }
+    .bf-sug[hidden], .bf-auto[hidden] { display: none; }
+    .bf-auto { font-size: 11px; color: var(--muted-2); font-weight: 500; margin-top: 2px; }
+    .bf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .bf-chip { border: 0; border-radius: 999px; height: 32px; padding: 0 13px; background: var(--border); color: var(--muted-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .bf-chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--blue-bright); }
+    .bf-foot { display: flex; gap: 8px; padding: 10px 0 12px; border-top: 1px solid var(--border); }
+    .bf-foot .btn-dark { flex: 1; padding: 8px 10px; border: 0 !important; background: var(--border) !important; }
     .ai-context-input { background: rgba(255,255,255,.07) !important; border-color: transparent !important; border-radius: 12px; }
     .stock-card, .stock-edit, .stock-step, .stock-new, .stock-untracked, .history-card-item, .bd-more, .sy-row, .import-textarea, .ai-input, .hist-day, .stock-sheet-panel, .ms-row, .field-group input, .field-group select, .field-group textarea, .cal-panel, .theme-popover { border-color: transparent !important; }
     .stock-card, .history-card-item, .stock-untracked { background: var(--card-in) !important; border-radius: 16px; }
@@ -3805,6 +3833,15 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
                 </label>
               </div>
             </div>
+
+            <details class="ctx-fold bf-fold" id="bilan-fold">
+              <summary class="ctx-sum"><span class="eyebrow">Curseurs et mesures du bilan</span><span class="ctx-sum-r"><span class="ctx-count" id="bf-count">0 / 11</span><span class="ctx-chev">▾</span></span></summary>
+              <div class="ctx-inner bf-inner" id="bf-rows"></div>
+              <div class="bf-foot">
+                <button class="btn-dark" id="btn-bf-copy" type="button">Copier le récapitulatif</button>
+                <button class="btn-dark" id="btn-bf-clear" type="button">Tout vider</button>
+              </div>
+            </details>
 
             <div class="ai-coach-box">
               <label class="eyebrow" for="coach-question-select">Question du bilan</label>
@@ -11566,6 +11603,255 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
     on("ai-date-to", "change", loadCoachCtx);
     loadCoachCtx();
 
+    // ---------- Bilan hebdomadaire : curseurs et mesures (Q01, Q02, Q03, Q06, Q07, Q09 à Q14) ----------
+    (function setupBilanForm() {
+      const KEY = "macrotrack_bilan_form_v1";
+      const SPEC = [
+        { k: "q01", n: "Q01", t: "État général", type: "scale" },
+        { k: "q02", n: "Q02", t: "Poids du jour", type: "num", unit: "kg", dec: 1 },
+        { k: "q03", n: "Q03", t: "Tour de taille du jour", type: "num", unit: "cm", dec: 1 },
+        { k: "q06", n: "Q06", t: "Sensation de faim", type: "scale" },
+        { k: "q07", n: "Q07", t: "Qualité du sommeil", sub: "Durée, profondeur, sensation au réveil", type: "scale" },
+        { k: "q09", n: "Q09", t: "Douleurs / gênes", type: "multi", opts: ["Genoux", "Épaules", "Bas du dos", "Aucune"] },
+        { k: "q10", n: "Q10", t: "Moyenne de pas de la semaine", type: "num", unit: "pas", dec: 0 },
+        { k: "q11", n: "Q11", t: "Niveau de force sur les trainings", type: "scale", ends: ["0 faible", "10 haute"] },
+        { k: "q12", n: "Q12", t: "Niveau de récupération", type: "scale" },
+        { k: "q13", n: "Q13", t: "Niveau de courbatures", type: "scale" },
+        { k: "q14", n: "Q14", t: "Stress ressenti", type: "scale", ends: ["0 faible", "10 haut"] }
+      ];
+      const byKey = {}; SPEC.forEach(s => { byKey[s.k] = s; });
+      let all = readStore(KEY, {});
+      if (!all || typeof all !== "object" || Array.isArray(all)) all = {};
+      const host = document.getElementById("bf-rows");
+      const fold = document.getElementById("bilan-fold");
+      if (!host || !fold) return;
+      let built = false, curKey = "", sugg = {};
+
+      const fmtNum = (v, dec) => dec ? (Math.round(v * 10) / 10).toString().replace(".", ",") : Math.round(v).toLocaleString("fr-FR");
+      const parseNum = (s, dec) => {
+        const t = String(s || "").replace(/\s| /g, "").replace(",", ".");
+        if (!t) return null;
+        const n = dec ? Number(t) : Number(t.replace(/[^\d]/g, ""));
+        return isFinite(n) && n > 0 ? n : null;
+      };
+      const cur = () => (all[curKey] && typeof all[curKey] === "object") ? all[curKey] : {};
+      // Poids, tour de taille, sommeil et pas remontent automatiquement ; une saisie manuelle prend le dessus, l'effacer rend la main à l'auto
+      const AUTO = ["q02", "q03", "q07", "q10"];
+      const eff = k => { const v = cur()[k]; return (v === undefined && AUTO.includes(k) && sugg[k]) ? sugg[k].v : v; };
+      function persist() {
+        const keys = Object.keys(all).sort();
+        while (keys.length > 16) delete all[keys.shift()];
+        writeStore(KEY, all);
+      }
+      function setVal(k, v) {
+        if (!curKey) return;
+        const w = all[curKey] || (all[curKey] = {});
+        const empty = v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length);
+        if (empty) delete w[k]; else w[k] = v;
+        if (!Object.keys(w).length) delete all[curKey];
+        persist();
+        paintRow(k);
+        updateCount();
+        paintSugg();
+      }
+
+      function build() {
+        host.innerHTML = SPEC.map(s => {
+          let head, body = "";
+          if (s.type === "num") {
+            head = `<div class="bf-h"><div class="bf-q"><b>${s.n}</b>${s.t}</div><span class="bf-in-w"><input class="bf-in" data-k="${s.k}" type="text" inputmode="${s.dec ? "decimal" : "numeric"}" autocomplete="off" placeholder="—" aria-label="${s.n} ${s.t}"><span class="bf-u">${s.unit}</span></span></div>`;
+            body = `<div class="bf-auto" data-auto="${s.k}" hidden></div><button type="button" class="bf-sug" data-sug="${s.k}" hidden></button>`;
+          } else if (s.type === "multi") {
+            head = `<div class="bf-h bf-h-s"><div class="bf-q"><b>${s.n}</b>${s.t}</div></div>`;
+            body = `<div class="bf-chips">${s.opts.map(o => `<button type="button" class="bf-chip" data-k="${s.k}" data-o="${o}" aria-pressed="false">${o}</button>`).join("")}</div>`;
+          } else {
+            head = `<div class="bf-h bf-h-s"><div><div class="bf-q"><b>${s.n}</b>${s.t}</div>${s.sub ? `<div class="bf-sub">${s.sub}</div>` : ""}</div><span class="bf-v" data-v="${s.k}">—</span></div>`;
+            let cells = ""; for (let i = 0; i <= 10; i++) cells += `<i class="bf-c" data-i="${i}">${i}</i>`;
+            body = `<div class="bf-scale" role="slider" tabindex="0" data-k="${s.k}" aria-valuemin="0" aria-valuemax="10" aria-label="${s.n} ${s.t}">${cells}</div>${s.ends ? `<div class="bf-ends"><span>${s.ends[0]}</span><span>${s.ends[1]}</span></div>` : ""}${AUTO.includes(s.k) ? `<div class="bf-auto" data-auto="${s.k}" hidden></div>` : ""}<button type="button" class="bf-sug" data-sug="${s.k}" hidden></button>`;
+          }
+          return `<div class="bf-row" data-row="${s.k}">${head}${body}</div>`;
+        }).join("");
+        built = true;
+      }
+
+      function paintRow(k) {
+        const s = byKey[k], row = host.querySelector(`[data-row="${k}"]`); if (!s || !row) return;
+        const v = eff(k);
+        if (s.type === "scale") {
+          const has = typeof v === "number";
+          row.querySelectorAll(".bf-c").forEach(c => {
+            const i = Number(c.dataset.i);
+            c.classList.toggle("fill", has && i < v);
+            c.classList.toggle("sel", has && i === v);
+          });
+          const sc = row.querySelector(".bf-scale");
+          if (has) sc.setAttribute("aria-valuenow", v); else sc.removeAttribute("aria-valuenow");
+          const out = row.querySelector(".bf-v"); out.textContent = has ? v + " / 10" : "—"; out.classList.toggle("on", has);
+        } else if (s.type === "num") {
+          const inp = row.querySelector(".bf-in"), ev = eff(k);
+          if (document.activeElement !== inp) inp.value = typeof ev === "number" ? fmtNum(ev, s.dec) : "";
+        } else {
+          row.querySelectorAll(".bf-chip").forEach(b => b.setAttribute("aria-pressed", Array.isArray(v) && v.includes(b.dataset.o) ? "true" : "false"));
+        }
+      }
+      function paintAll() { SPEC.forEach(s => paintRow(s.k)); updateCount(); paintSugg(); }
+      function updateCount() {
+        const n = SPEC.filter(s => { const v = eff(s.k); return Array.isArray(v) ? v.length : typeof v === "number"; }).length;
+        const c = document.getElementById("bf-count"); if (c) c.textContent = n + " / " + SPEC.length;
+      }
+
+      function computeSugg(start, end) {
+        const t = todayISO(), scanEnd = end >= addDaysISO(t, -1) ? t : end;
+        const out = {}, steps = [], sq = [], sh = [];
+        let n = 0;
+        for (let iso = start; iso <= scanEnd && n < 130; iso = addDaysISO(iso, 1), n++) {
+          const d = store[iso] ? getDay(iso) : null;
+          if (d && d.weight > 0) out.q02 = { v: d.weight, iso };
+          if (d && d.waist > 0) out.q03 = { v: d.waist, iso };
+          if (iso > end || iso >= t) continue;
+          const st = getEffectiveSteps(iso, d).steps; if (st > 0) steps.push(st);
+          const ql = getEffectiveSleepQuality(iso, d); if (ql !== null && isFinite(ql)) sq.push(ql);
+          const hh = getEffectiveSleepHours(iso, d); if (hh) sh.push(hh);
+        }
+        if (steps.length) out.q10 = { v: Math.round(steps.reduce((a, b) => a + b, 0) / steps.length / 100) * 100, days: steps.length };
+        if (sq.length) {
+          const avgH = sh.length ? sh.reduce((a, b) => a + b, 0) / sh.length : 0;
+          out.q07 = { v: Math.max(0, Math.min(10, Math.round(sq.reduce((a, b) => a + b, 0) / sq.length / 10))), h: avgH };
+        }
+        return out;
+      }
+      function paintSugg() {
+        const w = cur();
+        const dm = iso => { const [y, m, dd] = iso.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
+        SPEC.forEach(s => {
+          const b = host.querySelector(`[data-sug="${s.k}"]`); if (!b) return;
+          const g = sugg[s.k], auto = AUTO.includes(s.k), ln = host.querySelector(`[data-auto="${s.k}"]`);
+          if (ln) {
+            const on = auto && g && w[s.k] === undefined;
+            ln.hidden = !on;
+            if (on) {
+              const t = todayISO();
+              const hh7 = g.h ? Math.floor(g.h) : 0, mm7 = g.h ? Math.round((g.h - hh7) * 60) : 0;
+              ln.textContent = s.k === "q10" ? `Auto · moyenne de ${g.days} jour${g.days > 1 ? "s" : ""}`
+                : s.k === "q07" ? `Auto · d'après les nuits de la période${g.h ? ` (moy. ${hh7} h ${String(mm7).padStart(2, "0")})` : ""}`
+                : `Auto · ${s.k === "q02" ? (g.iso === t ? "pesée d'aujourd'hui" : "dernière pesée du " + dm(g.iso)) : (g.iso === t ? "mesure d'aujourd'hui" : "dernière mesure du " + dm(g.iso))}`;
+            }
+          }
+          if (!g || w[s.k] === g.v || (auto && w[s.k] === undefined)) { b.hidden = true; return; }
+          b.textContent = `Revenir à l'auto : ${s.type === "scale" ? g.v + " / 10" : fmtNum(g.v, s.dec) + " " + s.unit}`;
+          b.hidden = false;
+        });
+      }
+
+      function refresh(force) {
+        if (!built) build();
+        const { start, end } = getNormalizedAiRange();
+        curKey = end;
+        sugg = computeSugg(start, end);
+        paintAll();
+      }
+      window.__bilanRefresh = refresh;
+
+      // curseur : toucher / glisser / clavier
+      function idxAt(sc, x) {
+        const r = sc.getBoundingClientRect();
+        return Math.max(0, Math.min(10, Math.floor((x - r.left) / r.width * 11)));
+      }
+      let drag = null;
+      host.addEventListener("pointerdown", e => {
+        const sc = e.target.closest(".bf-scale"); if (!sc) return;
+        drag = { sc, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, start: cur()[sc.dataset.k] };
+      });
+      host.addEventListener("pointermove", e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) {
+          drag.moved = true;
+          try { drag.sc.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (drag.moved) {
+          const i = idxAt(drag.sc, e.clientX);
+          if (cur()[drag.sc.dataset.k] !== i) setVal(drag.sc.dataset.k, i);
+        }
+      });
+      const endDrag = (e, ok) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag; drag = null;
+        if (!ok || d.moved) return;
+        if (Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8) return;
+        const k = d.sc.dataset.k, i = idxAt(d.sc, e.clientX);
+        setVal(k, d.start === i ? null : i);
+      };
+      host.addEventListener("pointerup", e => endDrag(e, true));
+      host.addEventListener("pointercancel", e => endDrag(e, false));
+      host.addEventListener("keydown", e => {
+        const sc = e.target.closest(".bf-scale"); if (!sc) return;
+        const k = sc.dataset.k, v = eff(k), has = typeof v === "number";
+        let n = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") n = has ? Math.min(10, v + 1) : 0;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowDown") n = has ? Math.max(0, v - 1) : 0;
+        else if (e.key === "Home") n = 0; else if (e.key === "End") n = 10;
+        else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); setVal(k, null); return; }
+        if (n === null) return;
+        e.preventDefault(); setVal(k, n);
+      });
+
+      // mesures chiffrées
+      host.addEventListener("input", e => {
+        const inp = e.target.closest(".bf-in"); if (!inp) return;
+        const s = byKey[inp.dataset.k];
+        setVal(s.k, parseNum(inp.value, s.dec));
+      });
+      host.addEventListener("focusout", e => {
+        const inp = e.target.closest && e.target.closest(".bf-in"); if (!inp) return;
+        const s = byKey[inp.dataset.k], v = eff(s.k);
+        inp.value = typeof v === "number" ? fmtNum(v, s.dec) : "";
+      });
+
+      host.addEventListener("click", e => {
+        const chip = e.target.closest(".bf-chip");
+        if (chip) {
+          const k = chip.dataset.k, o = chip.dataset.o, last = byKey[k].opts[byKey[k].opts.length - 1];
+          let v = (cur()[k] || []).slice();
+          if (v.includes(o)) v = v.filter(x => x !== o);
+          else v = o === last ? [o] : v.filter(x => x !== last).concat(o);
+          setVal(k, v);
+          return;
+        }
+        const sug = e.target.closest(".bf-sug");
+        if (sug && sugg[sug.dataset.sug]) {
+          const k = sug.dataset.sug;
+          const inp = host.querySelector(`.bf-in[data-k="${k}"]`); if (inp) inp.blur();
+          setVal(k, null);
+        }
+      });
+
+      fold.addEventListener("toggle", () => { if (fold.open) refresh(true); });
+
+      function recap() {
+        const lines = [];
+        SPEC.forEach(s => {
+          const v = eff(s.k);
+          if (s.type === "scale" && typeof v === "number") lines.push(`${s.n} — ${s.t} : ${v}/10`);
+          else if (s.type === "num" && typeof v === "number") lines.push(`${s.n} — ${s.t} : ${fmtNum(v, s.dec)} ${s.unit}`);
+          else if (s.type === "multi" && Array.isArray(v) && v.length) lines.push(`${s.n} — ${s.t} : ${v.join(", ")}`);
+        });
+        return lines.join("\n");
+      }
+      on("btn-bf-copy", "click", () => {
+        const txt = recap();
+        if (!txt) { toast("Rien à copier pour l'instant"); return; }
+        copyToClipboard(txt, "Récapitulatif copié");
+      });
+      on("btn-bf-clear", "click", () => {
+        if (!Object.keys(cur()).length) return;
+        if (!confirm("Vider les curseurs et mesures saisis pour cette période ? Poids, tour de taille et pas reviennent en automatique.")) return;
+        delete all[curKey]; persist(); paintAll();
+      });
+
+      refresh(true);
+    })();
+
 
     // ---------- Import d'une séance Apple Fitness depuis une capture ----------
     async function saveWorkoutToHealth(iso, id, obj) {
@@ -11824,6 +12110,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const bf = document.getElementById("btn-ai-date-from"), bt = document.getElementById("btn-ai-date-to");
       if (bf && f) bf.textContent = fmtShortFr(f.value);
       if (bt && t) bt.textContent = fmtShortFr(t.value);
+      try { if (window.__bilanRefresh) window.__bilanRefresh(false); } catch (_) {}
     }
     (function setupAiDateCalendars() {
       [["from", "left"], ["to", "right"]].forEach(([k, align]) => {
