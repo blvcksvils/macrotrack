@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-2120" />
+  <meta name="app-build" content="20261203-2150" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3359,6 +3359,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
 html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc(21px + var(--dk, 0) * 14px); height: calc(21px + var(--dk, 0) * 14px); }
 </style>
 <style id="ai-bar-slim">
+#week-table-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}#week-table-card>summary::-webkit-details-marker{display:none}
 .gauge-sel{appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;padding-right:26px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa4b5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:12px 12px!important;text-transform:none!important;letter-spacing:0!important}
 .tc-right{min-width:0}.tc-right .ai-bar-card{margin-bottom:8px}
 .ai-bar-card { display: flex !important; align-items: center; gap: 10px; padding: 7px 10px 7px 14px !important; }
@@ -4156,6 +4157,10 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
      <div class="cols"><div class="col">
       <div class="panel-card" id="badges-card"></div>
       <div class="panel-card" id="insights-card"></div>
+      <details class="panel-card" id="week-table-card" style="margin-bottom:12px;">
+        <summary><div><div class="eyebrow">7 DERNIERS JOURS</div><strong style="font-size:14.5px;">Pas, poids, sommeil, séances</strong></div><span class="acc-chevron-pill" id="wt-chev" aria-hidden="true">▶</span></summary>
+        <div id="health-week-table" style="margin-top:10px;"></div>
+      </details>
       <div class="panel-card" id="history-card">
         <div class="hist-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
@@ -4223,10 +4228,6 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
           </div>
         </div>
       </div><div class="col">
-        <div class="panel-card">
-          <div class="eyebrow">7 DERNIERS JOURS</div>
-          <div id="health-week-table" style="margin-top:6px;"></div>
-        </div>
         <details class="panel-card" id="health-adv">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">⚙️ Réglages avancés</summary>
           <div class="adv-inner">
@@ -8881,6 +8882,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
       renderHevySection();
 
+      renderWeekTable(iso);
+
+      updateHealthDiagnostic();
+    }
+
+    function renderWeekTable(iso) {
       const wkBox = document.getElementById("health-week-table");
       if (wkBox) {
         const data = [];
@@ -8906,8 +8913,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             </div>`);
         wkBox.innerHTML = `<div class="health-row health-week-grid" style="color:#8b95a8;font-size:9.5px;font-weight:800;text-transform:uppercase;"><span>Jour</span><span>Pas</span><span>Poids</span><span>Sommeil</span><span>Séances</span></div>` + rows.join("");
       }
-
-      updateHealthDiagnostic();
     }
 
     function renderImportsTab() {
@@ -9972,6 +9977,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         renderStockTab();
       } else if (activeTab === "history") {
         renderHistory();
+        renderWeekTable(currentDate);
       } else if (activeTab === "imports") {
         renderWeekStrip();
         renderImportsTab();
@@ -10334,6 +10340,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       r.readAsText(f);
     });
 
+    document.getElementById("week-table-card").addEventListener("toggle", e => { document.getElementById("wt-chev").textContent = e.target.open ? "▼" : "▶"; });
     on("btn-header-rings", "click", () => { if (window.__openDash) window.__openDash(); else switchMainTab(activeTab === "radar" ? "today" : "radar"); });
 
     on("btn-prev-date", "click", () => shiftDisplayedWeek(-1));
@@ -14021,13 +14028,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         thumb: '<path d="M8 11v9H4.5v-9zM8 11l3.5-7a2 2 0 0 1 2.2 2.4L13 9.5h5.4a2 2 0 0 1 2 2.4l-1.3 6.2A2 2 0 0 1 17.1 20H8"/>',
         medal: '<circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 10L6 3.5h4l2 4M15.5 10L18 3.5h-4l-2 4"/><path d="M12 12.2v4.6"/>',
         upload: '<path d="M12 15V4M8 8l4-4 4 4M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
-        cart: '<path d="M3.5 4.5h2.4l2 10.5h9.6l2-7.5H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>'
+        cart: '<path d="M3.5 4.5h2.4l2 10.5h9.6l2-7.5H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>'
       };
       const MAP = {
-        "✨": "sparkles", "🔒": "lock", "🔓": "unlock", "💧": "drop", "⚖": "scale", "🏋": "dumbbell", "💪": "dumbbell",
+        "✨": "sparkles", "➕": "plus", "🔒": "lock", "🔓": "unlock", "💧": "drop", "⚖": "scale", "🏋": "dumbbell", "💪": "dumbbell",
         "⌚": "watch", "⏳": "hourglass", "🌙": "moon", "👣": "walk", "⚡": "bolt", "📷": "camera", "📏": "ruler",
         "🔥": "flame", "✅": "checkcircle", "☕": "coffee", "🥤": "cup", "🛏": "bed", "📈": "chartline", "📊": "chartbar",
-        "⚠": "warn", "🔄": "refresh", "↻": "refresh", "↺": "refresh", "📅": "calendar", "🔋": "battery", "🍽": "plate",
+        "⚠": "warn", "🔄": "refresh", "↻": "refresh", "↺": "refresh", "📅": "calendar", "📆": "calendar", "🔋": "battery", "🍽": "plate",
         "🍕": "pizza", "🌅": "sunrise", "🧂": "salt", "🧪": "flask", "🍫": "bar", "🌾": "wheat", "🥑": "leaf",
         "🎯": "target", "🩺": "steth", "⚙": "gear", "📥": "tray", "📋": "clipboard", "🏃": "run", "📍": "pin",
         "🕒": "clock", "✏": "pencil", "🎙": "mic", "✕": "xmark", "❌": "xmark", "✓": "check", "★": "star", "⇄": "swap",
