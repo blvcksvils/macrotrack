@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-0700" />
+  <meta name="app-build" content="20261204-0715" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3014,7 +3014,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .ms-row.on .ms-check { background:var(--blue); border-color:var(--blue); }
     .ms-name { display:flex; flex-direction:column; font-size:14px; font-weight:600; min-width:0; }
     .ms-name i { font-style:normal; font-size:11px; color:#8b95a8; font-weight:500; margin-top:2px; }
-    .ms-actions { display:flex; gap:8px; justify-content:flex-end; padding-top:10px; }
+    .ms-actions { display:flex; gap:8px; justify-content:flex-end; padding:2px 0 10px; }
     /* ===== Icônes (style SF Symbols, trait fin) ===== */
     .ic { display:inline-flex; width:1.2em; height:1.2em; vertical-align:-.24em; flex:0 0 auto; }
     .ic svg { width:100%; height:100%; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -10616,11 +10616,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <strong>Valider un repas</strong>
           </div>
           <select id="ms-select" class="ms-select">${opts}</select>
-          <div class="stock-sheet-body ms-body">${rows}</div>
           <div class="ms-actions">
             <button class="reuse-btn" data-ms-all="0" type="button" ${locked ? "disabled" : ""}>Tout décocher</button>
             <button class="btn-blue" data-ms-all="1" type="button" ${locked ? "disabled" : ""}>Tout valider</button>
           </div>
+          <div class="stock-sheet-body ms-body">${rows}</div>
         </div>`;
       sheet.classList.remove("hidden");
     }
@@ -13374,7 +13374,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const list = ACTIONS[btn.id]; if (!list) return;
         try { navigator.vibrate && navigator.vibrate(12); getSelection().removeAllRanges(); } catch (_) {}
         scrim = document.createElement("div"); scrim.className = "nav-scrim";
-        scrim.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); close(); });
+        scrim.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); });
+        scrim.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); close(); });
         menu = document.createElement("div"); menu.className = "nav-menu"; menu.setAttribute("role", "menu");
         menu.innerHTML = `<div class="nm-t">${btn.querySelector("span") ? btn.querySelector("span").textContent : ""}</div>` + list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span>${a[1]}</span></button>`).join("");
         menu.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const a = list[Number(b.dataset.i)]; close(); a[2](); });
