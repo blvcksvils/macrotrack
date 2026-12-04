@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261203-2030" />
+  <meta name="app-build" content="20261203-2040" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8636,9 +8636,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         { kind: "cardio", sub: "", icon: "🏃", title: "Cardio • Apple Fitness", pick: w => w.kind === "cardio" },
         { kind: "other", sub: "", icon: "⌚", title: "Autres séances • Apple Fitness", pick: w => w.kind === "other" }
       ];
+      const _t = w => String(w.start || "").slice(11, 16) || "99:99";
       return _groups.map(g => {
-        const items = wk.filter(g.pick);
-        if (!items.length) return "";
+        const items = wk.filter(g.pick).sort((x, y) => _t(x).localeCompare(_t(y)));
+        return { g, items };
+      }).filter(x => x.items.length).sort((x, y) => _t(x.items[0]).localeCompare(_t(y.items[0]))).map(({ g, items }) => {
         const key = `wkg_${g.kind}${g.sub ? "_" + g.sub : ""}`;
         const open = isFoldOpen(key, true);
         const totalMin = items.reduce((a, w) => a + (Number(w.min) || 0), 0);
