@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-0830" />
+  <meta name="app-build" content="20261204-0845" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13360,7 +13360,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         "nav-today": [["💧", "+0,5 L d'eau", () => { switchMainTab("today"); document.getElementById("qb-water") && document.getElementById("qb-water").click(); }], ["☕", "+1 café", () => { switchMainTab("today"); document.getElementById("qb-coffee") && document.getElementById("qb-coffee").click(); }], ["🍽️", "Valider un repas", () => { switchMainTab("today"); setTimeout(() => document.getElementById("qb-meal") && document.getElementById("qb-meal").click(), 80); }], ["✨", "Poser une question à l'IA", () => { switchMainTab("today"); window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => { const el = document.getElementById("ai-nlp-input"); el && el.focus(); }, 350); }], ["➕", "Ajouter un écart", () => { switchMainTab("today"); setTimeout(() => { const b = document.getElementById("btn-add-cheat"); if (b) { b.scrollIntoView({ behavior: "smooth", block: "center" }); b.click(); } }, 120); }]],
         "nav-imports": [["↻", "Synchroniser maintenant", () => { const b = document.getElementById("btn-sync-now"); b && b.click(); }], ["📷", "Importer une séance (capture)", () => { const b = document.getElementById("btn-import-workout"); b && b.click(); }], ["⬆️", "Haut de page", top]],
         "nav-radar": [["📅", "Score sur 7 jours", goto("radar", () => setGaugeRange("7"))], ["📆", "Score sur 30 jours", goto("radar", () => setGaugeRange("30"))], ["🎯", "Score du jour", goto("radar", () => setGaugeRange("today"))], ["⬆️", "Haut de page", top]],
-        "nav-history": [["💾", "Sauvegarde locale maintenant", () => { const ok = window.__snapshotBackup && window.__snapshotBackup("Manuelle"); toast(ok ? "Sauvegarde locale créée" : "Sauvegarde impossible"); window.__paintLocalBackups && window.__paintLocalBackups(); }], ["📤", "Exporter mes données", () => exportBackup()], ["📅", "Revenir à aujourd'hui", () => { const b = document.getElementById("btn-jump-today"); b && b.click(); toast("Retour à aujourd'hui"); }]],
+        "nav-history": [["💾", "Sauvegarde locale maintenant", () => { const ok = window.__snapshotBackup && window.__snapshotBackup("Manuelle"); toast(ok ? "Sauvegarde locale créée" : "Sauvegarde impossible"); window.__paintLocalBackups && window.__paintLocalBackups(); }], ["📤", "Exporter mes données", () => exportBackup()], ["📅", "Revenir à aujourd'hui", () => { currentDate = todayISO(); weekAnchor = null; aiCustomRange = false; renderAll(); switchMainTab("today"); window.scrollTo({ top: 0, behavior: "smooth" }); toast("Retour à aujourd'hui"); }]],
         "nav-stock": [["🛒", "Voir les produits à racheter", () => { const c = document.querySelector("#stock-tubs-list .stock-card.st-red, #stock-tubs-list .stock-card.st-orange"); c ? c.scrollIntoView({ behavior: "smooth", block: "center" }) : toast("Aucun produit à racheter"); }], ["⬆️", "Haut de page", top]]
       };
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
