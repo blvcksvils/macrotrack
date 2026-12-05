@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0210" />
+  <meta name="app-build" content="20261205-0230" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7282,6 +7282,15 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       d.water = Math.max(0, Number((getEffectiveWaterLiters(iso || currentDate, d) + vol).toFixed(3)));
       d.waterAuto = false;
     }
+    // Chaque prise de booster ajoute 500 ml d'eau, quelle que soit la dose ; supprimer la prise retire le même volume (marqueur waterL)
+    const BOOSTER_WATER_L = 0.5;
+    function addBoosterWater(d, entry, iso) {
+      if (!d || !entry || Number(entry.waterL) > 0) return false;
+      entry.waterL = BOOSTER_WATER_L;
+      d.water = Math.max(0, Number((getEffectiveWaterLiters(iso || currentDate, d) + BOOSTER_WATER_L).toFixed(3)));
+      d.waterAuto = false;
+      return true;
+    }
     function persistAndSync() {
       const d = getDay(currentDate);
       syncAutoSalt(d);
@@ -8884,6 +8893,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     }
 
     function renderBoosters(day) {
+      // Prises du jour enregistrées avant cette règle : l'eau liée est ajoutée une seule fois (jour en cours uniquement)
+      if (currentDate === todayISO() && Array.isArray(day.boosters) && day.boosters.some(en => !(Number(en.waterL) > 0))) {
+        let added = false;
+        day.boosters.forEach(en => { if (addBoosterWater(day, en, currentDate)) added = true; });
+        if (added) { try { persistAndSync(); } catch (_) {} setTimeout(() => { try { renderAll(); } catch (_) {} }, 0); }
+      }
       populateBoosterSelect();
       updateBoosterPreview();
 
@@ -8956,7 +8971,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           if (isCurrentDayLocked()) return;
           const idx = Number(btn.dataset.delBooster);
           const d = getDay(currentDate);
-          deleteWithUndo("Booster supprimé", () => { d.boosters.splice(idx, 1); d.booster = d.boosters.length > 0; });
+          deleteWithUndo("Booster supprimé", () => {
+            const en = d.boosters[idx];
+            if (en && Number(en.waterL) > 0) { d.water = Math.max(0, Number((getEffectiveWaterLiters(currentDate, d) - Number(en.waterL)).toFixed(3))); d.waterAuto = false; }
+            d.boosters.splice(idx, 1); d.booster = d.boosters.length > 0;
+          });
         });
       });
 
@@ -10551,7 +10570,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const b = getBoosterById(sel.value);
       const dose = Math.max(0.5, Number(doseSel ? doseSel.value : 1) || 1);
       const d = getDay(currentDate);
-      d.boosters.push({ id: b.id, dose, ts: Date.now() });
+      const entry = { id: b.id, dose, ts: Date.now() };
+      d.boosters.push(entry);
+      addBoosterWater(d, entry, currentDate);
       d.booster = true;
       sel.value = "";
       if (doseSel) doseSel.value = "1";
@@ -11177,7 +11198,9 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
         if (Array.isArray(a.boosters)) {
           a.boosters.forEach(bs => {
             if (bs && BOOSTERS.some(b => b.id === bs.id)) {
-              day.boosters.push({ id: bs.id, dose: Math.max(0.5, Number(bs.dose) || 1), ts: Date.now() });
+              const entry = { id: bs.id, dose: Math.max(0.5, Number(bs.dose) || 1), ts: Date.now() };
+              day.boosters.push(entry);
+              addBoosterWater(day, entry, currentDate);
               day.booster = true;
             }
           });
