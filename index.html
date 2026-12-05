@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-1530" />
+  <meta name="app-build" content="20261204-1600" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7250,6 +7250,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (d[kind] && !has) { d.suppWater[kind] = true; d.water = Math.max(0, Number((base + amt).toFixed(2))); d.waterAuto = false; }
       else if (!d[kind] && has) { delete d.suppWater[kind]; d.water = Math.max(0, Number((base - amt).toFixed(2))); d.waterAuto = false; }
     }
+    // Chaque shaker de whey enregistré ajoute 250 ml d'eau ; supprimer le shaker les retire (marqueur waterL sur le shaker)
+    const SHAKE_WATER_L = 0.25;
+    function addShakeWater(d, sh, iso) {
+      if (!d || !sh) return;
+      sh.waterL = SHAKE_WATER_L;
+      d.water = Math.max(0, Number((getEffectiveWaterLiters(iso || currentDate, d) + SHAKE_WATER_L).toFixed(2)));
+      d.waterAuto = false;
+    }
     function persistAndSync() {
       const d = getDay(currentDate);
       syncAutoSalt(d);
@@ -9001,7 +9009,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         btn.addEventListener("click", () => {
           if (isCurrentDayLocked()) return;
           const idx = Number(btn.dataset.delWhey);
-          deleteWithUndo("Shaker supprimé", () => { getDay(currentDate).wheyShakes.splice(idx, 1); });
+          deleteWithUndo("Shaker supprimé", () => {
+            const dd = getDay(currentDate), sh = dd.wheyShakes[idx];
+            if (sh && Number(sh.waterL) > 0) { dd.water = Math.max(0, Number((getEffectiveWaterLiters(currentDate, dd) - Number(sh.waterL)).toFixed(2))); dd.waterAuto = false; }
+            dd.wheyShakes.splice(idx, 1);
+          });
         });
       });
     }
@@ -10470,7 +10482,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const qty = Math.max(1, Number(inp ? inp.value : w.servingG) || w.servingG);
       const u = w.unit || "g";
       const d = getDay(currentDate);
-      d.wheyShakes.push({ id: w.id, qty, ts: Date.now() });
+      const newShake = { id: w.id, qty, ts: Date.now() };
+      d.wheyShakes.push(newShake);
+      addShakeWater(d, newShake, currentDate);
       sel.value = "";
       if (inp) inp.value = "";
       persistAndSync();
@@ -11107,12 +11121,13 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
           a.wheyShakes.forEach(sh => {
             if (sh && Number(sh.qty) > 0) {
               const validId = WHEY_PROTEINS.some(w => w.id === sh.id) ? sh.id : WHEY_PROTEINS[0].id;
-              day.wheyShakes.push({ id: validId, qty: Math.round(Number(sh.qty)), ts: Date.now() });
+              const ns = { id: validId, qty: Math.round(Number(sh.qty)), ts: Date.now() };
+              day.wheyShakes.push(ns); addShakeWater(day, ns, currentDate);
             }
           });
         }
         if (Array.isArray(a.wheyShakesG)) {
-          a.wheyShakesG.forEach(g => { if (Number(g) > 0) day.wheyShakes.push({ id: WHEY_PROTEINS[0].id, qty: Math.round(Number(g)), ts: Date.now() }); });
+          a.wheyShakesG.forEach(g => { if (Number(g) > 0) { const ns = { id: WHEY_PROTEINS[0].id, qty: Math.round(Number(g)), ts: Date.now() }; day.wheyShakes.push(ns); addShakeWater(day, ns, currentDate); } });
         }
         if (Array.isArray(a.proteinBars)) {
           a.proteinBars.forEach(pb => {
