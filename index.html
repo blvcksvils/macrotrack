@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0020" />
+  <meta name="app-build" content="20261205-0210" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1168,7 +1168,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
 
     .step-btns {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
     }
 
@@ -2485,7 +2485,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       font-size: 11.5px;
       font-weight: 600;
       z-index: 60;
-      white-space: normal; width: max-content; max-width: calc(100vw - 32px); text-align: center; border-radius: 18px !important;
+      white-space: normal; width: max-content; max-width: calc((100vw - 32px) / var(--zm, 1)); text-align: center; border-radius: 18px !important;
     }
 
     .cols { display: flex; flex-direction: column; }
@@ -2628,7 +2628,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .wk-body{padding:0 12px 10px}
     .stock-sheet { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; justify-content:center; }
     .stock-sheet.hidden { display:none; }
-    .stock-sheet-panel { width:100%; max-width:540px; max-height:80dvh; display:flex; flex-direction:column; background:rgba(20,25,38,.96); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); border:1px solid rgba(255,255,255,.12); border-radius:22px 22px 0 0; padding:12px 12px calc(14px + env(safe-area-inset-bottom)); }
+    .stock-sheet-panel { width:100%; max-width:540px; max-height:calc(80dvh / var(--zm, 1)); display:flex; flex-direction:column; background:rgba(20,25,38,.96); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); border:1px solid rgba(255,255,255,.12); border-radius:22px 22px 0 0; padding:12px 12px calc(14px + env(safe-area-inset-bottom)); }
     .stock-sheet-head { display:flex; align-items:center; justify-content:space-between; padding:2px 4px 10px; }
     .stock-sheet-body { overflow-y:auto; -webkit-overflow-scrolling:touch; }
     .mic-btn { flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#fff; font-size:15px; cursor:pointer; margin-left:6px; }
@@ -2636,7 +2636,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     @keyframes micPulse { 50% { opacity:.6; } }
       .cal-sheet { position:absolute; top:calc(100% + 6px); right:0; z-index:95; }
     .cal-sheet.hidden { display:none; }
-    .cal-panel { width:244px; max-width:calc(100vw - 16px); background:rgba(20,25,38,.97); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:8px 8px 8px; color:#fff; box-shadow:0 18px 50px rgba(0,0,0,.6); }
+    .cal-panel { width:244px; max-width:calc((100vw - 16px) / var(--zm, 1)); background:rgba(20,25,38,.97); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:8px 8px 8px; color:#fff; box-shadow:0 18px 50px rgba(0,0,0,.6); }
     .cal-head { display:flex; align-items:center; justify-content:space-between; padding:0 2px 4px; font-size:12.5px; }
     .cal-nav button { width:22px; height:22px; border:0; border-radius:50%; background:rgba(255,255,255,.07); color:var(--blue-bright); font-size:15px; line-height:1; margin-left:3px; cursor:pointer; }
     .cal-week, .cal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; }
@@ -2730,7 +2730,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .reuse-btn, .btn-dark { padding:0 12px !important; }
     .arrow-btn { width:36px !important; height:36px !important; }
     .calendar-pick-btn, .lock-day-btn, .ai-date-btn { height:36px !important; padding:0 11px !important; }
-    .step-btn { min-height:36px; border-radius:11px !important; font-size:11px !important; position:relative; }
+    .step-btn { min-height:36px; border-radius:11px !important; font-size:11px !important; position:relative; padding-left:0 !important; padding-right:0 !important; min-width:0; }
     .ai-round, .mic-btn { flex:0 0 38px !important; width:38px !important; height:38px !important; min-width:38px !important; min-height:38px !important; max-width:38px !important; position:relative; }
     .mic-btn { background: rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.14) !important; color:#fff !important; }/* zone de tap étendue à 44 px sans agrandir le visuel */
     .reuse-btn::after,
@@ -2988,7 +2988,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .blk-hidden { display: none !important; }
     #blk-sheet { position: fixed; inset: 0; z-index: 92; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
     #blk-sheet.hidden { display: none; }
-    #blk-sheet .bs-panel { width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; background: var(--card); color: var(--text); border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+    #blk-sheet .bs-panel { width: 100%; max-width: 560px; max-height: calc(82vh / var(--zm, 1)); overflow-y: auto; background: var(--card); color: var(--text); border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
     #blk-sheet .bs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
     #blk-sheet .bs-title { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
     #blk-sheet .bs-sub { font-size: 12px; color: var(--muted-2); margin-bottom: 10px; }
@@ -3178,7 +3178,8 @@ select.coffee-type-select,
     .eyebrow.brand-eyebrow{white-space:nowrap!important;overflow:hidden;text-overflow:clip}
     .app-title{white-space:nowrap}
     @media (max-width:385px){.eyebrow.brand-eyebrow{letter-spacing:.05em!important;font-size:9px!important}}
-    html[style*="zoom"] .eyebrow.brand-eyebrow{letter-spacing:.02em!important;font-size:8.5px!important}
+    html[style*="zoom"] .eyebrow.brand-eyebrow{letter-spacing:.02em!important;font-size:calc(8.5px / var(--zm,1))!important}
+    html[style*="zoom"] .app-title{font-size:calc(18px / var(--zm,1))}
     .activity-rings-btn{min-width:44px;height:34px;padding:0 8px;justify-content:center}
 #btn-toggle-cloud{height:34px}
     .eyebrow.brand-eyebrow { text-transform: uppercase !important; letter-spacing: .12em !important; font-size: 9.5px !important; font-weight: 700 !important; color: var(--blue-bright) !important; }
@@ -3218,7 +3219,7 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
         </div>
       </div>
 
-      <div class="theme-popover hidden" id="options-menu" style="left:44px;min-width:250px;padding:6px;max-height:calc(100vh - 110px);overflow-y:auto;">
+      <div class="theme-popover hidden" id="options-menu" style="left:44px;min-width:250px;padding:6px;max-height:calc((100vh - 110px) / var(--zm, 1));overflow-y:auto;">
         <button type="button" class="opt-item keep-enabled" id="btn-reorder"><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></svg></span><span>Réorganiser les blocs</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-fold-all"></button>
         <button type="button" class="opt-item keep-enabled" id="btn-hide-blocks"><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg></span><span>Onglets et blocs affichés</span></button>
@@ -10248,10 +10249,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           sh.classList.remove("hidden");
           const panel = sh.querySelector(".cal-panel");
           const hr = host.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-          let left = align === "left" ? hr.left : hr.right - pr.width;
-          left = Math.max(8, Math.min(left, window.innerWidth - 8 - pr.width));
-          let top = hr.bottom + 6;
-          if (top + pr.height > window.innerHeight - 72 && hr.top - pr.height - 6 > 8) top = hr.top - pr.height - 6;
+          const zt = parseFloat(document.documentElement.style.zoom) || 1, z = (panel.offsetWidth ? pr.width / panel.offsetWidth : 1) || 1;
+          const vw = window.innerWidth / zt, vh = window.innerHeight / zt, pw = pr.width / z, ph = pr.height / z;
+          let left = align === "left" ? hr.left / z : hr.right / z - pw;
+          left = Math.max(8, Math.min(left, vw - 8 - pw));
+          let top = hr.bottom / z + 6;
+          if (top + ph > vh - 72 && hr.top / z - ph - 6 > 8) top = hr.top / z - ph - 6;
           sh.style.left = Math.round(left) + "px";
           sh.style.top = Math.round(top) + "px";
         }
@@ -12802,8 +12805,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const head = host.matches("summary") ? host : (host.querySelector(".accordion-head") || host.querySelector(".whey-head") || host.querySelector(".bd-head") || host.querySelector(".wr-head") || host.querySelector(".hist-head"));
         if (false) {
         } else if (head) {
-          const hr = head.getBoundingClientRect(), er = host.getBoundingClientRect();
-          if (hr.height > 10) { h.style.top = Math.max(0, hr.top - er.top) + "px"; h.style.height = hr.height + "px"; }
+          const hr = head.getBoundingClientRect(), er = host.getBoundingClientRect(), hz = (host.offsetHeight ? er.height / host.offsetHeight : 1) || 1;
+          if (hr.height > 10) { h.style.top = Math.max(0, (hr.top - er.top) / hz) + "px"; h.style.height = (hr.height / hz) + "px"; }
         }
       }
       function move(el, dir) {
@@ -13024,7 +13027,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         #global-date-bar .week-day-num-circle{width:22px!important;height:22px!important;font-size:11.5px!important}
         #recov-sheet{position:fixed;inset:0;z-index:93;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
         #recov-sheet.hidden{display:none}
-        #recov-sheet .rs-panel{width:100%;max-width:560px;max-height:84vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+        #recov-sheet .rs-panel{width:100%;max-width:560px;max-height:calc(84vh / var(--zm, 1));overflow-y:auto;background:var(--card);color:var(--text);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
         #recov-sheet .rs-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
         #recov-sheet .rs-title{font-size:17px;font-weight:600}
         #recov-sheet .rs-btn{border:0;background:var(--card-in);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer}
@@ -13040,6 +13043,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         #recov-sheet .rs-ai{font-size:13px;line-height:1.45;white-space:pre-wrap;background:var(--card-in);border-radius:14px;padding:12px;margin-top:10px}
         #recov-sheet .rs-det{background:var(--card-in);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}
         #recov-sheet .rs-det summary{cursor:pointer;font-weight:600}
+        @media (pointer:coarse) and (min-width:700px){#recov-sheet .rs-det summary{padding:13px 0}}
         #recov-sheet .rs-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(128,128,128,.18);font-size:12px}
         #recov-sheet .rs-row:first-of-type{margin-top:6px}
         #recov-sheet .rs-note{font-size:10.5px;color:var(--muted-2);margin-top:10px}`;
@@ -13302,7 +13306,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     /* ---------- Tableau de bord (plein écran, sans scroll) ---------- */
     (function dashboard() {
       const css = document.createElement("style");
-      css.textContent = `.dash-sheet{position:fixed;inset:0;z-index:84;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px);box-sizing:border-box;animation:dashU .32s cubic-bezier(.2,.8,.2,1);touch-action:pan-x}
+      css.textContent = `.dash-sheet{zoom:calc(1 / var(--zm, 1));position:fixed;inset:0;z-index:84;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px);box-sizing:border-box;animation:dashU .32s cubic-bezier(.2,.8,.2,1);touch-action:pan-x}
         .dash-sheet.hidden{display:none}
         .dash-sheet *{box-sizing:border-box}
         .dash-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px;flex:none}
@@ -13323,7 +13327,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-col .cd{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted-2)}.dash-col .cd.ok{background:#4ade80;border-color:#4ade80}.dash-col .cd.no{border-color:transparent}
         .dash-plan{background:var(--card-in);border-radius:16px;padding:10px 28px;text-align:center;flex:none}
         .dash-plan small{display:block;font-size:12px;color:var(--muted-2)}.dash-plan b{display:block;font-size:26px;font-weight:700;margin-top:2px}
-        .dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1.5;min-height:0}
+        .dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1.5;min-height:max-content}
         .dash-tile{display:flex;flex-direction:column;gap:6px}
         .dash-tile .h{display:flex;align-items:center;gap:8px}.dash-tile .h span{font-size:13px;color:var(--muted-2)}
         .dash-tile b{font-size:24px;font-weight:700}.dash-tile em{font-style:normal;font-size:12px;color:var(--muted-2)}
@@ -13477,9 +13481,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         menu.innerHTML = `<div class="nm-t">${btn.querySelector("span") ? btn.querySelector("span").textContent : ""}</div>` + list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span>${a[1]}</span></button>`).join("");
         menu.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const a = list[Number(b.dataset.i)]; close(); a[2](); });
         document.body.appendChild(scrim); document.body.appendChild(menu);
-        const r = btn.getBoundingClientRect(), w = menu.offsetWidth;
-        menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
-        menu.style.bottom = (window.innerHeight - r.top + 12) + "px";
+        const r = btn.getBoundingClientRect(), w = menu.offsetWidth, zt = parseFloat(document.documentElement.style.zoom) || 1, z = (btn.offsetWidth ? r.width / btn.offsetWidth : 1) || 1;
+        menu.style.left = Math.max(8, Math.min(window.innerWidth / zt - w - 8, (r.left + r.width / 2) / z - w / 2)) + "px";
+        menu.style.bottom = (window.innerHeight / zt - r.top / z + 12) + "px";
         window.__navMenuOpen = true;
       }
       inner.addEventListener("pointerdown", e => {
@@ -13587,7 +13591,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       css.textContent = `
         .pf-sheet{position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
         .pf-sheet.hidden{display:none}
-        .pf-panel{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+        .pf-panel{width:100%;max-width:560px;max-height:calc(86vh / var(--zm, 1));overflow-y:auto;background:var(--card);color:var(--text);border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
         .pf-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
         .pf-title{font-size:17px;font-weight:700}
         .pf-x{border:0;background:var(--card-in);color:var(--text);width:30px;height:30px;border-radius:50%;font-size:17px;cursor:pointer}
@@ -13611,7 +13615,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .pf-list button.on .pf-ck{opacity:1}
         .pf-list .ic{display:inline-flex;width:20px;height:20px;flex:0 0 auto;color:var(--blue-bright)} .pf-list .ic svg{width:20px;height:20px}
         .pf-seg button.on{background:var(--blue);color:var(--on-blue,#fff)}
-        .pf-row input[type=range]{width:100%;margin-top:8px;accent-color:var(--blue)}
+        .pf-row input[type=range]{width:100%;margin:8px 0 0;box-sizing:border-box;accent-color:var(--blue)}
         .pf-sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
         .pf-sw{position:relative;flex:none;width:50px;height:30px;border-radius:999px;border:0;padding:0;background:rgba(120,120,140,.4);transition:background .25s;cursor:pointer}
         .pf-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
@@ -13793,7 +13797,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const sel = SEL.split(",").map(x => "html[data-glass] " + x).join(",");
       css.textContent = sel + "{background:color-mix(in srgb,var(--card) calc(var(--glass,1)*100%),transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(150%)!important;backdrop-filter:blur(16px) saturate(150%)!important}" +
         ".glass-row{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}.glass-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:var(--muted)}.glass-head b{color:var(--text);font-weight:700}" +
-        "#glass-range{width:100%;accent-color:var(--blue)}";
+        "#glass-range{width:100%;margin:0;box-sizing:border-box;accent-color:var(--blue)}";
       document.head.appendChild(css);
       const rng = document.getElementById("glass-range"), val = document.getElementById("glass-val");
       if (!rng) return;
