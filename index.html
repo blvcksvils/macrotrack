@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-1600" />
+  <meta name="app-build" content="20261204-1630" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7250,12 +7250,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (d[kind] && !has) { d.suppWater[kind] = true; d.water = Math.max(0, Number((base + amt).toFixed(2))); d.waterAuto = false; }
       else if (!d[kind] && has) { delete d.suppWater[kind]; d.water = Math.max(0, Number((base - amt).toFixed(2))); d.waterAuto = false; }
     }
-    // Chaque shaker de whey enregistré ajoute 250 ml d'eau ; supprimer le shaker les retire (marqueur waterL sur le shaker)
+    // Chaque shaker de whey enregistré ajoute 250 ml d'eau ; un RTD (en ml) compte son volume réel ; supprimer l'entrée retire le même volume (marqueur waterL)
     const SHAKE_WATER_L = 0.25;
     function addShakeWater(d, sh, iso) {
       if (!d || !sh) return;
-      sh.waterL = SHAKE_WATER_L;
-      d.water = Math.max(0, Number((getEffectiveWaterLiters(iso || currentDate, d) + SHAKE_WATER_L).toFixed(2)));
+      const prod = (typeof getWheyById === "function") ? getWheyById(sh.id) : null;
+      const vol = prod && prod.unit === "ml" && Number(sh.qty) > 0 ? Number(sh.qty) / 1000 : SHAKE_WATER_L;
+      sh.waterL = vol;
+      d.water = Math.max(0, Number((getEffectiveWaterLiters(iso || currentDate, d) + vol).toFixed(3)));
       d.waterAuto = false;
     }
     function persistAndSync() {
@@ -9011,7 +9013,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           const idx = Number(btn.dataset.delWhey);
           deleteWithUndo("Shaker supprimé", () => {
             const dd = getDay(currentDate), sh = dd.wheyShakes[idx];
-            if (sh && Number(sh.waterL) > 0) { dd.water = Math.max(0, Number((getEffectiveWaterLiters(currentDate, dd) - Number(sh.waterL)).toFixed(2))); dd.waterAuto = false; }
+            if (sh && Number(sh.waterL) > 0) { dd.water = Math.max(0, Number((getEffectiveWaterLiters(currentDate, dd) - Number(sh.waterL)).toFixed(3))); dd.waterAuto = false; }
             dd.wheyShakes.splice(idx, 1);
           });
         });
