@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0510" />
+  <meta name="app-build" content="20261205-0530" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2876,28 +2876,56 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     /* Récompenses */
     .bd-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
     .bd-count { font-size:12px; font-weight:800; color:#cbd5e1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding:4px 10px; border-radius:999px; }
-    .bd-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px; }
-    .bd-item { display:flex; flex-direction:column; align-items:center; gap:6px; background:none; border:0; padding:0; color:inherit; font:inherit; text-align:center; cursor:pointer; min-width:0; }
-    .bd-name { font-size:11px; font-weight:700; line-height:1.2; color:#e5e9f2; max-width:100%; }
-    .bd-item.locked .bd-name { color:#8b95a8; }
-    .bd-prog { width:70%; height:4px; border-radius:2px; background:rgba(255,255,255,.1); overflow:hidden; }
-    .bd-prog i { display:block; height:100%; background:var(--blue); border-radius:2px; }
-    .bd-more { margin-top:12px; width:100%; padding:9px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#fff; font:inherit; font-weight:700; font-size:12px; }
-    .medal { --c1:#e5e7eb; --c2:#7b8494; position:relative; width:var(--ms,64px); height:var(--ms,64px); border-radius:50%; background:radial-gradient(circle at 32% 26%, var(--c1), var(--c2) 78%); box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.55), inset 0 -4px 8px rgba(0,0,0,.28); display:flex; align-items:center; justify-content:center; transform:perspective(500px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .25s var(--ease); }
-    .medal::before { content:""; position:absolute; inset:7%; border-radius:50%; border:2px solid rgba(255,255,255,.38); box-shadow:inset 0 0 0 2px rgba(0,0,0,.12); }
-    .medal::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 210deg, transparent 0 18%, rgba(255,255,255,.4) 26%, transparent 34% 62%, rgba(255,255,255,.22) 70%, transparent 78%); mix-blend-mode:soft-light; pointer-events:none; }
-    .medal svg { position:relative; z-index:1; width:48%; height:48%; stroke:#fff; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
-    .medal svg .f { fill:#fff; stroke:none; }
-    .medal.locked { filter:grayscale(1) brightness(.5); opacity:.85; box-shadow:0 4px 10px rgba(0,0,0,.4), inset 0 1px 2px rgba(255,255,255,.2); }
-    .medal.t-bronze { --c1:#f0b27a; --c2:#8a4b22; } .medal.t-silver { --c1:#f1f5f9; --c2:#7b8494; } .medal.t-gold { --c1:#fde68a; --c2:#b7791f; }
-    .medal.t-blue { --c1:#7dd3fc; --c2:#1d4ed8; } .medal.t-green { --c1:#86efac; --c2:#15803d; } .medal.t-purple { --c1:#c4b5fd; --c2:#6d28d9; }
-    .medal.t-orange { --c1:#fdba74; --c2:#c2410c; } .medal.t-cyan { --c1:#67e8f9; --c2:#0e7490; }
-    .bd-detail { text-align:center; padding:6px 6px 4px; }
-    .bd-detail .medal { margin:0 auto; }
-    .bd-detail h3 { margin:14px 0 4px; font-size:18px; }
-    .bd-detail p { margin:0 0 12px; color:#a8b3c7; font-size:13px; line-height:1.4; }
-    .bd-detail .bd-prog { width:60%; margin:0 auto 6px; height:6px; }
-    .bd-detail .st { font-size:12px; font-weight:700; color:#cbd5e1; }
+    .bd-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .bd-item { display:flex; flex-direction:column; align-items:center; gap:7px; background:var(--card-in); border:0; border-radius:18px; padding:14px 4px 11px; color:inherit; font:inherit; text-align:center; cursor:pointer; min-width:0; transition:transform .2s var(--ease), background .2s; -webkit-tap-highlight-color:transparent; }
+    .bd-item:active { transform:scale(.96); }
+    .bd-name { font-size:11.5px; font-weight:700; line-height:1.15; color:var(--text,#e5e9f2); max-width:100%; padding:0 2px; text-wrap:balance; }
+    .bd-sub { font-size:10.5px; font-weight:600; color:var(--muted-2,#8b95a8); font-variant-numeric:tabular-nums; margin-top:-3px; }
+    .bd-item:not(.locked) .bd-sub { color:#34d399; }
+    html[data-mode=light] .bd-item:not(.locked) .bd-sub, html[data-mode=light] .bd-detail .st.ok { color:#059669; }
+    .bd-item.locked .bd-name { color:var(--muted-2,#8b95a8); }
+    .bd-prog { width:60%; height:6px; border-radius:3px; background:var(--card-in); overflow:hidden; }
+    .bd-prog i { display:block; height:100%; background:var(--blue); border-radius:3px; }
+    .bd-more { margin-top:10px; width:100%; padding:11px; border-radius:14px; border:0; background:var(--card-in); color:var(--text,#fff); font:inherit; font-weight:700; font-size:12.5px; }
+    /* Médaille : jante cannelée, face gravée, reflet. Verrouillée : disque sombre + anneau de progression */
+    .medal { --m-ink:#ffffff; --m-lk-ic:#aab2c3; --m-lk1:#2e323c; --m-lk2:#181b22; --c1:#e5e7eb; --c2:#7b8494; --p:0; position:relative; isolation:isolate; width:var(--ms,64px); height:var(--ms,64px); border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none;
+      background:conic-gradient(from 215deg, color-mix(in srgb,var(--c1) 92%,#fff), var(--c2) 22%, color-mix(in srgb,var(--c1) 80%,#fff) 45%, var(--c2) 68%, color-mix(in srgb,var(--c1) 92%,#fff) 88%, color-mix(in srgb,var(--c1) 92%,#fff));
+      box-shadow:0 calc(var(--ms,64px)*.1) calc(var(--ms,64px)*.24) calc(var(--ms,64px)*-.06) color-mix(in srgb,var(--c2) 75%,transparent), 0 1px 2px rgba(0,0,0,.35), inset 0 1px 1px rgba(255,255,255,.7);
+      transform:perspective(500px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .25s var(--ease); }
+    .medal .m-rim { position:absolute; inset:0; border-radius:50%; z-index:0; pointer-events:none;
+      background:repeating-conic-gradient(rgba(0,0,0,.22) 0 1.6deg, transparent 1.6deg 7.5deg);
+      -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 7.5%), #000 calc(100% - 7.5%)); mask:radial-gradient(farthest-side, transparent calc(100% - 7.5%), #000 calc(100% - 7.5%)); }
+    .medal::before { content:""; position:absolute; inset:9%; border-radius:50%; z-index:1;
+      background:radial-gradient(circle at 30% 22%, color-mix(in srgb,var(--c1) 88%,#fff) 0, var(--c1) 22%, var(--c2) 100%);
+      box-shadow:inset 0 calc(var(--ms,64px)*.025) calc(var(--ms,64px)*.05) rgba(0,0,0,.38), inset 0 calc(var(--ms,64px)*-.02) calc(var(--ms,64px)*.03) rgba(255,255,255,.5), 0 0 0 1px rgba(0,0,0,.18); }
+    .medal::after { content:""; position:absolute; inset:9%; border-radius:50%; z-index:2; pointer-events:none;
+      background:linear-gradient(150deg, rgba(255,255,255,.55) 0, rgba(255,255,255,.1) 34%, transparent 36%), conic-gradient(from 200deg, transparent 0 20%, rgba(255,255,255,.32) 28%, transparent 36% 64%, rgba(255,255,255,.16) 72%, transparent 80%); mix-blend-mode:soft-light; }
+    .medal svg { position:relative; z-index:3; width:44%; height:44%; stroke:var(--m-ink) !important; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; background:none !important; box-shadow:none !important; filter:drop-shadow(0 1px 0 rgba(0,0,0,.28)) drop-shadow(0 calc(var(--ms,64px)*.03) calc(var(--ms,64px)*.04) rgba(0,0,0,.4)) !important; }
+    .medal svg * { stroke:var(--m-ink) !important; }
+    .medal svg .f { fill:var(--m-ink) !important; stroke:none !important; }
+    .medal.locked { background:conic-gradient(from 0deg, var(--c1) 0, var(--c2) calc(var(--p)*1turn), color-mix(in srgb,var(--text,#fff) 12%,transparent) calc(var(--p)*1turn)); box-shadow:none; }
+    .medal.locked .m-rim { display:none; }
+    .medal.locked::before { inset:8%; background:radial-gradient(circle at 30% 20%, var(--m-lk1), var(--m-lk2) 80%); box-shadow:inset 0 2px 5px rgba(0,0,0,.6), inset 0 -1px 1px rgba(255,255,255,.06); }
+    .medal.locked::after { inset:8%; background:linear-gradient(150deg, rgba(255,255,255,.12) 0, transparent 40%); mix-blend-mode:normal; }
+    .medal.locked svg { opacity:.55; filter:none !important; }
+    .medal.locked svg, .medal.locked svg * { stroke:var(--m-lk-ic) !important; }
+    .medal.locked svg .f { fill:var(--m-lk-ic) !important; }
+    html[data-mode=light] .medal.locked { --m-lk1:#f7f8fa; --m-lk2:#e3e6ec; --m-lk-ic:#7d8596; }
+    .medal.t-bronze { --c1:#f3b985; --c2:#8f4f25; } .medal.t-silver { --c1:#f4f7fb; --c2:#808a9b; } .medal.t-gold { --c1:#ffe08a; --c2:#b9770e; }
+    .medal.t-blue { --c1:#7cc7ff; --c2:#2358d6; } .medal.t-green { --c1:#7be9a4; --c2:#15803d; } .medal.t-purple { --c1:#c9b8ff; --c2:#6d3fd6; }
+    .medal.t-orange { --c1:#ffb878; --c2:#cc4d12; } .medal.t-cyan { --c1:#6ee7f7; --c2:#0e7490; }
+    .medal.earned::after { background-size:100% 100%, 100% 100%; }
+    .medal .m-shine { position:absolute; inset:9%; border-radius:50%; z-index:2; pointer-events:none; overflow:hidden; }
+    .medal .m-shine::after { content:""; position:absolute; top:-20%; bottom:-20%; width:34%; left:-60%; transform:skewX(-20deg); background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation:medalShine 5.5s ease-in-out infinite; animation-delay:var(--sd,0s); }
+    @keyframes medalShine { 0%,70% { left:-60%; } 100% { left:130%; } }
+    @media (prefers-reduced-motion: reduce) { .medal .m-shine { display:none; } }
+    .bd-detail { text-align:center; padding:18px 8px 6px; }
+    .bd-detail .medal { margin:4px auto 0; }
+    .bd-detail h3 { margin:20px 0 4px; font-size:20px; letter-spacing:-.01em; }
+    .bd-detail p { margin:0 auto 14px; max-width:28ch; color:var(--muted,#a8b3c7); font-size:13.5px; line-height:1.4; }
+    .bd-detail .bd-prog { width:56%; margin:0 auto 8px; height:6px; }
+    .bd-detail .st { display:inline-block; font-size:12.5px; font-weight:700; color:var(--text,#cbd5e1); background:var(--card-in); padding:6px 14px; border-radius:999px; font-variant-numeric:tabular-nums; }
+    .bd-detail .st.ok { color:#34d399; }
     .medal.pop { animation:medalPop .7s var(--spring); }
     @keyframes medalPop { from { transform:scale(.3) rotate(-30deg); opacity:0; } to { transform:none; opacity:1; } }
     /* Mise à jour + bilan hebdo */
@@ -12400,7 +12428,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       return BADGES.map(b => { const cur = Number(b.m(M)) || 0; return { ...b, cur, earned: cur >= b.goal, pct: Math.max(0, Math.min(1, cur / b.goal)) }; });
     }
     function medalHtml(b, size) {
-      return `<div class="medal t-${b.tier}${b.earned ? "" : " locked"}" style="--ms:${size}px"><svg viewBox="0 0 24 24" aria-hidden="true">${BADGE_ICONS[b.icon] || ""}</svg></div>`;
+      const i = BADGES.findIndex(x => x.id === b.id);
+      return `<div class="medal t-${b.tier}${b.earned ? " earned" : " locked"}" style="--ms:${size}px;--p:${(b.pct || 0).toFixed(3)};--sd:${(-(Math.max(0, i) * 0.9)).toFixed(1)}s"><i class="m-rim"></i>${b.earned ? '<i class="m-shine"></i>' : ""}<svg viewBox="0 0 24 24" aria-hidden="true">${BADGE_ICONS[b.icon] || ""}</svg></div>`;
     }
     function badgeProgressTxt(b) {
       const f = v => b.dec ? (Math.round(v * 10) / 10).toLocaleString("fr-FR") : Math.floor(v).toLocaleString("fr-FR");
@@ -12415,7 +12444,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const shown = badgesExpanded ? sorted : sorted.slice(0, 6);
       const nEarned = list.filter(b => b.earned).length;
       box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">RÉCOMPENSES</div><strong style="font-size:14.5px;">Médailles</strong></div><span style="display:flex;align-items:center;gap:8px;"><span class="bd-count">${nEarned} / ${list.length}</span><span class="acc-chevron-pill" data-collapse="badges" role="button" aria-label="Replier ou déplier">▼</span></span></div>
-        <div class="bd-body"><div class="bd-grid">${shown.map(b => `<button type="button" class="bd-item${b.earned ? "" : " locked"}" data-badge="${b.id}">${medalHtml(b, 62)}<span class="bd-name">${escapeHtml(b.name)}</span>${b.earned ? "" : `<span class="bd-prog"><i style="width:${Math.round(b.pct * 100)}%"></i></span>`}</button>`).join("")}</div>
+        <div class="bd-body"><div class="bd-grid">${shown.map(b => `<button type="button" class="bd-item${b.earned ? "" : " locked"}" data-badge="${b.id}" aria-label="${escapeHtml(b.name)} : ${escapeHtml(badgeProgressTxt(b))}">${medalHtml(b, 64)}<span class="bd-name">${escapeHtml(b.name)}</span><span class="bd-sub">${escapeHtml(badgeProgressTxt(b))}</span></button>`).join("")}</div>
         ${list.length > 6 ? `<button type="button" class="bd-more" data-badges-more>${badgesExpanded ? "Réduire" : `Tout afficher (${list.length})`}</button>` : ""}</div>`;
       applyCollapse("badges", false);
     }
@@ -12457,7 +12486,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       if (!b) return;
       const sh = document.createElement("div");
       sh.className = "stock-sheet sheet-in";
-      sh.innerHTML = `<div class="stock-sheet-panel"><div class="bd-detail">${medalHtml(b, 150)}<h3>${escapeHtml(b.name)}</h3><p>${escapeHtml(b.desc)}</p>${b.earned ? "" : `<div class="bd-prog"><i style="width:${Math.round(b.pct * 100)}%"></i></div>`}<div class="st">${escapeHtml(badgeProgressTxt(b))}</div></div></div>`;
+      sh.innerHTML = `<div class="stock-sheet-panel"><div class="bd-detail">${medalHtml(b, 160)}<h3>${escapeHtml(b.name)}</h3><p>${escapeHtml(b.desc)}</p><div class="st${b.earned ? " ok" : ""}">${b.earned ? "✓ " : ""}${escapeHtml(badgeProgressTxt(b))}</div></div></div>`;
       document.body.appendChild(sh);
       setTimeout(() => sh.classList.remove("sheet-in"), 700);
       const medal = sh.querySelector(".medal");
