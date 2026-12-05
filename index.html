@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-2030" />
+  <meta name="app-build" content="20261204-2100" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9773,33 +9773,50 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       derniere: (i) => ({ kf: [{ opacity: 0, transform: "translateX(0)" }, { opacity: 1, transform: "translateX(-14px)", offset: .25 }, { transform: "translateX(11px)", offset: .45 }, { transform: "translateX(-7px)", offset: .65 }, { transform: "translateX(3px)", offset: .82 }, { opacity: 1, transform: "none" }], o: { duration: 700, delay: i * 40, easing: "ease-out" } })
     };
     const TRANS_RANDOM = ["pixel", "developpe", "souleve", "squat", "tractions", "pump", "serie", "echauffement", "derniere"];
-    // Pixel : une mosaïque de carrés recouvre l'écran puis disparaît case par case
-    function pixelDissolve(preview) {
-      const W = window.innerWidth, H = window.innerHeight, sz = W < 500 ? 28 : 36, cols = Math.ceil(W / sz), rows = Math.ceil(H / sz);
+    // Pixel : une mosaïque (canvas) recouvre l'écran case par case, puis se retire de la même façon.
+    // mid() est appelé quand l'écran est entièrement couvert (changement d'onglet), puis la mosaïque se retire.
+    function pixelRun(preview, mid) {
+      const W = window.innerWidth, H = window.innerHeight, sz = Math.max(28, Math.round(W / 12)), cols = Math.ceil(W / sz), rows = Math.ceil(H / sz), N = cols * rows;
       let bg = "";
       [document.body, document.documentElement].forEach(el => { if (bg) return; const c = getComputedStyle(el).backgroundColor; if (c && !/rgba?\(.*,\s*0\)$/.test(c) && c !== "transparent") bg = c; });
       if (!bg) bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#000";
       const bar = document.querySelector(".bottom-bar"), bz = bar ? parseInt(getComputedStyle(bar).zIndex, 10) : NaN;
       const z = preview ? 95 : (isNaN(bz) ? 40 : Math.max(1, bz - 1));
-      const ov = document.createElement("div");
-      ov.setAttribute("aria-hidden", "true");
-      ov.style.cssText = `position:fixed;inset:0;z-index:${z};pointer-events:none;display:grid;grid-template-columns:repeat(${cols},${sz}px);grid-auto-rows:${sz}px;overflow:hidden`;
-      const frag = document.createDocumentFragment(), cells = [];
-      for (let i = 0; i < cols * rows; i++) { const c = document.createElement("i"); c.style.background = bg; frag.appendChild(c); cells.push(c); }
-      ov.appendChild(frag); document.body.appendChild(ov);
-      let maxEnd = 0;
-      cells.forEach((c, i) => {
-        const col = i % cols, row = Math.floor(i / cols);
-        const delay = ((col / cols) * .25 + (row / rows) * .25 + Math.random() * .5) * 650, dur = 120;
-        maxEnd = Math.max(maxEnd, delay + dur);
-        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, delay, easing: "steps(2, end)", fill: "both" });
-      });
-      setTimeout(() => { try { ov.remove(); } catch (_) {} }, maxEnd + 150);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3), cv = document.createElement("canvas");
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.setAttribute("aria-hidden", "true");
+      cv.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:${z};pointer-events:none`;
+      document.body.appendChild(cv);
+      const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.fillStyle = bg;
+      const IN = 240, OUT = 360, d1 = new Float32Array(N), d2 = new Float32Array(N);
+      for (let i = 0; i < N; i++) { d1[i] = Math.random() * (IN * .7); d2[i] = Math.random() * (OUT * .75); }
+      const draw = fn => { ctx.clearRect(0, 0, W, H); for (let i = 0; i < N; i++) if (fn(i)) ctx.fillRect((i % cols) * sz, Math.floor(i / cols) * sz, sz + 1, sz + 1); };
+      const done = () => { try { cv.remove(); } catch (_) {} window.__pxBusy = false; };
+      const t0 = performance.now();
+      const stepIn = now => {
+        const t = now - t0 - 0;
+        draw(i => t >= d1[i]);
+        if (t < IN) { requestAnimationFrame(stepIn); return; }
+        draw(() => true);
+        try { if (mid) mid(); } catch (_) {}
+        // laisse le navigateur terminer le rendu de l'onglet avant de découvrir
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const t1 = performance.now();
+          const stepOut = n2 => {
+            const u = n2 - t1;
+            draw(i => u < d2[i] + 70);
+            if (u < OUT + 70) requestAnimationFrame(stepOut); else done();
+          };
+          requestAnimationFrame(stepOut);
+        }));
+      };
+      window.__pxBusy = true;
+      requestAnimationFrame(stepIn);
     }
     function playTrans(items, name, preview) {
       if (REDUCED_MOTION || name === "aucune") return;
       if (name === "surprise") name = TRANS_RANDOM[Math.floor(Math.random() * TRANS_RANDOM.length)];
-      if (name === "pixel") { pixelDissolve(!!preview); return; }
+      if (name === "pixel") { if (preview) pixelRun(true, null); return; }
       const fx = TRANS_FX[name] || TRANS_FX.classique, dir = window.__tabDir || 0, n = items.length;
       items.forEach((el, i) => { if (typeof el.animate !== "function") return; const f = fx(i, n, dir); el.animate(f.kf, { ...f.o, fill: "backwards" }); });
     }
@@ -9813,6 +9830,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         .filter(el => !el.classList.contains("hidden") && !el.classList.contains("sticky-stats-bar") && el.offsetParent !== null)
         .slice(0, 12);
       let name = "classique"; try { name = window.__getPrefs().trans || "classique"; } catch (_) {}
+      if (window.__transPick) { name = window.__transPick; window.__transPick = null; }
       playTrans(items, name);
     }
 
@@ -9927,6 +9945,24 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         }
       } catch (_) {}
     }
+
+    // Choix de la transition : tirage au sort fait ici pour « Aléatoire ». Pixel couvre l'écran avant de changer d'onglet.
+    (function () {
+      const orig = switchMainTab;
+      switchMainTab = function (tab) {
+        const self = this, args = arguments;
+        let pick = null;
+        try {
+          if (!REDUCED_MOTION && typeof tab === "string" && tab !== activeTab && !window.__pxBusy) {
+            pick = window.__getPrefs().trans || "classique";
+            if (pick === "surprise") pick = TRANS_RANDOM[Math.floor(Math.random() * TRANS_RANDOM.length)];
+          }
+        } catch (_) { pick = null; }
+        if (pick === "pixel") { pixelRun(false, () => { window.__transPick = "pixel"; orig.apply(self, args); try { if (typeof saveSession === "function") saveSession(); } catch (_) {} }); return; }
+        window.__transPick = pick;
+        return orig.apply(this, args);
+      };
+    })();
 
     let lastScrollY = 0, lastScrollDir = 0, scrollIdleTimer = null, ignoreScroll = false;
 
