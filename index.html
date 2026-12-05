@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-2330" />
+  <meta name="app-build" content="20261205-0020" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1318,6 +1318,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .whey-macros-badge {
@@ -3177,6 +3178,7 @@ select.coffee-type-select,
     .eyebrow.brand-eyebrow{white-space:nowrap!important;overflow:hidden;text-overflow:clip}
     .app-title{white-space:nowrap}
     @media (max-width:385px){.eyebrow.brand-eyebrow{letter-spacing:.05em!important;font-size:9px!important}}
+    html[style*="zoom"] .eyebrow.brand-eyebrow{letter-spacing:.02em!important;font-size:8.5px!important}
     .activity-rings-btn{min-width:44px;height:34px;padding:0 8px;justify-content:center}
 #btn-toggle-cloud{height:34px}
     .eyebrow.brand-eyebrow { text-transform: uppercase !important; letter-spacing: .12em !important; font-size: 9.5px !important; font-weight: 700 !important; color: var(--blue-bright) !important; }
@@ -13008,7 +13010,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         #recov-chip .rc-dot{width:7px;height:7px;border-radius:50%;background:var(--rc,#22c55e);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc,#22c55e) 25%,transparent)}
         #recov-chip.hidden{display:none}
         #global-date-bar{padding:7px 10px!important;gap:3px!important;margin-bottom:6px!important}
-        #global-date-bar .date-month-wrap{gap:6px!important;flex-wrap:nowrap!important}
+        #global-date-bar .date-month-wrap{gap:4px 6px!important;flex-wrap:wrap!important}
         #global-date-bar .date-main-label{font-size:14px!important;white-space:nowrap}
         #global-date-bar .status-pill{white-space:nowrap}
         #global-date-bar .date-nav-actions{gap:4px!important}
@@ -13853,7 +13855,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       pill.className = "nav-pill noanim"; pill.setAttribute("aria-hidden", "true");
       inner.insertBefore(pill, inner.firstChild);
       const btns = [...inner.querySelectorAll(".tab-nav-btn")];
-      const geo = b => { const r = inner.getBoundingClientRect(), q = b.getBoundingClientRect(); return { l: q.left - r.left - inner.clientLeft, w: q.width }; };
+      const geo = b => { const r = inner.getBoundingClientRect(), q = b.getBoundingClientRect(), z = (inner.offsetWidth ? r.width / inner.offsetWidth : 1) || 1; return { l: (q.left - r.left) / z - inner.clientLeft, w: q.width / z }; };
       let cur = null, t1 = 0;
       function place(animate) {
         const a = btns.find(b => b.classList.contains("active"));
