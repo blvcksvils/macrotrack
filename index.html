@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-2130" />
+  <meta name="app-build" content="20261204-2200" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13623,27 +13623,27 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "ts", t: "range", l: "Taille du texte", min: 90, max: 125, step: 5, fmt: v => v + " %" },
           { k: "dens", t: "seg", l: "Densité", o: [["compact", "Compacte"], ["normal", "Normale"], ["airy", "Aérée"]] },
           { k: "rad", t: "seg", l: "Arrondi des blocs", o: [["sharp", "Discret"], ["std", "Standard"], ["round", "Très rond"]] },
-          { k: "icon", t: "seg", l: "Style des icônes", s: "S'applique à toutes les icônes de l'application", o: [["trait", "Trait"], ["tuile", "Tuile"], ["pastille", "Pastille"], ["verre", "Verre"], ["point", "Perlé"], ["neon", "Néon"]] },
-          { k: "trans", t: "list", l: "Transition entre onglets", s: "Touche un effet pour l'essayer", o: [["classique", "Classique", "t_classic"], ["aucune", "Aucune", "t_none"], ["developpe", "Rebond", "t_press"], ["souleve", "Montée lente", "t_dead"], ["squat", "Plongeon", "t_squat"], ["tractions", "Ascension", "t_pull"], ["pump", "Pulsation", "t_pump"], ["serie", "Alternée", "t_set"], ["echauffement", "Flou doux", "t_warm"], ["derniere", "Secousse", "t_last"], ["pixel", "Pixel", "t_pixel"], ["surprise", "Aléatoire", "t_rand"]] },
+          { k: "icon", t: "seg", l: "Style des icônes", o: [["trait", "Trait"], ["tuile", "Tuile"], ["pastille", "Pastille"], ["verre", "Verre"], ["point", "Perlé"], ["neon", "Néon"]] },
+          { k: "trans", t: "list", l: "Transition entre onglets", o: [["classique", "Classique", "t_classic"], ["aucune", "Aucune", "t_none"], ["developpe", "Rebond", "t_press"], ["souleve", "Montée lente", "t_dead"], ["squat", "Plongeon", "t_squat"], ["tractions", "Ascension", "t_pull"], ["pump", "Pulsation", "t_pump"], ["serie", "Alternée", "t_set"], ["echauffement", "Flou doux", "t_warm"], ["derniere", "Secousse", "t_last"], ["pixel", "Pixel", "t_pixel"], ["surprise", "Aléatoire", "t_rand"]] },
           { k: "font", t: "seg", l: "Police", o: [["grotesk", "Moderne"], ["sys", "Système"], ["round", "Arrondie"], ["serif", "Classique"]] },
-          { k: "lgi", t: "range", l: "Intensité du Liquid Glass", s: "S'applique quand Liquid Glass est activé", min: 40, max: 160, step: 10, fmt: v => v + " %" },
-          { k: "tabcol", t: "sw", l: "Couleur par onglet", s: "Santé, Radar, Historique et Stock ont chacun leur teinte" },
-          { k: "badges", t: "sw", l: "Badges de notification", s: "Pastilles sur les icônes de la barre du bas (repas restants, synchro, stock)" },
-          { k: "dock", t: "sw", l: "Effet Dock", s: "Les icônes de la barre du bas grossissent sous le doigt, comme le Dock du Mac" },
+          { k: "lgi", t: "range", l: "Intensité du Liquid Glass", min: 40, max: 160, step: 10, fmt: v => v + " %" },
+          { k: "tabcol", t: "sw", l: "Couleur par onglet" },
+          { k: "badges", t: "sw", l: "Badges de notification" },
+          { k: "dock", t: "sw", l: "Effet Dock" },
           { k: "wb", t: "range", l: "Luminosité du fond d'écran", min: 50, max: 130, step: 5, fmt: v => v + " %" },
           { k: "wbl", t: "range", l: "Flou du fond d'écran", min: 0, max: 14, step: 1, fmt: v => v + " px" }
         ] },
         ergo: { title: "Ergonomie", rows: [
           { k: "navDelay", t: "seg", l: "Repli de la barre du bas", o: [[0, "Jamais"], [2000, "2 s"], [5000, "5 s"], [10000, "10 s"]] },
           { k: "pos", t: "seg", l: "Position de la barre repliée", o: [["left", "Gauche"], ["center", "Centre"], ["right", "Droite"]] },
-          { k: "start", t: "seg", l: "Onglet au démarrage", s: "Automatique : l'onglet où tu étais s'il y a moins de 5 min, sinon Aujourd'hui", o: [["auto", "Auto"], ["today", "Jour"], ["imports", "Santé"], ["radar", "Radar"], ["history", "Histo."], ["stock", "Stock"]] },
-          { k: "priming", t: "sw", l: "Consignes du coach (priming)", s: "Analyse IA sans calories ni pas : respect du plan, écarts et cardio de 20 min" },
-          { k: "dashStart", t: "sw", l: "Tableau de bord au démarrage", s: "S'ouvre à chaque lancement de l'application" },
-          { k: "swipe", t: "sw", l: "Glisser pour changer d'onglet", s: "Balayage horizontal sur l'écran" },
-          { k: "pull", t: "sw", l: "Tirer vers le bas pour synchroniser", s: "Depuis le haut de la page" },
-          { k: "bk", t: "seg", l: "Sauvegarde automatique", s: "Copie gardée sur cet appareil (12 dernières)", o: [[0, "Jamais"], [6, "6 h"], [24, "Chaque jour"], [168, "Chaque semaine"]] },
-          { k: "rem", t: "seg", l: "Rappel d'export vers Fichiers", s: "Une copie hors de l'appareil protège si le navigateur efface ses données", o: [[0, "Jamais"], [7, "7 j"], [14, "14 j"], [30, "30 j"]] },
-          { k: "calm", t: "sw", l: "Réduire les animations", s: "Supprime les mouvements dans toute l'application" }
+          { k: "start", t: "seg", l: "Onglet au démarrage", o: [["auto", "Auto"], ["today", "Jour"], ["imports", "Santé"], ["radar", "Radar"], ["history", "Histo."], ["stock", "Stock"]] },
+          { k: "priming", t: "sw", l: "Consignes du coach (priming)" },
+          { k: "dashStart", t: "sw", l: "Tableau de bord au démarrage" },
+          { k: "swipe", t: "sw", l: "Glisser pour changer d'onglet" },
+          { k: "pull", t: "sw", l: "Tirer vers le bas pour synchroniser" },
+          { k: "bk", t: "seg", l: "Sauvegarde automatique", o: [[0, "Jamais"], [6, "6 h"], [24, "Chaque jour"], [168, "Chaque semaine"]] },
+          { k: "rem", t: "seg", l: "Rappel d'export vers Fichiers", o: [[0, "Jamais"], [7, "7 j"], [14, "14 j"], [30, "30 j"]] },
+          { k: "calm", t: "sw", l: "Réduire les animations" }
         ] }
       };
       const save = p => { try { localStorage.setItem(window.__PREFS_KEY, JSON.stringify(p)); } catch (_) {} };
