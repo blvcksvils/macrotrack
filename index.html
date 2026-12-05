@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0440" />
+  <meta name="app-build" content="20261205-0450" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3373,7 +3373,7 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
       <div class="hero-macros-card keep-enabled" id="hero-macros-card" title="Appuyer pour basculer Validé / Restant">
         <div class="hero-top">
           <div>
-            <div class="hero-eyebrow"><span id="hero-eyebrow-text">CALORIES VALIDÉES</span><span class="hero-mode-chip" id="hero-mode-chip">RESTANT ⇄</span></div>
+            <div class="hero-eyebrow"><span id="hero-eyebrow-text">CALORIES VALIDÉES</span><span class="hero-mode-chip" id="hero-mode-chip">VOIR RESTANT ⇄</span></div>
             <div class="hero-kcal-row">
               <span class="hero-kcal-num" id="hero-kcal">0</span>
               <span class="hero-kcal-target" id="hero-kcal-suffix">/ <span id="hero-kcal-goal">2388</span> kcal</span>
@@ -9556,7 +9556,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           const remC = Math.round(plan.targets.c - dayStats.valC);
           const remF = Math.round(plan.targets.f - dayStats.valF);
           if (eyebrowTxt) eyebrowTxt.textContent = "RESTANT À MANGER";
-          if (modeChip) modeChip.textContent = "VALIDÉ ⇄";
+          if (modeChip) modeChip.textContent = "VOIR VALIDÉ ⇄";
           heroKcalEl.textContent = remKcal < 0 ? `+${Math.abs(remKcal)}` : remKcal;
           heroKcalEl.classList.toggle("val-over", remKcal < 0);
           document.getElementById("hero-kcal-suffix").innerHTML = remKcal < 0 ? "kcal en surplus" : "kcal restants";
@@ -9571,7 +9571,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           document.getElementById("hero-f-suffix").textContent = "g";
         } else {
           if (eyebrowTxt) eyebrowTxt.textContent = "CALORIES VALIDÉES";
-          if (modeChip) modeChip.textContent = "RESTANT ⇄";
+          if (modeChip) modeChip.textContent = "VOIR RESTANT ⇄";
           heroKcalEl.textContent = Math.round(dayStats.valKcal);
           heroKcalEl.classList.remove("val-over");
           document.getElementById("hero-kcal-suffix").innerHTML = `/ <span id="hero-kcal-goal">${plan.targets.kcal}</span> kcal`;
@@ -9608,8 +9608,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const pct = plan.targets.kcal > 0 ? Math.min(100, Math.round((dayStats.valKcal / plan.targets.kcal) * 100)) : 0;
       const pctEl = document.getElementById("hero-pct");
       const fillEl = document.getElementById("hero-progress-fill");
-      if (pctEl) pctEl.textContent = `${pct}% complété`;
-      if (fillEl) fillEl.style.width = `${pct}%`;
+      const remPct = 100 - pct;
+      if (pctEl) pctEl.textContent = heroRemainingMode ? `${remPct}% restant` : `${pct}% complété`;
+      if (fillEl) fillEl.style.width = `${heroRemainingMode ? remPct : pct}%`;
 
       const effWater = getEffectiveWaterLiters(currentDate, day);
       const waterVal = document.getElementById("water-val");
