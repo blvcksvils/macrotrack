@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0330" />
+  <meta name="app-build" content="20261205-0400" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13329,7 +13329,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     /* ---------- Tableau de bord (plein écran, sans scroll) ---------- */
     (function dashboard() {
       const css = document.createElement("style");
-      css.textContent = `.dash-sheet{zoom:calc(1 / var(--zm, 1));position:fixed;inset:0;z-index:84;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px);box-sizing:border-box;animation:dashU .32s cubic-bezier(.2,.8,.2,1);touch-action:pan-x}
+      css.textContent = `.dash-sheet{zoom:calc(1 / var(--zm, 1));position:fixed;inset:0;z-index:84;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px);box-sizing:border-box;animation:dashU .32s cubic-bezier(.2,.8,.2,1);touch-action:none}
         .dash-sheet.hidden{display:none}
         .dash-sheet *{box-sizing:border-box}
         .dash-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px;flex:none}
@@ -13357,10 +13357,11 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-mini{display:flex;gap:4px;flex:1;min-height:26px}.dash-mini div{flex:1;display:flex;align-items:flex-end}.dash-mini i{display:block;width:100%;border-radius:4px}
         .dash-w{flex:1;display:flex;flex-direction:column;gap:6px}
         .dash-w .r{display:flex;align-items:center;justify-content:space-between}.dash-w .r span{font-size:13px;color:var(--muted-2);display:flex;align-items:center;gap:8px}.dash-w .r b{font-size:20px;font-weight:700}.dash-w .r b small{font-size:12px;font-weight:400;color:var(--muted-2)}
-        .dash-w .spw{flex:1;min-height:20px;position:relative}
-        .dash-w .spw svg.sp{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+        .dash-w .spw{flex:1;min-height:20px;position:relative;margin:0}
+        .dash-w .spw svg.sp{position:absolute;inset:0 4.5px 0 1.5px;width:calc(100% - 6px);height:100%;overflow:visible}
+        .dash-w .spw .avg{position:absolute;left:0;right:0;height:1.5px;margin-top:-.75px;background:repeating-linear-gradient(90deg,var(--muted-2) 0 4px,transparent 4px 9px);opacity:.8}
         .dash-w .spw em{position:absolute;right:0;transform:translateY(-120%);font-style:normal;font-size:11px;color:var(--muted-2);line-height:1}
-        .dash-w .spw .dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--text)}
+        .dash-w .spw .dot{position:absolute;right:0;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--text)}
         @keyframes dashU{from{transform:translateY(34px);opacity:0}to{transform:none;opacity:1}}`;
       document.head.appendChild(css);
       const sheet = document.createElement("div");
@@ -13405,7 +13406,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const vs = ws.map(x => x.weight), mn = Math.min(...vs), mx = Math.max(...vs), sp = Math.max(.3, mx - mn), avgW = vs.reduce((a, b) => a + b, 0) / vs.length;
           const yOf = v => 52 - (v - mn) / sp * 40;
           const pts = ws.map((x, i) => `${(i * (320 / (ws.length - 1))).toFixed(1)},${yOf(x.weight).toFixed(1)}`), lp = pts[pts.length - 1].split(","), ay = yOf(avgW).toFixed(1);
-          spark = `<div class="spw"><svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient></defs><polygon points="${pts.join(" ")} 320,60 0,60" fill="url(#dwg)"/><line x1="0" x2="320" y1="${ay}" y2="${ay}" stroke="var(--muted-2)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--blue-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><em style="top:${(ay / 60 * 100).toFixed(1)}%;${Number(lp[1]) > Number(ay) ? "" : "transform:translateY(40%);"}">moy. ${fr1(avgW)} kg</em><i class="dot" style="left:${(lp[0] / 320 * 100).toFixed(2)}%;top:${(lp[1] / 60 * 100).toFixed(2)}%"></i></div>`;
+          spark = `<div class="spw"><svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient><linearGradient id="dwh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="dwm" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="60"><rect x="0" y="0" width="320" height="60" fill="url(#dwh)"/></mask></defs><polygon points="${pts.join(" ")} 320,60 0,60" fill="url(#dwg)" mask="url(#dwm)"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--blue-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><u class="avg" style="top:${(ay / 60 * 100).toFixed(1)}%"></u><em style="top:${(ay / 60 * 100).toFixed(1)}%;${Number(lp[1]) > Number(ay) ? "" : "transform:translateY(40%);"}">moy. ${fr1(avgW)} kg</em><i class="dot" style="top:${(lp[1] / 60 * 100).toFixed(2)}%"></i></div>`;
         }
         const f = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
         const rangeTxt = f(W[0].iso) + " – " + f(W[6].iso), title = off === 0 ? "Cette semaine" : off === -1 ? "Semaine dernière" : "Semaine du " + f(W[0].iso);
@@ -13459,9 +13460,42 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       };
       sheet.addEventListener("pointerup", e => endSw(e, true));
       sheet.addEventListener("pointercancel", e => endSw(e, false));
-      let y0 = null;
-      sheet.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
-      sheet.addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) close(); y0 = null; }, { passive: true });
+      // fermeture en faisant glisser la feuille dans n'importe quelle direction (haut, bas, gauche, droite) ; sur l'histogramme, le glissement horizontal reste réservé au changement de semaine
+      let dm = null;
+      const dmReset = () => { sheet.style.transition = ""; sheet.style.transform = ""; sheet.style.opacity = ""; };
+      sheet.addEventListener("pointerdown", e => { if (dm || e.target.closest(".dash-x")) return; dm = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), on: false, hist: !!e.target.closest(".dash-hist") }; });
+      sheet.addEventListener("pointermove", e => {
+        if (!dm || e.pointerId !== dm.id) return;
+        if (sw && sw.on) { dm = null; return; }
+        const dx = e.clientX - dm.x, dy = e.clientY - dm.y;
+        if (!dm.on) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
+          if (dm.hist && Math.abs(dx) > Math.abs(dy)) { dm = null; return; }
+          dm.on = true; try { sheet.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        const dist = Math.hypot(dx, dy);
+        sheet.style.transition = "none";
+        sheet.style.transform = `translate(${dx}px, ${dy}px) scale(${(1 - Math.min(.08, dist / 1800)).toFixed(3)})`;
+        sheet.style.opacity = String(Math.max(.35, 1 - dist / 520));
+      });
+      const endDm = (e, ok) => {
+        if (!dm || e.pointerId !== dm.id) return;
+        const s = dm; dm = null;
+        if (!s.on) return;
+        const dx = e.clientX - s.x, dy = e.clientY - s.y, dist = Math.hypot(dx, dy), v = dist / Math.max(1, Date.now() - s.t);
+        if (ok && (dist > 110 || (dist > 45 && v > .6))) {
+          const k = Math.max(innerWidth, innerHeight) / Math.max(1, dist);
+          sheet.style.transition = "transform .22s cubic-bezier(.4,0,1,1), opacity .22s";
+          sheet.style.transform = `translate(${dx * k}px, ${dy * k}px) scale(.9)`; sheet.style.opacity = "0";
+          setTimeout(() => { close(); dmReset(); }, 220);
+        } else {
+          sheet.style.transition = "transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s";
+          sheet.style.transform = ""; sheet.style.opacity = "";
+          setTimeout(dmReset, 300);
+        }
+      };
+      sheet.addEventListener("pointerup", e => endDm(e, true));
+      sheet.addEventListener("pointercancel", e => endDm(e, false));
       document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.classList.contains("hidden")) close(); });
       window.__openDash = open; window.__closeDash = close;
       try { if (window.__getPrefs().dashStart && !window.__sess) { sheet.style.animation = "none"; open(); setTimeout(() => { sheet.style.animation = ""; }, 50); } } catch (_) {}
