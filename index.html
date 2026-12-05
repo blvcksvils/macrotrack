@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0500" />
+  <meta name="app-build" content="20261205-0510" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4014,13 +4014,15 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
         <div class="hist-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
             <div class="eyebrow">HISTORIQUE</div>
-            <strong style="font-size:14.5px;">Journées</strong>
+            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+              <strong style="font-size:14.5px;">Journées</strong>
+              <div class="history-legend-dots">
+                <span><span class="evo-dot" style="background:#3b82f6;"></span>Training</span>
+                <span><span class="evo-dot" style="background:#10b981;"></span>Repos</span>
+              </div>
+            </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <div class="history-legend-dots">
-              <span><span class="evo-dot" style="background:#3b82f6;"></span>Training</span>
-              <span><span class="evo-dot" style="background:#10b981;"></span>Repos</span>
-            </div>
             <span class="acc-chevron-pill" data-collapse="history" role="button" aria-label="Replier ou déplier">▼</span>
           </div>
         </div>
