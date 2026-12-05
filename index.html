@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-1630" />
+  <meta name="app-build" content="20261204-1700" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2468,7 +2468,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .wk-zbar span { display:block; min-width:3px; }
     .wk-zleg { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px; font-size:10px; color:#a8b3c7; }
     .wk-zleg i { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; }
-    #tab-history-view .cols { display:block; }
     .toast {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom) + 92px);
@@ -2904,6 +2903,22 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; }
     }
     #stat-summary-chart-box svg { max-height: 320px; }
+
+    /* ===== Ordinateur / iPad : largeur centrée + réglages tactiles (téléphone inchangé) ===== */
+    :root { --shell-w: 1240px; }
+    @media (min-width: 1280px) {
+      .app-shell { max-width: var(--shell-w) !important; margin-left: auto !important; margin-right: auto !important; }
+      .bottom-bar { padding-left: calc(max(0px, (100vw - var(--shell-w)) / 2) + 24px + env(safe-area-inset-left)) !important; padding-right: calc(max(0px, (100vw - var(--shell-w)) / 2) + 24px + env(safe-area-inset-right)) !important; }
+    }
+    @media (min-width: 1700px) { :root { --shell-w: 1440px; } }
+    /* iPad (tactile) : cibles de 44 px minimum et texte un peu plus lisible */
+    @media (pointer: coarse) and (min-width: 700px) {
+      html .app-mark, html .arrow-btn, html .calendar-pick-btn, html .mic-btn, html .ai-btn, html .lock-day-btn, html .icon-chip, html .activity-rings-btn, html .reuse-btn, html .lb-btn, html .btn-dark, html .mode-btn, html .stock-buy, html #recov-chip, html .seg-mini-btn { min-height: 44px !important; min-width: 44px !important; }
+      .bottom-bar-inner .tab-nav-btn { min-height: 44px; }
+      .stock-group-head, details > summary, .ai-input { min-height: 44px; }
+      .seg-mini-btn { padding-left: 10px; padding-right: 10px; }
+      .panel-card, .accordion-card, .stats-explorer-card { font-size: 1.03em; }
+    }
 
     /* Barre d'onglets : marges identiques à gauche et à droite */
     .bottom-bar { padding-left: calc(8px + env(safe-area-inset-left)) !important; padding-right: calc(8px + env(safe-area-inset-right)) !important; box-sizing: border-box; }
@@ -3968,6 +3983,7 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
         <summary><div><div class="eyebrow">7 DERNIERS JOURS</div><strong style="font-size:14.5px;">Pas, poids, sommeil, séances</strong></div><span class="acc-chevron-pill" id="wt-chev" aria-hidden="true">▶</span></summary>
         <div id="health-week-table" style="margin-top:10px;"></div>
       </details>
+     </div><div class="col">
       <div class="panel-card" id="history-card">
         <div class="hist-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
@@ -4003,6 +4019,7 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
           </div>
           <div class="health-tiles" id="health-tiles"></div>
         </div>
+      </div><div class="col">
         <div class="panel-card">
           <div class="whey-head">
             <div class="eyebrow keep-case">Séances du jour (Hevy & Apple Fitness)</div>
