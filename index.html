@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-1830" />
+  <meta name="app-build" content="20261204-1900" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2855,7 +2855,14 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .sy-dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; background:#475569; } .sy-ok { background:#34d399; } .sy-warn { background:#f59e0b; } .sy-idle { background:#475569; }
     .sy-n { font-weight:700; width:68px; flex:0 0 auto; } .sy-t { color:#a8b3c7; min-width:0; }
     .sy-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-    #btn-sync-now2 { display:inline-flex; align-items:center; gap:8px; }
+    .sy-state { display:inline-flex; align-items:center; justify-content:center; width:34px; height:30px; padding:0 !important; }
+    .sy-state .sy-dot { width:12px; height:12px; box-shadow:0 0 0 3px color-mix(in srgb, currentColor 0%, transparent); }
+    .sy-dot.sy-ok { box-shadow:0 0 8px rgba(52,211,153,.55); } .sy-dot.sy-warn { box-shadow:0 0 8px rgba(245,158,11,.55); }
+    .sy-dot.sy-bad { background:#ef4444; box-shadow:0 0 8px rgba(239,68,68,.55); }
+    .sy-refresh { display:inline-flex; align-items:center; justify-content:center; width:34px; height:30px; padding:0; border:0; cursor:pointer; color:inherit; }
+    .sy-refresh .ic { display:inline-flex; width:17px; height:17px; } .sy-refresh svg { width:17px; height:17px; }
+    .sy-refresh.busy svg { animation: sy-spin .8s linear infinite; }
+    @keyframes sy-spin { to { transform: rotate(360deg); } }
     .cheat-quick { margin:8px 0 2px; } .cq-label { font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#8b95a8; margin-bottom:5px; }
     .cq-chips { display:flex; flex-wrap:wrap; gap:6px; } .cq-chip { border:1px solid color-mix(in srgb, var(--blue) 38%, #1f283d); background:color-mix(in srgb, var(--blue) 9%, #0e131f); color:var(--text); border-radius:999px; padding:6px 11px; font:inherit; font-size:11.5px; font-weight:700; }
     .cq-copy { border-style:dashed; }
@@ -12429,18 +12436,19 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         ? { lv: gap <= 3 ? "ok" : "warn", n: "Séances", t: gap === 0 ? "séance reçue aujourd'hui" : `dernière séance reçue il y a ${gap} j${gap > 3 ? " : vérifie l'automatisation Entraînements" : ""}` }
         : { lv: "warn", n: "Séances", t: "Aucune séance reçue automatiquement" });
       const dups = findWorkoutDuplicates();
-      const allOk = rows.every(r => r.lv !== "warn") && (ageH === null || ageH <= 12);
+      const warnRows = rows.filter(r => r.lv === "warn").map(r => r.n);
+      const lvl = (ageH === null || ageH > 24) ? "bad" : (warnRows.length || ageH > 12) ? "warn" : "ok";
+      const lvlTxt = lvl === "ok" ? "Tout va bien" : lvl === "bad" ? (ageH === null ? "Problème : aucune donnée reçue" : "Problème : plus de 24 h sans réception") : ("À vérifier : " + (warnRows.length ? warnRows.join(", ") : "dernière réception ancienne"));
       const globalTxt = meta ? `Dernière réception : ${formatAgo(meta)}` : "Aucune réception pour l'instant";
       box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">SYNCHRO</div><strong style="font-size:14.5px;">État des données reçues</strong></div>
-        <span style="display:flex;align-items:center;gap:8px;"><span class="bd-count">${allOk ? "Tout va bien" : "À vérifier"}</span><span class="acc-chevron-pill" data-collapse="sync" role="button" aria-label="Replier ou déplier">▼</span></span></div>
+        <span style="display:flex;align-items:center;gap:8px;"><span class="bd-count sy-state" role="img" aria-label="${escapeHtml(lvlTxt)}" title="${escapeHtml(lvlTxt)}">${dot(lvl)}</span><button type="button" class="acc-chevron-pill sy-refresh" id="btn-sync-now2" aria-label="Synchroniser maintenant" title="Synchroniser maintenant">↻</button><span class="acc-chevron-pill" data-collapse="sync" role="button" aria-label="Replier ou déplier">▼</span></span></div>
         <div class="sy-body"><div class="sy-sub${ageH !== null && ageH > 12 ? " warn" : ""}">${escapeHtml(globalTxt)}${ageH !== null && ageH > 12 ? " • plus de 12 h : vérifie l'automatisation Health Auto Export" : ""}</div>
         ${rows.map(r => `<div class="sy-row">${dot(r.lv)}<span class="sy-n">${r.n}</span><span class="sy-t">${escapeHtml(r.t)}</span></div>`).join("")}
-        <div class="sy-actions"><button type="button" class="reuse-btn" id="btn-sync-now2">↻ Synchroniser maintenant</button>
-        ${dups.length ? `<button type="button" class="reuse-btn" id="btn-merge-dups">Fusionner ${dups.length} doublon${dups.length > 1 ? "s" : ""} de séance</button>` : ""}</div></div>`;
+        ${dups.length ? `<div class="sy-actions"><button type="button" class="reuse-btn" id="btn-merge-dups">Fusionner ${dups.length} doublon${dups.length > 1 ? "s" : ""} de séance</button></div>` : ""}</div>`;
       applyCollapse("sync", false);
     }
     document.addEventListener("click", async e => {
-      if (e.target.closest && e.target.closest("#btn-sync-now2")) { try { await pullHealthOnly(true); } catch (_) {} renderSyncStatus(); return; }
+      if (e.target.closest && e.target.closest("#btn-sync-now2")) { const rb = e.target.closest("#btn-sync-now2"); rb.classList.add("busy"); try { await pullHealthOnly(true); } catch (_) {} renderSyncStatus(); return; }
       if (e.target.closest && e.target.closest("#btn-merge-dups")) {
         const n = findWorkoutDuplicates().length;
         if (!confirm(`Fusionner ${n} doublon${n > 1 ? "s" : ""} de séance ? Les données de chaque paire seront regroupées en une seule séance.`)) return;
