@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-2230" />
+  <meta name="app-build" content="20261204-2300" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13831,18 +13831,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .tab-nav-btn.nav-anim svg{animation-duration:.62s;animation-timing-function:cubic-bezier(.3,1.4,.5,1);animation-fill-mode:both;transform-origin:50% 55%}
         .tab-nav-btn.nav-anim svg *{transform-box:view-box;transform-origin:12px 12px}
         #nav-today.nav-anim svg{animation-name:navPop}
-        #nav-today.nav-anim svg rect{stroke-dasharray:66;animation:navDraw .6s ease-out both}
-        #nav-today.nav-anim svg path{stroke-dasharray:14;animation:navCheck .5s ease-out .25s both}
         #nav-imports.nav-anim svg{animation-name:navBeat;animation-duration:.85s;filter:drop-shadow(0 0 0 transparent)}
-        #nav-imports.nav-anim svg path{animation:navFill .85s ease-out both}
         #nav-radar.nav-anim svg{animation-name:navSpin}
-        #nav-radar.nav-anim svg circle{stroke-dasharray:57;animation:navDraw .6s ease-out both}
-        #nav-radar.nav-anim svg path{animation:navHand .9s cubic-bezier(.3,1.2,.5,1) both}
         #nav-history.nav-anim svg{animation-name:navWiggle}
-        #nav-history.nav-anim svg line[y1="2"]{animation:navRing .7s cubic-bezier(.3,1.5,.5,1) both}
-        #nav-history.nav-anim svg line[y1="10"]{stroke-dasharray:18;animation:navCheck .5s ease-out .2s both;--d:18}
         #nav-stock.nav-anim svg{animation-name:navHop;animation-duration:.8s}
-        #nav-stock.nav-anim svg polyline,#nav-stock.nav-anim svg line{stroke-dasharray:24;animation:navDraw2 .6s ease-out .2s both}
         @keyframes navPop{0%{transform:scale(.55) rotate(-8deg)}55%{transform:scale(1.28) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
         @keyframes navDraw{0%{stroke-dashoffset:66}100%{stroke-dashoffset:0}}
         @keyframes navDraw2{0%{stroke-dashoffset:24}100%{stroke-dashoffset:0}}
