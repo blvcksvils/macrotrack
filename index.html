@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0320" />
+  <meta name="app-build" content="20261205-0330" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13404,8 +13404,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (ws.length > 1) {
           const vs = ws.map(x => x.weight), mn = Math.min(...vs), mx = Math.max(...vs), sp = Math.max(.3, mx - mn), avgW = vs.reduce((a, b) => a + b, 0) / vs.length;
           const yOf = v => 52 - (v - mn) / sp * 40;
-          const pts = ws.map((x, i) => `${(8 + i * (304 / (ws.length - 1))).toFixed(1)},${yOf(x.weight).toFixed(1)}`), lp = pts[pts.length - 1].split(","), ay = yOf(avgW).toFixed(1);
-          spark = `<div class="spw"><svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient></defs><polygon points="${pts.join(" ")} 312,60 8,60" fill="url(#dwg)"/><line x1="0" x2="320" y1="${ay}" y2="${ay}" stroke="var(--muted-2)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--blue-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><em style="top:${(ay / 60 * 100).toFixed(1)}%;${Number(lp[1]) > Number(ay) ? "" : "transform:translateY(40%);"}">moy. ${fr1(avgW)} kg</em><i class="dot" style="left:${(lp[0] / 320 * 100).toFixed(2)}%;top:${(lp[1] / 60 * 100).toFixed(2)}%"></i></div>`;
+          const pts = ws.map((x, i) => `${(i * (320 / (ws.length - 1))).toFixed(1)},${yOf(x.weight).toFixed(1)}`), lp = pts[pts.length - 1].split(","), ay = yOf(avgW).toFixed(1);
+          spark = `<div class="spw"><svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient></defs><polygon points="${pts.join(" ")} 320,60 0,60" fill="url(#dwg)"/><line x1="0" x2="320" y1="${ay}" y2="${ay}" stroke="var(--muted-2)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--blue-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><em style="top:${(ay / 60 * 100).toFixed(1)}%;${Number(lp[1]) > Number(ay) ? "" : "transform:translateY(40%);"}">moy. ${fr1(avgW)} kg</em><i class="dot" style="left:${(lp[0] / 320 * 100).toFixed(2)}%;top:${(lp[1] / 60 * 100).toFixed(2)}%"></i></div>`;
         }
         const f = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
         const rangeTxt = f(W[0].iso) + " – " + f(W[6].iso), title = off === 0 ? "Cette semaine" : off === -1 ? "Semaine dernière" : "Semaine du " + f(W[0].iso);
