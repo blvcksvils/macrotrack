@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0430" />
+  <meta name="app-build" content="20261205-0440" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4798,6 +4798,7 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
     const COACH_CTX_KEY = "macrotrack_ascend_coach_ctx_v1";
     const DEFAULT_URL = "https://macrotrack-sync-default-rtdb.firebaseio.com";
     const DEFAULT_UID = "maxime-macrotrack";
+    const DEFAULT_AI_WORKER = "https://macrotrack-ai.maximeweber007.workers.dev";
     const DEFAULT_HEALTH_WORKER = "https://macrotrack-health.maximeweber007.workers.dev";
 
     function readStore(key, fallback) {
@@ -4818,14 +4819,14 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
     let cfg = readStore(CFG_KEY, null) || {
       url: DEFAULT_URL,
       uid: DEFAULT_UID,
-      aiUrl: "",
+      aiUrl: DEFAULT_AI_WORKER,
       healthWorkerUrl: DEFAULT_HEALTH_WORKER,
       healthKey: "",
       bedtime: "22:30",
       autoCollapseScroll: true,
       theme: "blue"
     };
-    if (typeof cfg.aiUrl !== "string") cfg.aiUrl = "";
+    if (typeof cfg.aiUrl !== "string" || !cfg.aiUrl.trim()) cfg.aiUrl = DEFAULT_AI_WORKER;
     if (typeof cfg.healthWorkerUrl !== "string" || !cfg.healthWorkerUrl.trim()) cfg.healthWorkerUrl = DEFAULT_HEALTH_WORKER;
     if (typeof cfg.healthKey !== "string") cfg.healthKey = "";
     if (typeof cfg.bedtime !== "string" || !/^\d{2}:\d{2}$/.test(cfg.bedtime)) cfg.bedtime = "22:30";
@@ -10796,7 +10797,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         ...cfg,
         url: document.getElementById("firebase-url-input").value.trim().replace(/\/+$/, "") || DEFAULT_URL,
         uid: document.getElementById("sync-uid-input").value.trim() || DEFAULT_UID,
-        aiUrl: document.getElementById("ai-worker-url-input").value.trim().replace(/\/+$/, ""),
+        aiUrl: document.getElementById("ai-worker-url-input").value.trim().replace(/\/+$/, "") || DEFAULT_AI_WORKER,
         healthWorkerUrl: document.getElementById("health-worker-url-input").value.trim().replace(/\/+$/, "") || DEFAULT_HEALTH_WORKER,
         healthKey: document.getElementById("health-key-input").value.trim(),
         bedtime: /^\d{2}:\d{2}$/.test(rawBed) ? rawBed : "22:30",
