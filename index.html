@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261204-2300" />
+  <meta name="app-build" content="20261204-2330" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2638,7 +2638,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .cal-panel { width:244px; max-width:calc(100vw - 16px); background:rgba(20,25,38,.97); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:8px 8px 8px; color:#fff; box-shadow:0 18px 50px rgba(0,0,0,.6); }
     .cal-head { display:flex; align-items:center; justify-content:space-between; padding:0 2px 4px; font-size:12.5px; }
     .cal-nav button { width:22px; height:22px; border:0; border-radius:50%; background:rgba(255,255,255,.07); color:var(--blue-bright); font-size:15px; line-height:1; margin-left:3px; cursor:pointer; }
-    .cal-week, .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; }
+    .cal-week, .cal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; }
+    .cal-cell { min-width:0; padding-left:0; padding-right:0; }
     .cal-week span { font-size:9px; color:#8b95a8; font-weight:700; padding:1px 0; }
     .cal-cell { position:relative; height:32px; padding-top:2px; box-sizing:border-box; justify-content:flex-start !important; border:0; background:transparent; color:#fff; font:inherit; font-size:11.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
     .cal-cell.empty { pointer-events:none; }
