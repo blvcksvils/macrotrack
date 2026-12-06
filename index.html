@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261205-0540" />
+  <meta name="app-build" content="20261206-0900" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1624,6 +1624,11 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       font-weight: 800;
       color: var(--blue-bright);
     }
+
+    .meal-head-left { flex: 1 1 auto; }
+    .meal-title-wrap { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 7px; row-gap: 0; min-width: 0; }
+    .meal-title-wrap .meal-name { white-space: nowrap; }
+    .meal-time { font-size: 11px; font-weight: 600; color: var(--muted-2, #8b95a8); font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
 
     .meal-kcal-pill {
       background: #0e131f;
@@ -9530,13 +9535,23 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
         const mealHasAnyOrAll = st.checked || m.items.every((_, idx) => isItemValidated(st, st.items[idx]));
 
+        // Heure de validation : posée quand le repas passe à « complet » pendant la session, retirée s'il ne l'est plus
+        {
+          const fk0 = currentDate + "|" + m.id;
+          const done0 = m.items.length > 0 && st.checked && m.items.every((_, idx) => isItemValidated(st, st.items[idx]));
+          const prev0 = window.__mealFold && window.__mealFold.prev[fk0];
+          if (!done0 && st.doneAt) { delete st.doneAt; }
+          else if (done0 && !st.doneAt && prev0 === false && !day.dayLocked) { st.doneAt = Date.now(); setTimeout(persistAndSync, 0); }
+        }
+        const doneTime = (st.checked && st.doneAt) ? new Date(st.doneAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Pacific/Tahiti" }) : "";
+
         const card = document.createElement("div");
         card.className = "meal-card" + (mealHasAnyOrAll ? " validated" : "");
         card.innerHTML = `
           <div class="meal-head" data-toggle-meal="${m.id}">
             <div class="meal-head-left">
               <input type="checkbox" class="meal-checkbox" data-meal="${m.id}" ${st.checked ? "checked" : ""} ${day.dayLocked ? "disabled" : ""} />
-              <h3 class="meal-name">${escapeHtml(m.name)}</h3>
+              <div class="meal-title-wrap"><h3 class="meal-name">${escapeHtml(m.name)}</h3>${doneTime ? `<span class="meal-time">${doneTime}</span>` : ""}</div>
             </div>
             <span style="display:flex;align-items:center;"><span class="meal-kcal-pill">${Math.round(mValKcal)} / ${Math.round(mKcal)} KCAL</span><span class="meal-fold" data-fold-meal="${m.id}" role="button" aria-label="Replier ou déplier le repas">▼</span></span>
           </div>
