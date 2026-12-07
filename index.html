@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0636" />
+  <meta name="app-build" content="20261207-0642" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13747,7 +13747,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .nav-menu.nm-wide{display:flex;align-items:stretch;box-sizing:border-box;min-width:0;padding:4px;border-radius:999px;background:rgba(38,38,41,calc(1 - var(--dockT,.03)));box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07)}
         .nav-menu.nm-wide button{flex:1 1 0;min-width:0;width:auto;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:0 6px;border-radius:999px;font-size:13px;text-align:center}
         .nav-menu.nm-wide button:active{background:rgba(255,255,255,.11)}
-        .nav-menu.nm-wide .nm-i{width:auto;flex:none}.nav-menu.nm-wide .nm-i svg{width:24px;height:24px;display:block}
+        .nav-menu.nm-wide .nm-i{width:auto;flex:none}.nav-menu.nm-wide .nm-i svg{width:26px;height:26px;display:block}
         .nav-menu.nm-wide .nm-tx{display:flex;flex-direction:column;align-items:center;max-width:100%;min-width:0;line-height:1.2}
         .nav-menu.nm-wide .nm-tx b{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .nav-menu.nm-wide .nm-tx i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -13789,7 +13789,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         scrim.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); });
         scrim.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); close(); });
         menu = document.createElement("div"); menu.className = "nav-menu" + (btn.id === "nav-add" ? " nm-wide" : ""); menu.setAttribute("role", "menu");
-        if (btn.id === "nav-add") menu.innerHTML = list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span class="nm-tx"><b>${a[3]}</b></span></button>`).join("");
+        if (btn.id === "nav-add") menu.innerHTML = list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}" aria-label="${a[1]}"><span class="nm-i">${a[0]}</span></button>`).join("");
         else menu.innerHTML = `<div class="nm-t">${btn.querySelector("span") ? btn.querySelector("span").textContent : ""}</div>` + list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span>${a[1]}</span></button>`).join("");
         menu.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const a = list[Number(b.dataset.i)]; close(); a[2](); });
         document.body.appendChild(scrim); document.body.appendChild(menu);
