@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0803" />
+  <meta name="app-build" content="20261207-0921" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3280,6 +3280,11 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 .bottom-bar-inner.collapsed .nav-add { display: none; }
 .bottom-bar-inner.nav-idle:not(.collapsed) .tab-nav-btn.active { color: #a1a1a6; }
 .bottom-bar-inner.nav-idle .nav-pill { opacity: 0 !important; transition: opacity .6s ease !important; }
+html[data-mode=light] .bottom-bar-inner:not(.collapsed) { background: rgba(255,255,255,calc(1 - var(--dockT, .03))) !important; border-color: rgba(0,0,0,.08) !important; box-shadow: 0 10px 30px rgba(0,0,0,.16) !important; }
+html[data-mode=light] .bottom-bar-inner:not(.collapsed) .tab-nav-btn:not(.active), html[data-mode=light] .bottom-bar-inner.nav-idle:not(.collapsed) .tab-nav-btn.active { color: rgb(107 114 128); }
+html[data-mode=light] .bottom-bar-inner .nav-pill { background: rgba(0,0,0,.07) !important; }
+html[data-mode=light] .nav-menu.nm-wide { background: rgba(255,255,255,calc(1 - var(--dockT, .03))); box-shadow: 0 10px 30px rgba(0,0,0,.16), inset 0 0 0 1px rgba(0,0,0,.08); }
+html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.07); }
 .bottom-bar-inner .nav-pill { top: 4px !important; bottom: 4px !important; background: rgba(255,255,255,.11) !important; box-shadow: none !important; }
 </style>
 <style id="ai-bar-slim">
@@ -13744,7 +13749,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .nav-menu button:active{background:var(--accent-soft)}.nav-menu .nm-i{width:22px;text-align:center;font-size:16px}
         .nav-menu .nm-t{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);padding:6px 12px 2px}
         .nav-scrim{position:fixed;inset:0;z-index:74}
-        .nav-menu.nm-wide{display:flex;align-items:stretch;box-sizing:border-box;min-width:0;padding:4px;border-radius:999px;background:rgba(38,38,41,calc(1 - var(--dockT,.03)));box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07)}
+        .nav-menu.nm-wide{-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);display:flex;align-items:stretch;box-sizing:border-box;min-width:0;padding:4px;border-radius:999px;background:rgba(38,38,41,calc(1 - var(--dockT,.03)));box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07)}
         .nav-menu.nm-wide button{flex:1 1 0;min-width:0;width:auto;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:0 6px;border-radius:999px;font-size:13px;text-align:center}
         .nav-menu.nm-wide button:active{background:rgba(255,255,255,.11)}
         .nav-menu.nm-wide .nm-i{width:auto;flex:none}.nav-menu.nm-wide .nm-i svg{width:26px;height:26px;display:block}
