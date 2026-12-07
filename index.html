@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261206-2205" />
+  <meta name="app-build" content="20261206-2225" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -788,11 +788,11 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hm-rows { flex:1; min-width:0; display:flex; flex-direction:column; gap:11px; }
     .hm-row { display:flex; align-items:center; gap:8px; min-width:0; }
     .hm-dot { flex:0 0 9px; width:9px; height:9px; border-radius:50%; }
-    .hm-dot-p { background:linear-gradient(135deg,#93c5fd,#2563eb); } .hm-dot-c { background:linear-gradient(135deg,#fdba74,#ea580c); } .hm-dot-f { background:linear-gradient(135deg,#67e8f9,#0891b2); }
+    .hm-dot-p { background:linear-gradient(135deg,#bfdbfe,#3b82f6 55%,#1e40af); } .hm-dot-c { background:linear-gradient(135deg,#fde68a,#f97316 55%,#9a3412); } .hm-dot-f { background:linear-gradient(135deg,#cffafe,#22d3ee 55%,#0e7490); }
     .hm-name { flex:1; min-width:0; font-size:13.5px; font-weight:500; color:var(--muted-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .hm-val { font-size:14px; font-weight:700; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .hm-goal { font-size:11px; font-weight:500; color:var(--muted-2); margin-left:1px; }
-    .hm-pct { flex:0 0 34px; text-align:right; font-size:11.5px; font-weight:500; color:var(--muted-2); font-variant-numeric:tabular-nums; }
+    .hm-val { font-size:13.5px; font-weight:500; color:var(--muted-2); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .hm-goal { font-size:13.5px; font-weight:500; color:var(--muted-2); margin-left:1px; }
+    .hm-pct { flex:0 0 38px; text-align:right; font-size:13.5px; font-weight:500; color:var(--muted-2); font-variant-numeric:tabular-nums; }
     .hm-foot { margin-top:12px; padding-top:11px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     .hm-left { font-size:13px; color:var(--muted-2); } .hm-left b { color:var(--text); font-weight:700; }
     .hm-left.over b { color:#fb923c; }
@@ -9634,13 +9634,13 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       {
         const goal = plan.targets;
         const kP = Math.max(0, dayStats.valP) * 4, kC = Math.max(0, dayStats.valC) * 4, kF = Math.max(0, dayStats.valF) * 9, tot = kP + kC + kF, CIRC = 289.03;
-        const COL = { p: ["#93c5fd", "#2563eb"], c: ["#fdba74", "#ea580c"], f: ["#67e8f9", "#0891b2"] };
+        const COL = { p: ["#bfdbfe", "#3b82f6", "#1e40af"], c: ["#fde68a", "#f97316", "#9a3412"], f: ["#cffafe", "#22d3ee", "#0e7490"] };
         const segs = [["p", kP], ["c", kC], ["f", kF]].filter(x => x[1] > 0);
         let cum = 0, cur = 0; const stops = [];
         segs.forEach(([k, v]) => {
           const share = v / tot, st = cum * 360, en = (cum + share) * 360, g = segs.length > 1 ? 2.6 : 0;
           if (st + g / 2 > cur) stops.push(`transparent ${cur.toFixed(2)}deg ${(st + g / 2).toFixed(2)}deg`);
-          stops.push(`${COL[k][0]} ${(st + g / 2).toFixed(2)}deg`, `${COL[k][1]} ${(en - g / 2).toFixed(2)}deg`);
+          stops.push(`${COL[k][0]} ${(st + g / 2).toFixed(2)}deg`, `${COL[k][1]} ${((st + en) / 2).toFixed(2)}deg`, `${COL[k][2]} ${(en - g / 2).toFixed(2)}deg`);
           cur = en - g / 2; cum += share;
         });
         if (cur < 360) stops.push(`transparent ${cur.toFixed(2)}deg 360deg`);
