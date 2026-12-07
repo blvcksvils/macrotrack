@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261206-2100" />
+  <meta name="app-build" content="20261206-2130" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -776,6 +776,29 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       color: #fb923c !important;
     }
 
+    .hm-body { display:flex; align-items:center; gap:16px; margin-top:8px; }
+    .hm-ring { position:relative; flex:0 0 118px; width:118px; height:118px; }
+    .hm-ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+    .hm-ring circle { fill:none; stroke-width:11; }
+    .hm-track { stroke:rgba(255,255,255,.08); }
+    .hm-arc { stroke-dasharray:0 289.03; transition:stroke-dasharray .7s var(--ease), stroke-dashoffset .7s var(--ease); }
+    .hm-arc-p { stroke:#2563eb; } .hm-arc-c { stroke:#f97316; } .hm-arc-f { stroke:#06b6d4; }
+    .hm-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+    .hm-center .hero-kcal-num { font-size:25px; }
+    .hm-unit { font-size:11px; font-weight:600; color:var(--muted-2); line-height:1; }
+    .hm-rows { flex:1; min-width:0; display:flex; flex-direction:column; gap:11px; }
+    .hm-row { display:flex; align-items:center; gap:8px; min-width:0; }
+    .hm-dot { flex:0 0 9px; width:9px; height:9px; border-radius:50%; }
+    .hm-dot-p { background:#2563eb; } .hm-dot-c { background:#f97316; } .hm-dot-f { background:#06b6d4; }
+    .hm-name { flex:1; min-width:0; font-size:13.5px; font-weight:500; color:var(--muted-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .hm-val { font-size:14px; font-weight:700; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .hm-goal { font-size:11px; font-weight:500; color:var(--muted-2); margin-left:1px; }
+    .hm-pct { flex:0 0 34px; text-align:right; font-size:11.5px; font-weight:500; color:var(--muted-2); font-variant-numeric:tabular-nums; }
+    .hm-foot { margin-top:12px; padding-top:11px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .hm-left { font-size:13px; color:var(--muted-2); } .hm-left b { color:var(--text); font-weight:700; }
+    .hm-left.over b { color:#fb923c; }
+    .hm-sub { font-size:11px; color:var(--muted-2); }
+    body.compact .hm-ring { flex-basis:96px; width:96px; height:96px; } body.compact .hm-center .hero-kcal-num { font-size:23px; } body.compact .hm-rows { gap:7px; } body.compact .hm-foot { margin-top:8px; padding-top:7px; }
     .hero-top {
       display: flex;
       align-items: flex-start;
@@ -3402,48 +3425,24 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 
     <div id="tab-today-view" class="lockable-zone">
       <div class="hero-macros-card keep-enabled" id="hero-macros-card" title="Appuyer pour basculer Validé / Restant" role="button" aria-label="Basculer entre calories validées et restantes">
-        <div class="hero-top">
-          <div>
-            <div class="hero-eyebrow"><span id="hero-eyebrow-text">CALORIES VALIDÉES</span></div>
-            <div class="hero-kcal-row">
-              <span class="hero-kcal-num" id="hero-kcal">0</span>
-              <span class="hero-kcal-target" id="hero-kcal-suffix">/ <span id="hero-kcal-goal">2388</span> kcal</span>
-            </div>
+        <div class="hero-eyebrow"><span id="hero-eyebrow-text">CALORIES VALIDÉES</span></div>
+        <div class="hm-body">
+          <div class="hm-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="hm-track" cx="60" cy="60" r="46"></circle>
+              <circle class="hm-arc hm-arc-p" id="hm-arc-p" cx="60" cy="60" r="46"></circle>
+              <circle class="hm-arc hm-arc-c" id="hm-arc-c" cx="60" cy="60" r="46"></circle>
+              <circle class="hm-arc hm-arc-f" id="hm-arc-f" cx="60" cy="60" r="46"></circle>
+            </svg>
+            <div class="hm-center"><span class="hero-kcal-num" id="hero-kcal">0</span><span class="hm-unit" id="hero-kcal-suffix">kcal</span></div>
           </div>
-
-          <div class="hero-right-stats">
-            <div class="hero-meals-count" id="hero-meals-summary">0/6 repas (0/20)</div>
-            <div class="hero-pct" id="hero-pct">0% complété</div>
-          </div>
-        </div>
-
-        <div class="progress-track">
-          <div class="progress-fill" id="hero-progress-fill"></div>
-        </div>
-
-        <div class="three-macros-grid">
-          <div class="macro-tile">
-            <div class="macro-tile-head">
-              <span>PROTÉINES</span>
-              <span class="dot-badge dot-p">P</span>
-            </div>
-            <div class="macro-tile-val"><span id="hero-p">0</span><span id="hero-p-suffix">/<span id="hero-p-goal">217</span>g</span></div>
-          </div>
-          <div class="macro-tile">
-            <div class="macro-tile-head">
-              <span>GLUCIDES</span>
-              <span class="dot-badge dot-c">C</span>
-            </div>
-            <div class="macro-tile-val"><span id="hero-c">0</span><span id="hero-c-suffix">/<span id="hero-c-goal">255</span>g</span></div>
-          </div>
-          <div class="macro-tile">
-            <div class="macro-tile-head">
-              <span>LIPIDES</span>
-              <span class="dot-badge dot-f">F</span>
-            </div>
-            <div class="macro-tile-val"><span id="hero-f">0</span><span id="hero-f-suffix">/<span id="hero-f-goal">56</span>g</span></div>
+          <div class="hm-rows">
+            <div class="hm-row"><i class="hm-dot hm-dot-p"></i><span class="hm-name">Protéines</span><b class="hm-val"><span id="hero-p">0</span><span class="hm-goal" id="hero-p-suffix">/<span id="hero-p-goal">217</span>g</span></b><span class="hm-pct" id="hm-p-pct">0%</span></div>
+            <div class="hm-row"><i class="hm-dot hm-dot-c"></i><span class="hm-name">Glucides</span><b class="hm-val"><span id="hero-c">0</span><span class="hm-goal" id="hero-c-suffix">/<span id="hero-c-goal">255</span>g</span></b><span class="hm-pct" id="hm-c-pct">0%</span></div>
+            <div class="hm-row"><i class="hm-dot hm-dot-f"></i><span class="hm-name">Lipides</span><b class="hm-val"><span id="hero-f">0</span><span class="hm-goal" id="hero-f-suffix">/<span id="hero-f-goal">56</span>g</span></b><span class="hm-pct" id="hm-f-pct">0%</span></div>
           </div>
         </div>
+        <div class="hm-foot"><div class="hm-left" id="hm-left"></div><div class="hm-sub"><span id="hero-meals-summary">0/6 repas (0/20)</span><span class="hm-sep"> · </span><span id="hero-pct">0% complété</span></div></div>
       </div>
 
       <div class="quick-bar" id="quick-bar">
@@ -9608,7 +9607,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           if (modeChip) modeChip.textContent = "VOIR VALIDÉ ⇄";
           heroKcalEl.textContent = remKcal < 0 ? `+${Math.abs(remKcal)}` : remKcal;
           heroKcalEl.classList.toggle("val-over", remKcal < 0);
-          document.getElementById("hero-kcal-suffix").innerHTML = remKcal < 0 ? "kcal en surplus" : "kcal restants";
+          document.getElementById("hero-kcal-suffix").textContent = "kcal";
           heroPEl.textContent = remP < 0 ? `+${Math.abs(remP)}` : remP;
           heroPEl.classList.toggle("val-over", remP < 0);
           document.getElementById("hero-p-suffix").textContent = "g";
@@ -9623,7 +9622,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           if (modeChip) modeChip.textContent = "VOIR RESTANT ⇄";
           heroKcalEl.textContent = Math.round(dayStats.valKcal);
           heroKcalEl.classList.remove("val-over");
-          document.getElementById("hero-kcal-suffix").innerHTML = `/ <span id="hero-kcal-goal">${plan.targets.kcal}</span> kcal`;
+          document.getElementById("hero-kcal-suffix").textContent = "kcal";
           heroPEl.textContent = Math.round(dayStats.valP);
           heroPEl.classList.remove("val-over");
           document.getElementById("hero-p-suffix").innerHTML = `/<span id="hero-p-goal">${plan.targets.p}</span>g`;
@@ -9633,6 +9632,26 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           heroFEl.textContent = Math.round(dayStats.valF);
           heroFEl.classList.remove("val-over");
           document.getElementById("hero-f-suffix").innerHTML = `/<span id="hero-f-goal">${plan.targets.f}</span>g`;
+        }
+      }
+      {
+        const goal = plan.targets;
+        const kP = Math.max(0, dayStats.valP) * 4, kC = Math.max(0, dayStats.valC) * 4, kF = Math.max(0, dayStats.valF) * 9, tot = kP + kC + kF, CIRC = 289.03;
+        let cum = 0;
+        [["p", kP], ["c", kC], ["f", kF]].forEach(([k, v]) => {
+          const el = document.getElementById("hm-arc-" + k); if (!el) return;
+          const share = tot > 0 ? v / tot : 0, len = share > 0 ? Math.max(0, share * CIRC - (tot > v ? 3 : 0)) : 0;
+          el.style.strokeDasharray = `${len.toFixed(2)} ${(CIRC - len).toFixed(2)}`;
+          el.style.strokeDashoffset = (-cum).toFixed(2);
+          cum += share * CIRC;
+          const pe = document.getElementById("hm-" + k + "-pct"), g = goal[k];
+          if (pe) pe.textContent = g > 0 ? (heroRemainingMode ? Math.max(0, 100 - Math.round((dayStats["val" + k.toUpperCase()] / g) * 100)) : Math.round((dayStats["val" + k.toUpperCase()] / g) * 100)) + "%" : "";
+        });
+        const leftEl = document.getElementById("hm-left");
+        if (leftEl) {
+          const rem = Math.round(goal.kcal - dayStats.valKcal);
+          if (heroRemainingMode) { leftEl.classList.remove("over"); leftEl.innerHTML = `<b>${Math.round(dayStats.valKcal)} kcal</b> validées sur ${goal.kcal}`; }
+          else { leftEl.classList.toggle("over", rem < 0); leftEl.innerHTML = rem < 0 ? `<b>${Math.abs(rem)} kcal</b> en surplus` : `<b>${rem} kcal</b> restantes aujourd'hui`; }
         }
       }
       const mealsSumEl = document.getElementById("hero-meals-summary");
