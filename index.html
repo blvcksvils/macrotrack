@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0455" />
+  <meta name="app-build" content="20261207-0512" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3264,6 +3264,15 @@ select.coffee-type-select,
 .bottom-bar-inner .tab-nav-btn { padding-top: 8px; padding-bottom: 8px; }
 .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: 21px; height: 21px; }
 html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc(21px + var(--dk, 0) * 14px); height: calc(21px + var(--dk, 0) * 14px); }
+</style>
+<style id="nav-messenger">
+/* Dock façon Messenger : capsule sombre unie, onglet actif sur pastille grise, grandes icônes */
+.bottom-bar-inner:not(.collapsed) { background: rgba(38,38,41,.97) !important; -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); border: 1px solid rgba(255,255,255,.07) !important; padding: 4px !important; gap: 0 !important; box-shadow: 0 10px 30px rgba(0,0,0,.55) !important; }
+.bottom-bar-inner:not(.collapsed) .tab-nav-btn { color: #a1a1a6; padding-top: 10px; padding-bottom: 10px; }
+.bottom-bar-inner:not(.collapsed) .tab-nav-btn.active { color: var(--blue-bright); }
+.bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: 26px !important; height: 26px !important; }
+html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc(26px + var(--dk, 0) * 14px) !important; height: calc(26px + var(--dk, 0) * 14px) !important; margin: calc(var(--dk, 0) * -7px) !important; top: calc(var(--dk, 0) * -7px) !important; }
+.bottom-bar-inner .nav-pill { top: 4px !important; bottom: 4px !important; background: rgba(255,255,255,.11) !important; box-shadow: none !important; }
 </style>
 <style id="ai-bar-slim">
 #history-card.col-collapsed .hist-head{margin-bottom:0!important}
