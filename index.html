@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0602" />
+  <meta name="app-build" content="20261207-0618" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13726,6 +13726,13 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .nav-menu button:active{background:var(--accent-soft)}.nav-menu .nm-i{width:22px;text-align:center;font-size:16px}
         .nav-menu .nm-t{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);padding:6px 12px 2px}
         .nav-scrim{position:fixed;inset:0;z-index:74}
+        .nav-menu.nm-wide{display:flex;align-items:stretch;box-sizing:border-box;min-width:0;padding:4px;border-radius:999px;background:rgba(38,38,41,calc(1 - var(--dockT,.03)));box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07)}
+        .nav-menu.nm-wide button{flex:1 1 0;min-width:0;width:auto;justify-content:center;gap:8px;padding:0 6px;border-radius:999px;font-size:13px}
+        .nav-menu.nm-wide button:active{background:rgba(255,255,255,.11)}
+        .nav-menu.nm-wide .nm-i{width:auto;flex:none}.nav-menu.nm-wide .nm-i svg{width:24px;height:24px;display:block}
+        .nav-menu.nm-wide .nm-tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+        .nav-menu.nm-wide .nm-tx b{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .nav-menu.nm-wide .nm-tx i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         @keyframes nmIn{from{opacity:0;transform:translateY(10px) scale(.88)}to{opacity:1;transform:none}}
         .nav-badge{position:absolute;top:2px;left:calc(50% + 7px);box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font:700 10px/16px -apple-system,"SF Pro Text",system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0;transform:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.35);pointer-events:none;z-index:3;animation:nbIn .35s cubic-bezier(.3,1.6,.5,1)}
         .nav-badge.warn{background:#f59e0b;color:#1a1000}
@@ -13748,7 +13755,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       Object.defineProperty(ACTIONS, "nav-add", { enumerable: true, get() {
         const t = id => { const e = document.getElementById(id); return e ? e.textContent : ""; };
         const go = id => () => { const b = document.getElementById(id); b && b.click(); };
-        return [["💧", "Eau +0,5 L · " + t("qb-water-val"), go("qb-water")], ["☕", "Café · " + t("qb-coffee-val") + " aujourd'hui", go("qb-coffee")], ["🍽️", "Repas · " + t("qb-meal-val"), go("qb-meal")]];
+        const c = id => { const e = document.getElementById(id), i = e && e.querySelector("i"); return i ? i.textContent : ""; };
+        return [["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val"), "+0,5 L"], ["☕", "Café", go("qb-coffee"), t("qb-coffee-val"), "Choisir…"], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val"), c("qb-meal")]];
       } });
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
       function close() {
@@ -13763,13 +13771,20 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         scrim = document.createElement("div"); scrim.className = "nav-scrim";
         scrim.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); });
         scrim.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); close(); });
-        menu = document.createElement("div"); menu.className = "nav-menu"; menu.setAttribute("role", "menu");
-        menu.innerHTML = `<div class="nm-t">${btn.querySelector("span") ? btn.querySelector("span").textContent : ""}</div>` + list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span>${a[1]}</span></button>`).join("");
+        menu = document.createElement("div"); menu.className = "nav-menu" + (btn.id === "nav-add" ? " nm-wide" : ""); menu.setAttribute("role", "menu");
+        if (btn.id === "nav-add") menu.innerHTML = list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span class="nm-tx"><b>${a[3]}</b><i>${a[4]}</i></span></button>`).join("");
+        else menu.innerHTML = `<div class="nm-t">${btn.querySelector("span") ? btn.querySelector("span").textContent : ""}</div>` + list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span>${a[1]}</span></button>`).join("");
         menu.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const a = list[Number(b.dataset.i)]; close(); a[2](); });
         document.body.appendChild(scrim); document.body.appendChild(menu);
         const r = btn.getBoundingClientRect(), w = menu.offsetWidth, zt = parseFloat(document.documentElement.style.zoom) || 1, z = (btn.offsetWidth ? r.width / btn.offsetWidth : 1) || 1;
+        if (btn.id === "nav-add") {
+          const ir = inner.getBoundingClientRect(), zi = (inner.offsetWidth ? ir.width / inner.offsetWidth : 1) || 1;
+          menu.style.left = ir.left / zi + "px"; menu.style.width = inner.offsetWidth + "px"; menu.style.height = inner.offsetHeight + "px";
+          menu.style.bottom = (window.innerHeight / zt - ir.top / zi + 8) + "px";
+        } else {
         menu.style.left = Math.max(8, Math.min(window.innerWidth / zt - w - 8, (r.left + r.width / 2) / z - w / 2)) + "px";
         menu.style.bottom = (window.innerHeight / zt - r.top / z + 12) + "px";
+        }
         window.__navMenuOpen = true;
       }
       inner.addEventListener("pointerdown", e => {
