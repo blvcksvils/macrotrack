@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261206-1600" />
+  <meta name="app-build" content="20261206-1625" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9276,8 +9276,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (barEl) barEl.style.width = `${energy.pct}%`;
       if (bedLblEl) bedLblEl.textContent = `🛏️ Résiduel estimé au coucher (${(cfg.bedtime || "22:30").replace(":", "h")})`;
       if (bedEl) {
-        bedEl.textContent = `${energy.bedtimeMg} mg`;
-        bedEl.style.color = energy.bedtimeMg > 80 ? "#fb7185" : (energy.bedtimeMg > 40 ? "#fbbf24" : "#34d399");
+        const bmg = energy.bedtimeMg;
+        bedEl.textContent = `${bmg} mg · ${bmg > 50 ? "trop élevé" : (bmg > 25 ? "limite" : "OK")}`;
+        bedEl.title = "Repère : moins de 25 mg au coucher pour ne pas gêner le sommeil";
+        bedEl.style.color = bmg > 50 ? "#fb7185" : (bmg > 25 ? "#fbbf24" : "#34d399");
       }
     }
 
