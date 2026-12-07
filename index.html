@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0934" />
+  <meta name="app-build" content="20261207-0958" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14007,7 +14007,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           if (r.t === "seg") return `<div class="pf-row" data-k="${r.k}"><div class="pf-lab"><span>${r.l}</span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}<div class="pf-seg">${r.o.map(o => `<button type="button" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div>`;
           if (r.t === "list") return `<div class="pf-row" data-k="${r.k}"><button type="button" class="pf-lfold" aria-expanded="false"><span class="pf-lab"><span>${r.l}</span></span><span class="pf-lcur"></span><i class="pf-lcar">›</i></button>${sub ? `<div class="pf-lab pf-lsub" style="margin-top:2px;display:none">${sub}</div>` : ""}<div class="pf-list" hidden>${r.o.map(o => `<button type="button" data-v="${o[0]}"><i class="pf-ck"><svg viewBox="0 0 24 24"><path transform="scale(.09375)" d="${PH.check}"/></svg></i><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="${PH[o[2]]}"/></svg></span><span>${o[1]}</span></button>`).join("")}</div></div>`;
           if (r.t === "range") return `<div class="pf-row" data-k="${r.k}"><div class="pf-lab"><span>${r.l}</span><span class="pf-val"></span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}<input type="range" min="${r.min}" max="${r.max}" step="${r.step}"></div>`;
-          return `<div class="pf-row pf-sw-row" data-k="${r.k}"><div><div class="pf-lab"><span>${r.l}</span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}</div><button type="button" class="pf-sw" role="switch" aria-checked="false"><i></i></button></div>`;
+          return `<div class="pf-row pf-sw-row" data-k="${r.k}"><div><div class="pf-lab"><span>${r.l}</span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}</div><button type="button" class="pf-sw" role="switch" aria-checked="false" aria-label="${r.l}"><i></i></button></div>`;
         }).join("");
         sh.innerHTML = `<div class="pf-panel"><div class="pf-head"><span class="pf-title">${S.title}</span><button type="button" class="pf-x keep-enabled" aria-label="Fermer">×</button></div>${rows}<button type="button" class="pf-reset keep-enabled">Rétablir cette page</button> <button type="button" class="pf-reset pf-resetall keep-enabled">Tout réinitialiser</button></div>`;
         document.body.appendChild(sh);
