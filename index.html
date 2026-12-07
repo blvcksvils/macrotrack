@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0527" />
+  <meta name="app-build" content="20261207-0541" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10843,9 +10843,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function bindTapHold(id, onTap, onHold) {
       const b = document.getElementById(id);
       if (!b) return;
-      let timer = null, held = false;
-      const start = e => { held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} } onHold(); }, 550); };
-      const cancel = () => { clearTimeout(timer); };
+      let timer = null, held = false, lastTouch = 0;
+      const start = e => { if (e.type === "touchstart") lastTouch = Date.now(); else if (Date.now() - lastTouch < 1500) return; held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} } onHold(); }, 550); };
+      const cancel = () => { clearTimeout(timer); if (held) setTimeout(() => { held = false; }, 600); };
       b.addEventListener("touchstart", start, { passive: true });
       b.addEventListener("mousedown", start);
       ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(ev => b.addEventListener(ev, cancel));
