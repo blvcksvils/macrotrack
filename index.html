@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0430" />
+  <meta name="app-build" content="20261207-0450" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -777,6 +777,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     }
 
     /* carte calories « collée » en haut : version compacte pendant le défilement */
+    .hero-macros-card.hm-anim .hm-body { animation: hmFade .32s ease; }
+    @keyframes hmFade { from { opacity: .0; } to { opacity: 1; } }
     .hero-macros-card.hm-stuck { padding:6px 12px; }
     .hero-macros-card.hm-stuck .hero-eyebrow, .hero-macros-card.hm-stuck .hm-foot, .hero-macros-card.hm-stuck .hm-name, .hero-macros-card.hm-stuck .hm-pct, .hero-macros-card.hm-stuck .hm-unit { display:none; }
     .hero-macros-card.hm-stuck .hm-body { margin-top:0; gap:10px; }
@@ -13679,19 +13681,29 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     (function heroStuck() {
       const card = document.getElementById("hero-macros-card"), sen = document.getElementById("hero-sentinel");
       if (!card || !sen) return;
-      let busy = false;
+      let busy = false, timer = null;
+      const BASE_MB = parseFloat(getComputedStyle(card).marginBottom) || 0;
+      const setStuck = on => {
+        const cs = getComputedStyle(card), from = card.offsetHeight, fromMb = parseFloat(cs.marginBottom) || 0;
+        clearTimeout(timer);
+        card.style.transition = "none"; card.style.height = ""; card.style.overflow = "";
+        card.classList.toggle("hm-stuck", on);
+        const to = card.offsetHeight, toMb = on ? Math.max(0, from - to + BASE_MB) : BASE_MB;
+        const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce || Math.abs(from - to) < 2) { card.style.marginBottom = on ? toMb + "px" : ""; return; }
+        /* la hauteur de la carte et sa marge se compensent : la page ne bouge pas pendant la transition */
+        card.style.height = from + "px"; card.style.marginBottom = fromMb + "px"; card.style.overflow = "hidden";
+        void card.offsetHeight;
+        card.style.transition = "height .32s cubic-bezier(.22,.8,.3,1), margin-bottom .32s cubic-bezier(.22,.8,.3,1)";
+        card.style.height = to + "px"; card.style.marginBottom = toMb + "px";
+        card.classList.add("hm-anim");
+        timer = setTimeout(() => { card.style.transition = ""; card.style.height = ""; card.style.overflow = ""; card.style.marginBottom = on ? toMb + "px" : ""; card.classList.remove("hm-anim"); }, 360);
+      };
       const upd = () => {
         busy = false;
         const top = sen.getBoundingClientRect().top, on = card.classList.contains("hm-stuck");
-        if (!on && top < -30) {
-          /* la hauteur occupée dans la page ne change pas : sinon la page saute et la carte oscille près du bas */
-          const full = card.offsetHeight, baseMb = parseFloat(getComputedStyle(card).marginBottom) || 0;
-          card.classList.add("hm-stuck");
-          card.style.marginBottom = Math.max(0, full - card.offsetHeight + baseMb) + "px";
-        } else if (on && top > -10) {
-          card.classList.remove("hm-stuck");
-          card.style.marginBottom = "";
-        }
+        if (!on && top < -30) setStuck(true);
+        else if (on && top > -10) setStuck(false);
       };
       const ask = () => { if (!busy) { busy = true; requestAnimationFrame(upd); } };
       window.addEventListener("scroll", ask, { passive: true });
