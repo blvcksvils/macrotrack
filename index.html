@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0921" />
+  <meta name="app-build" content="20261207-0934" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3277,7 +3277,9 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 .bottom-bar-inner .nav-add:active { transform: scale(.9); }
 .bottom-bar-inner .nav-add svg { width: 24px; height: 24px; }
 .bottom-bar-inner .nav-add-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.bottom-bar-inner.collapsed .nav-add { display: none; }
+.bottom-bar-inner.collapsed .nav-add { width: 30px; height: 30px; margin: 0 0 0 4px; box-shadow: none; }
+.bottom-bar-inner.collapsed .nav-add svg { width: 16px; height: 16px; }
+html .bottom-bar-inner.collapsed { width: 132px !important; }
 .bottom-bar-inner.nav-idle:not(.collapsed) .tab-nav-btn.active { color: #a1a1a6; }
 .bottom-bar-inner.nav-idle .nav-pill { opacity: 0 !important; transition: opacity .6s ease !important; }
 html[data-mode=light] .bottom-bar-inner:not(.collapsed) { background: rgba(255,255,255,calc(1 - var(--dockT, .03))) !important; border-color: rgba(0,0,0,.08) !important; box-shadow: 0 10px 30px rgba(0,0,0,.16) !important; }
@@ -13830,7 +13832,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       // le glisser-relâcher du Dock ne doit pas se déclencher après un appui long
       window.__navQuickOpen = open;
       const addBtn = document.getElementById("nav-add");
-      if (addBtn) addBtn.addEventListener("click", e => { e.preventDefault(); clearTimeout(inner.__ct); try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} menu ? close() : open(addBtn); });
+      if (addBtn) addBtn.addEventListener("click", e => { e.preventDefault(); clearTimeout(inner.__ct); try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} if (menu) close(); else if (inner.classList.contains("collapsed")) { inner.classList.remove("collapsed"); setTimeout(() => open(addBtn), 280); } else open(addBtn); });
 
       // --- Badges
       const mk = id => { const b = document.getElementById(id); if (!b) return null; let n = b.querySelector(".nav-badge"); if (!n) { n = document.createElement("i"); n.className = "nav-badge"; n.style.display = "none"; b.appendChild(n); } return n; };
