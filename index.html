@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0449" />
+  <meta name="app-build" content="20261207-0455" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9662,7 +9662,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       {
         const goal = plan.targets;
         const kP = Math.max(0, dayStats.valP) * 4, kC = Math.max(0, dayStats.valC) * 4, kF = Math.max(0, dayStats.valF) * 9, tot = kP + kC + kF, CIRC = 289.03;
-        const COL = { p: ["#bfdbfe", "#3b82f6", "#1e40af"], c: ["#fde68a", "#f97316", "#c2410c"], f: ["#cffafe", "#22d3ee", "#0e7490"] };
+        const COL = { p: ["#93c5fd", "#3b82f6", "#1e40af"], c: ["#c2410c", "#f97316", "#fde68a"], f: ["#cffafe", "#22d3ee", "#06b6d4"] };
         const segs = [["p", kP], ["c", kC], ["f", kF]].filter(x => x[1] > 0);
         let cum = 0, cur = 0; const stops = [];
         segs.forEach(([k, v]) => {
