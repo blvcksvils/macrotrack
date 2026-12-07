@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-1053" />
+  <meta name="app-build" content="20261207-1103" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10531,6 +10531,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         sheet.addEventListener("click", e => {
           if (e.target === sheet || e.target.closest("[data-cs-close]")) { sheet.classList.add("hidden"); return; }
           const row = e.target.closest("[data-cs-item]");
+          if (sheet.__held) { sheet.__held = false; e.preventDefault(); return; }
           if (!row || isCurrentDayLocked()) return;
           const sel = document.getElementById("coffee-type-select"), b = document.getElementById("coffee-plus");
           if (!sel || !b) return;
@@ -10541,6 +10542,38 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           undoableToast("Café ajouté", snap, snapIso);
           renderCoffeeSheet();
         });
+      }
+      // Appui long sur une capsule : retire un café de cette capsule (le dernier ajouté)
+      if (!sheet.__holdBound) {
+        sheet.__holdBound = true;
+        let timer = null, lastTouch = 0, row0 = null;
+        const cancel = () => { clearTimeout(timer); timer = null; if (sheet.__held) setTimeout(() => { sheet.__held = false; }, 600); };
+        const start = e => {
+          if (e.type === "touchstart") lastTouch = Date.now(); else if (Date.now() - lastTouch < 1500) return;
+          const row = e.target.closest && e.target.closest("[data-cs-item]");
+          if (!row || isCurrentDayLocked()) return;
+          sheet.__held = false; clearTimeout(timer); row0 = row;
+          timer = setTimeout(() => {
+            sheet.__held = true;
+            if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} }
+            const sel = document.getElementById("coffee-type-select");
+            const o = sel && sel.options[Number(row0.dataset.csItem)];
+            if (!o) return;
+            const d = getDay(currentDate), name = o.dataset.name;
+            let i = d.coffeeItems.length - 1;
+            while (i >= 0 && !(d.coffeeItems[i] && d.coffeeItems[i].name === name && d.coffeeItems[i].src !== "health")) i--;
+            if (i < 0) return;
+            const snap = JSON.stringify(d), snapIso = currentDate;
+            d.coffeeItems.splice(i, 1); d.coffee = d.coffeeItems.length; d.coffeeLogs = d.coffeeItems.map(it => it.ts);
+            persistAndSync(); renderAll();
+            undoableToast("Café retiré", snap, snapIso);
+            renderCoffeeSheet();
+          }, 550);
+        };
+        sheet.addEventListener("touchstart", start, { passive: true });
+        sheet.addEventListener("mousedown", start);
+        ["touchend", "touchcancel", "touchmove", "mouseup", "mouseleave"].forEach(ev => sheet.addEventListener(ev, cancel));
+        sheet.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("[data-cs-item]")) e.preventDefault(); });
       }
       const sel = document.getElementById("coffee-type-select");
       if (!sel) return;
