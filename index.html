@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261206-2315" />
+  <meta name="app-build" content="20261206-2340" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1158,6 +1158,11 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       color: #fbbf24;
     }
 
+    .pill-saltx {
+      background: rgba(244, 114, 182, 0.16);
+      color: #f9a8d4;
+    }
+
     .pill-sleep {
       background: rgba(129, 140, 248, 0.16);
       color: #a5b4fc;
@@ -1195,8 +1200,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px);
     }
 
-    .mini-fill-water { height: 100%; background: #38bdf8; border-radius: 0; }
-    .mini-fill-salt { height: 100%; background: #f59e0b; border-radius: 0; }
+    .mini-fill-water { height: 100%; background: linear-gradient(90deg, #bae6fd, #38bdf8 55%, #0369a1); border-radius: 0; }
+    .mini-fill-salt { height: 100%; background: linear-gradient(90deg, #fbcfe8, #f472b6 55%, #be185d); border-radius: 0; }
     .mini-fill-caffeine { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e); border-radius: 0; transition: width 0.3s ease; }
 
     .step-btns {
@@ -1225,8 +1230,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     }
 
     .step-btn.accent-salt {
-      background: #d97706;
-      border-color: #d97706;
+      background: #db2777;
+      border-color: #db2777;
       color: #ffffff;
     }
 
@@ -3659,7 +3664,7 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
                     <span>🧂</span>
                     <span>Sel</span>
                   </div>
-                  <span class="tracker-pill pill-salt">6 g</span>
+                  <span class="tracker-pill pill-saltx">6 g</span>
                 </div>
                 <div class="tracker-val-line">
                   <span class="tracker-big" id="salt-val">0.0</span>
@@ -6237,8 +6242,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
           <text x="${padL}" y="12" fill="#38bdf8" font-size="9.5" font-weight="800" letter-spacing=".4">💧 EAU · objectif ${fr(WATER_GOAL, 1)} L</text>
           ${panel(y1, H1, "water", WATER_GOAL, maxWater, "#38bdf8", "#38bdf8", false, v => fr(v, 1), "L")}
-          <text x="${padL}" y="${y2 - 10}" fill="#f59e0b" font-size="9.5" font-weight="800" letter-spacing=".4">🧂 SEL · max ${SALT_MAX} g</text>
-          ${panel(y2, H2, "salt", SALT_MAX, maxSalt, "#f59e0b", "#f87171", true, v => fr(v, 1), "g")}
+          <text x="${padL}" y="${y2 - 10}" fill="#f472b6" font-size="9.5" font-weight="800" letter-spacing=".4">🧂 SEL · max ${SALT_MAX} g</text>
+          ${panel(y2, H2, "salt", SALT_MAX, maxSalt, "#f472b6", "#ef4444", true, v => fr(v, 1), "g")}
           ${chartXLabels(pts, slotW, padL, H - 5, stepLabel)}
         </svg>
       `;
@@ -13672,9 +13677,18 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     /* ---------- Carte calories : compacte quand elle est collée en haut ---------- */
     (function heroStuck() {
       const card = document.getElementById("hero-macros-card"), sen = document.getElementById("hero-sentinel");
-      if (!card || !sen || typeof IntersectionObserver !== "function") return;
-      const io = new IntersectionObserver(es => { const e = es[es.length - 1]; card.classList.toggle("hm-stuck", !e.isIntersecting && e.boundingClientRect.top < 0); }, { threshold: 0, rootMargin: "-40px 0px 0px 0px" });
-      io.observe(sen);
+      if (!card || !sen) return;
+      let busy = false;
+      const upd = () => {
+        busy = false;
+        const top = sen.getBoundingClientRect().top, on = card.classList.contains("hm-stuck");
+        if (!on && top < -30) card.classList.add("hm-stuck");
+        else if (on && top > -10) card.classList.remove("hm-stuck");
+      };
+      const ask = () => { if (!busy) { busy = true; requestAnimationFrame(upd); } };
+      window.addEventListener("scroll", ask, { passive: true });
+      window.addEventListener("resize", ask);
+      upd();
     })();
 
     /* ---------- Barre du bas : actions rapides (appui long) + badges ---------- */
