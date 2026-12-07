@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0450" />
+  <meta name="app-build" content="20261207-0520" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -777,19 +777,15 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     }
 
     /* carte calories « collée » en haut : version compacte pendant le défilement */
-    .hero-macros-card.hm-anim .hm-body { animation: hmFade .32s ease; }
-    @keyframes hmFade { from { opacity: .0; } to { opacity: 1; } }
-    .hero-macros-card.hm-stuck { padding:6px 12px; }
-    .hero-macros-card.hm-stuck .hero-eyebrow, .hero-macros-card.hm-stuck .hm-foot, .hero-macros-card.hm-stuck .hm-name, .hero-macros-card.hm-stuck .hm-pct, .hero-macros-card.hm-stuck .hm-unit { display:none; }
-    .hero-macros-card.hm-stuck .hm-body { margin-top:0; gap:10px; }
-    .hero-macros-card.hm-stuck .hm-ring { flex:0 0 30px; width:30px; height:30px; margin-right:46px; }
-    .hero-macros-card.hm-stuck .hm-ring circle { stroke-width:15; }
-    .hero-macros-card.hm-stuck .hm-donut { -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px)); mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px)); }
-    .hero-macros-card.hm-stuck .hm-center { inset:auto; left:100%; top:50%; transform:translateY(-50%); margin-left:8px; width:auto; display:block; }
-    .hero-macros-card.hm-stuck .hm-center .hero-kcal-num { font-size:15px; letter-spacing:-.01em; white-space:nowrap; }
-    .hero-macros-card.hm-stuck .hm-rows { flex-direction:row; gap:8px; justify-content:space-between; }
-    .hero-macros-card.hm-stuck .hm-row { gap:4px; }
-    .hero-macros-card.hm-stuck .hm-val { font-size:12px; } .hero-macros-card.hm-stuck .hm-goal { font-size:10.5px; margin-left:1px; }
+    /* la carte complète défile normalement ; une barre compacte apparaît en haut quand elle est sortie de l'écran */
+    #hero-macros-card { position: relative; top: auto; }
+    .hm-mini { position: fixed; top: calc(env(safe-area-inset-top) + 4px); left: 0; right: 0; margin: 0 auto; width: calc(100% - 24px); max-width: 406px; z-index: 25; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 22px; background: var(--card); box-shadow: 0 10px 30px rgba(0,0,0,.55); opacity: 0; transform: translate3d(0,-130%,0); pointer-events: none; transition: transform .3s cubic-bezier(.22,.8,.3,1), opacity .22s ease; will-change: transform, opacity; }
+    .hm-mini.on { opacity: 1; transform: translate3d(0,0,0); pointer-events: auto; }
+    .hm-mini-ring { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.08); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px)); }
+    .hm-mini-kcal { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; margin-right: 2px; }
+    .hm-mini-rows { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 8px; }
+    .hm-mini-row { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--muted-2); }
+    .hm-mini-row small { font-size: 10.5px; opacity: .85; margin-left: -2px; }
     .hm-body { display:flex; align-items:center; gap:16px; margin-top:8px; }
     .hm-ring { position:relative; flex:0 0 118px; width:118px; height:118px; }
     .hm-ring svg { width:100%; height:100%; transform:rotate(-90deg); }
@@ -3442,7 +3438,6 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
     </div>
 
     <div id="tab-today-view" class="lockable-zone">
-      <div id="hero-sentinel" aria-hidden="true" style="height:1px;margin-bottom:-1px;pointer-events:none"></div>
       <div class="hero-macros-card keep-enabled" id="hero-macros-card" title="Appuyer pour basculer Validé / Restant" role="button" aria-label="Basculer entre calories validées et restantes">
         <div class="hero-eyebrow"><span id="hero-eyebrow-text">CALORIES VALIDÉES</span></div>
         <div class="hm-body">
@@ -13677,38 +13672,33 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       try { if (window.__getPrefs().dashStart && !window.__sess) { sheet.style.animation = "none"; open(); setTimeout(() => { sheet.style.animation = ""; }, 50); } } catch (_) {}
     })();
 
-    /* ---------- Carte calories : compacte quand elle est collée en haut ---------- */
-    (function heroStuck() {
-      const card = document.getElementById("hero-macros-card"), sen = document.getElementById("hero-sentinel");
-      if (!card || !sen) return;
-      let busy = false, timer = null;
-      const BASE_MB = parseFloat(getComputedStyle(card).marginBottom) || 0;
-      const setStuck = on => {
-        const cs = getComputedStyle(card), from = card.offsetHeight, fromMb = parseFloat(cs.marginBottom) || 0;
-        clearTimeout(timer);
-        card.style.transition = "none"; card.style.height = ""; card.style.overflow = "";
-        card.classList.toggle("hm-stuck", on);
-        const to = card.offsetHeight, toMb = on ? Math.max(0, from - to + BASE_MB) : BASE_MB;
-        const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduce || Math.abs(from - to) < 2) { card.style.marginBottom = on ? toMb + "px" : ""; return; }
-        /* la hauteur de la carte et sa marge se compensent : la page ne bouge pas pendant la transition */
-        card.style.height = from + "px"; card.style.marginBottom = fromMb + "px"; card.style.overflow = "hidden";
-        void card.offsetHeight;
-        card.style.transition = "height .32s cubic-bezier(.22,.8,.3,1), margin-bottom .32s cubic-bezier(.22,.8,.3,1)";
-        card.style.height = to + "px"; card.style.marginBottom = toMb + "px";
-        card.classList.add("hm-anim");
-        timer = setTimeout(() => { card.style.transition = ""; card.style.height = ""; card.style.overflow = ""; card.style.marginBottom = on ? toMb + "px" : ""; card.classList.remove("hm-anim"); }, 360);
+    /* ---------- Carte calories : barre compacte en haut quand la carte est sortie de l'écran ---------- */
+    (function heroMini() {
+      const card = document.getElementById("hero-macros-card"); if (!card) return;
+      const bar = document.createElement("div");
+      bar.className = "hm-mini"; bar.id = "hm-mini"; bar.setAttribute("aria-hidden", "true");
+      bar.innerHTML = `<div class="hm-mini-ring" id="hm-mini-ring"></div><span class="hm-mini-kcal" id="hm-mini-kcal">0</span><div class="hm-mini-rows">${["p", "c", "f"].map(k => `<span class="hm-mini-row"><i class="hm-dot hm-dot-${k}"></i><span><span id="hm-mini-${k}">0</span><small id="hm-mini-${k}s"></small></span></span>`).join("")}</div>`;
+      document.body.appendChild(bar);
+      bar.addEventListener("click", () => card.click());
+      const txt = id => (document.getElementById(id) || {}).textContent || "";
+      const sync = () => {
+        document.getElementById("hm-mini-kcal").textContent = txt("hero-kcal");
+        ["p", "c", "f"].forEach(k => { document.getElementById("hm-mini-" + k).textContent = txt("hero-" + k); document.getElementById("hm-mini-" + k + "s").textContent = txt("hero-" + k + "-suffix"); });
+        const dn = document.getElementById("hm-donut"); document.getElementById("hm-mini-ring").style.background = (dn && dn.style.background && dn.style.background !== "none") ? dn.style.background : "";
       };
+      let busy = false, shown = false;
       const upd = () => {
         busy = false;
-        const top = sen.getBoundingClientRect().top, on = card.classList.contains("hm-stuck");
-        if (!on && top < -30) setStuck(true);
-        else if (on && top > -10) setStuck(false);
+        const visible = card.offsetParent !== null && card.getBoundingClientRect().bottom < 36;
+        if (visible !== shown) { shown = visible; if (visible) sync(); bar.classList.toggle("on", visible); }
       };
       const ask = () => { if (!busy) { busy = true; requestAnimationFrame(upd); } };
       window.addEventListener("scroll", ask, { passive: true });
       window.addEventListener("resize", ask);
-      upd();
+      let syncBusy = false;
+      new MutationObserver(() => { if (shown && !syncBusy) { syncBusy = true; requestAnimationFrame(() => { syncBusy = false; sync(); }); } }).observe(card, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["style"] });
+      document.addEventListener("click", ask, true);
+      ask();
     })();
 
     /* ---------- Barre du bas : actions rapides (appui long) + badges ---------- */
