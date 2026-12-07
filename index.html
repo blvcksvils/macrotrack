@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0618" />
+  <meta name="app-build" content="20261207-0636" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3278,6 +3278,8 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 .bottom-bar-inner .nav-add svg { width: 24px; height: 24px; }
 .bottom-bar-inner .nav-add-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .bottom-bar-inner.collapsed .nav-add { display: none; }
+.bottom-bar-inner.nav-idle:not(.collapsed) .tab-nav-btn.active { color: #a1a1a6; }
+.bottom-bar-inner.nav-idle .nav-pill { opacity: 0 !important; transition: opacity .6s ease !important; }
 .bottom-bar-inner .nav-pill { top: 4px !important; bottom: 4px !important; background: rgba(255,255,255,.11) !important; box-shadow: none !important; }
 </style>
 <style id="ai-bar-slim">
@@ -12438,6 +12440,22 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       });
     })();
 
+    // ---------- Dock : la surbrillance de l'onglet actif s'efface après quelques secondes ----------
+    (function navIdleHighlight() {
+      const inner = document.querySelector(".bottom-bar-inner");
+      if (!inner) return;
+      let t = 0;
+      const arm = () => { clearTimeout(t); inner.classList.remove("nav-idle"); if (inner.classList.contains("collapsed")) return; t = setTimeout(() => inner.classList.add("nav-idle"), 3000); };
+      inner.addEventListener("pointerdown", arm, true);
+      const mo = new MutationObserver(ms => ms.forEach(m => {
+        if (m.target === inner) { if ((m.oldValue || "").split(" ").includes("collapsed") !== inner.classList.contains("collapsed")) arm(); }
+        else if (m.target.classList.contains("active") !== (m.oldValue || "").split(" ").includes("active")) arm();
+      }));
+      mo.observe(inner, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+      inner.querySelectorAll(".tab-nav-btn").forEach(b => mo.observe(b, { attributes: true, attributeFilter: ["class"], attributeOldValue: true }));
+      arm();
+    })();
+
     // ---------- Dates du rapport coach : même calendrier ----------
     function fmtShortFr(iso) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return "—";
@@ -13727,11 +13745,11 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .nav-menu .nm-t{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);padding:6px 12px 2px}
         .nav-scrim{position:fixed;inset:0;z-index:74}
         .nav-menu.nm-wide{display:flex;align-items:stretch;box-sizing:border-box;min-width:0;padding:4px;border-radius:999px;background:rgba(38,38,41,calc(1 - var(--dockT,.03)));box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07)}
-        .nav-menu.nm-wide button{flex:1 1 0;min-width:0;width:auto;justify-content:center;gap:8px;padding:0 6px;border-radius:999px;font-size:13px}
+        .nav-menu.nm-wide button{flex:1 1 0;min-width:0;width:auto;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:0 6px;border-radius:999px;font-size:13px;text-align:center}
         .nav-menu.nm-wide button:active{background:rgba(255,255,255,.11)}
         .nav-menu.nm-wide .nm-i{width:auto;flex:none}.nav-menu.nm-wide .nm-i svg{width:24px;height:24px;display:block}
-        .nav-menu.nm-wide .nm-tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
-        .nav-menu.nm-wide .nm-tx b{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .nav-menu.nm-wide .nm-tx{display:flex;flex-direction:column;align-items:center;max-width:100%;min-width:0;line-height:1.2}
+        .nav-menu.nm-wide .nm-tx b{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .nav-menu.nm-wide .nm-tx i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         @keyframes nmIn{from{opacity:0;transform:translateY(10px) scale(.88)}to{opacity:1;transform:none}}
         .nav-badge{position:absolute;top:2px;left:calc(50% + 7px);box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font:700 10px/16px -apple-system,"SF Pro Text",system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0;transform:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.35);pointer-events:none;z-index:3;animation:nbIn .35s cubic-bezier(.3,1.6,.5,1)}
@@ -13755,8 +13773,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       Object.defineProperty(ACTIONS, "nav-add", { enumerable: true, get() {
         const t = id => { const e = document.getElementById(id); return e ? e.textContent : ""; };
         const go = id => () => { const b = document.getElementById(id); b && b.click(); };
-        const c = id => { const e = document.getElementById(id), i = e && e.querySelector("i"); return i ? i.textContent : ""; };
-        return [["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val"), "+0,5 L"], ["☕", "Café", go("qb-coffee"), t("qb-coffee-val"), "Choisir…"], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val"), c("qb-meal")]];
+        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]];
       } });
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
       function close() {
@@ -13772,7 +13789,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         scrim.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); });
         scrim.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); close(); });
         menu = document.createElement("div"); menu.className = "nav-menu" + (btn.id === "nav-add" ? " nm-wide" : ""); menu.setAttribute("role", "menu");
-        if (btn.id === "nav-add") menu.innerHTML = list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span class="nm-tx"><b>${a[3]}</b><i>${a[4]}</i></span></button>`).join("");
+        if (btn.id === "nav-add") menu.innerHTML = list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span class="nm-tx"><b>${a[3]}</b></span></button>`).join("");
         else menu.innerHTML = `<div class="nm-t">${btn.querySelector("span") ? btn.querySelector("span").textContent : ""}</div>` + list.map((a, i) => `<button type="button" role="menuitem" data-i="${i}"><span class="nm-i">${a[0]}</span><span>${a[1]}</span></button>`).join("");
         menu.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const a = list[Number(b.dataset.i)]; close(); a[2](); });
         document.body.appendChild(scrim); document.body.appendChild(menu);
