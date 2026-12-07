@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0010" />
+  <meta name="app-build" content="20261207-0430" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13683,8 +13683,15 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const upd = () => {
         busy = false;
         const top = sen.getBoundingClientRect().top, on = card.classList.contains("hm-stuck");
-        if (!on && top < -30) card.classList.add("hm-stuck");
-        else if (on && top > -10) card.classList.remove("hm-stuck");
+        if (!on && top < -30) {
+          /* la hauteur occupée dans la page ne change pas : sinon la page saute et la carte oscille près du bas */
+          const full = card.offsetHeight, baseMb = parseFloat(getComputedStyle(card).marginBottom) || 0;
+          card.classList.add("hm-stuck");
+          card.style.marginBottom = Math.max(0, full - card.offsetHeight + baseMb) + "px";
+        } else if (on && top > -10) {
+          card.classList.remove("hm-stuck");
+          card.style.marginBottom = "";
+        }
       };
       const ask = () => { if (!busy) { busy = true; requestAnimationFrame(upd); } };
       window.addEventListener("scroll", ask, { passive: true });
