@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0657" />
+  <meta name="app-build" content="20261207-0803" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -803,8 +803,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hm-val { font-size:13.5px; font-weight:500; color:var(--muted-2); white-space:nowrap; }
     .hm-goal { font-size:12px; font-weight:400; color:var(--muted-2); opacity:.85; margin-left:2px; letter-spacing:.02em; }
     .hm-pct { flex:0 0 38px; text-align:right; font-size:13.5px; font-weight:500; color:var(--muted-2); }
-    .hm-foot { margin-top:12px; padding-top:11px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
-    .hm-left { font-size:13px; color:var(--muted-2); } .hm-left b { color:var(--text); font-weight:700; }
+    .hm-foot { margin-top:12px; padding-top:11px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:nowrap; white-space:nowrap; }
+    .hm-left { font-size:13px; color:var(--muted-2); min-width:0; overflow:hidden; text-overflow:ellipsis; } .hm-sub { flex:none; } @media (max-width:370px){ .hm-left { font-size:12px; } .hm-sub { font-size:10px; } } .hm-left b { color:var(--text); font-weight:700; }
     .hm-left.over b { color:#fb923c; }
     .hm-sub { font-size:11px; color:var(--muted-2); }
     body.compact .hm-ring { flex-basis:96px; width:96px; height:96px; } body.compact .hm-center .hero-kcal-num { font-size:23px; } body.compact .hm-rows { gap:7px; } body.compact .hm-foot { margin-top:8px; padding-top:7px; }
@@ -9700,7 +9700,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (leftEl) {
           const rem = Math.round(goal.kcal - dayStats.valKcal);
           if (heroRemainingMode) { leftEl.classList.remove("over"); leftEl.innerHTML = `<b>${Math.round(dayStats.valKcal)} kcal</b> validées sur ${goal.kcal}`; }
-          else { leftEl.classList.toggle("over", rem < 0); leftEl.innerHTML = rem < 0 ? `<b>${Math.abs(rem)} kcal</b> en surplus` : `<b>${rem} kcal</b> restantes aujourd'hui`; }
+          else { leftEl.classList.toggle("over", rem < 0); leftEl.innerHTML = rem < 0 ? `<b>${Math.abs(rem)} kcal</b> en surplus` : `<b>${rem} kcal</b> restantes`; }
         }
       }
       const mealsSumEl = document.getElementById("hero-meals-summary");
