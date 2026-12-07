@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261206-1535" />
+  <meta name="app-build" content="20261206-1600" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3446,7 +3446,7 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 
       <div class="quick-bar" id="quick-bar">
         <button type="button" class="qb-btn" id="qb-water"><span class="qb-ico">💧</span><span class="qb-txt"><b id="qb-water-val">0,00 L</b><i>+0,5 L</i></span></button>
-        <button type="button" class="qb-btn" id="qb-coffee"><span class="qb-ico">☕</span><span class="qb-txt"><b id="qb-coffee-val">0</b><i>+1 café</i></span></button>
+        <button type="button" class="qb-btn" id="qb-coffee"><span class="qb-ico">☕</span><span class="qb-txt"><b id="qb-coffee-val">0</b><i>Choisir…</i></span></button>
         <button type="button" class="qb-btn" id="qb-meal"><span class="qb-ico">🍽️</span><span class="qb-txt"><b id="qb-meal-val">Repas</b><i>Choisir…</i></span></button>
       </div>
 
@@ -10439,12 +10439,49 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       undoableToast(`Eau ${delta > 0 ? "+" : "−"}${Math.abs(delta).toString().replace(".", ",")} L`, snap, snapIso);
     }
     on("qb-water", "click", () => adjustWater(0.5));
-    on("qb-coffee", "click", () => {
-      const b = document.getElementById("coffee-plus"); if (!b || isCurrentDayLocked()) return;
-      const snap = JSON.stringify(getDay(currentDate)), snapIso = currentDate;
-      b.click();
-      undoableToast("Café ajouté", snap, snapIso);
-    });
+    // ---------- Feuille « Ajouter un café » (choix de la capsule) ----------
+    function renderCoffeeSheet() {
+      let sheet = document.getElementById("coffee-sheet");
+      if (!sheet) {
+        sheet = document.createElement("div");
+        sheet.id = "coffee-sheet";
+        sheet.className = "stock-sheet hidden";
+        document.body.appendChild(sheet);
+        sheet.addEventListener("click", e => {
+          if (e.target === sheet || e.target.closest("[data-cs-close]")) { sheet.classList.add("hidden"); return; }
+          const row = e.target.closest("[data-cs-item]");
+          if (!row || isCurrentDayLocked()) return;
+          const sel = document.getElementById("coffee-type-select"), b = document.getElementById("coffee-plus");
+          if (!sel || !b) return;
+          sel.selectedIndex = Number(row.dataset.csItem);
+          sel.dispatchEvent(new Event("change"));
+          const snap = JSON.stringify(getDay(currentDate)), snapIso = currentDate;
+          b.click();
+          undoableToast("Café ajouté", snap, snapIso);
+          renderCoffeeSheet();
+        });
+      }
+      const sel = document.getElementById("coffee-type-select");
+      if (!sel) return;
+      const locked = isCurrentDayLocked();
+      const items = getDay(currentDate).coffeeItems || [];
+      const rows = Array.from(sel.options).map((o, i) => {
+        const n = items.filter(it => it && it.name === o.dataset.name).length;
+        return `<button type="button" class="ms-row${n ? " on" : ""}" data-cs-item="${i}" ${locked ? "disabled" : ""}>
+          <span class="ms-check">${n ? n : ""}</span>
+          <span class="ms-name">${escapeHtml(o.dataset.name || "Café")}<i>${escapeHtml(o.value)} mg</i></span>
+        </button>`;
+      }).join("");
+      sheet.innerHTML = `
+        <div class="stock-sheet-panel">
+          <div class="stock-sheet-head">
+            <strong>Ajouter un café</strong>
+          </div>
+          <div class="stock-sheet-body ms-body">${rows}</div>
+        </div>`;
+      sheet.classList.remove("hidden");
+    }
+    on("qb-coffee", "click", () => { if (isCurrentDayLocked()) return; renderCoffeeSheet(); });
     // ---------- Feuille « Valider un repas » (aliment par aliment) ----------
     function openMealSheet() {
       const day = getDay(currentDate);
@@ -13586,7 +13623,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const setGaugeRange = v => { const sel = document.getElementById("gauge-range"); if (sel) { sel.value = v; sel.dispatchEvent(new Event("change")); window.scrollTo({ top: 0, behavior: "smooth" }); } };
       const goto = (t, fn) => () => { if (typeof activeTab !== "undefined" && activeTab !== t) switchMainTab(t); setTimeout(fn, 60); };
       const ACTIONS = {
-        "nav-today": [["💧", "+0,5 L d'eau", () => { switchMainTab("today"); document.getElementById("qb-water") && document.getElementById("qb-water").click(); }], ["☕", "+1 café", () => { switchMainTab("today"); document.getElementById("qb-coffee") && document.getElementById("qb-coffee").click(); }], ["🍽️", "Valider un repas", () => { switchMainTab("today"); setTimeout(() => document.getElementById("qb-meal") && document.getElementById("qb-meal").click(), 80); }], ["✨", "Poser une question à l'IA", () => { switchMainTab("today"); window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => { const el = document.getElementById("ai-nlp-input"); el && el.focus(); }, 350); }], ["➕", "Ajouter un écart", () => { switchMainTab("today"); setTimeout(() => { const b = document.getElementById("btn-add-cheat"); if (b) { b.scrollIntoView({ behavior: "smooth", block: "center" }); b.click(); } }, 120); }]],
+        "nav-today": [["💧", "+0,5 L d'eau", () => { switchMainTab("today"); document.getElementById("qb-water") && document.getElementById("qb-water").click(); }], ["☕", "Ajouter un café", () => { switchMainTab("today"); document.getElementById("qb-coffee") && document.getElementById("qb-coffee").click(); }], ["🍽️", "Valider un repas", () => { switchMainTab("today"); setTimeout(() => document.getElementById("qb-meal") && document.getElementById("qb-meal").click(), 80); }], ["✨", "Poser une question à l'IA", () => { switchMainTab("today"); window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => { const el = document.getElementById("ai-nlp-input"); el && el.focus(); }, 350); }], ["➕", "Ajouter un écart", () => { switchMainTab("today"); setTimeout(() => { const b = document.getElementById("btn-add-cheat"); if (b) { b.scrollIntoView({ behavior: "smooth", block: "center" }); b.click(); } }, 120); }]],
         "nav-imports": [["↻", "Synchroniser maintenant", () => { const b = document.getElementById("btn-sync-now"); b && b.click(); }], ["📷", "Importer une séance (capture)", () => { const b = document.getElementById("btn-import-workout"); b && b.click(); }], ["⬆️", "Haut de page", top]],
         "nav-radar": [["📅", "Score sur 7 jours", goto("radar", () => setGaugeRange("7"))], ["📆", "Score sur 30 jours", goto("radar", () => setGaugeRange("30"))], ["🎯", "Score du jour", goto("radar", () => setGaugeRange("today"))], ["⬆️", "Haut de page", top]],
         "nav-history": [["💾", "Sauvegarde locale maintenant", () => { const ok = window.__snapshotBackup && window.__snapshotBackup("Manuelle"); toast(ok ? "Sauvegarde locale créée" : "Sauvegarde impossible"); window.__paintLocalBackups && window.__paintLocalBackups(); }], ["📤", "Exporter mes données", () => exportBackup()], ["📅", "Revenir à aujourd'hui", () => { currentDate = todayISO(); weekAnchor = null; aiCustomRange = false; renderAll(); switchMainTab("today"); window.scrollTo({ top: 0, behavior: "smooth" }); toast("Retour à aujourd'hui"); }]],
