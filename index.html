@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261206-2225" />
+  <meta name="app-build" content="20261206-2250" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -6148,6 +6148,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         }
       });
 
+      const slg = curveDefs(color, W);
       chartBox.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
           <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#182032" stroke-width="1" />
@@ -6156,7 +6157,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           <text x="${padL - 5}" y="${padT + 4}" fill="#8b95a8" font-size="8.5" text-anchor="end">${maxV.toFixed(1)}</text>
           <text x="${padL - 5}" y="${(H - padB + 3).toFixed(1)}" fill="#8b95a8" font-size="8.5" text-anchor="end">${minV.toFixed(1)}</text>
           ${xLabels}
-          ${coords.length > 1 ? `<polyline points="${coords.join(" ")}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ""}
+          <defs>${slg.defs}</defs>
+          ${coords.length > 1 ? `<polygon points="${coords[0].split(",")[0]},${H - padB} ${coords.join(" ")} ${coords[coords.length - 1].split(",")[0]},${H - padB}" fill="url(#${slg.id}a)" />` : ""}
+          ${coords.length > 1 ? `<polyline points="${coords.join(" ")}" fill="none" stroke="url(#${slg.id}s)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ""}
           ${dots}
           ${valLabels}
         </svg>
@@ -6260,8 +6263,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const y = padT + (g / 3) * plotH;
         grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#182032" stroke-width="1" />`;
       }
+      const relW = curveDefs("#38bdf8", W), relT = curveDefs("#a855f7", W);
       const line = (idxs, yf, key, color, w, dash) => idxs.length > 1
-        ? `<polyline points="${idxs.map(i => `${xAt(i).toFixed(1)},${yf(Number(pts[i][key])).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ""} />` : "";
+        ? `<polyline points="${idxs.map(i => `${xAt(i).toFixed(1)},${yf(Number(pts[i][key])).toFixed(1)}`).join(" ")}" fill="none" stroke="url(#${color === "#a855f7" ? relT.id : relW.id}s)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ""} />` : "";
       const dots = (idxs, yf, key, color, r) => idxs.map(i => `<circle cx="${xAt(i).toFixed(1)}" cy="${yf(Number(pts[i][key])).toFixed(1)}" r="${r}" fill="${color}" stroke="#0b0f18" stroke-width="1.5" />`).join("");
 
       let areaW = "";
@@ -6314,7 +6318,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       chartBox.innerHTML = `
         <div class="rel-readout" id="rel-readout"></div>
         <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
-          <defs><linearGradient id="relWg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".30"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
+          <defs>${relW.defs}${relT.defs}<linearGradient id="relWg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".30"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
           ${grid}${axW}${axT}${areaW}${avgLine}
           ${line(idxT, yT, "waist", "#a855f7", 1.8)}
           ${line(idxW, yW, "weight", "#38bdf8", 2.2)}
@@ -6385,6 +6389,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
     }
 
+    let __cgN = 0;
+    function curveDefs(color, W) {
+      const id = "cg" + (++__cgN);
+      return { id, defs: `<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" style="stop-color:${color};stop-opacity:.4"/><stop offset=".55" style="stop-color:${color}"/><stop offset="1" style="stop-color:color-mix(in srgb, ${color} 55%, #fff)"/></linearGradient><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.34"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient>` };
+    }
     function buildSparkline(vals, color, w = 84, h = 30) {
       const pts = vals.map((v, i) => ({ v, i })).filter(p => p.v !== null && p.v !== undefined && !isNaN(p.v));
       if (pts.length < 2) return `<svg width="${w}" height="${h}"></svg>`;
@@ -6395,7 +6404,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const y = v => 3 + (1 - (v - mn) / span) * (h - 6);
       const d = pts.map((p, k) => `${k ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
       const area = `${d} L${x(pts[pts.length - 1].i).toFixed(1)},${h} L${x(pts[0].i).toFixed(1)},${h} Z`;
-      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${area}" fill="${color}" fill-opacity="0.14"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const cg = curveDefs(color, w);
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${cg.defs}</defs><path d="${area}" fill="url(#${cg.id}a)"/><path d="${d}" fill="none" stroke="url(#${cg.id}s)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
 
     function buildTickBar(value, avg, maxV, color, lo = 0) {
@@ -6429,13 +6439,16 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const y = 3 + (1 - (bpm - mn) / span) * (h - 6);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(" ");
+      const hrg = curveDefs("#f43f5e", w);
       return `<div class="wk-hr-box">
         <div style="display:flex;justify-content:space-between;font-size:9px;color:#94a3b8;font-weight:700;margin-bottom:2px;">
           <span>FC évolution</span>
           <span>${mn} → ${mx} bpm</span>
         </div>
         <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" style="display:block;">
-          <polyline points="${coords}" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <defs>${hrg.defs}</defs>
+          <polygon points="2,${h} ${coords} ${w - 2},${h}" fill="url(#${hrg.id}a)" />
+          <polyline points="${coords}" fill="none" stroke="url(#${hrg.id}s)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </div>`;
     }
@@ -8576,9 +8589,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const last = pts[pts.length - 1];
       const gid = "mg" + Math.random().toString(36).slice(2, 7);
       return `<div class="mtn"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${opts.label || "Évolution"}">
-        <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient></defs>
+        <defs><linearGradient id="${gid}s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.4"/><stop offset=".55" style="stop-color:var(--blue-bright)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--blue-bright) 55%, #fff)"/></linearGradient><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient></defs>
         <path d="${area}" fill="url(#${gid})"/>
-        <path d="${line}" fill="none" style="stroke:var(--blue-bright)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <path d="${line}" fill="none" stroke="url(#${gid}s)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>${foot}</div>`;
     }
 
@@ -12788,7 +12801,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const x = i => pad + (i * (W - 2 * pad)) / (n - 1), y = v => pad + (H - 2 * pad) * (1 - (v - lo) / (hi - lo));
       const dots = P.map((p, i) => p.w ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="2.2" fill="#8b95a8" opacity=".7"/>` : "").join("");
       const line = S.map((v, i) => v ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null).filter(Boolean).join(" ");
-      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:90px;display:block;">${dots}<polyline points="${line}" fill="none" style="stroke:var(--blue-bright)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+      const cg = curveDefs("var(--blue-bright)", W), lp = line.split(" "), fx = lp[0].split(",")[0], lx = lp[lp.length - 1].split(",")[0];
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:90px;display:block;"><defs>${cg.defs}</defs><polygon points="${fx},${H} ${line} ${lx},${H}" fill="url(#${cg.id}a)"/>${dots}<polyline points="${line}" fill="none" stroke="url(#${cg.id}s)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
     }
     function computeInsights() {
       const t = todayISO(), rows = {};
