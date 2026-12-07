@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261206-1625" />
+  <meta name="app-build" content="20261206-1705" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2766,6 +2766,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .ms-row.on .ms-check { background:var(--blue); border-color:var(--blue); }
     .ms-name { display:flex; flex-direction:column; font-size:14px; font-weight:600; min-width:0; }
     .ms-name i { font-style:normal; font-size:11px; color:#8b95a8; font-weight:500; margin-top:2px; }
+    .ms-item { display:flex; flex-direction:column; gap:4px; }
+    .ms-alt { width:100%; box-sizing:border-box; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#c9d1e0; font:inherit; font-size:12.5px; padding:0 10px; }
     .ms-actions { display:flex; gap:8px; justify-content:flex-end; padding:2px 0 10px; }
     /* ===== Icônes (style SF Symbols, trait fin) ===== */
     .ic { display:inline-flex; width:1.2em; height:1.2em; vertical-align:-.24em; flex:0 0 auto; }
@@ -10509,6 +10511,17 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         });
         sheet.addEventListener("change", e => {
           if (e.target.id === "ms-select") { window.__msMeal = e.target.value; window.__msKeep = true; renderMealSheet(); }
+          if (e.target.dataset && e.target.dataset.msAlt !== undefined) {
+            if (isCurrentDayLocked()) return;
+            const op = e.target.options[e.target.selectedIndex];
+            const curDay = getDay(currentDate), mealKey = window.__msMeal, idx = Number(e.target.dataset.msAlt);
+            const mSt = curDay.meals[mealKey]; if (!mSt || !mSt.items[idx]) return;
+            const newQty = Number(op.dataset.qty);
+            mSt.items[idx] = { food: op.value, qty: newQty, checked: mSt.items[idx].checked };
+            saveMealItemPref(curDay.phase, curDay.mode, mealKey, idx, op.value, newQty);
+            window.__msKeep = true;
+            persistAndSync(); renderAll(); renderMealSheet();
+          }
         });
       }
       const day = getDay(currentDate);
@@ -10526,10 +10539,13 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const sel = st.items[idx] || { food: def.defaultFood, qty: def.defaultQty, checked: false };
         const mac = itemMacros(sel.food, sel.qty);
         const on = isItemValidated(st, sel);
-        return `<button type="button" class="ms-row${on ? " on" : ""}" data-ms-item="${idx}" ${locked ? "disabled" : ""}>
+        const alt = def.options && def.options.length > 1
+          ? `<select class="ms-alt" data-ms-alt="${idx}" aria-label="Alternative" ${locked ? "disabled" : ""}>${def.options.map(op => `<option value="${escapeHtml(op.food)}" data-qty="${op.qty}" ${op.food === sel.food ? "selected" : ""}>${escapeHtml(op.food)} (≈${op.qty} g)</option>`).join("")}</select>`
+          : "";
+        return `<div class="ms-item"><button type="button" class="ms-row${on ? " on" : ""}" data-ms-item="${idx}" ${locked ? "disabled" : ""}>
           <span class="ms-check">${on ? "✓" : ""}</span>
           <span class="ms-name">${escapeHtml(sel.food)}<i>${Math.round(sel.qty)} g • ${Math.round(mac.kcal)} kcal</i></span>
-        </button>`;
+        </button>${alt}</div>`;
       }).join("");
       sheet.innerHTML = `
         <div class="stock-sheet-panel">
