@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-0442" />
+  <meta name="app-build" content="20261207-0449" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9666,7 +9666,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const segs = [["p", kP], ["c", kC], ["f", kF]].filter(x => x[1] > 0);
         let cum = 0, cur = 0; const stops = [];
         segs.forEach(([k, v]) => {
-          const share = v / tot, st = cum * 360, en = (cum + share) * 360, g = segs.length > 1 ? 2.6 : 0;
+          const share = v / tot, st = cum * 360, en = (cum + share) * 360, g = 0;
           if (st + g / 2 > cur) stops.push(`transparent ${cur.toFixed(2)}deg ${(st + g / 2).toFixed(2)}deg`);
           stops.push(`${COL[k][0]} ${(st + g / 2).toFixed(2)}deg`, `${COL[k][1]} ${((st + en) / 2).toFixed(2)}deg`, `${COL[k][2]} ${(en - g / 2).toFixed(2)}deg`);
           cur = en - g / 2; cum += share;
