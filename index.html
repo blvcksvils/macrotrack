@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261206-2340" />
+  <meta name="app-build" content="20261207-0010" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -777,16 +777,17 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     }
 
     /* carte calories « collée » en haut : version compacte pendant le défilement */
-    .hero-macros-card.hm-stuck { padding:8px 12px; }
+    .hero-macros-card.hm-stuck { padding:6px 12px; }
     .hero-macros-card.hm-stuck .hero-eyebrow, .hero-macros-card.hm-stuck .hm-foot, .hero-macros-card.hm-stuck .hm-name, .hero-macros-card.hm-stuck .hm-pct, .hero-macros-card.hm-stuck .hm-unit { display:none; }
-    .hero-macros-card.hm-stuck .hm-body { margin-top:0; gap:12px; }
-    .hero-macros-card.hm-stuck .hm-ring { flex-basis:58px; width:58px; height:58px; }
-    .hero-macros-card.hm-stuck .hm-ring circle { stroke-width:13; }
-    .hero-macros-card.hm-stuck .hm-donut { -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px)); mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px)); }
-    .hero-macros-card.hm-stuck .hm-center .hero-kcal-num { font-size:11.5px; letter-spacing:-.02em; }
-    .hero-macros-card.hm-stuck .hm-rows { flex-direction:row; gap:10px; justify-content:space-between; }
-    .hero-macros-card.hm-stuck .hm-row { gap:5px; }
-    .hero-macros-card.hm-stuck .hm-val, .hero-macros-card.hm-stuck .hm-goal { font-size:12px; }
+    .hero-macros-card.hm-stuck .hm-body { margin-top:0; gap:10px; }
+    .hero-macros-card.hm-stuck .hm-ring { flex:0 0 30px; width:30px; height:30px; margin-right:46px; }
+    .hero-macros-card.hm-stuck .hm-ring circle { stroke-width:15; }
+    .hero-macros-card.hm-stuck .hm-donut { -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px)); mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px)); }
+    .hero-macros-card.hm-stuck .hm-center { inset:auto; left:100%; top:50%; transform:translateY(-50%); margin-left:8px; width:auto; display:block; }
+    .hero-macros-card.hm-stuck .hm-center .hero-kcal-num { font-size:15px; letter-spacing:-.01em; white-space:nowrap; }
+    .hero-macros-card.hm-stuck .hm-rows { flex-direction:row; gap:8px; justify-content:space-between; }
+    .hero-macros-card.hm-stuck .hm-row { gap:4px; }
+    .hero-macros-card.hm-stuck .hm-val { font-size:12px; } .hero-macros-card.hm-stuck .hm-goal { font-size:10.5px; margin-left:1px; }
     .hm-body { display:flex; align-items:center; gap:16px; margin-top:8px; }
     .hm-ring { position:relative; flex:0 0 118px; width:118px; height:118px; }
     .hm-ring svg { width:100%; height:100%; transform:rotate(-90deg); }
@@ -801,9 +802,9 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hm-dot { flex:0 0 9px; width:9px; height:9px; border-radius:50%; }
     .hm-dot-p { background:linear-gradient(135deg,#bfdbfe,#3b82f6 55%,#1e40af); } .hm-dot-c { background:linear-gradient(135deg,#fde68a,#f97316 55%,#9a3412); } .hm-dot-f { background:linear-gradient(135deg,#cffafe,#22d3ee 55%,#0e7490); }
     .hm-name { flex:1; min-width:0; font-size:13.5px; font-weight:500; color:var(--muted-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .hm-val { font-size:13.5px; font-weight:500; color:var(--muted-2); white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .hm-goal { font-size:13.5px; font-weight:500; color:var(--muted-2); margin-left:1px; }
-    .hm-pct { flex:0 0 38px; text-align:right; font-size:13.5px; font-weight:500; color:var(--muted-2); font-variant-numeric:tabular-nums; }
+    .hm-val { font-size:13.5px; font-weight:500; color:var(--muted-2); white-space:nowrap; }
+    .hm-goal { font-size:12px; font-weight:400; color:var(--muted-2); opacity:.85; margin-left:2px; letter-spacing:.02em; }
+    .hm-pct { flex:0 0 38px; text-align:right; font-size:13.5px; font-weight:500; color:var(--muted-2); }
     .hm-foot { margin-top:12px; padding-top:11px; border-top:1px solid rgba(255,255,255,.08); display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     .hm-left { font-size:13px; color:var(--muted-2); } .hm-left b { color:var(--text); font-weight:700; }
     .hm-left.over b { color:#fb923c; }
