@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-1906" />
+  <meta name="app-build" content="20261207-1921" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13655,7 +13655,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const pts = ws.map((x, i) => `${(i * (320 / (ws.length - 1))).toFixed(1)},${yOf(x.weight).toFixed(1)}`), lp = pts[pts.length - 1].split(","), ay = yOf(avgW).toFixed(1);
           spark = `<div class="spw"><svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient><linearGradient id="dwh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="dwm" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="60"><rect x="0" y="0" width="320" height="60" fill="url(#dwh)"/></mask></defs><polygon points="${pts.join(" ")} 320,60 0,60" fill="url(#dwg)" mask="url(#dwm)"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--blue-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><u class="avg" style="top:${(ay / 60 * 100).toFixed(1)}%"></u><em style="top:${(ay / 60 * 100).toFixed(1)}%;${Number(lp[1]) > Number(ay) ? "" : "transform:translateY(40%);"}">moy. ${fr1(avgW)} kg</em><i class="dot" style="top:${(lp[1] / 60 * 100).toFixed(2)}%"></i></div>`;
         }
-        else if (ws.length === 1) spark = `<div class="spw"><i class="dot" style="top:50%"></i></div>`;
+        else if (ws.length === 1) spark = `<div class="spw"><i class="dot" style="top:50%;right:auto;left:calc(${((W.indexOf(ws[0]) + .5) / 7 * 100).toFixed(2)}% - 4.5px)"></i></div>`;
         const f = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
         const rangeTxt = f(W[0].iso) + " – " + f(W[6].iso), title = off === 0 ? "Cette semaine" : off === -1 ? "Semaine dernière" : "Semaine du " + f(W[0].iso);
         sheet.innerHTML = `<div class="dash-top"><div><small>${escapeHtml(rangeTxt)}</small><b>${title}</b></div><div class="dash-btns"><button type="button" class="dash-x keep-enabled" aria-label="Fermer">×</button></div></div>
