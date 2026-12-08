@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-0836" />
+  <meta name="app-build" content="20261208-0841" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13464,8 +13464,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         sheet.style.setProperty("--rc", COL[r.level]);
         sheet.innerHTML = `<div class="rs-panel"><div class="rs-head"><div class="rs-title">Récupération</div><button type="button" class="rs-btn" id="rs-close">OK</button></div>
           <div class="rs-bar"><i style="width:${r.score}%"></i></div>
-          <div class="rs-big">${r.score}% · ${escapeHtml(fmtReady(r))}</div>
-          <div class="rs-sub">${r.level === "rest" ? "Ton corps a besoin de repos aujourd'hui." : r.level === "warn" ? "Récupération en cours : privilégie une séance légère." : "Tu peux t'entraîner normalement."}</div>
+          <div class="rs-big">${r.score}% · ${escapeHtml(r.level === "rest" && !r.readyAt ? "Dernière séance récupérée" : fmtReady(r))}</div>
+          <div class="rs-sub">${r.level === "rest" ? (r.readyAt ? "Ton corps a besoin de repos aujourd'hui." : "Charge de la semaine élevée → repos conseillé") : r.level === "warn" ? "Récupération en cours : privilégie une séance légère." : "Tu peux t'entraîner normalement."}</div>
           <div class="rs-grid">
             <div class="rs-cell"><b>${r.sessions7}</b><span>séances sur 7 jours</span></div>
             <div class="rs-cell"><b>${fmtMinutes(r.minutes7)}</b><span>d'entraînement sur 7 jours</span></div>
