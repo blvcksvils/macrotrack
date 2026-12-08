@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-0841" />
+  <meta name="app-build" content="20261208-1111" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13638,8 +13638,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-mini{display:flex;gap:4px;flex:1;min-height:26px}.dash-mini div{flex:1;display:flex;align-items:flex-end}.dash-mini i{display:block;width:100%;border-radius:4px}
         .dash-w{flex:1;display:flex;flex-direction:column;gap:6px}
         .dash-w .r{display:flex;align-items:center;justify-content:space-between}.dash-w .r span{font-size:13px;color:var(--muted-2);display:flex;align-items:center;gap:8px}.dash-w .r b{font-size:20px;font-weight:700}.dash-w .r b small{font-size:12px;font-weight:400;color:var(--muted-2)}
-        .dash-w .spw{flex:1;min-height:20px;position:relative;margin:0}
-        .dash-w .spw svg.sp{position:absolute;inset:0 4.5px 0 1.5px;width:calc(100% - 6px);height:100%;overflow:visible}
+        .dash-w .spw{flex:1;min-height:44px;position:relative;margin:0}
+        .dash-w .spw svg.sp{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
         .dash-w .spw .avg{position:absolute;left:0;right:0;height:1.5px;margin-top:-.75px;background:repeating-linear-gradient(90deg,var(--muted-2) 0 4px,transparent 4px 9px);opacity:.8}
         .dash-w .spw em{position:absolute;right:0;transform:translateY(-120%);font-style:normal;font-size:11px;color:var(--muted-2);line-height:1}
         .dash-w .spw .dot{position:absolute;right:0;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--text)}
@@ -13685,13 +13685,24 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const wAvg = avg(have, x => x.water), sAvg = avg(have, x => x.sleep);
         const ws = have.filter(x => x.weight > 0), wLast = ws.length ? ws[ws.length - 1].weight : 0, wD = ws.length > 1 ? wLast - ws[0].weight : null;
         let spark = "";
-        if (ws.length > 1) {
-          const vs = ws.map(x => x.weight), mn = Math.min(...vs), mx = Math.max(...vs), sp = Math.max(.3, mx - mn), avgW = vs.reduce((a, b) => a + b, 0) / vs.length;
-          const yOf = v => 52 - (v - mn) / sp * 40;
-          const pts = ws.map((x, i) => `${(i * (320 / (ws.length - 1))).toFixed(1)},${yOf(x.weight).toFixed(1)}`), lp = pts[pts.length - 1].split(","), ay = yOf(avgW).toFixed(1);
-          spark = `<div class="spw"><svg class="sp" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient><linearGradient id="dwh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="dwm" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="60"><rect x="0" y="0" width="320" height="60" fill="url(#dwh)"/></mask></defs><polygon points="${pts.join(" ")} 320,60 0,60" fill="url(#dwg)" mask="url(#dwm)"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--blue-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><u class="avg" style="top:${(ay / 60 * 100).toFixed(1)}%"></u><em style="top:${(ay / 60 * 100).toFixed(1)}%;${Number(lp[1]) > Number(ay) ? "" : "transform:translateY(40%);"}">moy. ${fr1(avgW)} kg</em><i class="dot" style="top:${(lp[1] / 60 * 100).toFixed(2)}%"></i></div>`;
+        if (ws.length >= 1) {
+          // Courbe alignée sur les colonnes des jours (L…D) : un point par pesée, à la position de son jour.
+          const vs = ws.map(x => x.weight), mn = Math.min(...vs), mx = Math.max(...vs), flat = mx - mn < .05, avgW = vs.reduce((a, b) => a + b, 0) / vs.length;
+          const xOf = x => (W.indexOf(x) + .5) / 7 * 100;
+          const yOf = v => flat ? 50 : 84 - (v - mn) / (mx - mn) * 68;
+          const dots = ws.map(x => `<i class="dot" style="top:${yOf(x.weight).toFixed(1)}%;right:auto;left:calc(${xOf(x).toFixed(2)}% - 4.5px)"></i>`).join("");
+          let line = "";
+          if (ws.length > 1) {
+            const pts = ws.map(x => `${xOf(x).toFixed(2)},${yOf(x.weight).toFixed(1)}`);
+            line = `<svg class="sp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue-bright);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--blue-bright);stop-opacity:0"/></linearGradient></defs><polygon points="${pts.join(" ")} ${xOf(ws[ws.length - 1]).toFixed(2)},100 ${xOf(ws[0]).toFixed(2)},100" fill="url(#dwg)"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--blue-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+          }
+          let avgEl = "";
+          if (ws.length >= 3 && !flat) {
+            const ay = yOf(avgW);
+            avgEl = `<u class="avg" style="top:${ay.toFixed(1)}%"></u><em style="top:${ay.toFixed(1)}%;${ay < 30 ? "transform:translateY(40%);" : ""}">moy. ${fr1(avgW)} kg</em>`;
+          }
+          spark = `<div class="spw">${line}${avgEl}${dots}</div>`;
         }
-        else if (ws.length === 1) spark = `<div class="spw"><i class="dot" style="top:50%;right:auto;left:calc(${((W.indexOf(ws[0]) + .5) / 7 * 100).toFixed(2)}% - 4.5px)"></i></div>`;
         const f = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
         const rangeTxt = f(W[0].iso) + " – " + f(W[6].iso), title = off === 0 ? "Cette semaine" : off === -1 ? "Semaine dernière" : "Semaine du " + f(W[0].iso);
         sheet.innerHTML = `<div class="dash-top"><div><small>${escapeHtml(rangeTxt)}</small><b>${title}</b></div><div class="dash-btns"><button type="button" class="dash-x keep-enabled" aria-label="Fermer">×</button></div></div>
@@ -13701,7 +13712,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
             <div class="dash-card dash-tile"><div class="h">${IC.drop}<span>Eau (moy.)</span></div><b>${wAvg ? fr1(wAvg) + " L" : "—"}</b>${mini("water", 4.5, "#38bdf8")}<em>Objectif 4,5 L</em></div>
             <div class="dash-card dash-tile"><div class="h">${IC.moon}<span>Sommeil (moy.)</span></div><b>${sAvg ? formatSleepHours(sAvg) : "—"}</b>${mini("sleep", 8, "#a78bfa")}<em>Objectif 8 h</em></div>
           </div>
-          <div class="dash-card dash-w"><div class="r"><span>${IC.scale}Poids</span><b>${wLast ? fr1(wLast) + " kg" : "—"}${wD !== null ? ` <small>· ${wD > 0 ? "+" : wD < 0 ? "−" : ""}${fr1(Math.abs(wD))} kg</small>` : ""}</b></div>${spark}</div>`;
+          <div class="dash-card dash-w"><div class="r"><span>${IC.scale}Poids</span><b>${wLast ? fr1(wLast) + " kg" : "—"}${wD !== null ? ` <small>· ${Math.abs(wD) < .05 ? "stable" : (wD > 0 ? "+" : "−") + fr1(Math.abs(wD)) + " kg"}</small>` : ""}</b></div>${spark}</div>`;
       }
       function close() { sheet.classList.add("hidden"); }
       function open() { off = 0; paint(); sheet.classList.remove("hidden"); }
