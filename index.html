@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-1111" />
+  <meta name="app-build" content="20261208-1127" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13403,7 +13403,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const remain = rems.length ? rems[0] + 0.35 * rems.slice(1).reduce((a, b) => a + b, 0) : 0;
         const score = Math.max(5, Math.round(100 - remain * 2.2));
 
-        const trained = per.map(p => p.wk.length > 0);
+        // Un jour avec seulement du cardio compte comme jour de repos (consigne du coach : cardio possible les jours de repos).
+        const trained = per.map(p => p.wk.some(w => w.kind !== "cardio"));
         const sessions7 = per.reduce((a, p) => a + p.wk.length, 0);
         const minutes7 = per.reduce((a, p) => a + p.wk.reduce((x, w) => x + loadOf(w).mins, 0), 0);
         const restDays7 = trained.filter(t => !t).length;
@@ -13421,7 +13422,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (remain > 12 && trained[0] && isToday && (per[0].wk.length >= 2)) flags.push("Nouvelle séance alors que la récupération n'est pas terminée");
 
         let level = "ok";
-        if (score < 40 || flags.length >= 2 || streak >= 5) level = "rest";
+        if (score < 40 || flags.length >= 2 || streak >= 4) level = "rest";
         else if (score < 70 || flags.length === 1) level = "warn";
         const readyAt = remain > 0 ? new Date(nowMs + remain * 3600000) : null;
         const list = [];
