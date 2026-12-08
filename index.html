@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-0640" />
+  <meta name="app-build" content="20261208-0800" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12898,6 +12898,25 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const cg = curveDefs("var(--blue-bright)", W), lp = line.split(" "), fx = lp[0].split(",")[0], lx = lp[lp.length - 1].split(",")[0];
       return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:90px;display:block;"><defs>${cg.defs}</defs><polygon points="${fx},${H} ${line} ${lx},${H}" fill="url(#${cg.id}a)"/>${dots}<polyline points="${line}" fill="none" stroke="url(#${cg.id}s)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
     }
+    function weightInsights(tr, days) {
+      const out = [], f1 = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR"), dm = iso => iso.slice(8) + "/" + iso.slice(5, 7);
+      const real = tr.pts.map((p, i) => ({ i, iso: p.iso, w: p.w })).filter(p => p.w);
+      if (real.length < 3) return out;
+      const span = real[real.length - 1].i - real[0].i;
+      if (span >= 5) {
+        const fi = tr.sm[real[0].i], la = tr.sm[real[real.length - 1].i], d = la - fi;
+        out.push(Math.abs(d) < 0.2 ? `Depuis le ${dm(real[0].iso)}, ton poids reste stable, autour de ${f1(la)} kg.` : `Depuis le ${dm(real[0].iso)}, ton poids lissé ${d < 0 ? "baisse" : "augmente"} de ${f1(Math.abs(d))} kg (de ${f1(fi)} à ${f1(la)} kg).`);
+      }
+      let mx = 0, np = 0; for (let k = 1; k < real.length; k++) if (real[k].i - real[k - 1].i === 1) { np++; mx = Math.max(mx, Math.abs(real[k].w - real[k - 1].w)); }
+      if (np >= 3 && mx >= 0.5) out.push(`D'un jour à l'autre, ton poids varie jusqu'à ${f1(mx)} kg : c'est normal, la ligne lissée est plus parlante que chaque pesée.`);
+      const wa = tr.pts.map((p, i) => { const d = store[p.iso] ? getDay(p.iso) : null; return { i, iso: p.iso, w: d && Number(d.waist) > 0 ? Number(d.waist) : null }; }).filter(p => p.w);
+      if (wa.length >= 2 && wa[wa.length - 1].i - wa[0].i >= 5) {
+        const a = wa[0].w, b = wa[wa.length - 1].w, d = b - a;
+        out.push(Math.abs(d) < 0.3 ? `Ton tour de taille reste stable, autour de ${f1(b)} cm.` : `Ton tour de taille ${d < 0 ? "baisse" : "augmente"} de ${f1(Math.abs(d))} cm (de ${f1(a)} à ${f1(b)} cm).`);
+      }
+      if (days >= 30 && real.length < days * 0.4) out.push(`Tu as ${real.length} pesées sur ${days} jours : plus de pesées régulières rendraient la tendance plus fiable.`);
+      return out;
+    }
     function computeInsights() {
       const t = todayISO(), rows = {};
       for (let i = 89; i >= 1; i--) {
@@ -12927,7 +12946,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const evoDays = [7, 30, 90].includes(window.__evoDays) ? window.__evoDays : 30;
       const tr = weightTrend(evoDays);
       if (Date.now() - _insightsCache.t > 30000) _insightsCache = { t: Date.now(), v: computeInsights() };
-      const ins = _insightsCache.v, cur = tr.sm.filter(Boolean).pop();
+      const ins = weightInsights(tr, evoDays).concat(_insightsCache.v), cur = tr.sm.filter(Boolean).pop();
       const rate = tr.perWeek, rateTxt = rate === null ? "" : `${rate > 0 ? "+" : rate < 0 ? "−" : ""}${(Math.round(Math.abs(rate) * 10) / 10).toLocaleString("fr-FR")} kg / semaine`;
       box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">ÉVOLUTION</div><strong style="font-size:14.5px;">Poids et enseignements</strong></div><span class="acc-chevron-pill" data-collapse="insights" role="button" aria-label="Replier ou déplier">▼</span></div>
         <div class="in-body"><div class="evo-seg" role="group" aria-label="Période">${[7, 30, 90].map(n => `<button type="button" data-evo-days="${n}" class="${n === evoDays ? "on" : ""}" aria-pressed="${n === evoDays}">${n} j</button>`).join("")}</div>${tr.n >= 3 ? `<div class="in-weight"><div><div class="in-big">${(Math.round(cur * 10) / 10).toLocaleString("fr-FR")} kg</div><div class="in-sub">tendance lissée${rateTxt ? " • " + rateTxt : ""}</div></div></div>${weightChartSvg(tr)}<div class="in-sub" style="margin-top:2px;">Points gris : pesées. Ligne : tendance lissée.</div>` : `<div class="wr-empty">Pas assez de pesées pour tracer une tendance.</div>`}
