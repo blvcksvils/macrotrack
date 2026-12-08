@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-1922" />
+  <meta name="app-build" content="20261207-1926" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3272,11 +3272,10 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 .evo-seg{display:flex;gap:6px;margin:10px 0 8px}
 .evo-seg button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--card-in);color:var(--muted-2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .evo-seg button.on{background:var(--text);color:var(--bg)}
-#stats-explorer-card{display:flex;flex-direction:row;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;padding:8px}
-#stats-explorer-card::-webkit-scrollbar{display:none}
+#stats-explorer-card{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
 #stats-explorer-card .stats-group-lbl{display:none}
 #stats-explorer-card .metric-pills-grid{display:contents}
-#stats-explorer-card .metric-pill-btn{flex:none;white-space:nowrap;min-height:44px;padding:0 16px;font-size:12.5px}
+#stats-explorer-card .metric-pill-btn{min-height:44px;padding:0 6px;font-size:12px;line-height:1.15}
 </style>
 <style id="nav-messenger">
 /* Dock façon Messenger : capsule sombre unie, onglet actif sur pastille grise, grandes icônes */
@@ -6010,8 +6009,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
       const avgCardEl = document.getElementById("stat-avg-card");
       if (avgCardEl) avgCardEl.style.display = showBodyRelationCurve ? "none" : "";
-      const chipRow = document.getElementById("stats-explorer-card"), chipOn = chipRow && chipRow.querySelector(".metric-pill-btn.active");
-      if (chipRow && chipOn && chipRow.scrollWidth > chipRow.clientWidth) chipRow.scrollLeft = Math.max(0, chipOn.offsetLeft - (chipRow.clientWidth - chipOn.offsetWidth) / 2);
 
       const rangeLabel = selectedPeriodRange === "all" ? "Tout" : `${selectedPeriodRange}j`;
       const rangeLblEl = document.getElementById("stat-summary-range-lbl");
