@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-0800" />
+  <meta name="app-build" content="20261208-0831" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3276,6 +3276,10 @@ html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc
 #stats-explorer-card .stats-group-lbl{display:none}
 #stats-explorer-card .metric-pills-grid{display:contents}
 #stats-explorer-card .metric-pill-btn{min-height:44px;padding:0 6px;font-size:12px;line-height:1.15}
+.in-explain{margin-top:12px;background:var(--card-in);border-radius:14px;padding:0 14px 12px}
+.in-explain summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none;font-size:13.5px}
+.in-explain summary::-webkit-details-marker{display:none}
+.in-explain p{margin:8px 0 0;font-size:12.5px;line-height:1.4}
 </style>
 <style id="nav-messenger">
 /* Dock façon Messenger : capsule sombre unie, onglet actif sur pastille grise, grandes icônes */
@@ -12905,16 +12909,16 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const span = real[real.length - 1].i - real[0].i;
       if (span >= 5) {
         const fi = tr.sm[real[0].i], la = tr.sm[real[real.length - 1].i], d = la - fi;
-        out.push(Math.abs(d) < 0.2 ? `Depuis le ${dm(real[0].iso)}, ton poids reste stable, autour de ${f1(la)} kg.` : `Depuis le ${dm(real[0].iso)}, ton poids lissé ${d < 0 ? "baisse" : "augmente"} de ${f1(Math.abs(d))} kg (de ${f1(fi)} à ${f1(la)} kg).`);
+        out.push(Math.abs(d) < 0.2 ? `Poids lissé : stable depuis le ${dm(real[0].iso)}, autour de ${f1(la)} kg.` : `Poids lissé : ${d < 0 ? "baisse" : "hausse"} de ${f1(Math.abs(d))} kg depuis le ${dm(real[0].iso)} (de ${f1(fi)} à ${f1(la)} kg).`);
       }
       let mx = 0, np = 0; for (let k = 1; k < real.length; k++) if (real[k].i - real[k - 1].i === 1) { np++; mx = Math.max(mx, Math.abs(real[k].w - real[k - 1].w)); }
-      if (np >= 3 && mx >= 0.5) out.push(`D'un jour à l'autre, ton poids varie jusqu'à ${f1(mx)} kg : c'est normal, la ligne lissée est plus parlante que chaque pesée.`);
+      if (np >= 3 && mx >= 0.5) out.push(`Poids : variation jusqu'à ${f1(mx)} kg d'un jour à l'autre, ce qui est normal ; la ligne lissée est plus parlante que chaque pesée.`);
       const wa = tr.pts.map((p, i) => { const d = store[p.iso] ? getDay(p.iso) : null; return { i, iso: p.iso, w: d && Number(d.waist) > 0 ? Number(d.waist) : null }; }).filter(p => p.w);
       if (wa.length >= 2 && wa[wa.length - 1].i - wa[0].i >= 5) {
         const a = wa[0].w, b = wa[wa.length - 1].w, d = b - a;
-        out.push(Math.abs(d) < 0.3 ? `Ton tour de taille reste stable, autour de ${f1(b)} cm.` : `Ton tour de taille ${d < 0 ? "baisse" : "augmente"} de ${f1(Math.abs(d))} cm (de ${f1(a)} à ${f1(b)} cm).`);
+        out.push(Math.abs(d) < 0.3 ? `Tour de taille : stable, autour de ${f1(b)} cm.` : `Tour de taille : ${d < 0 ? "baisse" : "hausse"} de ${f1(Math.abs(d))} cm (de ${f1(a)} à ${f1(b)} cm).`);
       }
-      if (days >= 30 && real.length < days * 0.4) out.push(`Tu as ${real.length} pesées sur ${days} jours : plus de pesées régulières rendraient la tendance plus fiable.`);
+      if (days >= 30 && real.length < days * 0.4) out.push(`Pesées : ${real.length} sur ${days} jours ; des pesées plus régulières rendraient la tendance plus fiable.`);
       return out;
     }
     function computeInsights() {
@@ -12936,6 +12940,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       if (good.length >= 4 && bad.length >= 4 && Math.abs(avg(good) - avg(bad)) >= 0.3) out.push(`Les jours à 10 000 pas ou plus, tu dors ${avg(good) > avg(bad) ? "environ " + Math.round((avg(good) - avg(bad)) * 60) + " min de plus" : "environ " + Math.round((avg(bad) - avg(good)) * 60) + " min de moins"} la nuit suivante.`);
       return out.slice(0, 3);
     }
+    document.addEventListener("toggle", e => {
+      const d = e.target; if (!d || !d.classList || !d.classList.contains("in-explain")) return;
+      window.__evoExplainOpen = d.open; const c = d.querySelector(".acc-chevron-pill"); if (c) c.textContent = d.open ? "▼" : "▶";
+    }, true);
     document.addEventListener("click", e => {
       const b = e.target.closest && e.target.closest("[data-evo-days]"); if (!b) return;
       window.__evoDays = Number(b.getAttribute("data-evo-days")); renderInsights();
@@ -12949,8 +12957,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const ins = weightInsights(tr, evoDays).concat(_insightsCache.v), cur = tr.sm.filter(Boolean).pop();
       const rate = tr.perWeek, rateTxt = rate === null ? "" : `${rate > 0 ? "+" : rate < 0 ? "−" : ""}${(Math.round(Math.abs(rate) * 10) / 10).toLocaleString("fr-FR")} kg / semaine`;
       box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">ÉVOLUTION</div><strong style="font-size:14.5px;">Poids et enseignements</strong></div><span class="acc-chevron-pill" data-collapse="insights" role="button" aria-label="Replier ou déplier">▼</span></div>
-        <div class="in-body"><div class="evo-seg" role="group" aria-label="Période">${[7, 30, 90].map(n => `<button type="button" data-evo-days="${n}" class="${n === evoDays ? "on" : ""}" aria-pressed="${n === evoDays}">${n} j</button>`).join("")}</div>${tr.n >= 3 ? `<div class="in-weight"><div><div class="in-big">${(Math.round(cur * 10) / 10).toLocaleString("fr-FR")} kg</div><div class="in-sub">tendance lissée${rateTxt ? " • " + rateTxt : ""}</div></div></div>${weightChartSvg(tr)}<div class="in-sub" style="margin-top:2px;">Points gris : pesées. Ligne : tendance lissée.</div>` : `<div class="wr-empty">Pas assez de pesées pour tracer une tendance.</div>`}
-        ${ins.length ? `<div class="in-list">${ins.map(t => `<div class="in-item">${escapeHtml(t)}</div>`).join("")}</div><div class="in-sub">Des tendances observées sur tes données, pas des preuves.</div>` : `<div class="in-sub" style="margin-top:8px;">Pas encore assez de données pour dégager des tendances fiables.</div>`}</div>`;
+        <div class="in-body"><div class="evo-seg" role="group" aria-label="Période">${[7, 30, 90].map(n => `<button type="button" data-evo-days="${n}" class="${n === evoDays ? "on" : ""}" aria-pressed="${n === evoDays}">${n} j</button>`).join("")}</div>${tr.n >= 3 ? `<div class="in-weight"><div><div class="in-big">${(Math.round(cur * 10) / 10).toLocaleString("fr-FR")} kg</div><div class="in-sub">tendance lissée${rateTxt ? " • " + rateTxt : ""}</div></div></div>${weightChartSvg(tr)}` : `<div class="wr-empty">Pas assez de pesées pour tracer une tendance.</div>`}
+        ${ins.length ? `<details class="in-explain" ${window.__evoExplainOpen === false ? "" : "open"}><summary><strong>Analyse</strong><span class="acc-chevron-pill" aria-hidden="true">${window.__evoExplainOpen === false ? "▶" : "▼"}</span></summary>${ins.map(t => `<p>${escapeHtml(t)}</p>`).join("")}</details>` : `<div class="in-sub" style="margin-top:8px;">Pas encore assez de données pour dégager des tendances fiables.</div>`}</div>`;
       applyCollapse("insights", false);
     }
 
