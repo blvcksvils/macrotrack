@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261207-1921" />
+  <meta name="app-build" content="20261207-1922" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3266,6 +3266,18 @@ select.coffee-type-select,
 .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: 21px; height: 21px; }
 html[data-dock] .bottom-bar-inner:not(.collapsed) .tab-nav-btn svg { width: calc(21px + var(--dk, 0) * 14px); height: calc(21px + var(--dk, 0) * 14px); }
 </style>
+<style id="evo-merge">
+#evo-card{padding-bottom:12px}
+#week-table-card{margin-top:14px}
+.evo-seg{display:flex;gap:6px;margin:10px 0 8px}
+.evo-seg button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--card-in);color:var(--muted-2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.evo-seg button.on{background:var(--text);color:var(--bg)}
+#stats-explorer-card{display:flex;flex-direction:row;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;padding:8px}
+#stats-explorer-card::-webkit-scrollbar{display:none}
+#stats-explorer-card .stats-group-lbl{display:none}
+#stats-explorer-card .metric-pills-grid{display:contents}
+#stats-explorer-card .metric-pill-btn{flex:none;white-space:nowrap;min-height:44px;padding:0 16px;font-size:12.5px}
+</style>
 <style id="nav-messenger">
 /* Dock façon Messenger : capsule sombre unie, onglet actif sur pastille grise, grandes icônes */
 .bottom-bar-inner:not(.collapsed) { background: rgba(38,38,41,calc(1 - var(--dockT, .03))) !important; -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); border: 1px solid rgba(255,255,255,.07) !important; padding: 4px !important; gap: 0 !important; box-shadow: 0 10px 30px rgba(0,0,0,.55) !important; }
@@ -4075,12 +4087,14 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 
     <div id="tab-history-view" class="hidden">
      <div class="cols"><div class="col">
+      <div class="panel-card" id="evo-card">
+        <div id="insights-card"></div>
+        <details id="week-table-card">
+          <summary><div><div class="eyebrow">7 DERNIERS JOURS</div><strong style="font-size:14.5px;">Pas, poids, sommeil, séances</strong></div><span class="acc-chevron-pill" id="wt-chev" aria-hidden="true">▶</span></summary>
+          <div id="health-week-table" style="margin-top:10px;"></div>
+        </details>
+      </div>
       <div class="panel-card" id="badges-card"></div>
-      <div class="panel-card" id="insights-card"></div>
-      <details class="panel-card" id="week-table-card" style="margin-bottom:12px;">
-        <summary><div><div class="eyebrow">7 DERNIERS JOURS</div><strong style="font-size:14.5px;">Pas, poids, sommeil, séances</strong></div><span class="acc-chevron-pill" id="wt-chev" aria-hidden="true">▶</span></summary>
-        <div id="health-week-table" style="margin-top:10px;"></div>
-      </details>
      </div><div class="col">
       <div class="panel-card" id="history-card">
         <div class="hist-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
@@ -5486,7 +5500,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
       writeStore(UI_COLLAPSE_KEY, collapsedSections);
       window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
-      try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify({ badges: true, history: true, sync: true, insights: true })); } catch (_) {}
+      try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify({ badges: true, history: true, sync: true, insights: false })); } catch (_) {}
     }
 
     const autoClosed = new Set();
@@ -5994,6 +6008,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         btn.classList.toggle("active", isActive);
       });
 
+      const avgCardEl = document.getElementById("stat-avg-card");
+      if (avgCardEl) avgCardEl.style.display = showBodyRelationCurve ? "none" : "";
+      const chipRow = document.getElementById("stats-explorer-card"), chipOn = chipRow && chipRow.querySelector(".metric-pill-btn.active");
+      if (chipRow && chipOn && chipRow.scrollWidth > chipRow.clientWidth) chipRow.scrollLeft = Math.max(0, chipOn.offsetLeft - (chipRow.clientWidth - chipOn.offsetWidth) / 2);
+
       const rangeLabel = selectedPeriodRange === "all" ? "Tout" : `${selectedPeriodRange}j`;
       const rangeLblEl = document.getElementById("stat-summary-range-lbl");
       if (rangeLblEl) rangeLblEl.textContent = rangeLabel;
@@ -6013,7 +6032,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const sPts = pts.filter(p => Number(p.salt) > 0);
         const avgWater = wPts.length ? wPts.reduce((a, b) => a + Number(b.water), 0) / wPts.length : null;
         const avgSalt = sPts.length ? sPts.reduce((a, b) => a + Number(b.salt), 0) / sPts.length : null;
-        const avgTxt = `${avgWater !== null ? avgWater.toFixed(2) + " L" : "—"} • ${avgSalt !== null ? avgSalt.toFixed(1) + " g" : "—"}`;
+        const avgTxt = `${avgWater !== null ? avgWater.toFixed(2).replace(".", ",") + " L" : "—"} • ${avgSalt !== null ? avgSalt.toFixed(1).replace(".", ",") + " g" : "—"}`;
         if (iconEl) iconEl.textContent = "💧";
         if (titleEl) titleEl.textContent = "Moyenne Eau & Sel / jour";
         if (bigEl) bigEl.textContent = avgTxt;
@@ -6029,8 +6048,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (relStatsEl) {
           relStatsEl.classList.remove("hidden");
           relStatsEl.innerHTML = `
-            <div class="weight-stat-box"><div class="weight-stat-lbl">Moy. Eau</div><div class="weight-stat-val">${avgWater !== null ? avgWater.toFixed(2) + " L" : "—"}</div></div>
-            <div class="weight-stat-box"><div class="weight-stat-lbl">Moy. Sel</div><div class="weight-stat-val">${avgSalt !== null ? avgSalt.toFixed(1) + " g" : "—"}</div></div>
+            <div class="weight-stat-box"><div class="weight-stat-lbl">Moy. Eau</div><div class="weight-stat-val">${avgWater !== null ? avgWater.toFixed(2).replace(".", ",") + " L" : "—"}</div></div>
+            <div class="weight-stat-box"><div class="weight-stat-lbl">Moy. Sel</div><div class="weight-stat-val">${avgSalt !== null ? avgSalt.toFixed(1).replace(".", ",") + " g" : "—"}</div></div>
             <div class="weight-stat-box"><div class="weight-stat-lbl">Objectif eau</div><div class="weight-stat-val">${pts.filter(p => Number(p.water) >= 4.5).length}/${pts.length} j</div></div>
           `;
         }
@@ -6050,8 +6069,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const diffW = wPts.length > 1 ? wPts[wPts.length - 1].weight - wPts[0].weight : null;
         const diffT = tPts.length > 1 ? tPts[tPts.length - 1].waist - tPts[0].waist : null;
 
-        if (bigEl) bigEl.textContent = `${lastW !== null ? `${lastW.toFixed(1)} kg` : "—"} • ${lastT !== null ? `${lastT.toFixed(1)} cm` : "—"}`;
-        if (subEl) subEl.textContent = `Moy. ${rangeLabel} : ${avgW !== null ? `${avgW.toFixed(1)} kg` : "—"} / ${avgT !== null ? `${avgT.toFixed(1)} cm` : "—"}`;
+        if (bigEl) bigEl.textContent = `${lastW !== null ? `${lastW.toFixed(1).replace(".", ",")} kg` : "—"} • ${lastT !== null ? `${lastT.toFixed(1).replace(".", ",")} cm` : "—"}`;
+        if (subEl) subEl.textContent = `Moy. ${rangeLabel} : ${avgW !== null ? `${avgW.toFixed(1).replace(".", ",")} kg` : "—"} / ${avgT !== null ? `${avgT.toFixed(1).replace(".", ",")} cm` : "—"}`;
         if (sumStatsEl) sumStatsEl.textContent = `Poids & Tour de taille • ${rangeLabel}`;
         if (chartTitleEl) chartTitleEl.textContent = "Poids & Tour de taille";
         if (legendEl) {
@@ -6063,9 +6082,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (relStatsEl) {
           relStatsEl.classList.remove("hidden");
           relStatsEl.innerHTML = `
-            <div class="weight-stat-box"><div class="weight-stat-lbl">Moy. Poids</div><div class="weight-stat-val">${avgW !== null ? `${avgW.toFixed(1)} kg` : "—"}</div></div>
-            <div class="weight-stat-box"><div class="weight-stat-lbl">Moy. Taille</div><div class="weight-stat-val">${avgT !== null ? `${avgT.toFixed(1)} cm` : "—"}</div></div>
-            <div class="weight-stat-box"><div class="weight-stat-lbl">Variation</div><div class="weight-stat-val">${diffW !== null ? `${diffW > 0 ? "+" : ""}${diffW.toFixed(1)} kg` : "—"}<br><span style="font-size:.85em;color:#c084fc;">${diffT !== null ? `${diffT > 0 ? "+" : ""}${diffT.toFixed(1)} cm` : "—"}</span></div></div>
+            <div class="weight-stat-box"><div class="weight-stat-lbl">Moy. Poids</div><div class="weight-stat-val">${avgW !== null ? `${avgW.toFixed(1).replace(".", ",")} kg` : "—"}</div></div>
+            <div class="weight-stat-box"><div class="weight-stat-lbl">Moy. Taille</div><div class="weight-stat-val">${avgT !== null ? `${avgT.toFixed(1).replace(".", ",")} cm` : "—"}</div></div>
+            <div class="weight-stat-box"><div class="weight-stat-lbl">Variation</div><div class="weight-stat-val">${diffW !== null ? `${diffW > 0 ? "+" : ""}${diffW.toFixed(1).replace(".", ",")} kg` : "—"}<br><span style="font-size:.85em;color:#c084fc;">${diffT !== null ? `${diffT > 0 ? "+" : ""}${diffT.toFixed(1).replace(".", ",")} cm` : "—"}</span></div></div>
           `;
         }
         renderBodyRelationChartSvg(pts, chartBox);
@@ -6331,8 +6350,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       pts.forEach((p, i) => {
         if (i % stepLabel === 0 || i === n - 1) labels += `<text x="${xAt(i).toFixed(1)}" y="${H - 5}" fill="#8b95a8" font-size="8.5" text-anchor="middle">${p.iso.slice(8)}/${p.iso.slice(5, 7)}</text>`;
       });
-      const axW = sW ? `<text x="${padL - 5}" y="${padT + 4}" fill="#38bdf8" font-size="8" font-weight="700" text-anchor="end">${sW.hi.toFixed(1)}</text><text x="${padL - 5}" y="${padT + plotH + 3}" fill="#38bdf8" font-size="8" font-weight="700" text-anchor="end">${sW.lo.toFixed(1)}</text>` : "";
-      const axT = sT ? `<text x="${W - padR + 5}" y="${padT + 4}" fill="#c084fc" font-size="8" font-weight="700">${sT.hi.toFixed(1)}</text><text x="${W - padR + 5}" y="${padT + plotH + 3}" fill="#c084fc" font-size="8" font-weight="700">${sT.lo.toFixed(1)}</text>` : "";
+      const axW = sW ? `<text x="${padL - 5}" y="${padT + 4}" fill="#38bdf8" font-size="8" font-weight="700" text-anchor="end">${sW.hi.toFixed(1).replace(".", ",")}</text><text x="${padL - 5}" y="${padT + plotH + 3}" fill="#38bdf8" font-size="8" font-weight="700" text-anchor="end">${sW.lo.toFixed(1).replace(".", ",")}</text>` : "";
+      const axT = sT ? `<text x="${W - padR + 5}" y="${padT + 4}" fill="#c084fc" font-size="8" font-weight="700">${sT.hi.toFixed(1).replace(".", ",")}</text><text x="${W - padR + 5}" y="${padT + plotH + 3}" fill="#c084fc" font-size="8" font-weight="700">${sT.lo.toFixed(1).replace(".", ",")}</text>` : "";
       const hit = pts.map((p, i) => {
         const sw = n > 1 ? plotW / (n - 1) : plotW;
         return `<rect data-rel-i="${i}" x="${(xAt(i) - sw / 2).toFixed(1)}" y="${padT}" width="${sw.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer;" />`;
@@ -8852,7 +8871,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <div class="health-row health-week-grid">
               <span>${r.di.slice(8)}/${r.di.slice(5, 7)}</span>
               <strong class="${cls("stp", r.stp)}">${r.stp > 0 ? r.stp.toLocaleString("fr-FR") : "—"}</strong>
-              <span>${r.wgt ? r.wgt.toFixed(1) : "—"}</span>
+              <span>${r.wgt ? r.wgt.toFixed(1).replace(".", ",") : "—"}</span>
               <span class="${cls("slp", r.slp)}">${r.slp ? formatSleepHours(r.slp) : "—"}</span>
               <span>${getWorkoutsOfDay(r.di).length || "—"}</span>
             </div>`);
@@ -12914,15 +12933,20 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       if (good.length >= 4 && bad.length >= 4 && Math.abs(avg(good) - avg(bad)) >= 0.3) out.push(`Les jours à 10 000 pas ou plus, tu dors ${avg(good) > avg(bad) ? "environ " + Math.round((avg(good) - avg(bad)) * 60) + " min de plus" : "environ " + Math.round((avg(bad) - avg(good)) * 60) + " min de moins"} la nuit suivante.`);
       return out.slice(0, 3);
     }
+    document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest("[data-evo-days]"); if (!b) return;
+      window.__evoDays = Number(b.getAttribute("data-evo-days")); renderInsights();
+    });
     let _insightsCache = { t: 0, v: [] };
     function renderInsights() {
       const box = document.getElementById("insights-card"); if (!box) return;
-      const tr = weightTrend(60);
+      const evoDays = [7, 30, 90].includes(window.__evoDays) ? window.__evoDays : 30;
+      const tr = weightTrend(evoDays);
       if (Date.now() - _insightsCache.t > 30000) _insightsCache = { t: Date.now(), v: computeInsights() };
       const ins = _insightsCache.v, cur = tr.sm.filter(Boolean).pop();
       const rate = tr.perWeek, rateTxt = rate === null ? "" : `${rate > 0 ? "+" : rate < 0 ? "−" : ""}${(Math.round(Math.abs(rate) * 10) / 10).toLocaleString("fr-FR")} kg / semaine`;
-      box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">TENDANCES</div><strong style="font-size:14.5px;">Poids et enseignements</strong></div><span class="acc-chevron-pill" data-collapse="insights" role="button" aria-label="Replier ou déplier">▼</span></div>
-        <div class="in-body">${tr.n >= 3 ? `<div class="in-weight"><div><div class="in-big">${(Math.round(cur * 10) / 10).toLocaleString("fr-FR")} kg</div><div class="in-sub">tendance lissée${rateTxt ? " • " + rateTxt : ""}</div></div></div>${weightChartSvg(tr)}<div class="in-sub" style="margin-top:2px;">Points gris : pesées. Ligne : tendance lissée.</div>` : `<div class="wr-empty">Pas assez de pesées pour tracer une tendance.</div>`}
+      box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">ÉVOLUTION</div><strong style="font-size:14.5px;">Poids et enseignements</strong></div><span class="acc-chevron-pill" data-collapse="insights" role="button" aria-label="Replier ou déplier">▼</span></div>
+        <div class="in-body"><div class="evo-seg" role="group" aria-label="Période">${[7, 30, 90].map(n => `<button type="button" data-evo-days="${n}" class="${n === evoDays ? "on" : ""}" aria-pressed="${n === evoDays}">${n} j</button>`).join("")}</div>${tr.n >= 3 ? `<div class="in-weight"><div><div class="in-big">${(Math.round(cur * 10) / 10).toLocaleString("fr-FR")} kg</div><div class="in-sub">tendance lissée${rateTxt ? " • " + rateTxt : ""}</div></div></div>${weightChartSvg(tr)}<div class="in-sub" style="margin-top:2px;">Points gris : pesées. Ligne : tendance lissée.</div>` : `<div class="wr-empty">Pas assez de pesées pour tracer une tendance.</div>`}
         ${ins.length ? `<div class="in-list">${ins.map(t => `<div class="in-item">${escapeHtml(t)}</div>`).join("")}</div><div class="in-sub">Des tendances observées sur tes données, pas des preuves.</div>` : `<div class="in-sub" style="margin-top:8px;">Pas encore assez de données pour dégager des tendances fiables.</div>`}</div>`;
       applyCollapse("insights", false);
     }
