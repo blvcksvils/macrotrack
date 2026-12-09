@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-1649" />
+  <meta name="app-build" content="20261208-1650" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3325,6 +3325,20 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 .caf-pills i.bed{box-shadow:0 0 0 1.5px #a78bfa}
 .caf-pills-axis{display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:6px}
 </style>
+<style id="year-grid-css">
+#year-card .yg-head{display:flex;justify-content:space-between;align-items:baseline}
+#year-card .yg-months{display:grid;grid-template-columns:repeat(53,1fr);margin-top:12px;font-size:8.5px;color:#64748b;height:11px;position:relative}
+#year-card .yg-months span{position:absolute;white-space:nowrap}
+#year-card .yg-grid{display:grid;grid-template-rows:repeat(7,5px);grid-auto-flow:column;grid-auto-columns:5px;justify-content:space-between;row-gap:4px;margin-top:4px}
+#year-card .yg-grid i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.06)}
+#year-card .yg-grid i.f{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+#year-card .yg-grid i.t{box-shadow:0 0 0 1.5px #fff}
+#year-card .yg-foot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+#year-card .yg-foot span{font-size:12px;color:#94a3b8}
+#year-card .yg-foot b{font-size:22px}
+#year-card .yg-leg{display:flex;align-items:center;gap:6px;font-size:10px;color:#64748b;margin-top:8px}
+#year-card .yg-leg i{display:inline-block;width:8px;height:8px;border-radius:50%}
+</style>
 </head>
 <body data-tab="today">
   <div class="app-shell" id="app-shell">
@@ -4102,6 +4116,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
           <div id="health-week-table" style="margin-top:10px;"></div>
         </details>
       </div>
+      <div class="panel-card" id="year-card"></div>
       <div class="panel-card" id="badges-card"></div>
      </div><div class="col">
       <div class="panel-card" id="history-card">
@@ -8044,6 +8059,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function renderHistory() {
       try { renderBadges(); } catch (_) {}
       try { renderInsights(); } catch (_) {}
+      try { renderYearGrid(); } catch (_) {}
       try { window.__blkRefreshHandles && window.__blkRefreshHandles(); } catch (_) {}
       try { applyCollapse("history", false); } catch (_) {}
       const box = document.getElementById("history-list");
@@ -12986,6 +13002,44 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       window.__evoDays = Number(b.getAttribute("data-evo-days")); renderInsights();
     });
     let _insightsCache = { t: 0, v: [] };
+    function renderYearGrid() {
+      const box = document.getElementById("year-card"); if (!box) return;
+      const today = todayISO(), year = Number(today.slice(0, 4));
+      const jan1 = `${year}-01-01`, off0 = (new Date(jan1 + "T12:00:00").getDay() + 6) % 7;
+      const start = addDaysISO(jan1, -off0);
+      const nW = Math.ceil((off0 + 365 + (year % 4 === 0 ? 1 : 0)) / 7);
+      const colorOf = pc => `hsl(${Math.round(Math.max(0, Math.min(100, pc)) * 1.3)} 70% 52%)`;
+      let dots = "", sum = 0, n = 0, months = "";
+      for (let i = 0; i < nW * 7; i++) {
+        const iso = addDaysISO(start, i);
+        if (iso.slice(0, 4) !== String(year)) { dots += `<i style="visibility:hidden"></i>`; continue; }
+        let cls = iso > today ? "f" : "", style = "", tip = iso;
+        if (iso <= today && store[iso]) {
+          try {
+            const d = getDay(iso), st = getDayStats(d);
+            if (hasDayData(d, st)) {
+              const pc = st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0;
+              sum += pc; n++; style = `background:${colorOf(pc)}`; tip += ` : ${Math.round(pc)} %`;
+            }
+          } catch (_) {}
+        }
+        if (iso === today) cls += " t";
+        dots += `<i class="${cls.trim()}" style="${style}" title="${tip}"></i>`;
+      }
+      const MN = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUN", "JUI", "AOÛ", "SEP", "OCT", "NOV", "DÉC"];
+      for (let m = 0; m < 12; m++) {
+        const iso = `${year}-${String(m + 1).padStart(2, "0")}-01`;
+        const col = Math.floor(((new Date(iso + "T12:00:00") - new Date(start + "T12:00:00")) / 864e5) / 7);
+        const fr = col / (nW - 1); months += `<span style="left:calc(${(fr * 100).toFixed(2)}% - ${(fr * 5).toFixed(2)}px)">${MN[m]}</span>`;
+      }
+      const dayOfYear = Math.round((new Date(today + "T12:00:00") - new Date(jan1 + "T12:00:00")) / 864e5) + 1;
+      box.innerHTML = `<div class="yg-head"><div><div class="eyebrow">RESPECT DU PLAN</div><strong style="font-size:14.5px;">Année ${year}</strong></div><span style="font-size:11px;color:#94a3b8;">${n} jour${n > 1 ? "s" : ""} suivi${n > 1 ? "s" : ""}</span></div>
+        <div class="yg-months">${months}</div>
+        <div class="yg-grid" role="img" aria-label="Respect du plan, un point par jour">${dots}</div>
+        <div class="yg-foot"><span>J${dayOfYear} sur ${year % 4 === 0 ? 366 : 365}</span><b>${n ? Math.round(sum / n) + " %" : "—"}</b></div>
+        <div class="yg-leg"><i style="background:${colorOf(0)}"></i>0 %<i style="background:${colorOf(50)};margin-left:6px"></i>50 %<i style="background:${colorOf(100)};margin-left:6px"></i>100 %</div>`;
+    }
+
     function renderInsights() {
       const box = document.getElementById("insights-card"); if (!box) return;
       const evoDays = [7, 30, 90].includes(window.__evoDays) ? window.__evoDays : 30;
