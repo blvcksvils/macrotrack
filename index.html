@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-1406" />
+  <meta name="app-build" content="20261208-1649" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3315,6 +3315,16 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 .ai-bar-card .whey-head { margin: 0 !important; padding: 0 !important; flex: 0 0 auto; }
 .ai-bar-card .ai-input-row { flex: 1; min-width: 0; margin: 0 !important; }
 </style>
+<style id="caf-pills-css">
+.caf-pills-card{margin:8px 0;padding:10px 12px 8px;background:rgba(255,255,255,.04);border-radius:16px}
+.caf-pills-head{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8}
+.caf-pills{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:8px}
+.caf-pills i{flex:1;min-height:6px;border-radius:99px;background:#facc15;transition:height .3s}
+.caf-pills i.fut{background:rgba(250,204,21,.28)}
+.caf-pills i.now{background:#fff}
+.caf-pills i.bed{box-shadow:0 0 0 1.5px #a78bfa}
+.caf-pills-axis{display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:6px}
+</style>
 </head>
 <body data-tab="today">
   <div class="app-shell" id="app-shell">
@@ -3842,6 +3852,12 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
               <div class="bedtime-forecast">
                 <span id="bedtime-forecast-label">🛏️ Résiduel estimé au coucher (22h30)</span>
                 <strong id="bedtime-caffeine-val" style="color:#e2e8f0;">0 mg</strong>
+              </div>
+
+              <div class="caf-pills-card" id="caf-pills-card">
+                <div class="caf-pills-head"><span id="caf-pills-peak">Pic : –</span><span>par heure</span></div>
+                <div class="caf-pills" id="caf-pills" role="img" aria-label="Caféine active heure par heure"></div>
+                <div class="caf-pills-axis"><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
               </div>
 
               <div class="caf-two-grid">
@@ -9342,6 +9358,25 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         bedEl.textContent = `${bmg} mg · ${bmg > 100 ? "trop élevé" : (bmg > 50 ? "limite" : "OK")}`;
         bedEl.title = "Repère : OK jusqu’à 50 mg au coucher, limite de 51 à 100 mg, trop élevé au-delà";
         bedEl.style.color = bmg > 100 ? "#fb7185" : (bmg > 50 ? "#fbbf24" : "#34d399");
+      }
+
+      const pillsEl = document.getElementById("caf-pills");
+      if (pillsEl) {
+        const [py, pm, pd] = currentDate.split("-").map(Number);
+        const isToday = currentDate === todayISO();
+        const nowH = new Date().getHours();
+        const bedH = Number(String(cfg.bedtime || "22:30").split(":")[0]) || 22;
+        const vals = [];
+        for (let h = 6; h <= 23; h++) vals.push(getCaffeineAtTime(currentDate, day, new Date(py, pm - 1, pd, h, 30, 0).getTime()));
+        const peak = Math.max(...vals);
+        const scale = Math.max(150, peak);
+        pillsEl.innerHTML = vals.map((v, i) => {
+          const h = i + 6;
+          const cls = (isToday && h === nowH ? "now" : (isToday && h > nowH ? "fut" : "")) + (h === bedH ? " bed" : "");
+          return `<i class="${cls.trim()}" style="height:${Math.max(6, Math.round(v / scale * 100))}%" title="${h} h : ${Math.round(v)} mg"></i>`;
+        }).join("");
+        const pk = document.getElementById("caf-pills-peak");
+        if (pk) pk.textContent = peak > 0 ? `Pic : ${Math.round(peak)} mg à ${vals.indexOf(peak) + 6} h` : "Aucune caféine";
       }
     }
 
