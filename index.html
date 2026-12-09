@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-1838" />
+  <meta name="app-build" content="20261208-2128" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5797,7 +5797,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       return null;
     }
 
-    function getEffectiveWaterLiters(iso, day) {
+    // Eau « de base » : le plus grand entre Apple Santé (HiWater) et la saisie manuelle.
+    function getBaseWaterLiters(iso, day) {
       const manual = day ? (Number(day.water) || 0) : 0;
       const h = getHealthDay(iso);
       const hWater = h && h.water !== undefined && h.water !== null ? Number(h.water) : null;
@@ -5805,6 +5806,13 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         return Math.max(hWater, manual);
       }
       return manual;
+    }
+    // Eau affichée = eau de base + eau ajoutée automatiquement (EAA, créatine, shakers, boosters), jamais écrasée par Apple Santé.
+    function getEffectiveWaterLiters(iso, day) {
+      return Number((getBaseWaterLiters(iso, day) + (day ? (Number(day.waterExtra) || 0) : 0)).toFixed(3));
+    }
+    function addWaterExtra(d, delta) {
+      d.waterExtra = Math.max(0, Number(((Number(d.waterExtra) || 0) + delta).toFixed(3)));
     }
 
     function defaultDay(mode = "training", phase = DEFAULT_PHASE) {
@@ -6721,6 +6729,15 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       d.salt = Number(d.salt) || 0;
       d.saltAuto = (d.saltAuto && typeof d.saltAuto === "object") ? d.saltAuto : {};
       d.suppWater = (d.suppWater && typeof d.suppWater === "object") ? d.suppWater : {};
+      d.waterExtra = Math.max(0, Number(d.waterExtra) || 0);
+      if (d.waterExtraV !== 1) {
+        // Migration unique : l'eau ajoutée automatiquement était mélangée à d.water ; on la sépare pour que Apple Santé ne l'écrase plus.
+        let ex = (d.suppWater.eaa ? 0.5 : 0) + (d.suppWater.creatine ? 0.25 : 0);
+        [d.wheyShakes, d.boosters].forEach(arr => { if (Array.isArray(arr)) arr.forEach(x => { ex += Number(x && x.waterL) || 0; }); });
+        d.waterExtra = Number(ex.toFixed(3));
+        d.water = Math.max(0, Number((d.water - ex).toFixed(3)));
+        d.waterExtraV = 1;
+      }
       d.creatine = Boolean(d.creatine);
       d.eaa = Boolean(d.eaa);
       if (!d.creatine) { d.creatineProd = null; }
@@ -7400,9 +7417,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function syncSuppWater(d, kind, iso) {
       if (!d || !SUPP_WATER_L[kind]) return;
       d.suppWater = (d.suppWater && typeof d.suppWater === "object") ? d.suppWater : {};
-      const amt = SUPP_WATER_L[kind], has = Boolean(d.suppWater[kind]), base = getEffectiveWaterLiters(iso || currentDate, d);
-      if (d[kind] && !has) { d.suppWater[kind] = true; d.water = Math.max(0, Number((base + amt).toFixed(2))); d.waterAuto = false; }
-      else if (!d[kind] && has) { delete d.suppWater[kind]; d.water = Math.max(0, Number((base - amt).toFixed(2))); d.waterAuto = false; }
+      const amt = SUPP_WATER_L[kind], has = Boolean(d.suppWater[kind]);
+      if (d[kind] && !has) { d.suppWater[kind] = true; addWaterExtra(d, amt); }
+      else if (!d[kind] && has) { delete d.suppWater[kind]; addWaterExtra(d, -amt); }
     }
     // Chaque shaker de whey enregistré ajoute 250 ml d'eau ; un RTD (en ml) compte son volume réel ; supprimer l'entrée retire le même volume (marqueur waterL)
     const SHAKE_WATER_L = 0.25;
@@ -7411,16 +7428,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const prod = (typeof getWheyById === "function") ? getWheyById(sh.id) : null;
       const vol = prod && prod.unit === "ml" && Number(sh.qty) > 0 ? Number(sh.qty) / 1000 : SHAKE_WATER_L;
       sh.waterL = vol;
-      d.water = Math.max(0, Number((getEffectiveWaterLiters(iso || currentDate, d) + vol).toFixed(3)));
-      d.waterAuto = false;
+      addWaterExtra(d, vol);
     }
     // Chaque prise de booster ajoute 500 ml d'eau, quelle que soit la dose ; supprimer la prise retire le même volume (marqueur waterL)
     const BOOSTER_WATER_L = 0.5;
     function addBoosterWater(d, entry, iso) {
       if (!d || !entry || Number(entry.waterL) > 0) return false;
       entry.waterL = BOOSTER_WATER_L;
-      d.water = Math.max(0, Number((getEffectiveWaterLiters(iso || currentDate, d) + BOOSTER_WATER_L).toFixed(3)));
-      d.waterAuto = false;
+      addWaterExtra(d, BOOSTER_WATER_L);
       return true;
     }
     function persistAndSync() {
@@ -9106,7 +9121,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           const d = getDay(currentDate);
           deleteWithUndo("Booster supprimé", () => {
             const en = d.boosters[idx];
-            if (en && Number(en.waterL) > 0) { d.water = Math.max(0, Number((getEffectiveWaterLiters(currentDate, d) - Number(en.waterL)).toFixed(3))); d.waterAuto = false; }
+            if (en && Number(en.waterL) > 0) addWaterExtra(d, -Number(en.waterL));
             d.boosters.splice(idx, 1); d.booster = d.boosters.length > 0;
           });
         });
@@ -9187,7 +9202,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           const idx = Number(btn.dataset.delWhey);
           deleteWithUndo("Shaker supprimé", () => {
             const dd = getDay(currentDate), sh = dd.wheyShakes[idx];
-            if (sh && Number(sh.waterL) > 0) { dd.water = Math.max(0, Number((getEffectiveWaterLiters(currentDate, dd) - Number(sh.waterL)).toFixed(3))); dd.waterAuto = false; }
+            if (sh && Number(sh.waterL) > 0) addWaterExtra(dd, -Number(sh.waterL));
             dd.wheyShakes.splice(idx, 1);
           });
         });
@@ -10570,7 +10585,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (isCurrentDayLocked()) return;
       const snap = JSON.stringify(getDay(currentDate)), snapIso = currentDate;
       const d = getDay(currentDate);
-      const base = getEffectiveWaterLiters(currentDate, d);
+      const base = getBaseWaterLiters(currentDate, d);
       d.water = Math.max(0, Number((base + delta).toFixed(2)));
       d.waterAuto = false;
       persistAndSync(); renderAll();
@@ -11472,7 +11487,7 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
         if (!raw) return;
         const a = parseAiJson(raw);
         if (Number(a.waterDeltaL)) {
-          const baseW = getEffectiveWaterLiters(currentDate, day);
+          const baseW = getBaseWaterLiters(currentDate, day);
           day.water = Math.max(0, Number((baseW + Number(a.waterDeltaL)).toFixed(2)));
           day.waterAuto = false;
         }
