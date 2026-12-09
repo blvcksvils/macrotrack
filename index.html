@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-1651" />
+  <meta name="app-build" content="20261208-1652" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13737,6 +13737,12 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-plan{background:var(--card-in);border-radius:16px;padding:10px 28px;text-align:center;flex:none}
         .dash-plan small{display:block;font-size:12px;color:var(--muted-2)}.dash-plan b{display:block;font-size:26px;font-weight:700;margin-top:2px}
         .dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1.5;min-height:max-content}
+        .dash-sp{position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:64px;padding-bottom:15px;margin-top:2px}
+        .dash-sp .c{position:relative;flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+        .dash-sp .c i{display:block;width:9px;border-radius:99px;background:#7c5fd1}
+        .dash-sp .c i.ok{background:#a78bfa}.dash-sp .c i.now{background:#fff}.dash-sp .c i.off{background:var(--card-in)}
+        .dash-sp .c span{position:absolute;bottom:-15px;font-size:9.5px;color:var(--muted-2)}.dash-sp .c span.t{color:var(--text);font-weight:700}
+        .dash-sp-goal{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.18);pointer-events:none}
         .dash-tile{display:flex;flex-direction:column;gap:6px}
         .dash-tile .h{display:flex;align-items:center;gap:8px}.dash-tile .h span{font-size:13px;color:var(--muted-2)}
         .dash-tile b{font-size:24px;font-weight:700}.dash-tile em{font-style:normal;font-size:12px;color:var(--muted-2)}
@@ -13786,6 +13792,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const names = ["L", "M", "M", "J", "V", "S", "D"];
         const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has ? x.score : "–"}</div><div class="tr">${x.has ? `<i style="height:${Math.max(3, x.score)}%;--gs:${(10000 / Math.max(3, x.score)).toFixed(1)}%"></i>` : ""}</div><div class="cd ${x.str && x.car ? "both" : x.str ? "str" : x.car ? "car" : x.has ? "rest" : "no"}"></div><div class="d">${names[i]}<sup>${Number(x.iso.slice(8))}</sup></div></div>`).join("");
         const plan = have.length ? Math.round(avg(have, x => x.plan)) : 0;
+        const sleepPills = () => `<div class="dash-sp"><div class="dash-sp-goal" style="bottom:calc(15px + (100% - 15px) * ${(8 / 9).toFixed(3)})"></div>${W.map((x, i) => `<div class="c"><i class="${x.has && x.sleep > 0 ? (x.today ? "now" : (x.sleep >= 8 ? "ok" : "")) : "off"}" style="height:${x.has && x.sleep > 0 ? Math.max(8, Math.round(Math.min(9, x.sleep) / 9 * 100)) : 8}%" title="${x.has && x.sleep > 0 ? formatSleepHours(x.sleep) : "—"}"></i><span class="${x.today ? "t" : ""}">${"LMMJVSD"[i]}</span></div>`).join("")}</div>`;
         const mini = (key, goal, col) => `<div class="dash-mini">${W.map(x => x.has && x[key] > 0 ? `<div><i style="height:${Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))}%;background:linear-gradient(0deg,color-mix(in srgb,${col} 22%,transparent),${col}) bottom/100% ${(10000 / Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))).toFixed(1)}% no-repeat"></i></div>` : `<div><i style="height:5%;background:var(--card-in)"></i></div>`).join("")}</div>`;
         const wAvg = avg(have, x => x.water), sAvg = avg(have, x => x.sleep);
         const ws = have.filter(x => x.weight > 0), wLast = ws.length ? ws[ws.length - 1].weight : 0, wD = ws.length > 1 ? wLast - ws[0].weight : null;
@@ -13815,7 +13822,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           <div class="dash-card dash-hist"><div class="dash-cols">${cols}</div><div class="dash-plan"><small>Respect du plan</small><b>${have.length ? plan + " %" : "—"}</b></div></div>
           <div class="dash-two">
             <div class="dash-card dash-tile"><div class="h">${IC.drop}<span>Eau (moy.)</span></div><b>${wAvg ? fr1(wAvg) + " L" : "—"}</b>${mini("water", 4.5, "#38bdf8")}<em>Objectif 4,5 L</em></div>
-            <div class="dash-card dash-tile"><div class="h">${IC.moon}<span>Sommeil (moy.)</span></div><b>${sAvg ? formatSleepHours(sAvg) : "—"}</b>${mini("sleep", 8, "#a78bfa")}<em>Objectif 8 h</em></div>
+            <div class="dash-card dash-tile"><div class="h">${IC.moon}<span>Sommeil (moy.)</span></div><b>${sAvg ? formatSleepHours(sAvg) : "—"}</b>${sleepPills()}<em>Objectif 8 h</em></div>
           </div>
           <div class="dash-card dash-w"><div class="r"><span>${IC.scale}Poids</span><b>${wLast ? fr1(wLast) + " kg" : "—"}${wD !== null ? ` <small>· ${Math.abs(wD) < .05 ? "stable" : (wD > 0 ? "+" : "−") + fr1(Math.abs(wD)) + " kg"}</small>` : ""}</b></div>${spark}</div>`;
       }
