@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261208-1650" />
+  <meta name="app-build" content="20261208-1651" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13429,6 +13429,16 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         #recov-sheet .rs-bar>i{display:block;height:100%;border-radius:99px;background:var(--rc,#22c55e)}
         #recov-sheet .rs-big{font-size:15px;font-weight:700}
         #recov-sheet .rs-sub{font-size:12px;color:var(--muted-2)}
+        #recov-sheet .rs-state{background:#000;border-radius:22px;padding:14px 16px 16px;margin-top:12px}
+        #recov-sheet .rs-state-top{display:flex;justify-content:space-between;align-items:center}
+        #recov-sheet .rs-eyebrow{font-size:11px;letter-spacing:.08em;color:var(--muted-2)}
+        #recov-sheet .rs-dots{display:flex;gap:6px}
+        #recov-sheet .rs-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}
+        #recov-sheet .rs-dots i.on{width:22px;border-radius:99px;background:var(--d)}
+        #recov-sheet .rs-kw{font-size:24px;font-weight:700;color:var(--rc,#22c55e);margin-top:6px}
+        #recov-sheet .rs-num{font-size:40px;font-weight:700;line-height:1.1;margin-top:2px}
+        #recov-sheet .rs-num small{font-size:15px;font-weight:500;color:var(--muted-2);margin-left:4px}
+        #recov-sheet .rs-state .rs-big{margin-top:6px}
         #recov-sheet .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
         #recov-sheet .rs-cell{background:var(--card-in);border-radius:14px;padding:10px 12px}
         #recov-sheet .rs-cell b{display:block;font-size:17px}
@@ -13554,9 +13564,13 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const hh = v => v ? `${v.toFixed(1).replace(".", ",")} h` : "—";
         sheet.style.setProperty("--rc", COL[r.level]);
         sheet.innerHTML = `<div class="rs-panel"><div class="rs-head"><div class="rs-title">Récupération</div><button type="button" class="rs-btn" id="rs-close">OK</button></div>
-          <div class="rs-bar"><i style="width:${r.score}%"></i></div>
-          <div class="rs-big">${r.score}% · ${escapeHtml(r.level === "rest" && !r.readyAt ? "Dernière séance récupérée" : fmtReady(r))}</div>
+          <div class="rs-state">
+            <div class="rs-state-top"><span class="rs-eyebrow">ÉTAT</span><span class="rs-dots" aria-hidden="true"><i class="${r.level === "ok" ? "on" : ""}" style="--d:${COL.ok}"></i><i class="${r.level === "warn" ? "on" : ""}" style="--d:${COL.warn}"></i><i class="${r.level === "rest" ? "on" : ""}" style="--d:${COL.rest}"></i></span></div>
+            <div class="rs-kw">${r.level === "rest" ? "Repos conseillé" : r.level === "warn" ? "À ménager" : "Prêt"}</div>
+            <div class="rs-num">${r.score}<small>%</small></div>
+            <div class="rs-big">${escapeHtml(r.level === "rest" && !r.readyAt ? "Dernière séance récupérée" : fmtReady(r))}</div>
           <div class="rs-sub">${r.level === "rest" ? (r.readyAt ? "Ton corps a besoin de repos aujourd'hui." : "Charge de la semaine élevée → repos conseillé") : r.level === "warn" ? "Récupération en cours : privilégie une séance légère." : "Tu peux t'entraîner normalement."}</div>
+          </div>
           <div class="rs-grid">
             <div class="rs-cell"><b>${r.sessions7}</b><span>séances sur 7 jours</span></div>
             <div class="rs-cell"><b>${fmtMinutes(r.minutes7)}</b><span>d'entraînement sur 7 jours</span></div>
