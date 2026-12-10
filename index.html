@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261209-1039" />
+  <meta name="app-build" content="20261209-1530" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13748,7 +13748,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-col.today .tr i{--gc:var(--blue)}
         .dash-col .d sup{font-size:.72em;margin-left:1px;position:relative;top:-.5em;vertical-align:baseline;line-height:0}
         .dash-col .d{font-size:11px;color:var(--muted-2)}.dash-col.today .d{color:var(--text);font-weight:700}
-        .dash-col .cd{width:10px;height:10px;border-radius:50%;border:0;box-sizing:border-box;background-origin:border-box;background-repeat:no-repeat}.dash-col .cd.rest{background:#4ade80}.dash-col .cd.str{background:#ef4444}.dash-col .cd.car{background:#3b82f6}.dash-col .cd.both{background:linear-gradient(135deg,#ef4444 50%,#3b82f6 50%)}
+        .dash-col .cd{width:10px;height:10px;border-radius:50%;border:0;box-sizing:border-box;background-origin:border-box;background-repeat:no-repeat}.dash-col .cd.rest{background:#4ade80}.dash-col .cd.str{background:#ef4444}.dash-col .cd.car{background:#3b82f6}.dash-col .cdp{display:flex;gap:4px;height:10px;align-items:center}.dash-col .cdp .cd{display:block;width:8px;height:8px}
         .dash-plan{background:var(--card-in);border-radius:16px;padding:10px 28px;text-align:center;flex:none}
         .dash-plan small{display:block;font-size:12px;color:var(--muted-2)}.dash-plan b{display:block;font-size:26px;font-weight:700;margin-top:2px}
         .dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1.5;min-height:max-content}
@@ -13799,7 +13799,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       function paint() {
         const W = weekData(), have = W.filter(x => x.has), avg = (a, f) => { const v = a.map(f).filter(x => x > 0); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; };
         const names = ["L", "M", "M", "J", "V", "S", "D"];
-        const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has ? x.score : "–"}</div><div class="tr">${x.has ? `<i style="height:${Math.max(3, x.score)}%;--gs:${(10000 / Math.max(3, x.score)).toFixed(1)}%"></i>` : ""}</div><div class="cd ${x.str && x.car ? "both" : x.str ? "str" : x.car ? "car" : x.has ? "rest" : "no"}"></div><div class="d">${names[i]}<sup>${Number(x.iso.slice(8))}</sup></div></div>`).join("");
+        const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has ? x.score : "–"}</div><div class="tr">${x.has ? `<i style="height:${Math.max(3, x.score)}%;--gs:${(10000 / Math.max(3, x.score)).toFixed(1)}%"></i>` : ""}</div>${x.str && x.car ? `<div class="cdp"><span class="cd str"></span><span class="cd car"></span></div>` : `<div class="cd ${x.str ? "str" : x.car ? "car" : x.has ? "rest" : "no"}"></div>`}<div class="d">${names[i]}<sup>${Number(x.iso.slice(8))}</sup></div></div>`).join("");
         const plan = have.length ? Math.round(avg(have, x => x.plan)) : 0;
         const mini = (key, goal, col) => `<div class="dash-mini">${W.map(x => x.has && x[key] > 0 ? `<div><i style="height:${Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))}%;background:linear-gradient(0deg,color-mix(in srgb,${col} 22%,transparent),${col}) bottom/100% ${(10000 / Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))).toFixed(1)}% no-repeat"></i></div>` : `<div><i style="height:5%;background:var(--card-in)"></i></div>`).join("")}</div>`;
         const wAvg = avg(have, x => x.water), sAvg = avg(have, x => x.sleep);
