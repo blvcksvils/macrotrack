@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261209-1700" />
+  <meta name="app-build" content="20261210-0549" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9470,9 +9470,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         has: d => Number(d.sleepQuality) > 0,
         apply: (d, v) => { d.sleepQuality = Math.min(100, Math.max(0, Math.round(v))); d.sleepQualityManual = true; d.sleepManualAt = Date.now(); },
         toast: v => `Score de sommeil : ${Math.round(v)}/100` },
-      waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.5, def: 85, dec: 1,
+      waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.1, def: 85, dec: 1,
         start: d => Number(d.waist) > 0 ? Number(d.waist) : (Object.keys(store).filter(k => k < currentDate && store[k] && Number(store[k].waist) > 0).sort().map(k => Number(store[k].waist)).pop() || 85),
-        has: d => Number(d.waist) > 0 && d.waistAuto !== true,
+        has: d => Number(d.waist) > 0 || Number((getHealthDay(currentDate) || {}).waist) > 0,
         apply: (d, v) => { d.waist = Number(v.toFixed(1)); d.waistAuto = false; },
         toast: v => `Tour de taille : ${v.toFixed(1)} cm` },
       // Correction manuelle depuis Radar (pas de pastille « À renseigner »)
@@ -9510,7 +9510,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const prev = Object.keys(store).filter(k => k < currentDate && store[k] && f.has(store[k])).sort().pop();
         if (prev) start = Number(store[prev][key === "sleepQuality" ? "sleepQuality" : "waist"]) || f.def;
       }
-      start = Math.min(f.max, Math.max(f.min, Math.round(start / f.step) * f.step));
+      start = Number(Math.min(f.max, Math.max(f.min, Math.round(start / f.step) * f.step)).toFixed(f.dec));
       const vals = [];
       for (let v = f.min; v <= f.max + 1e-9; v += f.step) vals.push(Number(v.toFixed(f.dec)));
       let sheet = document.getElementById("qv-sheet");
