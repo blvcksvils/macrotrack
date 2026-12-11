@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-0554" />
+  <meta name="app-build" content="20261211-0556" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8684,7 +8684,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (opts.zero) lo = 0;
       if (hi === lo) { hi += 1; lo -= 1; }
       const span = hi - lo;
-      const xAt = i => pad + (n === 1 ? 0 : (i * (W - 2 * pad)) / (n - 1));
+      // la courbe va du premier au dernier point connu, sur toute la largeur
+      const okAt = v => v !== null && v !== undefined && !isNaN(v);
+      const i0 = vals.findIndex(okAt), i1 = vals.length - 1 - [...vals].reverse().findIndex(okAt);
+      const xAt = i => pad + (i1 === i0 ? 0 : ((i - i0) * (W - 2 * pad)) / (i1 - i0));
       const yAt = v => pad + (H - 2 * pad) * (1 - (v - lo) / span);
       const pts = [];
       vals.forEach((v, i) => { if (v !== null && v !== undefined && !isNaN(v)) pts.push([xAt(i), yAt(v)]); });
