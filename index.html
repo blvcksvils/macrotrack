@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-0645" />
+  <meta name="app-build" content="20261211-0701" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8268,6 +8268,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (/strength|musculation|lifting|powerlifting|bodybuilding|crossfit|\bforce\b|fonctionnel|renforcement|muscul/.test(n)) return "strength";
       if (/run|course|jog|walk|marche|hik|randon|cycl|bik|v[ée]lo|swim|nage|rowing|rameur|elliptic|stair|escalier|hiit|interval|cardio|danc|jump|rope|box|ski|skat|tennis|padel|squash|badminton|soccer|football|basket|rugby|surf|paddle|kayak|climb|escalade|golf|volley|handball|boot ?camp|martial/.test(n)) return "cardio";
       if (w && Number(w.distanceKm) > 0) return "cardio";
+      // séance Apple sans nom précis (capture d'écran sans titre, « Autre ») : ce n'est pas de la musculation, donc du cardio
+      if (!n || /^(séance apple fitness|séance|workout|other|autre|autres?)$/.test(n.trim())) return "cardio";
       return "other";
     }
     
