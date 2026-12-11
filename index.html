@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261210-1925" />
+  <meta name="app-build" content="20261210-1928" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14469,7 +14469,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       document.head.appendChild(css);
       const btns = [...inner.querySelectorAll(".tab-nav-btn")];
       const on = () => document.documentElement.hasAttribute("data-dock") && !inner.classList.contains("collapsed");
-      let down = null, moved = false, swallow = false;
+      let down = null, moved = false, swallow = false, skip = false;
       const mag = x => btns.forEach(b => {
         const r = b.getBoundingClientRect(), c = r.left + r.width / 2, d = (x - c) / (r.width * 1.15);
         b.style.setProperty("--dk", Math.exp(-d * d).toFixed(3));
@@ -14478,11 +14478,15 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const under = x => btns.find(b => { const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right; });
       inner.addEventListener("pointermove", e => {
         if (!on()) return;
+        if (skip || (e.target.closest && e.target.closest("#nav-add"))) { if (inner.classList.contains("docking")) reset(); return; }
         if (e.pointerType !== "mouse" && !down) return;
         if (down && Math.abs(e.clientX - down.x) > 10) moved = true;
         inner.classList.add("docking"); mag(e.clientX);
       });
       inner.addEventListener("pointerdown", e => {
+        // le bouton + (ajout rapide) ne déclenche pas l'effet de zoom sur les icônes voisines
+        skip = !!(e.target.closest && e.target.closest("#nav-add"));
+        if (skip) { reset(); return; }
         if (!on()) return;
         down = { x: e.clientX }; moved = false; inner.classList.add("docking"); mag(e.clientX);
       });
@@ -14491,7 +14495,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const t = under(e.clientX);
           if (t) { swallow = true; setTimeout(() => { swallow = false; }, 400); t.click(); }
         }
-        down = null; moved = false; reset();
+        down = null; moved = false; skip = false; reset();
       };
       inner.addEventListener("pointerup", end);
       inner.addEventListener("pointercancel", end);
