@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261210-0549" />
+  <meta name="app-build" content="20261210-1921" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10835,6 +10835,41 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (row) { sheet.classList.add("hidden"); apply(row.dataset.pick); }
       };
     }
+    // Ajout rapide : choix du complément (créatine / EAA), avec le même choix de produit que les cartes
+    function openSuppQuick() {
+      if (isCurrentDayLocked()) { toast("Journée figée 🔒"); return; }
+      const d = getDay(currentDate);
+      let sheet = document.getElementById("supp-quick-sheet");
+      if (!sheet) {
+        sheet = document.createElement("div");
+        sheet.id = "supp-quick-sheet";
+        sheet.className = "stock-sheet hidden";
+        document.body.appendChild(sheet);
+      }
+      const row = (kind, name, dose) => `
+        <button type="button" class="supp-pick-row" data-supp="${kind}">
+          <span class="supp-pick-name"><b>${name}</b> ${dose}</span>
+          <span class="supp-pick-rem">${d[kind] ? "✓ validée (toucher pour annuler)" : "À valider"}</span>
+        </button>`;
+      sheet.innerHTML = `
+        <div class="stock-sheet-panel">
+          <div class="stock-sheet-head">
+            <strong>Compléments</strong>
+            <button class="reuse-btn" data-supp-close type="button">✕ Fermer</button>
+          </div>
+          <div class="stock-sheet-body">
+            ${row("creatine", "Créatine", "5 g")}
+            ${row("eaa", "EAA", "15 g")}
+          </div>
+        </div>`;
+      sheet.classList.remove("hidden");
+      sheet.onclick = e => {
+        if (e.target === sheet || e.target.closest("[data-supp-close]")) { sheet.classList.add("hidden"); return; }
+        const r = e.target.closest("[data-supp]");
+        if (r) { sheet.classList.add("hidden"); const c = document.getElementById("card-" + r.dataset.supp); if (c) c.click(); }
+      };
+    }
+    window.__openSuppQuick = openSuppQuick;
     ["creatine", "eaa"].forEach(kind => {
       on("card-" + kind, "click", () => {
         if (isCurrentDayLocked()) { toast("Journée figée 🔒"); return; }
@@ -13983,7 +14018,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       Object.defineProperty(ACTIONS, "nav-add", { enumerable: true, get() {
         const t = id => { const e = document.getElementById(id); return e ? e.textContent : ""; };
         const go = id => () => { const b = document.getElementById(id); b && b.click(); };
-        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]];
+        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🧪", "Compléments", () => window.__openSuppQuick && window.__openSuppQuick(), ""], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]];
       } });
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
       function close() {
