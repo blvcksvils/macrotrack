@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261210-2044" />
+  <meta name="app-build" content="20261210-2057" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14529,7 +14529,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
 
     // Gros chiffres en matrice de points (option Réglages > Présentation)
     (function dotNumbers() {
-      const SEL = "#hero-kcal, #water-val, #salt-val, #coffee-count, #energy-count, #stat-avg-big, #hm-mini-kcal, .dash-plan b, .dash-card b, .dash-col .n, .health-tile-val, .hevy-kpi-val, .stock-pct span, .yg-foot b";
+      const SEL = "#hero-kcal, #water-val, #salt-val, #coffee-count, #energy-count, #stat-avg-big, #hm-mini-kcal, .dash-plan b, .dash-card b, .dash-col .n, .health-tile-val, .hevy-kpi-val, .stock-pct span, .yg-foot b, .trend-val, .in-big";
       const G = {
         "0": ["01110","10001","10011","10101","11001","10001","01110"], "1": ["00100","01100","00100","00100","00100","00100","01110"],
         "2": ["01110","10001","00001","00010","00100","01000","11111"], "3": ["11110","00001","00001","01110","00001","00001","11110"],
@@ -14543,6 +14543,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         "a": ["00000","00000","01110","00001","01111","10001","01111"], "c": ["00000","00000","01110","10000","10000","10001","01110"],
         "i": ["00100","00000","01100","00100","00100","00100","01110"], "m": ["00000","00000","11010","10101","10101","10101","10101"],
         "n": ["00000","00000","10110","11001","10001","10001","10001"], "g": ["00000","00000","01111","10001","01111","00001","01110"],
+        "p": ["00000","00000","11110","10001","10001","11110","10000"], "s": ["00000","00000","01111","10000","01110","00001","11110"],
+        "j": ["00010","00000","00110","00010","00010","10010","01100"], "−": ["000","000","000","111","000","000","000"],
         "/": ["00001","00010","00010","00100","01000","01000","10000"], ":": ["0","0","1","0","0","1","0"], "+": ["00000","00100","00100","11111","00100","00100","00000"], "-": ["000","000","000","111","000","000","000"], " ": ["00","00","00","00","00","00","00"]
       };
       const NS = "http://www.w3.org/2000/svg";
@@ -14574,10 +14576,11 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         });
         return svg;
       }
+      const hostText = h => { let t = ""; h.childNodes.forEach(n => { if (n.nodeType === 3) t += n.textContent; else if (n.nodeType === 1 && !n.matches("svg.dm, .tv-pen")) t += hostText(n); }); return t; };
       function render(host) {
         {
           const old = host.querySelector(":scope > svg.dm"); if (old) old.remove();
-          const text = host.textContent;
+          const text = hostText(host);
           const fs = parseFloat(getComputedStyle(host).fontSize) || 24;
           const svg = isOn() ? build(text, fs) : null;
           if (svg) {
@@ -14593,20 +14596,31 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       function attach(host) {
         if (!host.__dmObs) {
           host.__dmObs = new MutationObserver(() => {
-            if (host.textContent === host.__dmLast && host.querySelector(":scope > svg.dm")) return;
+            if (hostText(host) === host.__dmLast && host.querySelector(":scope > svg.dm")) return;
             render(host);
           });
           host.__dmObs.observe(host, { childList: true, characterData: true, subtree: true });
         }
-        render(host);
+        if (hostText(host) === host.__dmLast && host.querySelector(":scope > svg.dm") === (host.__dmSvg || null)) return;
+        render(host); host.__dmSvg = host.querySelector(":scope > svg.dm");
+      }
+      // jauge du score (texte SVG) : remplacé par des points
+      function gauge(t) {
+        if (t.__dm || !isOn()) return; t.__dm = true;
+        const txt = t.textContent.trim(), gl = [...txt].map(c => G[c]); if (!txt || gl.some(g => !g)) return;
+        const fs = parseFloat(t.getAttribute("font-size")) || 58, s = fs * 0.8 / 7, cols = gl.reduce((a, g) => a + g[0].length + 1, -1);
+        const cx = parseFloat(t.getAttribute("x")) || 0, by = parseFloat(t.getAttribute("y")) || 0, g0 = document.createElementNS(NS, "g");
+        g0.setAttribute("class", "dm-g"); let ox = cx - cols * s / 2; const oy = by - 7 * s;
+        gl.forEach(g => { g.forEach((row, y) => [...row].forEach((b, i) => { if (b !== "1") return; const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", (ox + (i + .5) * s).toFixed(1)); c.setAttribute("cy", (oy + (y + .5) * s).toFixed(1)); c.setAttribute("r", (s * .4).toFixed(1)); c.style.setProperty("fill", "#fff", "important"); c.style.setProperty("stroke", "none", "important"); g0.appendChild(c); })); ox += (g[0].length + 1) * s; });
+        t.style.setProperty("fill-opacity", "0", "important"); t.parentNode.insertBefore(g0, t.nextSibling);
       }
       let raf = 0;
-      const scan = () => { raf = 0; document.querySelectorAll(SEL).forEach(attach); };
+      const scan = () => { raf = 0; document.querySelectorAll(SEL).forEach(attach); document.querySelectorAll('svg text[font-size="58"]').forEach(gauge); };
       const schedule = () => { if (!raf) raf = requestAnimationFrame(scan); };
       new MutationObserver(() => { if (isOn()) schedule(); }).observe(document.body, { childList: true, subtree: true });
       new MutationObserver(() => {
         if (isOn()) schedule();
-        else document.querySelectorAll(".dm-host").forEach(h => { const o = h.querySelector(":scope > svg.dm"); if (o) o.remove(); h.classList.remove("dm-host"); h.removeAttribute("aria-label"); h.__dmLast = null; });
+        else { document.querySelectorAll(".dm-g").forEach(g => { const t = g.previousElementSibling; if (t) { t.style.removeProperty("fill-opacity"); t.__dm = false; } g.remove(); }); document.querySelectorAll(".dm-host").forEach(h => { const o = h.querySelector(":scope > svg.dm"); if (o) o.remove(); h.classList.remove("dm-host"); h.removeAttribute("aria-label"); h.__dmLast = null; }); }
       }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-dotnum"] });
       if (isOn()) schedule();
     })();
