@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1329" />
+  <meta name="app-build" content="20261211-1332" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14601,7 +14601,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const css = document.createElement("style");
       css.textContent = `.mood-scrim{position:fixed;inset:0;z-index:74;background:rgba(0,0,0,.4);animation:moodFade .25s ease-out}
         @keyframes moodFade{from{opacity:0}to{opacity:1}}
-        .mood-pick{position:fixed;z-index:76;box-sizing:border-box;padding:10px 10px 12px;border-radius:30px;background:rgba(30,30,34,.94);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);animation:nmIn .28s cubic-bezier(.2,.9,.25,1.1)}
+        .mood-pick{position:fixed;z-index:76;box-sizing:border-box;padding:10px;border-radius:30px;background:rgba(30,30,34,.94);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);animation:nmIn .28s cubic-bezier(.2,.9,.25,1.1)}
         .mood-pick .mp-t{font-size:12px;color:var(--muted-2);text-align:center;margin:2px 0 9px;letter-spacing:.02em}
         .mood-pick .mp-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
         .mp-pill{--c:#5b3fe0;--c2:#c4b5fd;height:76px;border-radius:30px;border:1px solid color-mix(in srgb,var(--c) 70%,#fff 10%);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff 8%),color-mix(in srgb,var(--c) 70%,#000));display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.25,1.2),box-shadow .35s}
@@ -14631,7 +14631,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         scrim = document.createElement("div"); scrim.className = "mood-scrim";
         scrim.addEventListener("click", e => { e.preventDefault(); close(); });
         pick = document.createElement("div"); pick.className = "mood-pick"; pick.setAttribute("role", "menu");
-        pick.innerHTML = `<div class="mp-t">Comment te sens-tu ?</div><div class="mp-row">${NAMES.map((n, i) => `<button type="button" class="mp-pill" role="menuitem" data-v="${i}" aria-label="${n}">${shape(i)}</button>`).join("")}</div>`;
+        pick.innerHTML = `<div class="mp-row">${NAMES.map((n, i) => `<button type="button" class="mp-pill" role="menuitem" data-v="${i}" aria-label="${n}">${shape(i)}</button>`).join("")}</div>`;
         pick.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) log(Number(b.dataset.v)); });
         document.body.appendChild(scrim); document.body.appendChild(pick);
         const ir = inner.getBoundingClientRect(), zt = parseFloat(document.documentElement.style.zoom) || 1, zi = (inner.offsetWidth ? ir.width / inner.offsetWidth : 1) || 1;
@@ -15071,7 +15071,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         upload: '<path d="M12 15V4M8 8l4-4 4 4M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
         cart: '<path d="M3.5 4.5h2.4l2 10.5h9.6l2-7.5H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
-        smile: '<circle cx="12" cy="12" r="9"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9 9.6v.1M15 9.6v.1"/>'
+        smile: '<rect x="6.5" y="3.5" width="11" height="17" rx="5.5"/><circle cx="12" cy="10" r="1.9"/>'
       };
       const MAP = {
         "✨": "sparkles", "➕": "plus", "🔒": "lock", "🔓": "unlock", "💧": "drop", "⚖": "scale", "🏋": "dumbbell", "💪": "dumbbell",
