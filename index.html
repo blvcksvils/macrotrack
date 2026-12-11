@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261210-2104" />
+  <meta name="app-build" content="20261210-2111" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10078,7 +10078,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (!el || REDUCED_MOTION) return;
       const re = /^([+\-]?)(\d+(?:[.,]\d+)?)(.*)$/s;
       new MutationObserver(() => {
-        if (el.__tw) { el.__tw = false; return; }
+        if (el.__tw) { el.__tw = false; el.__lt = el.textContent; return; }
+        if (el.textContent === el.__lt) return;   // mutation sans changement de texte (ex. points dessinés par-dessus)
+        el.__lt = el.textContent;
         const m = String(el.textContent).match(re);
         if (!m) { el.__v = null; return; }
         const to = parseFloat(m[2].replace(",", "."));
