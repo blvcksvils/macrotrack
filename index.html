@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261210-1921" />
+  <meta name="app-build" content="20261210-1925" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10846,25 +10846,20 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         sheet.className = "stock-sheet hidden";
         document.body.appendChild(sheet);
       }
-      const row = (kind, name, dose) => `
-        <button type="button" class="supp-pick-row" data-supp="${kind}">
-          <span class="supp-pick-name"><b>${name}</b> ${dose}</span>
-          <span class="supp-pick-rem">${d[kind] ? "✓ validée (toucher pour annuler)" : "À valider"}</span>
+      const row = (kind, name, dose) => `<button type="button" class="ms-row${d[kind] ? " on" : ""}" data-supp="${kind}">
+          <span class="ms-check">${d[kind] ? "✓" : ""}</span>
+          <span class="ms-name">${name}<i>${dose}</i></span>
         </button>`;
       sheet.innerHTML = `
         <div class="stock-sheet-panel">
           <div class="stock-sheet-head">
-            <strong>Compléments</strong>
-            <button class="reuse-btn" data-supp-close type="button">✕ Fermer</button>
+            <strong>Ajouter un complément</strong>
           </div>
-          <div class="stock-sheet-body">
-            ${row("creatine", "Créatine", "5 g")}
-            ${row("eaa", "EAA", "15 g")}
-          </div>
+          <div class="stock-sheet-body ms-body">${row("creatine", "Créatine", "5 g")}${row("eaa", "EAA", "15 g")}</div>
         </div>`;
       sheet.classList.remove("hidden");
       sheet.onclick = e => {
-        if (e.target === sheet || e.target.closest("[data-supp-close]")) { sheet.classList.add("hidden"); return; }
+        if (e.target === sheet) { sheet.classList.add("hidden"); return; }
         const r = e.target.closest("[data-supp]");
         if (r) { sheet.classList.add("hidden"); const c = document.getElementById("card-" + r.dataset.supp); if (c) c.click(); }
       };
