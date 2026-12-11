@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1252" />
+  <meta name="app-build" content="20261211-1255" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -822,7 +822,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     html[data-tiles] .hm-body { justify-content:center; }
     html[data-tiles] .hm-ring { flex:0 0 auto; width:auto; height:auto; } html[data-tiles] .hm-ring > svg:not(.dm), html[data-tiles] .hm-donut { display:none; }
     html[data-tiles] .hm-center { position:static; inset:auto; gap:2px; } html[data-tiles] .hm-center .hero-kcal-num { font-size:46px; line-height:1; } html[data-tiles] .hm-unit { display:block; }
-    .mt-tile { --c:#60a5fa; --c2:#dbeafe; --glow:59,130,246; position:relative; height:138px; border-radius:24px; overflow:hidden; background:linear-gradient(180deg,#17181c 0%,#0b0b0d 70%); border:1px solid rgba(255,255,255,.07); box-shadow:0 14px 30px -18px rgba(var(--glow),.6), inset 0 1px 0 rgba(255,255,255,.06); color:#f4f6fa; user-select:none; -webkit-user-select:none; }
+    .mt-tile { --c:#60a5fa; --c2:#dbeafe; --glow:59,130,246; position:relative; height:138px; border-radius:24px; overflow:hidden; background:linear-gradient(180deg,#17181c 0%,#0b0b0d 70%); border:1px solid rgba(255,255,255,.07); box-shadow:0 14px 30px -18px rgba(var(--glow),.6), inset 0 1px 0 rgba(255,255,255,.06); color:#f4f6fa; transition:height .9s cubic-bezier(.3,.7,.2,1); user-select:none; -webkit-user-select:none; }
     .mt-c { --c:#fb923c; --c2:#ffedd5; --glow:249,115,22; } .mt-f { --c:#22d3ee; --c2:#cffafe; --glow:34,211,238; }
     .mt-glow { position:absolute; left:-10%; right:-10%; bottom:-18%; height:calc(28% + var(--pct,0) * 38%); background:radial-gradient(ellipse 80% 100% at 50% 100%, rgba(var(--glow),.95), rgba(var(--glow),.35) 55%, transparent 78%); filter:blur(8px); opacity:.9; transition:height .9s cubic-bezier(.2,.8,.2,1); pointer-events:none; }
     .mt-title { position:absolute; top:10px; left:0; right:0; text-align:center; font-size:10.5px; letter-spacing:.01em; } .mt-title b { color:var(--c2); font-weight:600; }
@@ -830,11 +830,12 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mt-needle { transform-origin:50px 62px; transition:transform 1s cubic-bezier(.2,.9,.25,1.15); }
     .mt-cap { position:absolute; top:68px; left:0; right:0; text-align:center; font-size:9.5px; color:#8b93a3; white-space:nowrap; }
     .mt-tile.over .mt-cap { color:#fb923c; }
-    .mt-num { position:absolute; left:0; right:0; bottom:0; height:44%; overflow:hidden; pointer-events:none; }
+    .mt-num { position:absolute; left:0; right:0; bottom:0; height:60px; overflow:hidden; pointer-events:none; }
     .mt-vw { position:absolute; left:0; right:0; bottom:0; text-align:center; white-space:nowrap; font-size:36px; font-weight:600; letter-spacing:-.02em; line-height:1; padding-bottom:12px; transition:transform .9s cubic-bezier(.3,.7,.2,1), filter .9s, opacity .9s; will-change:transform,filter,opacity; }
     .mt-v { display:inline-block; background:linear-gradient(180deg,#fff 10%,var(--c2) 45%,var(--c) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
     html[data-dotnum] .mt-v { background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--c2); }
     html[data-dotnum] .mt-u { font-size:20px; min-width:12px; margin-left:8px; opacity:1; }
+    html[data-tsink] .mt-tile.mt-compact { height:108px; }
     html[data-tsink] .mt-vw.sunk { transform:translateY(58%); filter:blur(.6px); opacity:.85; }
     .mt-vw.out { animation:mtOut .42s cubic-bezier(.5,0,.9,.4) forwards; } .mt-vw.in { animation:mtIn .6s cubic-bezier(.15,.8,.25,1) backwards; }
     @keyframes mtOut { to { transform:translateY(-70%); filter:blur(7px); opacity:0; } }
@@ -14603,8 +14604,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       });
       const timers = {}, tile = k => box.querySelector('.mt-tile[data-k="' + k + '"]'), cur = k => tile(k).querySelector(".mt-vw:not(.out)");
       const sinkOn = () => root.hasAttribute("data-tsink");
-      function sink(k) { const v = cur(k); if (!v || !sinkOn()) return; v.classList.add("sunk"); }
-      function rise(k) { const v = cur(k); if (!v) return; v.classList.remove("sunk");  clearTimeout(timers[k]); if (sinkOn()) timers[k] = setTimeout(() => sink(k), 2600); }
+      function sink(k) { const v = cur(k); if (!v || !sinkOn()) return; v.classList.add("sunk"); tile(k).classList.add("mt-compact"); }
+      function rise(k) { const v = cur(k); if (!v) return; v.classList.remove("sunk"); tile(k).classList.remove("mt-compact");  clearTimeout(timers[k]); if (sinkOn()) timers[k] = setTimeout(() => sink(k), 2600); }
       let fresh = true;
       function update() {
         const d = window.__heroMacros; if (!d) return;
@@ -14630,7 +14631,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (root.hasAttribute("data-tiles")) { box.querySelectorAll(".mt-vw").forEach(n => n.remove()); fresh = true; update(); }
         else fresh = true;
       }).observe(root, { attributes: true, attributeFilter: ["data-tiles"] });
-      new MutationObserver(() => { ["p", "c", "f"].forEach(k => { const v = cur(k); if (!v) return; if (sinkOn()) rise(k); else { clearTimeout(timers[k]); v.classList.remove("sunk");  } }); }).observe(root, { attributes: true, attributeFilter: ["data-tsink"] });
+      new MutationObserver(() => { ["p", "c", "f"].forEach(k => { const v = cur(k); if (!v) return; if (sinkOn()) rise(k); else { clearTimeout(timers[k]); v.classList.remove("sunk"); tile(k).classList.remove("mt-compact");  } }); }).observe(root, { attributes: true, attributeFilter: ["data-tsink"] });
       if (root.hasAttribute("data-tiles")) update();
     })();
 
