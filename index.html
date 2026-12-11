@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-0556" />
+  <meta name="app-build" content="20261211-0645" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10857,10 +10857,15 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         sheet.className = "stock-sheet hidden";
         document.body.appendChild(sheet);
       }
-      const row = (kind, name, dose) => `<button type="button" class="ms-row${d[kind] ? " on" : ""}" data-supp="${kind}">
+      const row = (kind, name, dose) => {
+        const items = stockBuildItems().filter(x => x.kind === kind);
+        const cur = d[kind + "Prod"] || (items[0] ? items[0].id : "");
+        const sel = `<select class="ms-alt" data-supp-sel="${kind}" aria-label="Produit">${items.map(it => `<option value="${escapeHtml(it.id)}" ${it.id === cur ? "selected" : ""}>${escapeHtml(it.brand + " " + it.name)} (${it.rem} ${stockUnit(it, it.rem)})</option>`).join("")}<option value="">Sans décompte du stock</option></select>`;
+        return `<div class="ms-item"><button type="button" class="ms-row${d[kind] ? " on" : ""}" data-supp="${kind}">
           <span class="ms-check">${d[kind] ? "✓" : ""}</span>
           <span class="ms-name">${name}<i>${dose}</i></span>
-        </button>`;
+        </button>${sel}</div>`;
+      };
       sheet.innerHTML = `
         <div class="stock-sheet-panel">
           <div class="stock-sheet-head">
@@ -10872,7 +10877,16 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       sheet.onclick = e => {
         if (e.target === sheet) { sheet.classList.add("hidden"); return; }
         const r = e.target.closest("[data-supp]");
-        if (r) { sheet.classList.add("hidden"); const c = document.getElementById("card-" + r.dataset.supp); if (c) c.click(); }
+        if (!r) return;
+        const kind = r.dataset.supp, dd = getDay(currentDate);
+        sheet.classList.add("hidden");
+        if (dd[kind]) { const c = document.getElementById("card-" + kind); if (c) c.click(); return; }   // déjà validé : on annule
+        const selEl = sheet.querySelector(`[data-supp-sel="${kind}"]`), prodId = selEl ? selEl.value : "";
+        dd[kind] = true; dd[kind + "Prod"] = prodId || null; dd[kind + "Ts"] = Date.now();
+        syncSuppWater(dd, kind, currentDate);
+        persistAndSync(); renderAll();
+        const list = kind === "creatine" ? CREATINES : EAAS, p = list.find(x => x.id === prodId), label = kind === "creatine" ? "Créatine" : "EAA";
+        toast(p ? label + " : " + p.brand + " décompté du stock" : label + " validée");
       };
     }
     window.__openSuppQuick = openSuppQuick;
