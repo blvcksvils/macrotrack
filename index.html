@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1820" />
+  <meta name="app-build" content="20261211-1826" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -770,6 +770,9 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mt-title { position:absolute; top:10px; left:0; right:0; text-align:center; font-size:10.5px; letter-spacing:.01em; } .mt-title b { color:var(--c2); font-weight:600; }
     .mt-gauge { position:absolute; top:26px; left:50%; width:78%; transform:translateX(-50%); overflow:visible; }
     .mt-needle { transform-origin:50px 62px; transition:transform 1s cubic-bezier(.2,.9,.25,1.15); }
+    .mt-wob { transform-origin:50px 62px; animation:mtWob 3.4s ease-in-out infinite; } .mt-p .mt-wob { animation-delay:-.4s; } .mt-c .mt-wob { animation-delay:-1.5s; animation-duration:3.9s; } .mt-f .mt-wob { animation-delay:-2.4s; animation-duration:3.1s; }
+    @keyframes mtWob { 0%,100% { transform:rotate(-.9deg); } 50% { transform:rotate(.9deg); } }
+    @media (prefers-reduced-motion:reduce) { .mt-wob { animation:none; } }
     .mt-cap { position:absolute; top:68px; left:0; right:0; text-align:center; font-size:9.5px; color:#8b93a3; white-space:nowrap; }
     .mt-tile.over .mt-cap { color:#fb923c; }
     .mt-num { position:absolute; left:0; right:0; bottom:0; height:60px; overflow:hidden; pointer-events:none; }
@@ -14389,7 +14392,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       let ticks = ""; for (let i = 0; i <= 40; i++) { const a = (-62 + i * 124 / 40) * Math.PI / 180, r2 = i % 5 ? 50 : 53; ticks += `<line x1="${(50 + Math.sin(a) * 44).toFixed(2)}" y1="${(62 - Math.cos(a) * 44).toFixed(2)}" x2="${(50 + Math.sin(a) * r2).toFixed(2)}" y2="${(62 - Math.cos(a) * r2).toFixed(2)}" stroke="rgba(255,255,255,.28)" stroke-width="${i % 5 ? .7 : 1}"/>`; }
       ["p", "c", "f"].forEach(k => {
         const t = document.createElement("div"); t.className = "mt-tile mt-" + k; t.dataset.k = k;
-        t.innerHTML = `<div class="mt-glow"></div><div class="mt-title"><b>${NAMES[k]}</b></div><svg class="mt-gauge" viewBox="0 0 100 40" aria-hidden="true">${ticks}<g class="mt-needle"><line x1="50" y1="28" x2="50" y2="13" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"/></g></svg><div class="mt-cap"></div><div class="mt-num"></div>`;
+        t.innerHTML = `<div class="mt-glow"></div><div class="mt-title"><b>${NAMES[k]}</b></div><svg class="mt-gauge" viewBox="0 0 100 40" aria-hidden="true">${ticks}<g class="mt-needle"><g class="mt-wob"><line x1="50" y1="28" x2="50" y2="13" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"/></g></g></svg><div class="mt-cap"></div><div class="mt-num"></div>`;
         box.appendChild(t);
       });
       const timers = {}, tile = k => box.querySelector('.mt-tile[data-k="' + k + '"]'), cur = k => tile(k).querySelector(".mt-vw:not(.out)");
@@ -14406,7 +14409,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const cap = d.rem ? "validé " + v + " g" : (rem > 0 ? "reste " + rem + " g" : rem === 0 ? "objectif atteint" : "dépassé de " + (-rem) + " g");
           const nd = t.querySelector(".mt-needle");
           if (fresh) { nd.style.transition = "none"; nd.style.transform = "rotate(-62deg)"; t.style.setProperty("--pct", 0); void nd.getBoundingClientRect(); nd.style.transition = ""; }
-          requestAnimationFrame(() => { t.style.setProperty("--pct", pct); nd.style.transform = "rotate(" + (-62 + pct * 124) + "deg)"; });
+          t._ang = -62 + pct * 124;
+          if (fresh && !reduce()) {
+            /* à l'ouverture : l'aiguille balaie le cadran jusqu'au maximum, puis revient se poser sur la valeur */
+            t._sweep = true; t.style.setProperty("--pct", pct);
+            requestAnimationFrame(() => { nd.style.transition = "transform .65s cubic-bezier(.4,0,.3,1)"; nd.style.transform = "rotate(62deg)"; });
+            setTimeout(() => { t._sweep = false; nd.style.transition = ""; nd.style.transform = "rotate(" + t._ang + "deg)"; }, 720 + (k === "c" ? 90 : k === "f" ? 180 : 0));
+          } else if (!t._sweep) requestAnimationFrame(() => { t.style.setProperty("--pct", pct); nd.style.transform = "rotate(" + t._ang + "deg)"; });
+          else t.style.setProperty("--pct", pct);
           t.classList.toggle("over", rem < 0 || (d.rem && rem < 0)); t.querySelector(".mt-cap").textContent = cap;
           const old = cur(k);
           if (old && old.firstChild.textContent === txt) return;
