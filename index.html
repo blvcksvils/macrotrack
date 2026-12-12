@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1830" />
+  <meta name="app-build" content="20261211-1833" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -781,6 +781,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     html[data-dotnum] .mt-v { background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--c2); }
     html[data-dotnum] .mt-u { font-size:20px; min-width:12px; margin-left:8px; opacity:1; }
     html[data-tsink] .mt-tile.mt-compact { height:108px; }
+    .mt-cap { transition:opacity .4s; } html[data-tsink] .mt-tile.mt-compact .mt-cap { opacity:0; }
     html[data-tsink] .mt-vw.sunk { transform:translateY(58%); filter:blur(.6px); opacity:.85; } html[data-tsink] .mt-vw.sunk .mt-u { opacity:0; }
     .mt-vw.out { animation:mtOut .42s cubic-bezier(.5,0,.9,.4) forwards; } .mt-vw.in { animation:mtIn .6s cubic-bezier(.15,.8,.25,1) backwards; }
     @keyframes mtOut { to { transform:translateY(-70%); filter:blur(7px); opacity:0; } }
