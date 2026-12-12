@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1858" />
+  <meta name="app-build" content="20261211-1927" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7054,6 +7054,22 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       box.textContent = lastHealthDiag;
     }
 
+    /* Résumé du jour envoyé au Cloud pour le widget de l'écran d'accueil (script Scriptable) : envoyé seulement s'il change */
+    let widgetTimer = null, widgetLast = "";
+    function queueWidgetPush(sum) {
+      const key = JSON.stringify(sum);
+      if (key === widgetLast) return;
+      clearTimeout(widgetTimer);
+      widgetTimer = setTimeout(async () => {
+        const baseUrl = (cfg.url || "").trim().replace(/\/+$/, ""), uid = (cfg.uid || "").trim();
+        if (!baseUrl || !uid) return;
+        try {
+          const r = await fetch(`${baseUrl}/users/${encodeURIComponent(uid)}/widget.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ ts: Date.now() }, sum)) });
+          if (r.ok) widgetLast = key;
+        } catch (e) { /* silencieux : le widget gardera sa dernière valeur */ }
+      }, 2500);
+    }
+
     async function pushCloudDay(iso = currentDate) {
       const baseUrl = (cfg.url || "").trim().replace(/\/+$/, "");
       const uid = (cfg.uid || "").trim();
@@ -9586,6 +9602,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (donut) donut.style.background = segs.length ? `conic-gradient(${stops.join(",")})` : "none";
         window.__heroMacros = { rem: !!heroRemainingMode, p: [dayStats.valP, goal.p], c: [dayStats.valC, goal.c], f: [dayStats.valF, goal.f] };
         document.dispatchEvent(new Event("hero-macros"));
+        if (currentDate === todayISO()) {
+          try {
+            const es = getEffectiveSteps(currentDate, day);
+            queueWidgetPush({ d: currentDate, kcal: [Math.round(dayStats.valKcal), goal.kcal], p: [Math.round(dayStats.valP), goal.p], c: [Math.round(dayStats.valC), goal.c], f: [Math.round(dayStats.valF), goal.f], water: [Math.round(getEffectiveWaterLiters(currentDate, day) * 100) / 100, 4.5], caf: Math.round(getCaffeineBreakdown(day).totalMg), steps: Math.round(es.steps || 0), wk: getWorkoutsOfDay(currentDate).length });
+          } catch (e) { /* le widget n'est pas essentiel */ }
+        }
       }
 
       const wInp = document.getElementById("weight-input");
