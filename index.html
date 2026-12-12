@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1443" />
+  <meta name="app-build" content="20261211-1445" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2616,6 +2616,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mw-tr i { position:absolute; left:50%; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:var(--c); box-shadow:0 0 9px color-mix(in srgb,var(--c) 45%,transparent); }
     .mw-col span { font-size:9.5px; font-weight:700; color:#6b7689; }
     .mw-col.now span { color:#cbd5e1; }
+    .mw-col span sup { font-size:7.5px; font-weight:700; margin-left:1px; vertical-align:top; position:relative; top:-1px; opacity:.8; }
     .mw-col.now .mw-tr { background-color:rgba(255,255,255,.07); }
     .auto-badge { display:inline-block; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:999px; margin-left:5px; background:rgba(16,185,129,.16); color:#34d399; border:1px solid rgba(16,185,129,.35); vertical-align:middle; }
     .health-strip { display:flex; flex-wrap:nowrap; width:100%; gap:6px; margin-top:7px; cursor:pointer; }
@@ -6570,7 +6571,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const days = []; for (let i = 6; i >= 0; i--) { const di = addDaysISO(iso, -i); days.push({ iso: di, a: avg(of(di)) }); }
       const have = days.filter(x => x.a !== null), wAvg = have.length ? have.reduce((x, y) => x + y.a, 0) / have.length : null;
       const chips = d.map(m => `<span class="mood-chip" style="--c:${CL[m.v]}"><i></i>${m.t}</span>`).join("");
-      const cols = days.map(x => `<div class="mw-col${x.iso === iso ? " now" : ""}"><div class="mw-tr">${x.a === null ? "" : `<i style="bottom:calc(${(10 + x.a / 4 * 80).toFixed(1)}% - 4.5px);--c:${CL[Math.round(x.a)]}"></i>`}</div><span>${new Date(x.iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "narrow" }).toUpperCase()}</span></div>`).join("");
+      const cols = days.map(x => `<div class="mw-col${x.iso === iso ? " now" : ""}"><div class="mw-tr">${x.a === null ? "" : `<i style="bottom:calc(${(10 + x.a / 4 * 80).toFixed(1)}% - 4.5px);--c:${CL[Math.round(x.a)]}"></i>`}</div><span>${new Date(x.iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "narrow" }).toUpperCase()}<sup>${Number(x.iso.slice(8))}</sup></span></div>`).join("");
       const sub = [d.length ? d.length + " relevé" + (d.length > 1 ? "s" : "") : "Aucun relevé", wAvg !== null ? "Moy. 7 j : " + NM[Math.round(wAvg)].toLowerCase() : ""].filter(Boolean).join(" • ");
       return `<div class="health-tile wide">
             <div class="health-tile-lbl">🙂 Humeur</div>
