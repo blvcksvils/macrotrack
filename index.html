@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1453" />
+  <meta name="app-build" content="20261211-1638" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8776,40 +8776,27 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
     function fmtDM(iso) { return iso.slice(8) + "/" + iso.slice(5, 7); }
 
-    function getWeightSeries(iso, days = 14) {
+    // Séries journalières (poids, taille, eau) : une seule boucle, une fonction de lecture par mesure
+    function dailySeries(iso, days, read) {
       const out = [];
-      for (let i = days - 1; i >= 0; i--) {
-        const di = addDaysISO(iso, -i);
-        const dd = store[di] ? getDay(di) : null;
-        const hd = getHealthDay(di);
-        const w = dd && dd.weight ? Number(dd.weight) : (hd && hd.weight ? Number(hd.weight) : null);
-        out.push(w);
-      }
+      for (let i = days - 1; i >= 0; i--) out.push(read(addDaysISO(iso, -i)));
       return out;
+    }
+    function bodySeries(iso, days, key) {
+      return dailySeries(iso, days, di => {
+        const dd = store[di] ? getDay(di) : null, hd = getHealthDay(di);
+        return dd && dd[key] ? Number(dd[key]) : (hd && hd[key] ? Number(hd[key]) : null);
+      });
+    }
+    function getWeightSeries(iso, days = 14) { return bodySeries(iso, days, "weight"); }
+    function getWaistSeries(iso, days = 14) { return bodySeries(iso, days, "waist"); }
+    function getWaterSeries(iso, days = 7) {
+      return dailySeries(iso, days, di => { const v = getEffectiveWaterLiters(di, store[di] ? getDay(di) : null); return v > 0 ? v : null; });
     }
 
     function subJoin(...parts) { return parts.filter(x => x && x !== "&nbsp;").join(" • ") || "&nbsp;"; }
 
-    function getWaistSeries(iso, days = 14) {
-      const out = [];
-      for (let i = days - 1; i >= 0; i--) {
-        const di = addDaysISO(iso, -i);
-        const dd = store[di] ? getDay(di) : null;
-        const hd = getHealthDay(di);
-        out.push(dd && dd.waist ? Number(dd.waist) : (hd && hd.waist ? Number(hd.waist) : null));
-      }
-      return out;
-    }
 
-    function getWaterSeries(iso, days = 7) {
-      const out = [];
-      for (let i = days - 1; i >= 0; i--) {
-        const di = addDaysISO(iso, -i);
-        const v = getEffectiveWaterLiters(di, store[di] ? getDay(di) : null);
-        out.push(v > 0 ? v : null);
-      }
-      return out;
-    }
 
     function buildStepsMountain(iso, effSteps) {
       const h = getHealthDay(iso);
