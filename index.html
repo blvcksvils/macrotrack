@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1437" />
+  <meta name="app-build" content="20261211-1443" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2607,6 +2607,16 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .health-tile-lbl { font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#8b95a8; }
     .health-tile-val { margin-top:4px; font-size:20px; font-weight:600; color:#fff; line-height:1.1; font-family: var(--serif); letter-spacing: -0.01em; }
     .health-tile-sub { margin-top:3px; font-size:10.5px; color:#94a3b8; }
+    .mood-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
+    .mood-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 7px; border-radius:999px; font-size:10.5px; font-weight:600; color:#cbd5e1; background:color-mix(in srgb,var(--c) 13%,#0d1018); border:1px solid color-mix(in srgb,var(--c) 24%,#181f30); }
+    .mood-chip i { width:7px; height:7px; border-radius:50%; background:var(--c); }
+    .mood-week { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:10px; }
+    .mw-col { display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; }
+    .mw-tr { position:relative; width:100%; height:48px; border-radius:9px; background:rgba(255,255,255,.035); background-image:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)); background-size:100% 1px; background-position:0 50%; background-repeat:no-repeat; }
+    .mw-tr i { position:absolute; left:50%; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:var(--c); box-shadow:0 0 9px color-mix(in srgb,var(--c) 45%,transparent); }
+    .mw-col span { font-size:9.5px; font-weight:700; color:#6b7689; }
+    .mw-col.now span { color:#cbd5e1; }
+    .mw-col.now .mw-tr { background-color:rgba(255,255,255,.07); }
     .auto-badge { display:inline-block; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:999px; margin-left:5px; background:rgba(16,185,129,.16); color:#34d399; border:1px solid rgba(16,185,129,.35); vertical-align:middle; }
     .health-strip { display:flex; flex-wrap:nowrap; width:100%; gap:6px; margin-top:7px; cursor:pointer; }
     .health-chip { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; text-align:center; background:#0e131f; border:1px solid #1e273b; border-radius:999px; padding:5px 8px; font-size:10px; font-weight:700; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
@@ -6551,6 +6561,25 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       return `<div class="tickbar"><i class="tk-fill" style="width:${w}%;background:linear-gradient(90deg, color-mix(in srgb, ${color} 22%, transparent), ${color});background-size:${w > 0 ? (10000 / w).toFixed(1) : 100}% 100%;background-repeat:no-repeat;"></i>${mk >= 0 ? `<i class="tk-mk" style="left:${mk}%;" title="Moyenne"></i>` : ""}</div>`;
     }
 
+    function buildMoodTile(iso) {
+      try { if (!window.__getPrefs().mood) return ""; } catch (_) { return ""; }
+      const NM = ["Très désagréable", "Désagréable", "Neutre", "Agréable", "Très agréable"], CL = ["#8b7fc7", "#7e9ad0", "#85aab8", "#c2b270", "#cf9573"];
+      const of = di => (store[di] && Array.isArray(getDay(di).moods)) ? getDay(di).moods : [];
+      const avg = a => a.length ? a.reduce((x, m) => x + m.v, 0) / a.length : null;
+      const d = of(iso), last = d[d.length - 1];
+      const days = []; for (let i = 6; i >= 0; i--) { const di = addDaysISO(iso, -i); days.push({ iso: di, a: avg(of(di)) }); }
+      const have = days.filter(x => x.a !== null), wAvg = have.length ? have.reduce((x, y) => x + y.a, 0) / have.length : null;
+      const chips = d.map(m => `<span class="mood-chip" style="--c:${CL[m.v]}"><i></i>${m.t}</span>`).join("");
+      const cols = days.map(x => `<div class="mw-col${x.iso === iso ? " now" : ""}"><div class="mw-tr">${x.a === null ? "" : `<i style="bottom:calc(${(10 + x.a / 4 * 80).toFixed(1)}% - 4.5px);--c:${CL[Math.round(x.a)]}"></i>`}</div><span>${new Date(x.iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "narrow" }).toUpperCase()}</span></div>`).join("");
+      const sub = [d.length ? d.length + " relevé" + (d.length > 1 ? "s" : "") : "Aucun relevé", wAvg !== null ? "Moy. 7 j : " + NM[Math.round(wAvg)].toLowerCase() : ""].filter(Boolean).join(" • ");
+      return `<div class="health-tile wide">
+            <div class="health-tile-lbl">🙂 Humeur</div>
+            <div class="health-tile-val">${last ? NM[last.v] : "—"}</div>
+            <div class="health-tile-sub">${escapeHtml(sub)}</div>
+            ${chips ? `<div class="mood-chips">${chips}</div>` : ""}
+            <div class="mood-week">${cols}</div>
+          </div>`;
+    }
     function buildSleepStageBar(s) {
       const parts = [
         { v: Number(s.deepH) || 0, c: "#6366f1", n: "Profond" },
@@ -8874,7 +8903,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <div class="health-tile-sub">${escapeHtml([qualLabel, bed].filter(Boolean).join(" • ") || "Aucune donnée")}</div>
             ${s ? buildSleepStageBar(s) : ""}
             ${freshLine(s ? healthMeta.ts : null, iso)}
-          </div>`;
+          </div>${buildMoodTile(iso)}`;
 
         const saveWeightHandler = () => {
           const dayObj = getDay(iso);
@@ -14623,7 +14652,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         close();
         if (isCurrentDayLocked()) { toast("Journée verrouillée"); return; }
         const d = getDay(currentDate), now = new Date(), t = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-        d.moods.push({ v: i, t }); persistAndSync();
+        d.moods.push({ v: i, t }); persistAndSync(); try { renderAll(); } catch (_) {}
         try { navigator.vibrate && navigator.vibrate(10); } catch (_) {}
         toast("Humeur : " + NAMES[i].toLowerCase() + " · " + t);
       }
