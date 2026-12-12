@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1731" />
+  <meta name="app-build" content="20261211-1806" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2507,16 +2507,12 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .wk-oneline.tight .wk-tag { padding:1px 4px; }
     .wk-muscles.tight { gap:2px; }
     .wk-muscles.tight .wk-tag { padding:1px 3px; border-color:transparent; background:rgba(59,130,246,.10); }
-    .wk-up { color:#4ade80 !important; background:rgba(34,197,94,.14); border-radius:6px; }
-    .wk-down { color:#f87171 !important; background:rgba(239,68,68,.14); border-radius:6px; }
-    .health-week-grid > span, .health-week-grid > strong { padding:2px 3px; text-align:left; }
     .wk-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
     .wk-tag { font-size:9.5px; font-weight:700; padding:2px 6px; border-radius:999px; background:#0e131f; border:1px solid #1e293b; color:#cbd5e1; }
     .wk-tag.hevy { border-color:rgba(59,130,246,.35); color:#93c5fd; }
     .wk-tag.fitness { border-color:rgba(249,115,22,.35); color:#fdba74; }
     .wk-tag.rec { border-color:rgba(16,185,129,.35); color:#6ee7b7; }
     .wk-hr-box { margin-top:5px; background:#0b0f18; border:1px solid #182032; border-radius:8px; padding:5px 7px; }
-    .health-week-grid { display:grid; grid-template-columns:1.1fr .9fr .9fr .9fr .6fr; gap:4px; align-items:center; font-size:10.5px; }
     .status-pill.pill-ok { background:rgba(16,185,129,.2); color:#6ee7b7; border-color:rgba(16,185,129,.45); }
     .status-pill.pill-warn { background:rgba(245,158,11,.18); color:#fbbf24; border-color:rgba(245,158,11,.4); }
     .status-pill.pill-err { background:rgba(244,63,94,.18); color:#fb7185; border-color:rgba(244,63,94,.4); }
@@ -3151,7 +3147,6 @@ select.coffee-type-select,
     .supp-card { border-radius: 16px; padding: 12px 13px; }
     .supp-card.done { background: rgba(16,185,129,.09) !important; }
     .mtn-empty { border-style: solid !important; background: rgba(255,255,255,.03); border-radius: 12px; }
-    .health-row.health-week-grid { border-color: rgba(255,255,255,.05) !important; }
     .stock-group-name { letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 600; }
     .seg-mini-btn.active, .qb-btn:active { box-shadow: none; }
     .tickbar { position: relative; display: block; height: 8px; margin: 4px 0 2px; border-radius: 999px; background: rgba(255,255,255,.08); }
@@ -3187,7 +3182,6 @@ select.coffee-type-select,
 </style>
 <style id="evo-merge">
 #evo-card{padding-bottom:12px}
-#week-table-card{margin-top:14px}
 .evo-seg{display:flex;gap:6px;margin:10px 0 8px}
 .evo-seg button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--card-in);color:var(--muted-2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .evo-seg button.on{background:var(--text);color:var(--bg)}
@@ -3227,7 +3221,6 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 <style id="ai-bar-slim">
 #history-card.col-collapsed .hist-head{margin-bottom:0!important}
 .section-head-title-wrap{align-items:center}#btn-reuse-choices{width:28px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:9px;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center}#btn-reuse-choices svg{width:14px;height:14px}
-#week-table-card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}#week-table-card>summary::-webkit-details-marker{display:none}
 .gauge-sel{appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;padding-right:26px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa4b5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:12px 12px!important;text-transform:none!important;letter-spacing:0!important}
 .tc-right{min-width:0}.tc-right .ai-bar-card{margin-bottom:8px}
 .ai-bar-card { display: flex !important; align-items: center; gap: 10px; padding: 7px 10px 7px 14px !important; }
@@ -4035,10 +4028,6 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
      <div class="cols"><div class="col">
       <div class="panel-card" id="evo-card">
         <div id="insights-card"></div>
-        <details id="week-table-card">
-          <summary><div><div class="eyebrow">7 DERNIERS JOURS</div><strong style="font-size:14.5px;">Pas, poids, sommeil, séances</strong></div><span class="acc-chevron-pill" id="wt-chev" aria-hidden="true">▶</span></summary>
-          <div id="health-week-table" style="margin-top:10px;"></div>
-        </details>
       </div>
       <div class="panel-card" id="year-card"></div>
       <div class="panel-card" id="badges-card"></div>
@@ -8773,37 +8762,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
       renderHevySection();
 
-      renderWeekTable(iso);
 
       updateHealthDiagnostic();
-    }
-
-    function renderWeekTable(iso) {
-      const wkBox = document.getElementById("health-week-table");
-      if (wkBox) {
-        const data = [];
-        for (let i = 0; i < 7; i++) {
-          const di = addDaysISO(iso, -i);
-          const hd = getHealthDay(di);
-          const dayObj = store[di] ? getDay(di) : null;
-          const slp = getEffectiveSleepHours(di, dayObj) || 0;
-          const stp = getEffectiveSteps(di, dayObj).steps || 0;
-          const wgt = dayObj && dayObj.weight ? Number(dayObj.weight) : (hd && hd.weight ? Number(hd.weight) : 0);
-          data.push({ di, slp, stp, wgt });
-        }
-        const avgOf = k => { const v = data.map(r => r[k]).filter(x => x > 0); return v.length > 1 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-        const av = { stp: avgOf("stp"), wgt: avgOf("wgt"), slp: avgOf("slp") };
-        const cls = (k, v) => (!v || av[k] === null) ? "" : (Math.abs(v - av[k]) < (k === "stp" ? 1 : (k === "wgt" ? 0.05 : 0.01)) ? "" : (v > av[k] ? "wk-up" : "wk-down"));
-        const rows = data.map(r => `
-            <div class="health-row health-week-grid">
-              <span>${r.di.slice(8)}/${r.di.slice(5, 7)}</span>
-              <strong class="${cls("stp", r.stp)}">${r.stp > 0 ? r.stp.toLocaleString("fr-FR") : "—"}</strong>
-              <span>${r.wgt ? r.wgt.toFixed(1).replace(".", ",") : "—"}</span>
-              <span class="${cls("slp", r.slp)}">${r.slp ? formatSleepHours(r.slp) : "—"}</span>
-              <span>${getWorkoutsOfDay(r.di).length || "—"}</span>
-            </div>`);
-        wkBox.innerHTML = `<div class="health-row health-week-grid" style="color:#8b95a8;font-size:9.5px;font-weight:800;text-transform:uppercase;"><span>Jour</span><span>Pas</span><span>Poids</span><span>Sommeil</span><span>Séances</span></div>` + rows.join("");
-      }
     }
 
     function renderImportsTab() {
@@ -9834,7 +9794,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         renderStockTab();
       } else if (activeTab === "history") {
         renderHistory();
-        renderWeekTable(currentDate);
       } else if (activeTab === "imports") {
         renderWeekStrip();
         renderImportsTab();
@@ -10277,7 +10236,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       r.readAsText(f);
     });
 
-    document.getElementById("week-table-card").addEventListener("toggle", e => { document.getElementById("wt-chev").textContent = e.target.open ? "▼" : "▶"; });
     on("btn-header-rings", "click", () => { if (window.__openDash) window.__openDash(); else switchMainTab(activeTab === "radar" ? "today" : "radar"); });
 
     on("btn-prev-date", "click", () => shiftDisplayedWeek(-1));
@@ -13686,6 +13644,11 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-plan small{display:block;font-size:12px;color:var(--muted-2)}.dash-plan b{display:block;font-size:26px;font-weight:700;margin-top:2px}
         .dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1.5;min-height:max-content}
         .dash-tile{display:flex;flex-direction:column;gap:6px}
+        .dash-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:none}
+        .dash-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px}.dash-chip>svg{flex:none}
+        .dash-chip .t{display:flex;flex-direction:column;min-width:0;flex:1}.dash-chip .t b{font-size:17px;font-weight:700;line-height:1.15;white-space:nowrap}.dash-chip .t b small{font-size:11px;font-weight:600;color:var(--muted-2)}
+        .dash-chip .t>small{font-size:11px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .dash-sheet{overflow-y:auto;-webkit-overflow-scrolling:touch}.dash-hist{min-height:190px}
         .dash-tile .h{display:flex;align-items:center;gap:8px}.dash-tile .h span{font-size:13px;color:var(--muted-2)}
         .dash-tile b{font-size:24px;font-weight:700}.dash-tile em{font-style:normal;font-size:12px;color:var(--muted-2)}
         .dash-mini{display:flex;gap:4px;flex:1;min-height:26px}.dash-mini div{flex:1;display:flex;align-items:flex-end}.dash-mini i{display:block;width:100%;border-radius:4px}
@@ -13705,7 +13668,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const IC = {
         drop: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#38bdf8" stroke="none"><path transform="scale(.09375)" d="' + PH.drop + '"/></svg>',
         moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#a78bfa" stroke="none"><path transform="scale(.09375)" d="' + PH.moon + '"/></svg>',
-        scale: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path transform="scale(.09375)" d="' + PH.scale + '"/></svg>'
+        scale: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path transform="scale(.09375)" d="' + PH.scale + '"/></svg>',
+        walk: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#34d399" stroke="none"><path transform="scale(.09375)" d="' + PH.walk + '"/></svg>',
+        dumbbell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fb923c" stroke="none"><path transform="scale(.09375)" d="' + PH.dumbbell + '"/></svg>'
       };
       let off = 0;
       function weekData() {
@@ -13714,10 +13679,12 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const iso = addDaysISO(mon, i);
           let wk = []; try { if (iso <= today) wk = getWorkoutsOfDay(iso); } catch (_) {}
           const str = wk.some(w => w.kind === "strength"), car = wk.some(w => w.kind !== "strength");
-          if (iso > today || !store[iso]) return { iso, has: false, str, car, today: iso === today };
+          let steps = 0; try { if (iso <= today) steps = getEffectiveSteps(iso, store[iso] ? getDay(iso) : null).steps || 0; } catch (_) {}
+          const n = wk.length;
+          if (iso > today || !store[iso]) return { iso, has: false, str, car, steps, n, today: iso === today };
           const d = getDay(iso), st = getDayStats(d);
-          if (!hasDayData(d, st)) return { iso, has: false, str, car, today: iso === today };
-          return { iso, has: true, str, car, today: iso === today, score: getDayGlobalScore(iso), plan: st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0,
+          if (!hasDayData(d, st)) return { iso, has: false, str, car, steps, n, today: iso === today };
+          return { iso, has: true, str, car, steps, n, today: iso === today, score: getDayGlobalScore(iso), plan: st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0,
             water: getEffectiveWaterLiters(iso, d) || 0, sleep: getEffectiveSleepHours(iso, d) || 0, weight: Number(d.weight) || 0, cardio: window.__cardioMin ? window.__cardioMin(iso) : 0 };
         });
       }
@@ -13734,8 +13701,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const names = ["L", "M", "M", "J", "V", "S", "D"];
         const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has ? x.score : "–"}</div><div class="tr">${x.has ? `<i style="height:${Math.max(3, x.score)}%;--gs:${(10000 / Math.max(3, x.score)).toFixed(1)}%"></i>` : ""}</div>${x.str && x.car ? `<div class="cdp"><span class="cd str"></span><span class="cd car"></span></div>` : `<div class="cd ${x.str ? "str" : x.car ? "car" : x.has ? "rest" : "no"}"></div>`}<div class="d">${names[i]}<sup>${Number(x.iso.slice(8))}</sup></div></div>`).join("");
         const plan = have.length ? Math.round(avg(have, x => x.plan)) : 0;
-        const mini = (key, goal, col) => `<div class="dash-mini">${W.map(x => x.has && x[key] > 0 ? `<div><i style="height:${Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))}%;background:linear-gradient(0deg,color-mix(in srgb,${col} 22%,transparent),${col}) bottom/100% ${(10000 / Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))).toFixed(1)}% no-repeat"></i></div>` : `<div><i style="height:5%;background:var(--card-in)"></i></div>`).join("")}</div>`;
+        const mini = (key, goal, col) => `<div class="dash-mini">${W.map(x => (x.has || key === "steps" || key === "n") && x[key] > 0 ? `<div><i style="height:${Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))}%;background:linear-gradient(0deg,color-mix(in srgb,${col} 22%,transparent),${col}) bottom/100% ${(10000 / Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))).toFixed(1)}% no-repeat"></i></div>` : `<div><i style="height:5%;background:var(--card-in)"></i></div>`).join("")}</div>`;
         const wAvg = avg(have, x => x.water), sAvg = avg(have, x => x.sleep);
+        const stAvg = avg(W, x => x.steps), stTot = W.reduce((q, x) => q + (x.steps || 0), 0), nTot = W.reduce((q, x) => q + (x.n || 0), 0);
+        const fmtN = v => Math.round(v).toLocaleString("fr-FR");
         const ws = have.filter(x => x.weight > 0), wLast = ws.length ? ws[ws.length - 1].weight : 0, wD = ws.length > 1 ? wLast - ws[0].weight : null;
         let spark = "";
         if (ws.length >= 1) {
@@ -13764,6 +13733,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           <div class="dash-two">
             <div class="dash-card dash-tile"><div class="h">${IC.drop}<span>Eau (moy.)</span></div><b>${wAvg ? fr1(wAvg) + " L" : "—"}</b>${mini("water", 4.5, "#38bdf8")}<em>Objectif 4,5 L</em></div>
             <div class="dash-card dash-tile"><div class="h">${IC.moon}<span>Sommeil (moy.)</span></div><b>${sAvg ? formatSleepHours(sAvg) : "—"}</b>${mini("sleep", 8, "#a78bfa")}<em>Objectif 8 h</em></div>
+          </div>
+          <div class="dash-chips">
+            <div class="dash-card dash-chip">${IC.walk}<div class="t"><b>${stAvg ? fmtN(stAvg) : "—"} <small>pas / jour</small></b><small>${stTot ? fmtN(stTot) + " au total" : "Aucun pas"}</small></div></div>
+            <div class="dash-card dash-chip">${IC.dumbbell}<div class="t"><b>${nTot || "—"} <small>séance${nTot > 1 ? "s" : ""}</small></b><small>${W.filter(x => x.str).length} muscu • ${W.filter(x => x.car).length} cardio</small></div></div>
           </div>
           <div class="dash-card dash-w"><div class="r"><span>${IC.scale}Poids</span><b>${wLast ? fr1(wLast) + " kg" : "—"}${wD !== null ? ` <small>· ${Math.abs(wD) < .05 ? "stable" : (wD > 0 ? "+" : "−") + fr1(Math.abs(wD)) + " kg"}</small>` : ""}</b></div>${spark}</div>`;
       }
