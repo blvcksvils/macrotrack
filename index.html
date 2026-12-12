@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261212-1141" />
+  <meta name="app-build" content="20261212-1205" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12932,7 +12932,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       return null;
     }
     function ygSeg(mode) {
-      return `<div class="evo-seg yg-seg" role="group" aria-label="Période"><button type="button" data-yg-mode="year" class="${mode === "year" ? "on" : ""}" aria-pressed="${mode === "year"}">Année</button><button type="button" data-yg-mode="month" class="${mode === "month" ? "on" : ""}" aria-pressed="${mode === "month"}">Mois</button></div>`;
+      return `<div class="evo-seg yg-seg" role="group" aria-label="Période"><button type="button" data-yg-mode="month" class="${mode === "month" ? "on" : ""}" aria-pressed="${mode === "month"}">Mois</button><button type="button" data-yg-mode="year" class="${mode === "year" ? "on" : ""}" aria-pressed="${mode === "year"}">Année</button></div>`;
     }
     function renderYearMonth(box) {
       const today = todayISO(), curYM = today.slice(0, 7);
@@ -12968,7 +12968,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     });
     function renderYearGrid() {
       const box = document.getElementById("year-card"); if (!box) return;
-      if (window.__ygMode === "month") return renderYearMonth(box);
+      if (window.__ygMode !== "year") return renderYearMonth(box);
       const today = todayISO(), year = Number(today.slice(0, 4));
       const jan1 = `${year}-01-01`, off0 = (new Date(jan1 + "T12:00:00").getDay() + 6) % 7;
       const start = addDaysISO(jan1, -off0);
