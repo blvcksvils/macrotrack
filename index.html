@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1927" />
+  <meta name="app-build" content="20261212-0454" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10672,12 +10672,25 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           <span class="ms-name">${name}<i>${dose}</i></span>
         </button>${sel}</div>`;
       };
+      // Pré workout : plusieurs prises possibles dans la journée, chaque appui ajoute une dose
+      const boosterRow = () => {
+        const items = stockBuildItems().filter(x => x.kind === "booster");
+        if (!items.length) return "";
+        const taken = (d.boosters || []).length;
+        const last = taken ? d.boosters[taken - 1].id : "";
+        const cur = items.some(it => it.id === last) ? last : items[0].id;
+        const sel = `<select class="ms-alt" data-supp-sel="booster" aria-label="Produit">${items.map(it => `<option value="${escapeHtml(it.id)}" ${it.id === cur ? "selected" : ""}>${escapeHtml(it.brand + " " + it.name)} (${it.rem} ${stockUnit(it, it.rem)})</option>`).join("")}</select>`;
+        return `<div class="ms-item"><button type="button" class="ms-row${taken ? " on" : ""}" data-supp="booster">
+          <span class="ms-check">${taken ? "✓" : ""}</span>
+          <span class="ms-name">Pré workout<i>${taken ? taken + "× aujourd'hui" : "1 dose"}</i></span>
+        </button>${sel}</div>`;
+      };
       sheet.innerHTML = `
         <div class="stock-sheet-panel">
           <div class="stock-sheet-head">
             <strong>Ajouter un complément</strong>
           </div>
-          <div class="stock-sheet-body ms-body">${row("creatine", "Créatine", "5 g")}${row("eaa", "EAA", "15 g")}</div>
+          <div class="stock-sheet-body ms-body">${row("creatine", "Créatine", "5 g")}${row("eaa", "EAA", "15 g")}${boosterRow()}</div>
         </div>`;
       sheet.classList.remove("hidden");
       sheet.onclick = e => {
@@ -10686,6 +10699,16 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (!r) return;
         const kind = r.dataset.supp, dd = getDay(currentDate);
         sheet.classList.add("hidden");
+        if (kind === "booster") {
+          const selB = sheet.querySelector('[data-supp-sel="booster"]'), bo = getBoosterById(selB ? selB.value : "");
+          const entry = { id: bo.id, dose: 1, ts: Date.now() };
+          dd.boosters.push(entry);
+          addBoosterWater(dd, entry, currentDate);
+          dd.booster = true;
+          persistAndSync(); renderAll();
+          toast("Pré workout : " + bo.brand + " ajouté");
+          return;
+        }
         if (dd[kind]) { const c = document.getElementById("card-" + kind); if (c) c.click(); return; }   // déjà validé : on annule
         const selEl = sheet.querySelector(`[data-supp-sel="${kind}"]`), prodId = selEl ? selEl.value : "";
         dd[kind] = true; dd[kind + "Prod"] = prodId || null; dd[kind + "Ts"] = Date.now();
