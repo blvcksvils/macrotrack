@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261212-1305" />
+  <meta name="app-build" content="20261212-1332" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3065,7 +3065,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     #global-date-bar .week-day-cell.selected .week-day-num-circle { color:var(--blue-bright); }
     #global-date-bar .week-day-cell.is-today:not(.selected) .week-day-num-circle { color:var(--blue-bright); }
     .week-day-bar { display:block; width:58%; height:3px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden; }
-    .week-day-bar > i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,hsl(0 72% 52%),hsl(40 75% 52%),hsl(85 65% 48%),hsl(130 62% 46%)); background-repeat:no-repeat; transition:width .5s cubic-bezier(.2,.8,.2,1); }
+    .week-day-bar > i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#166534,#22a455,#4ade80,#bbf7d0); background-repeat:no-repeat; transition:width .5s cubic-bezier(.2,.8,.2,1); }
     /* Analyse IA : sélecteur de période + contextes repliables */
     .ai-range-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; padding-top: 0; border-top: 0; }
     .ai-range-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 14px; background: var(--card-in); }
@@ -13634,6 +13634,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       box.id = "local-backups";
       box.className = "panel-card"; let isOpen = false;
       if (card) card.insertAdjacentElement("afterend", box);
+      // verrouillé tout en bas de l'onglet Historique, quel que soit l'ordre des autres blocs
+      const pinBackups = () => {
+        const cols = document.querySelectorAll("#tab-history-view .cols > .col"), last = cols[cols.length - 1];
+        if (last && box.parentElement !== last) last.appendChild(box);
+        else if (last && last.lastElementChild !== box) last.appendChild(box);
+      };
+      pinBackups();
+      document.querySelectorAll("#tab-history-view .cols > .col").forEach(c => new MutationObserver(pinBackups).observe(c, { childList: true }));
 
       const oldReset = document.getElementById("btn-reset-current");
       function paint() {
