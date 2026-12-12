@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1833" />
+  <meta name="app-build" content="20261211-1836" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2641,6 +2641,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .qv-title { font-size:15px; font-weight:800; }
     .qv-sub { font-size:11px; color:#8b95a8; margin:0 4px 6px; }
     .qv-wheel-wrap { position:relative; height:180px; margin:6px 0 12px; }
+    /* barres de défilement masquées (le défilement reste actif) */
+    html, body, * { scrollbar-width:none; } *::-webkit-scrollbar { display:none; width:0; height:0; }
     .qv-wheel { height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:none; padding:72px 0; box-sizing:border-box; }
     .qv-wheel::-webkit-scrollbar { display:none; }
     .qv-item { height:36px; line-height:36px; text-align:center; scroll-snap-align:center; scroll-snap-stop:always; font-size:20px; font-weight:700; color:#6b7686; }
