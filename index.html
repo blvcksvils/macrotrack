@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1659" />
+  <meta name="app-build" content="20261211-1731" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8765,57 +8765,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             ${s ? buildSleepStageBar(s) : ""}
             ${freshLine(s ? healthMeta.ts : null, iso)}
           </div>${buildMoodTile(iso)}`;
-
-        const saveWeightHandler = () => {
-          const dayObj = getDay(iso);
-          const v = parseFloat(String(document.getElementById("manual-weight-input").value).trim().replace(",", "."));
-          if (!isNaN(v) && v > 0) { dayObj.weight = Number(v.toFixed(1)); dayObj.weightAuto = false; }
-          else { dayObj.weight = null; dayObj.weightAuto = null; applyHealthToDays(); }
-          persistAndSync(); renderAll();
-          toast(dayObj.weight ? `Poids : ${dayObj.weight.toFixed(1)} kg` : "Poids : retour à Apple Santé");
-        };
-        const btnW = document.getElementById("btn-save-manual-weight");
-        if (btnW) btnW.addEventListener("click", saveWeightHandler);
-        const inpW = document.getElementById("manual-weight-input");
-        if (inpW) inpW.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveWeightHandler(); } });
-
-        const saveSleepHandler = () => {
-          const dayObj = getDay(iso);
-          const hrs = parseSleepHours(document.getElementById("manual-sleep-input").value);
-          const scRaw = String(document.getElementById("manual-sleep-score").value).trim();
-          if (hrs && hrs > 0) { dayObj.sleepHours = hrs; dayObj.sleepAuto = false; dayObj.sleepManualAt = Date.now(); }
-          else if (!scRaw) { dayObj.sleepHours = null; dayObj.sleepAuto = null; }
-          if (scRaw !== "" && !isNaN(Number(scRaw))) {
-            dayObj.sleepQuality = Math.min(100, Math.max(0, Math.round(Number(scRaw))));
-            dayObj.sleepQualityManual = true;
-          } else {
-            dayObj.sleepQualityManual = false;
-          }
-          if (dayObj.sleepAuto === null) applyHealthToDays();
-          persistAndSync(); renderAll();
-          toast("Sommeil enregistré");
-        };
-        const btnS = document.getElementById("btn-save-manual-sleep");
-        if (btnS) btnS.addEventListener("click", saveSleepHandler);
-        ["manual-sleep-input", "manual-sleep-score"].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveSleepHandler(); } });
-        });
-
-        const btnSteps = document.getElementById("btn-save-manual-steps");
-        const inpSteps = document.getElementById("manual-steps-input");
-        const saveStepsHandler = () => {
-          const val = parseInt((inpSteps ? inpSteps.value : "").trim(), 10);
-          const dayObj = getDay(iso);
-          dayObj.manualSteps = (!isNaN(val) && val > 0) ? val : null;
-          persistAndSync();
-          renderAll();
-          toast(dayObj.manualSteps ? `Pas enregistrés : ${dayObj.manualSteps.toLocaleString("fr-FR")}` : "Pas manuels effacés");
-        };
-        if (btnSteps) btnSteps.addEventListener("click", saveStepsHandler);
-        if (inpSteps) inpSteps.addEventListener("keydown", e => {
-          if (e.key === "Enter") { e.preventDefault(); saveStepsHandler(); }
-        });
       }
 
       const list = document.getElementById("health-workouts-list");
