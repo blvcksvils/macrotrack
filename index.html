@@ -15089,7 +15089,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const reTest = new RegExp("(" + keys.join("|") + ")");
       const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "OPTION", "SELECT", "TITLE", "NOSCRIPT"]);
       PH.mood = PH.sunrise;
-      const mk = name => { const sp = document.createElement("span"); sp.className = "ic"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = PH[name] ? `<svg viewBox="0 0 24 24"><path class="f" transform="${name==='mood' ? 'translate(0 2) ' : ''}scale(.09375)" d="${PH[name]}"/></svg>` : `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`; return sp; };
+      const mk = name => { const sp = document.createElement("span"); sp.className = "ic"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = PH[name] ? `<svg viewBox="0 0 24 24"><path class="f" transform="${name==='mood' ? 'translate(0 12) ' : ''}scale(${name==='mood' ? '.09375 .1144' : '.09375'})${name==='mood' ? ' translate(0 -125.5)' : ''}" d="${PH[name]}"/></svg>` : `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`; return sp; };
       function proc(node) {
         const t = node.nodeValue;
         if (!t || !reTest.test(t)) return;
