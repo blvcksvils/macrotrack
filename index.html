@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1427" />
+  <meta name="app-build" content="20261211-1430" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15082,13 +15082,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         "🍕": "pizza", "🌅": "sunrise", "🧂": "salt", "🧪": "flask", "🍫": "bar", "🌾": "wheat", "🥑": "leaf",
         "🎯": "target", "🩺": "steth", "⚙": "gear", "📥": "tray", "📋": "clipboard", "🏃": "run", "📍": "pin",
         "🕒": "clock", "✏": "pencil", "🎙": "mic", "✕": "xmark", "❌": "xmark", "✓": "check", "★": "star", "⇄": "swap",
-        "▼": "chevd", "▶": "chevr", "▲": "chevu", "↑": "arrowup", "↓": "arrowdown", "‹": "chevl", "›": "chevr", "🛒": "cart", "🙂": "sunrise", "🌡": "thermo", "💾": "save", "👍": "thumb", "🏅": "medal", "📤": "upload", "⬆": "arrowup", "✎": "pencil", "❤": "heart", "⇅": "sort", "▦": "layout"
+        "▼": "chevd", "▶": "chevr", "▲": "chevu", "↑": "arrowup", "↓": "arrowdown", "‹": "chevl", "›": "chevr", "🛒": "cart", "🙂": "mood", "🌡": "thermo", "💾": "save", "👍": "thumb", "🏅": "medal", "📤": "upload", "⬆": "arrowup", "✎": "pencil", "❤": "heart", "⇅": "sort", "▦": "layout"
       };
       const keys = Object.keys(MAP);
       const reAll = new RegExp("(" + keys.join("|") + ")️?", "g");
       const reTest = new RegExp("(" + keys.join("|") + ")");
       const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "OPTION", "SELECT", "TITLE", "NOSCRIPT"]);
-      const mk = name => { const sp = document.createElement("span"); sp.className = "ic"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = PH[name] ? `<svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="${PH[name]}"/></svg>` : `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`; return sp; };
+      PH.mood = PH.sunrise;
+      const mk = name => { const sp = document.createElement("span"); sp.className = "ic"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = PH[name] ? `<svg viewBox="0 0 24 24"><path class="f" transform="${name==='mood' ? 'translate(0 2) ' : ''}scale(.09375)" d="${PH[name]}"/></svg>` : `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`; return sp; };
       function proc(node) {
         const t = node.nodeValue;
         if (!t || !reTest.test(t)) return;
