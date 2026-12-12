@@ -11274,6 +11274,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     }, 60000);
 
     on("hero-macros-card", "click", () => {
+      if (window.__mtTap && window.__mtTap()) return;
       heroRemainingMode = !heroRemainingMode;
       renderAll();
     });
@@ -14649,13 +14650,13 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       ["p", "c", "f"].forEach(k => {
         const t = document.createElement("div"); t.className = "mt-tile mt-" + k; t.dataset.k = k;
         t.innerHTML = `<div class="mt-glow"></div><div class="mt-title"><b>${NAMES[k]}</b></div><svg class="mt-gauge" viewBox="0 0 100 40" aria-hidden="true">${ticks}<g class="mt-needle"><line x1="50" y1="28" x2="50" y2="13" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"/></g></svg><div class="mt-cap"></div><div class="mt-num"></div>`;
-        t.addEventListener("pointerdown", () => rise(k));
         box.appendChild(t);
       });
       const timers = {}, tile = k => box.querySelector('.mt-tile[data-k="' + k + '"]'), cur = k => tile(k).querySelector(".mt-vw:not(.out)");
       const sinkOn = () => root.hasAttribute("data-tsink");
       function sink(k) { const v = cur(k); if (!v || !sinkOn()) return; v.classList.add("sunk"); tile(k).classList.add("mt-compact"); }
       function rise(k) { const v = cur(k); if (!v) return; v.classList.remove("sunk"); tile(k).classList.remove("mt-compact");  clearTimeout(timers[k]); if (sinkOn()) timers[k] = setTimeout(() => sink(k), 2600); }
+      window.__mtTap = () => { if (!root.hasAttribute("data-tiles")) return false; const was = ["p","c","f"].some(k => { const v = cur(k); return v && v.classList.contains("sunk"); }); ["p","c","f"].forEach(rise); return was; };
       let fresh = true;
       function update() {
         const d = window.__heroMacros; if (!d) return;
