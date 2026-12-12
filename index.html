@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1826" />
+  <meta name="app-build" content="20261211-1830" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14406,7 +14406,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         ["p", "c", "f"].forEach(k => {
           const t = tile(k), goal = d[k][1], val = d[k][0], pct = goal > 0 ? Math.max(0, Math.min(1, val / goal)) : 0, rem = Math.round(goal - val), v = Math.round(val);
           const txt = d.rem ? (rem < 0 ? "+" + (-rem) : String(rem)) : String(v);
-          const cap = d.rem ? "validé " + v + " g" : (rem > 0 ? "reste " + rem + " g" : rem === 0 ? "objectif atteint" : "dépassé de " + (-rem) + " g");
+          const cap = d.rem ? v + " g" : (rem > 0 ? rem + " g" : rem === 0 ? "objectif atteint" : "dépassé de " + (-rem) + " g");
           const nd = t.querySelector(".mt-needle");
           if (fresh) { nd.style.transition = "none"; nd.style.transform = "rotate(-62deg)"; t.style.setProperty("--pct", 0); void nd.getBoundingClientRect(); nd.style.transition = ""; }
           t._ang = -62 + pct * 124;
