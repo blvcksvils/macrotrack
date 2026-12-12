@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261212-0454" />
+  <meta name="app-build" content="20261212-0851" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12756,8 +12756,29 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         ${rows.map(r => `<div class="sy-row">${dot(r.lv)}<span class="sy-n">${r.n}</span><span class="sy-t">${escapeHtml(r.t)}</span></div>`).join("")}</div>`;
       applyCollapse("sync", false);
     }
+    /* Bouton de synchro : lance d'abord le raccourci iOS qui déclenche l'automatisation Health Auto Export,
+       puis relit les données reçues au retour dans l'app. Nom du raccourci à adapter ici si besoin. */
+    const HAE_SHORTCUT = "Exécuter une automatisation personnalisée";
+    const HAE_LAUNCH_KEY = "macrotrack_hae_launch";
+    window.__openExternal = url => { location.href = url; };
+    const pullAfterHae = async () => { try { await pullHealthOnly(false); } catch (_) {} renderSyncStatus(); };
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      let ts = 0; try { ts = Number(localStorage.getItem(HAE_LAUNCH_KEY)) || 0; } catch (_) {}
+      if (!ts || Date.now() - ts > 10 * 60 * 1000) return;
+      try { localStorage.removeItem(HAE_LAUNCH_KEY); } catch (_) {}
+      /* les données mettent quelques secondes à arriver dans le Cloud : deux relectures */
+      setTimeout(pullAfterHae, 6000); setTimeout(pullAfterHae, 25000);
+    });
     document.addEventListener("click", async e => {
-      if (e.target.closest && e.target.closest("#btn-sync-now2")) { const rb = e.target.closest("#btn-sync-now2"); rb.classList.add("busy"); try { await pullHealthOnly(true); } catch (_) {} renderSyncStatus(); return; }
+      if (e.target.closest && e.target.closest("#btn-sync-now2")) {
+        const rb = e.target.closest("#btn-sync-now2"); rb.classList.add("busy");
+        try { localStorage.setItem(HAE_LAUNCH_KEY, String(Date.now())); } catch (_) {}
+        window.__openExternal("shortcuts://run-shortcut?name=" + encodeURIComponent(HAE_SHORTCUT));
+        /* si l'app reste au premier plan (raccourci introuvable ou refusé), on relit quand même les données */
+        setTimeout(async () => { if (document.visibilityState === "visible") { try { localStorage.removeItem(HAE_LAUNCH_KEY); } catch (_) {} try { await pullHealthOnly(true); } catch (_) {} renderSyncStatus(); } }, 3000);
+        return;
+      }
       if (e.target.closest && e.target.closest("#btn-merge-dups")) {
         const n = findWorkoutDuplicates().length;
         if (!confirm(`Fusionner ${n} doublon${n > 1 ? "s" : ""} de séance ? Les données de chaque paire seront regroupées en une seule séance.`)) return;
