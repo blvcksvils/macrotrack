@@ -9811,7 +9811,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           const remP = Math.round(plan.targets.p - dayStats.valP);
           const remC = Math.round(plan.targets.c - dayStats.valC);
           const remF = Math.round(plan.targets.f - dayStats.valF);
-          if (eyebrowTxt) eyebrowTxt.textContent = "RESTANT À MANGER";
+          if (eyebrowTxt) eyebrowTxt.textContent = "CALORIES À VALIDER";
           if (modeChip) modeChip.textContent = "VOIR VALIDÉ ⇄";
           heroKcalEl.textContent = remKcal < 0 ? `+${Math.abs(remKcal)}` : remKcal;
           heroKcalEl.classList.toggle("val-over", remKcal < 0);
