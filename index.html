@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1430" />
+  <meta name="app-build" content="20261211-1433" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9705,10 +9705,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           return `
             <div class="item-row ${itemActive ? "" : "unchecked"}">
               <input type="checkbox" class="item-check" data-meal="${m.id}" data-idx="${idx}" ${itemActive ? "checked" : ""} ${day.dayLocked ? "disabled" : ""} />
-              <span class="dot-badge dot-${def.macro.toLowerCase()}">${def.macro}</span>
+              <span class="dot-badge dot-${def.macro.toLowerCase()}">${({ P: "P", C: "G", F: "L" })[def.macro] || def.macro}</span>
               <div>
                 ${control}
-                <div class="item-meta">${Math.round(mac.kcal)} kcal • P ${mac.p.toFixed(1)}g • C ${mac.c.toFixed(1)}g • L ${mac.f.toFixed(1)}g</div>
+                <div class="item-meta">${Math.round(mac.kcal)} kcal • P ${mac.p.toFixed(1)}g • G ${mac.c.toFixed(1)}g • L ${mac.f.toFixed(1)}g</div>
               </div>
               <div class="qty-pill ${isModified ? "modified" : ""}" title="${isModified ? `Plan : ${plannedQty}g` : ""}">
                 <input type="number" class="qty-num" inputmode="decimal" step="1" min="0" value="${sel.qty}" data-meal="${m.id}" data-idx="${idx}" ${day.dayLocked ? "disabled" : ""} />
@@ -9744,7 +9744,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           ${rows}
           <div class="meal-summary-bar">
             <div class="meal-sum-box"><strong style="color:var(--blue-bright);">P ${mValP.toFixed(1)}g</strong> <span style="color:#64748b;">/${mP.toFixed(0)}g</span></div>
-            <div class="meal-sum-box"><strong style="color:#fb923c;">C ${mValC.toFixed(1)}g</strong> <span style="color:#64748b;">/${mC.toFixed(0)}g</span></div>
+            <div class="meal-sum-box"><strong style="color:#fb923c;">G ${mValC.toFixed(1)}g</strong> <span style="color:#64748b;">/${mC.toFixed(0)}g</span></div>
             <div class="meal-sum-box"><strong style="color:#38bdf8;">L ${mValF.toFixed(1)}g</strong> <span style="color:#64748b;">/${mF.toFixed(0)}g</span></div>
           </div>
           </div></div>
