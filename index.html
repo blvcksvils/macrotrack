@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261211-1815" />
+  <meta name="app-build" content="20261211-1820" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13582,7 +13582,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .dash-tile{display:flex;flex-direction:column;gap:6px}
         .dash-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:none}
         .dash-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px}.dash-chip>svg{flex:none}
-        .dash-chip .t{display:flex;flex-direction:column;min-width:0;flex:1}.dash-chip .t b{font-size:17px;font-weight:700;line-height:1.15;white-space:nowrap}.dash-chip .t b small{font-size:11px;font-weight:600;color:var(--muted-2)}
+        .dash-chip .t{display:flex;flex-direction:column;min-width:0;flex:1}.dash-chip .t .dcv{font-size:17px;font-weight:700;line-height:1.15;white-space:nowrap}.dash-chip .dc-n{display:inline-block}.dash-chip .t .dcv small{font-size:11px;font-weight:600;color:var(--muted-2)}
         .dash-chip .t>small{font-size:11px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .dash-sheet{overflow-y:auto;-webkit-overflow-scrolling:touch}.dash-hist{min-height:190px}
         .dash-tile .h{display:flex;align-items:center;gap:8px}.dash-tile .h span{font-size:13px;color:var(--muted-2)}
@@ -13671,8 +13671,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
             <div class="dash-card dash-tile"><div class="h">${IC.moon}<span>Sommeil (moy.)</span></div><b>${sAvg ? formatSleepHours(sAvg) : "—"}</b>${mini("sleep", 8, "#a78bfa")}<em>Objectif 8 h</em></div>
           </div>
           <div class="dash-chips">
-            <div class="dash-card dash-chip">${IC.walk}<div class="t"><b>${stAvg ? fmtN(stAvg) : "—"} <small>pas / jour</small></b><small>${stTot ? fmtN(stTot) + " au total" : "Aucun pas"}</small></div></div>
-            <div class="dash-card dash-chip">${IC.dumbbell}<div class="t"><b>${nTot || "—"} <small>séance${nTot > 1 ? "s" : ""}</small></b><small>${W.filter(x => x.str).length} muscu • ${W.filter(x => x.car).length} cardio</small></div></div>
+            <div class="dash-card dash-chip">${IC.walk}<div class="t"><div class="dcv"><span class="dc-n">${stAvg ? fmtN(stAvg) : "—"}</span> <small>pas / jour</small></div><small>${stTot ? fmtN(stTot) + " au total" : "Aucun pas"}</small></div></div>
+            <div class="dash-card dash-chip">${IC.dumbbell}<div class="t"><div class="dcv"><span class="dc-n">${nTot || "—"}</span> <small>séance${nTot > 1 ? "s" : ""}</small></div><small>${W.filter(x => x.str).length} muscu • ${W.filter(x => x.car).length} cardio</small></div></div>
           </div>
           <div class="dash-card dash-w"><div class="r"><span>${IC.scale}Poids</span><b>${wLast ? fr1(wLast) + " kg" : "—"}${wD !== null ? ` <small>· ${Math.abs(wD) < .05 ? "stable" : (wD > 0 ? "+" : "−") + fr1(Math.abs(wD)) + " kg"}</small>` : ""}</b></div>${spark}</div>`;
       }
@@ -14427,7 +14427,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     })();
 
     (function dotNumbers() {
-      const SEL = "#hero-kcal, #water-val, #salt-val, #coffee-count, #energy-count, #stat-avg-big, #hm-mini-kcal, .dash-plan b, .dash-card b, .dash-col .n, .health-tile-val, .hevy-kpi-val, .mt-v, .mt-u, .stock-pct span, .yg-foot b, .trend-val, .in-big";
+      const SEL = "#hero-kcal, #water-val, #salt-val, #coffee-count, #energy-count, #stat-avg-big, #hm-mini-kcal, .dash-plan b, .dash-card b, .dash-chip .dc-n, .dash-col .n, .health-tile-val, .hevy-kpi-val, .mt-v, .mt-u, .stock-pct span, .yg-foot b, .trend-val, .in-big";
       const G = {
         "0": ["01110","10001","10011","10101","11001","10001","01110"], "1": ["00100","01100","00100","00100","00100","00100","01110"],
         "2": ["01110","10001","00001","00010","00100","01000","11111"], "3": ["11110","00001","00001","01110","00001","00001","11110"],
