@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261213-0602" />
+  <meta name="app-build" content="20261213-1346" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2654,6 +2654,19 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .qv-fade { position:absolute; left:0; right:0; height:64px; pointer-events:none; }
     .qv-fade.t { top:0; background:linear-gradient(rgba(20,25,38,.96), rgba(20,25,38,0)); }
     .qv-fade.b { bottom:0; background:linear-gradient(rgba(20,25,38,0), rgba(20,25,38,.96)); }
+    /* Règle graduée (saisie rapide) */
+    .qv-read { text-align:center; margin:10px 0 4px; font-size:38px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+    .qv-read small { font-size:15px; font-weight:700; color:var(--blue-bright, var(--blue)); margin-left:6px; }
+    .qv-ruler-wrap { position:relative; height:84px; margin:6px 0 14px; border-radius:14px; background:rgba(255,255,255,.05); overflow:hidden; }
+    .qv-ruler { height:100%; overflow-x:scroll; overflow-y:hidden; overscroll-behavior:contain; touch-action:pan-x; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .qv-ruler::-webkit-scrollbar { display:none; }
+    .qv-track { position:relative; height:100%; }
+    .qv-ticks { position:absolute; bottom:22px; height:30px; background-image:repeating-linear-gradient(90deg,#5b6372 0 1px,transparent 1px var(--qv-px)),repeating-linear-gradient(90deg,#9aa3b2 0 2px,transparent 2px var(--qv-major)); background-size:100% 14px,100% 30px; background-position:0 100%,0 100%; background-repeat:no-repeat; }
+    .qv-lbl { position:absolute; bottom:2px; transform:translateX(-50%); font-size:11px; font-weight:700; color:#8b95a8; white-space:nowrap; }
+    .qv-needle { position:absolute; left:50%; top:10px; bottom:10px; width:3px; margin-left:-1.5px; border-radius:3px; background:#fff; pointer-events:none; }
+    .qv-ruler-wrap::before,.qv-ruler-wrap::after { content:""; position:absolute; top:0; bottom:0; width:56px; z-index:1; pointer-events:none; }
+    .qv-ruler-wrap::before { left:0; background:linear-gradient(90deg,rgba(20,25,38,.9),rgba(20,25,38,0)); }
+    .qv-ruler-wrap::after { right:0; background:linear-gradient(270deg,rgba(20,25,38,.9),rgba(20,25,38,0)); }
     .qv-ok { width:100%; height:48px; border:0; border-radius:14px; background:var(--blue); color:var(--on-blue); font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
     .quick-bar { display:none !important; }
     .quick-bar-old { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:0 0 10px; }
@@ -9351,29 +9364,35 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (!sheet) { sheet = document.createElement("div"); sheet.id = "qv-sheet"; sheet.className = "stock-sheet hidden"; document.body.appendChild(sheet); }
       sheet.innerHTML = `<div class="stock-sheet-panel qv-sheet-panel">
         <div class="stock-sheet-head"><strong class="qv-title">${f.label}</strong><button class="reuse-btn" data-qv-close type="button">✕ Fermer</button></div>
-        <div class="qv-sub">Fais défiler la roue puis valide.</div>
-        <div class="qv-wheel-wrap">
-          <div class="qv-band"></div>
-          <div class="qv-wheel" id="qv-wheel">${vals.map(v => `<div class="qv-item" data-v="${v}">${f.fmt ? f.fmt(v) : (f.dec ? v.toFixed(f.dec).replace(".", ",") : v)}</div>`).join("")}</div>
-          <span class="qv-unit">${f.unit}</span>
-          <div class="qv-fade t"></div><div class="qv-fade b"></div>
-        </div>
+        <div class="qv-sub">Fais glisser la règle puis valide.</div>
+        <div class="qv-read"><span id="qv-read"></span><small>${f.unit}</small></div>
+        <div class="qv-ruler-wrap"><div class="qv-ruler" id="qv-ruler"><div class="qv-track" id="qv-track"></div></div><div class="qv-needle"></div></div>
         <button type="button" class="qv-ok" id="qv-ok">Valider</button>
       </div>`;
       sheet.classList.remove("hidden");
       const _prevOv = document.body.style.overflow; document.body.style.overflow = "hidden";
-      const wheel = sheet.querySelector("#qv-wheel");
-      const items = [...wheel.querySelectorAll(".qv-item")];
+      const ruler = sheet.querySelector("#qv-ruler"), track = sheet.querySelector("#qv-track"), readEl = sheet.querySelector("#qv-read");
+      const PX = 9, major = (f.step < 1 && f.step !== 0.25) || f.step === 1 || f.step === 100 ? 10 : 4;
+      const fmtV = v => f.fmt ? f.fmt(v) : (f.dec ? v.toFixed(f.dec).replace(".", ",") : String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"));
       let cur = vals.indexOf(start); if (cur < 0) cur = 0;
-      const paint = () => items.forEach((el, i) => el.classList.toggle("sel", i === cur));
-      wheel.scrollTop = cur * 36; paint();
-      wheel.addEventListener("scroll", () => {
-        const i = Math.min(vals.length - 1, Math.max(0, Math.round(wheel.scrollTop / 36)));
-        if (i !== cur) { cur = i; paint(); try { navigator.vibrate && navigator.vibrate(4); } catch (_) {} }
+      const W = ruler.clientWidth || 320;
+      track.style.width = ((vals.length - 1) * PX + W + 1) + "px";
+      const tk = document.createElement("div");
+      tk.className = "qv-ticks"; tk.style.left = (W / 2) + "px"; tk.style.width = ((vals.length - 1) * PX + 1) + "px";
+      tk.style.setProperty("--qv-px", PX + "px"); tk.style.setProperty("--qv-major", (PX * major) + "px");
+      track.appendChild(tk);
+      for (let i = 0; i < vals.length; i += major) {
+        const l = document.createElement("div"); l.className = "qv-lbl"; l.style.left = (W / 2 + i * PX) + "px";
+        l.textContent = f.fmt ? f.fmt(vals[i]) : (f.dec ? String(Math.round(vals[i])) : fmtV(vals[i])); track.appendChild(l);
+      }
+      const paint = () => { readEl.textContent = fmtV(vals[cur]); };
+      ruler.scrollLeft = cur * PX; paint();
+      ruler.addEventListener("scroll", () => {
+        const i = Math.min(vals.length - 1, Math.max(0, Math.round(ruler.scrollLeft / PX)));
+        if (i !== cur) { cur = i; paint(); try { navigator.vibrate && navigator.vibrate(3); } catch (_) {} }
       }, { passive: true });
-      items.forEach((el, i) => el.addEventListener("click", () => { wheel.scrollTo({ top: i * 36, behavior: "smooth" }); }));
       const close = () => { sheet.classList.add("hidden"); document.body.style.overflow = _prevOv; };
-      sheet.ontouchmove = e => { if (!e.target.closest("#qv-wheel")) e.preventDefault(); };
+      sheet.ontouchmove = e => { if (!e.target.closest("#qv-ruler")) e.preventDefault(); };
       sheet.onclick = e => { if (e.target === sheet || e.target.closest("[data-qv-close]")) close(); };
       sheet.querySelector("#qv-ok").onclick = () => {
         const v = vals[cur];
