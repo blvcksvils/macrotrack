@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261213-1347" />
+  <meta name="app-build" content="20261213-1348" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13923,6 +13923,11 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .nav-menu.nm-wide .nm-tx b{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .nav-menu.nm-wide .nm-tx i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         @keyframes nmIn{from{opacity:0;transform:translateY(10px) scale(.88)}to{opacity:1;transform:none}}
+        .nav-menu.nm-wide{animation:nmFromPlus .3s cubic-bezier(.2,.9,.25,1.05)}
+        @keyframes nmFromPlus{from{opacity:0;transform:translateY(16px) scale(.2,.45)}to{opacity:1;transform:none}}
+        .bottom-bar-inner .nav-add svg{transition:transform .28s cubic-bezier(.2,.9,.25,1.05)}
+        .bottom-bar-inner .nav-add.nm-open svg{transform:rotate(45deg)}
+        @media (prefers-reduced-motion:reduce){.nav-menu.nm-wide{animation:none}.bottom-bar-inner .nav-add svg{transition:none}}
         .nav-badge{position:absolute;top:2px;left:calc(50% + 7px);box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font:700 10px/16px -apple-system,"SF Pro Text",system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0;transform:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.35);pointer-events:none;z-index:3;animation:nbIn .35s cubic-bezier(.3,1.6,.5,1)}
         .nav-badge.warn{background:#f59e0b;color:#1a1000}
         html:not([data-badges]) .nav-badge{display:none!important}
@@ -13950,6 +13955,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       function close() {
         const was = !!menu;
         if (menu) { menu.remove(); menu = null; } if (scrim) { scrim.remove(); scrim = null; }
+        { const ab = document.getElementById("nav-add"); if (ab) ab.classList.remove("nm-open"); }
         if (was) { const dl = Number(window.__getPrefs().navDelay) || 0; clearTimeout(inner.__ct); if (dl > 0) inner.__ct = setTimeout(() => window.__navCollapse && window.__navCollapse(), dl); }
       }
       function open(btn) {
@@ -13969,6 +13975,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const ir = inner.getBoundingClientRect(), zi = (inner.offsetWidth ? ir.width / inner.offsetWidth : 1) || 1;
           menu.style.left = ir.left / zi + "px"; menu.style.width = inner.offsetWidth + "px"; menu.style.height = inner.offsetHeight + "px";
           menu.style.bottom = (window.innerHeight / zt - ir.top / zi + 8) + "px";
+          menu.style.transformOrigin = ((r.left + r.width / 2 - ir.left) / zi) + "px 100%";
+          btn.classList.add("nm-open");
         } else {
         menu.style.left = Math.max(8, Math.min(window.innerWidth / zt - w - 8, (r.left + r.width / 2) / z - w / 2)) + "px";
         menu.style.bottom = (window.innerHeight / zt - r.top / z + 12) + "px";
