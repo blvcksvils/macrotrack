@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261212-1523" />
+  <meta name="app-build" content="20261213-0602" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -6559,7 +6559,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       { field: "water", label: "Eau", icon: "💧", color: "#38bdf8", fmt: v => `${v.toFixed(2)} L` },
       { field: "sleepHours", label: "Sommeil", icon: "🌙", color: "#818cf8", fmt: v => formatSleepHours(v) || "—", judge: true },
       { field: "steps", label: "Pas", icon: "👣", color: "#22c55e", fmt: v => `${Math.round(v).toLocaleString("fr-FR")} pas`, judge: true },
-      { field: "weight", label: "Poids", icon: "⚖️", color: "#38bdf8", fmt: v => `${v.toFixed(1)} kg`, zoom: true }
+      { field: "weight", label: "Poids", icon: "⚖️", color: "#38bdf8", fmt: v => `${v.toFixed(1)} kg`, zoom: true },
+      { field: "waist", label: "Tour de taille", icon: "📏", color: "#c084fc", fmt: v => `${v.toFixed(1)} cm`, zoom: true }
     ];
 
     function renderTrendRows() {
@@ -6571,7 +6572,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const clean = v => (v !== null && v !== undefined && Number(v) > 0) ? Number(v) : null;
       box.innerHTML = TREND_METRICS.map(m => {
         const val = clean(cur[m.field]);
-        const canEdit = currentDate <= todayISO() && (m.field === "weight" || m.field === "sleepHours" || m.field === "steps");
+        const canEdit = currentDate <= todayISO() && (m.field === "weight" || m.field === "waist" || m.field === "sleepHours" || m.field === "steps");
         const ed = canEdit;
         const prevVals = prev.map(p => clean(p[m.field]));
         const valid = prevVals.slice(-7).filter(v => v !== null);
