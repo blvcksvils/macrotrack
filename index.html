@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261213-1348" />
+  <meta name="app-build" content="20261213-1353" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3307,7 +3307,6 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       <div class="theme-popover hidden" id="options-menu" style="left:0;max-height:calc((100vh - 110px) / var(--zm, 1));overflow-y:auto;">
         <div class="whey-head">
           <span class="eyebrow">RÉGLAGES</span>
-          <button class="whey-del-btn keep-enabled" id="btn-close-options" type="button" aria-label="Fermer" style="color:#94a3b8;">×</button>
         </div>
         <button type="button" class="opt-item keep-enabled" id="btn-reorder"><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></svg></span><span>Réorganiser les blocs</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-fold-all"></button>
@@ -3404,7 +3403,6 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       <div class="btn-row">
         <button class="btn-blue" id="btn-force-sync" type="button">Forcer sync</button>
         <button class="btn-dark" id="btn-save-cloud" type="button">Enregistrer</button>
-        <button class="btn-dark" id="btn-close-cloud" type="button">Fermer</button>
       </div>
       <div id="sync-msg" style="font-size:11px;color:#8b95a8;margin-top:6px;"></div>
     </div>
@@ -9368,7 +9366,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       let sheet = document.getElementById("qv-sheet");
       if (!sheet) { sheet = document.createElement("div"); sheet.id = "qv-sheet"; sheet.className = "stock-sheet hidden"; document.body.appendChild(sheet); }
       sheet.innerHTML = `<div class="stock-sheet-panel qv-sheet-panel">
-        <div class="stock-sheet-head"><strong class="qv-title">${f.label}</strong><button class="reuse-btn" data-qv-close type="button">✕ Fermer</button></div>
+        <div class="stock-sheet-head"><strong class="qv-title">${f.label}</strong></div>
         <div class="qv-sub">Fais glisser la règle puis valide.</div>
         <div class="qv-read"><span id="qv-read"></span><small>${f.unit}</small></div>
         <div class="qv-ruler-wrap"><div class="qv-ruler" id="qv-ruler"><div class="qv-track" id="qv-track"></div></div><div class="qv-needle"></div></div>
@@ -10268,7 +10266,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <div class="cal-grid">${cells}</div>
             <div class="cal-foot">
               ${showToday ? `<button type="button" class="reuse-btn" data-cal-today>Aujourd'hui</button>` : `<span></span>`}
-              <button type="button" class="reuse-btn" data-cal-close>Fermer</button>
             </div>
           </div>`;
       }
@@ -10650,7 +10647,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         <div class="stock-sheet-panel">
           <div class="stock-sheet-head">
             <strong>${label} : quel produit ?</strong>
-            <button class="reuse-btn" data-pick-close type="button">✕ Fermer</button>
           </div>
           <div class="stock-sheet-body">
             ${items.map(it => `
@@ -10968,9 +10964,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const p = document.getElementById("cloud-panel");
       if (p) p.classList.toggle("hidden");
     });
-    on("btn-close-cloud", "click", () => {
+    document.addEventListener("click", e => {
       const p = document.getElementById("cloud-panel");
-      if (p) p.classList.add("hidden");
+      if (!p || p.classList.contains("hidden")) return;
+      if (p.contains(e.target) || (e.target.closest && e.target.closest("#btn-toggle-cloud"))) return;
+      p.classList.add("hidden");
     });
     on("btn-force-sync", "click", async () => {
       const ok = await pullCloud(true);
@@ -13339,7 +13337,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const btn = document.getElementById("btn-options"), menu = document.getElementById("options-menu");
       if (!btn || !menu) return;
       const close = () => menu.classList.add("hidden");
-      const xb = document.getElementById("btn-close-options"); if (xb) xb.addEventListener("click", e => { e.stopPropagation(); close(); });
       btn.addEventListener("click", e => {
         e.stopPropagation();
         const th = document.getElementById("theme-popover"); if (th) th.classList.add("hidden");
@@ -13517,7 +13514,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const aiTxt = cached && cached.key === key ? cached.text : "";
         const hh = v => v ? `${v.toFixed(1).replace(".", ",")} h` : "—";
         sheet.style.setProperty("--rc", COL[r.level]);
-        sheet.innerHTML = `<div class="rs-panel"><div class="rs-head"><div class="rs-title">Récupération</div><button type="button" class="rs-btn" id="rs-close">OK</button></div>
+        sheet.innerHTML = `<div class="rs-panel"><div class="rs-head"><div class="rs-title">Récupération</div></div>
           <div class="rs-state">
             <div class="rs-state-top"><span class="rs-eyebrow">ÉTAT</span><span class="rs-dots" aria-hidden="true"><i class="${r.level === "ok" ? "on" : ""}" style="--d:${COL.ok}"></i><i class="${r.level === "warn" ? "on" : ""}" style="--d:${COL.warn}"></i><i class="${r.level === "rest" ? "on" : ""}" style="--d:${COL.rest}"></i></span></div>
             <div class="rs-kw">${r.level === "rest" ? "Repos conseillé" : r.level === "warn" ? "À ménager" : "Prêt"}</div>
@@ -13537,7 +13534,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           <div class="rs-ai" id="rs-ai-out" style="${aiTxt ? "" : "display:none"}">${escapeHtml(String(aiTxt).replace(/\*+/g, ""))}</div>
           <div class="rs-note">Estimation basée sur la durée, l'intensité et le volume de tes séances ainsi que ton sommeil. Ce n'est pas un avis médical.</div></div>`;
         sheet.classList.remove("hidden");
-        sheet.querySelector("#rs-close").onclick = () => sheet.classList.add("hidden");
         sheet.onclick = e => { if (e.target === sheet) sheet.classList.add("hidden"); };
         sheet.querySelector("#rs-ai").onclick = async ev => {
           const b = ev.currentTarget, out = sheet.querySelector("#rs-ai-out");
@@ -14185,7 +14181,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           if (r.t === "range") return `<div class="pf-row" data-k="${r.k}"><div class="pf-lab"><span>${r.l}</span><span class="pf-val"></span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}<input type="range" min="${r.min}" max="${r.max}" step="${r.step}"></div>`;
           return `<div class="pf-row pf-sw-row" data-k="${r.k}"><div><div class="pf-lab"><span>${r.l}</span></div>${sub ? `<div class="pf-lab" style="margin-top:2px">${sub}</div>` : ""}</div><button type="button" class="pf-sw" role="switch" aria-checked="false" aria-label="${r.l}"><i></i></button></div>`;
         }).join("");
-        sh.innerHTML = `<div class="pf-panel"><div class="pf-head"><span class="pf-title">${S.title}</span><button type="button" class="pf-x keep-enabled" aria-label="Fermer">×</button></div>${rows}<button type="button" class="pf-reset keep-enabled">Rétablir cette page</button> <button type="button" class="pf-reset pf-resetall keep-enabled">Tout réinitialiser</button></div>`;
+        sh.innerHTML = `<div class="pf-panel"><div class="pf-head"><span class="pf-title">${S.title}</span></div>${rows}<button type="button" class="pf-reset keep-enabled">Rétablir cette page</button> <button type="button" class="pf-reset pf-resetall keep-enabled">Tout réinitialiser</button></div>`;
         document.body.appendChild(sh);
         const paint = () => { const _d = window.__PREFS_DEF, _c = []; Object.keys(SECTIONS).forEach(sid => SECTIONS[sid].rows.forEach(r => { if (String(current(r.k)) !== String(_d[r.k])) _c.push(r.l); })); let sm = sh.querySelector(".pf-sum"); if (!sm) { sm = document.createElement("div"); sm.className = "pf-sum"; sh.querySelector(".pf-head").after(sm); } sm.textContent = _c.length ? `${_c.length} réglage${_c.length > 1 ? "s" : ""} modifié${_c.length > 1 ? "s" : ""} : ${_c.join(", ")}` : "Tous les réglages sont par défaut"; S.rows.forEach(r => {
           const row = sh.querySelector(`[data-k="${r.k}"]`), v = current(r.k);
@@ -14859,7 +14855,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (!sheet) {
           sheet = document.createElement("div");
           sheet.id = "blk-sheet"; sheet.className = "hidden";
-          sheet.innerHTML = `<div class="bs-panel"><div class="bs-head"><div class="bs-title">Onglets et blocs</div><div style="display:flex;gap:8px;"><button type="button" class="bs-btn" id="bs-showall">Tout afficher</button><button type="button" class="bs-btn" id="bs-done">OK</button></div></div><div class="bs-sec" style="margin-top:6px">Onglets</div><div class="bs-sub">Touche un onglet pour l'afficher ou le masquer, maintiens et fais-le glisser pour changer son ordre dans la barre du bas. Aujourd'hui reste toujours en premier.</div><div class="bs-tabs"></div><div class="bs-sec" style="margin-top:18px">Blocs</div><div class="bs-sub">Les blocs masqués ne sont pas supprimés : tu peux les réafficher ici.</div><div class="bs-list"></div></div>`;
+          sheet.innerHTML = `<div class="bs-panel"><div class="bs-head"><div class="bs-title">Onglets et blocs</div><div style="display:flex;gap:8px;"><button type="button" class="bs-btn" id="bs-showall">Tout afficher</button></div></div><div class="bs-sec" style="margin-top:6px">Onglets</div><div class="bs-sub">Touche un onglet pour l'afficher ou le masquer, maintiens et fais-le glisser pour changer son ordre dans la barre du bas. Aujourd'hui reste toujours en premier.</div><div class="bs-tabs"></div><div class="bs-sec" style="margin-top:18px">Blocs</div><div class="bs-sub">Les blocs masqués ne sont pas supprimés : tu peux les réafficher ici.</div><div class="bs-list"></div></div>`;
           document.body.appendChild(sheet);
           initTabDrag();
           sheet.addEventListener("click", e => {
