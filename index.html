@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261212-1338" />
+  <meta name="app-build" content="20261212-1522" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4102,7 +4102,6 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
                 <button class="seg-mini-btn active" data-hevy-range="7" type="button">7j</button>
                 <button class="seg-mini-btn" data-hevy-range="30" type="button">30j</button>
               </div>
-              <button class="reuse-btn" id="btn-sync-hevy-history" type="button" title="Importer les 10 dernières séances via API Hevy" aria-label="Importer les séances Hevy">↻</button>
               <span class="acc-chevron-pill" id="btn-toggle-hevy-body" role="button" tabindex="0" aria-label="Replier ou déplier" title="Replier / Déplier">▼</span>
             </div>
           </div>
@@ -7194,50 +7193,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
     }
 
-    async function syncHevyHistoryNow() {
-      const btn = document.getElementById("btn-sync-hevy-history");
-      const wUrl = (cfg.healthWorkerUrl || DEFAULT_HEALTH_WORKER).trim().replace(/\/+$/, "");
-      const hKey = (cfg.healthKey || "").trim();
-      if (!wUrl) {
-        toast("URL Worker Santé manquante dans Cloud");
-        return;
-      }
-      if (!hKey) {
-        toast("Renseigne la clé secrète Santé / Hevy dans Cloud");
-        const p = document.getElementById("cloud-panel");
-        if (p) p.classList.remove("hidden");
-        return;
-      }
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "⏳...";
-      }
-      try {
-        const res = await fetch(`${wUrl}/hevy/sync?count=10`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-MacroTrack-Key": hKey
-          },
-          body: "{}"
-        });
-        if (!res.ok) {
-          const txt = await res.text().catch(() => "");
-          throw new Error(`HTTP ${res.status} ${txt.slice(0, 60)}`);
-        }
-        const json = await res.json();
-        await pullHealthOnly(false);
-        toast(`Hevy : ${json.hevy || 0} séance(s) importée(s)`);
-      } catch (e) {
-        toast("Erreur import Hevy : " + (e && e.message ? e.message : "échec"));
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "↻";
-        }
-      }
-    }
-
     async function pullCloud(showFeedback = false) {
       const btn = document.getElementById("btn-force-sync");
       const baseUrl = (cfg.url || "").trim().replace(/\/+$/, "");
@@ -8425,7 +8380,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (recentBox) {
         const recentAll = getAllHevyWorkouts(null).slice(0, 10);
         if (!recentAll.length) {
-          recentBox.innerHTML = `<div style="color:#7c879c;font-size:11.5px;margin-top:4px;">Aucune séance Hevy enregistrée. Clique sur « ↻ Importer » ou termine une séance dans Hevy.</div>`;
+          recentBox.innerHTML = `<div style="color:#7c879c;font-size:11.5px;margin-top:4px;">Aucune séance Hevy enregistrée. Termine une séance dans Hevy.</div>`;
         } else {
           recentBox.innerHTML = `<div class="wk-group"><div class="wk-group-body">` + recentAll.map(w => buildWorkoutCardHtml({ ...w, kind: "strength", source: "hevy" }, w.iso, true, false)).join("") + `</div></div>`;
           fitMuscleLines();
@@ -10185,7 +10140,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     on("nav-history", "click", () => switchMainTab("history"));
     on("nav-imports", "click", () => { switchMainTab("imports"); pullHealthOnly(false); });
     on("health-today-strip", "click", () => { switchMainTab("imports"); pullHealthOnly(false); });
-    on("btn-sync-hevy-history", "click", syncHevyHistoryNow);
     on("btn-refresh-health-now", "click", async () => {
       const btn = document.getElementById("btn-refresh-health-now");
       if (btn) btn.disabled = true;
