@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-0416" />
+  <meta name="app-build" content="20261214-0422" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7199,6 +7199,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const note = `OK à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} (${keys.length}j, dernier : ${lastKey})`;
         updateHealthDiagnostic(note);
         renderAll();
+        // fusion automatique des doublons de séance (même séance reçue deux fois)
+        if (!window.__autoMergeBusy && typeof findWorkoutDuplicates === "function" && findWorkoutDuplicates().length) {
+          window.__autoMergeBusy = true;
+          try { await mergeWorkoutDuplicates(); renderAll(); if (typeof renderSyncStatus === "function") renderSyncStatus(); } catch (_) {} finally { window.__autoMergeBusy = false; }
+        }
         if (showToast) {
           toast(keys.length ? `Santé : ${keys.length}j (dernier : ${lastKey})` : "health.json vide pour cet UID");
         }
