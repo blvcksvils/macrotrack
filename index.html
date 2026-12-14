@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1220" />
+  <meta name="app-build" content="20261214-1222" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -759,6 +759,15 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     body.compact .hm-ring { flex-basis:96px; width:96px; height:96px; } body.compact .hm-center .hero-kcal-num { font-size:23px; }
     /* tuiles de macros animées (option Réglages > Présentation) */
     .hm-tiles { display:none; }
+    .hm-levels { display:none; }
+    html[data-tiles] .hm-levels { display:block; margin-top:8px; padding:9px 12px; border-radius:18px; background:#101114; border:1px solid rgba(255,255,255,.07); color:#f4f6fa; }
+    .hm-lv { display:flex; align-items:center; gap:10px; height:22px; } .hm-lv + .hm-lv { margin-top:6px; }
+    .hm-lv-n { flex:0 0 46px; font-size:10.5px; color:#8b93a3; }
+    .hm-lv-r { position:relative; flex:1; min-width:0; height:22px; background:linear-gradient(90deg,rgba(255,255,255,.26) 1px,transparent 1px) left bottom/2.5% 38% repeat-x, linear-gradient(90deg,rgba(255,255,255,.34) 1px,transparent 1px) left bottom/12.5% 70% repeat-x; }
+    .hm-lv-r::after { content:""; position:absolute; right:0; bottom:0; width:1px; height:70%; background:rgba(255,255,255,.34); }
+    .hm-lv-nd { position:absolute; bottom:0; left:0; width:2px; height:100%; margin-left:-1px; border-radius:2px; background:var(--c,#60a5fa); transition:left 1s cubic-bezier(.2,.9,.25,1.15), background .4s; }
+    .hm-lv-v { flex:0 0 auto; min-width:72px; text-align:right; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+    @media (prefers-reduced-motion:reduce) { .hm-lv-nd { transition:none; } }
     html[data-tiles] .hm-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
     html[data-tiles] .hm-mini-ring { display:none; }
     html[data-tiles] .hm-body { justify-content:center; }
@@ -3514,6 +3523,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
           </div>
         </div>
         <div class="hm-tiles" id="hm-tiles"></div>
+        <div class="hm-levels" id="hm-levels"></div>
       </div>
 
       <div class="quick-bar" id="quick-bar">
@@ -9351,6 +9361,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const pk = document.getElementById("caf-pills-peak");
         if (pk) pk.textContent = peak > 0 ? `Pic : ${Math.round(peak)} mg à ${vals.indexOf(peak) + 6} h` : "Aucune caféine";
       }
+      try { document.dispatchEvent(new Event("hero-levels")); } catch (_) {}
     }
 
     function renderSleepCard(day) {
@@ -14709,6 +14720,24 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         document.body.appendChild(scrim); document.body.appendChild(sheet);
         document.addEventListener("keydown", onKey, true);
       };
+    })();
+
+    /* ---------- Niveaux d'eau et de caféine sous les tuiles de macros ---------- */
+    (function heroLevels() {
+      const box = document.getElementById("hm-levels"); if (!box) return;
+      box.innerHTML = `<div class="hm-lv" data-k="w"><span class="hm-lv-n">Eau</span><div class="hm-lv-r"><i class="hm-lv-nd" style="--c:#38bdf8"></i></div><span class="hm-lv-v"></span></div><div class="hm-lv" data-k="c"><span class="hm-lv-n">Caféine</span><div class="hm-lv-r"><i class="hm-lv-nd"></i></div><span class="hm-lv-v"></span></div>`;
+      const fr = (v, d) => v.toFixed(d).replace(".", ","), clamp = x => Math.max(0, Math.min(1, x));
+      const set = (k, pct, txt, col) => { const r = box.querySelector('[data-k="' + k + '"]'), n = r.querySelector(".hm-lv-nd"); n.style.left = (pct * 100).toFixed(1) + "%"; if (col) n.style.setProperty("--c", col); r.querySelector(".hm-lv-v").textContent = txt; };
+      function paint() {
+        try {
+          const day = getDay(currentDate), w = getEffectiveWaterLiters(currentDate, day);
+          set("w", clamp(w / 4.5), fr(w, 1) + " / 4,5 L");
+          const today = currentDate === todayISO(), mg = today ? getActiveCaffeineEnergy(currentDate, day).activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
+          set("c", p, mg + " mg", p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399");
+        } catch (_) {}
+      }
+      ["hero-macros", "hero-levels"].forEach(ev => document.addEventListener(ev, paint));
+      setInterval(paint, 60000); paint();
     })();
 
     /* ---------- Tuiles de macros animées (option) ---------- */
