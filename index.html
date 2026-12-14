@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1153" />
+  <meta name="app-build" content="20261214-1155" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14580,6 +14580,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .mood-sheet .ms-tag.add{background:transparent;border:1px dashed var(--muted-2);color:var(--muted-2)}
         .mood-sheet .ms-restore{display:block;margin:10px auto 0;background:none;border:0;padding:4px 8px;font-family:inherit;font-size:12px;font-weight:600;color:var(--muted-2);cursor:pointer}
         .mood-sheet .ms-ghost{margin-top:4px}.mood-sheet .ms-ghost .ms-tag{background:transparent;border:1px dashed var(--muted-2);color:var(--muted-2)}
+        .mood-sheet .ms-del{display:block;width:100%;margin-top:6px;height:44px;border:0;background:none;color:#f87171;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
         .mood-sheet .ms-new{border:1px solid var(--muted-2);border-radius:999px;padding:6px 11px;font-size:16px;font-family:inherit;background:transparent;color:var(--text);width:120px;outline:none}
         .mood-sheet .ms-ok{display:block;width:100%;margin-top:18px;height:48px;border:0;border-radius:999px;background:var(--text);color:var(--card);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
         @media (prefers-reduced-motion:reduce){.mood-sheet,.mood-sheet .ms-shape svg{animation:none}}`;
@@ -14603,11 +14604,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const editing = editIso && prev[editIdx] ? prev[editIdx] : null;
         let val = editing ? editing.v : prev.length ? prev[prev.length - 1].v : 3, lv = -1, dn = false, showHid = false;
         const sel = new Set(editing ? (editing.tags || []) : []), tNow = new Date(); let time = editing ? editing.t : String(tNow.getHours()).padStart(2, "0") + ":" + String(tNow.getMinutes()).padStart(2, "0");
-        if (!editing && !rd().hidden.some(x => x.toLowerCase() === "séance")) { try { if (getWorkoutsOfDay(dayIso).length) sel.add("Séance"); } catch (_) {} }
         scrim = document.createElement("div"); scrim.className = "mood-scrim";
         scrim.addEventListener("click", e => { e.preventDefault(); close(); });
         sheet = document.createElement("div"); sheet.className = "mood-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Humeur");
-        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-tags"></div><div class="ms-rest"></div><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>`;
+        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-tags"></div><div class="ms-rest"></div><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>${editing ? '<button type="button" class="ms-del">Supprimer ce relevé</button>' : ""}`;
         const $ = q => sheet.querySelector(q), rl = $(".ms-ruler"), ticks = [];
         const tIn = $(".ms-time-in"), tTxt = $(".ms-time-t");
         tTxt.textContent = time; tIn.value = time;
@@ -14695,6 +14695,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const arr = getDay(dayIso).moods; if (editing && arr[editIdx]) arr[editIdx] = e; else arr.push(e); arr.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {}
           try { navigator.vibrate && navigator.vibrate(10); } catch (_) {}
           close(); toast((editing ? "Humeur modifiée : " : "Humeur : ") + M.names[e.v].toLowerCase() + " · " + t + (tg.length ? " · " + tg.join(", ") : ""));
+        });
+        const dl = $(".ms-del");
+        if (dl) dl.addEventListener("click", () => {
+          if (isCurrentDayLocked()) { close(); toast("Journée verrouillée"); return; }
+          const arr = getDay(dayIso).moods, gone = arr[editIdx]; if (!gone) { close(); return; }
+          arr.splice(editIdx, 1); persistAndSync(); try { renderAll(); } catch (_) {}
+          close();
+          toast("Relevé supprimé", () => { const a2 = getDay(dayIso).moods; a2.push(gone); a2.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {} });
         });
         document.body.appendChild(scrim); document.body.appendChild(sheet);
         document.addEventListener("keydown", onKey, true);
