@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-0422" />
+  <meta name="app-build" content="20261214-0447" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -6320,7 +6320,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const avgIdx = [], avgVals = {};
       if (idxW.length >= 4) {
         pts.forEach((p, i) => {
-          const win = idxW.filter(k => k <= i && k > i - 7).map(k => Number(pts[k].weight));
+          // 7 derniers jours, y compris ceux d'avant la période affichée
+          const win = bodySeries(p.iso, 7, "weight").filter(v => v !== null && isFinite(v) && v > 0).map(Number);
           if (win.length >= 2) { avgIdx.push(i); avgVals[i] = win.reduce((a, b) => a + b, 0) / win.length; }
         });
       }
