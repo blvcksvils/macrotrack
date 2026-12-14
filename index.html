@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261213-1518" />
+  <meta name="app-build" content="20261213-1519" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14266,7 +14266,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         document.head.appendChild(st);
       })();
       const sel = BLK.split(",").map(x => "html[data-lg] " + x).join(",");
-      const selA = BLK.split(",").filter(x => !/panel|popover|bottom|toast|banner|reorder/.test(x)).map(x => "html[data-lg] " + x + ":active").join(",");
+      const selA = BLK.split(",").filter(x => !/panel|popover|bottom|toast|banner|reorder/.test(x)).map(x => "html[data-lg] " + x + ":active:not(:has(:active))").join(",");
       const css = document.createElement("style");
       css.textContent =
         sel + "{background-color:color-mix(in srgb,var(--card) calc(var(--glass,1)*58%),transparent)!important;" +
