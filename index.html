@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1242" />
+  <meta name="app-build" content="20261214-1308" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -762,7 +762,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hm-levels { display:none; }
     html[data-tiles] .hm-levels { display:block; margin-top:8px; padding:9px 12px; border-radius:18px; background:#101114; border:1px solid rgba(255,255,255,.07); color:#f4f6fa; }
     .hm-lv { display:flex; align-items:center; gap:10px; height:22px; } .hm-lv + .hm-lv { margin-top:6px; }
-    .hm-lv-n { flex:0 0 46px; font-size:10.5px; color:#8b93a3; }
+    .hm-lv-n { flex:0 0 52px; font-size:11.5px; font-weight:600; color:var(--muted-2); }
     .hm-lv-r { position:relative; flex:1; min-width:0; height:22px; background:linear-gradient(90deg,rgba(255,255,255,.26) 1px,transparent 1px) left bottom/2.5% 38% repeat-x, linear-gradient(90deg,rgba(255,255,255,.34) 1px,transparent 1px) left bottom/12.5% 70% repeat-x; }
     .hm-lv-r::after { content:""; position:absolute; right:0; bottom:0; width:1px; height:70%; background:rgba(255,255,255,.34); }
     .hm-lv-nd { position:absolute; bottom:0; left:0; width:2px; height:100%; margin-left:-1px; border-radius:2px; background:var(--c,#60a5fa); transition:left 1s cubic-bezier(.2,.9,.25,1.15), background .4s; }
@@ -777,7 +777,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mt-c { --c:#fb923c; --c2:#ffedd5; --glow:249,115,22; } .mt-f { --c:#22d3ee; --c2:#cffafe; --glow:34,211,238; }
     .mt-glow { position:absolute; left:-10%; right:-10%; bottom:-18%; height:calc(28% + var(--pct,0) * 38%); background:radial-gradient(ellipse 80% 100% at 50% 100%, rgba(var(--glow),.95), rgba(var(--glow),.35) 55%, transparent 78%); filter:blur(8px); opacity:.9; transition:height .9s cubic-bezier(.2,.8,.2,1); pointer-events:none; }
     .mt-title { position:absolute; top:10px; left:0; right:0; text-align:center; font-size:10.5px; letter-spacing:.01em; } .mt-title b { color:var(--c2); font-weight:600; }
-    .mt-gauge { position:absolute; top:26px; left:50%; width:78%; transform:translateX(-50%); overflow:visible; }
+    .mt-gauge { position:absolute; top:26px; left:50%; width:78%; transform:translateX(-50%); overflow:visible; transition:top .9s cubic-bezier(.3,.7,.2,1); }
     @media (min-width:700px) { .mt-gauge { width:min(78%, 88px); } }
     .mt-needle { transform-origin:50px 62px; transition:transform 1s cubic-bezier(.2,.9,.25,1.15); }
     .mt-wob { transform-origin:50px 62px; animation:mtWob 3.4s ease-in-out infinite; } .mt-p .mt-wob { animation-delay:-.4s; } .mt-c .mt-wob { animation-delay:-1.5s; animation-duration:3.9s; } .mt-f .mt-wob { animation-delay:-2.4s; animation-duration:3.1s; }
@@ -790,8 +790,9 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mt-v { display:inline-block; background:linear-gradient(180deg,#fff 10%,var(--c2) 45%,var(--c) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
     html[data-dotnum] .mt-v { background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--c2); }
     html[data-dotnum] .mt-u { font-size:20px; min-width:12px; margin-left:8px; opacity:1; }
-    html[data-tsink] .mt-tile.mt-compact { height:96px; }
-    html[data-tletter] .mt-tile.mt-compact .mt-r { display:none; } html[data-tletter] .mt-tile.mt-compact .mt-title { font-size:17px; top:8px; }
+    html[data-tsink] .mt-tile.mt-compact { height:80px; }
+    html[data-tsink] .mt-tile.mt-compact .mt-gauge { top:19px; } html[data-tsink] .mt-tile.mt-compact .mt-title { top:6px; }
+    html[data-tletter] .mt-tile.mt-compact .mt-r { display:none; } html[data-tletter] .mt-tile.mt-compact .mt-title { font-size:12.5px; }
     .mt-cap { transition:opacity .4s; } html[data-tsink] .mt-tile.mt-compact .mt-cap { opacity:0; }
     html[data-tsink] .mt-vw.sunk { transform:translateY(58%); filter:blur(.6px); opacity:.85; } html[data-tsink] .mt-vw.sunk .mt-u { opacity:0; }
     .mt-vw.out { animation:mtOut .42s cubic-bezier(.5,0,.9,.4) forwards; } .mt-vw.in { animation:mtIn .6s cubic-bezier(.15,.8,.25,1) backwards; }
@@ -14727,8 +14728,18 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const box = document.getElementById("hm-levels"); if (!box) return;
       box.innerHTML = `<div class="hm-lv" data-k="w"><span class="hm-lv-n">Eau</span><div class="hm-lv-r"><i class="hm-lv-nd" style="--c:#38bdf8"></i></div><span class="hm-lv-v"></span></div><div class="hm-lv" data-k="c"><span class="hm-lv-n">Caféine</span><div class="hm-lv-r"><i class="hm-lv-nd"></i></div><span class="hm-lv-v"></span></div>`;
       const fr = (v, d) => v.toFixed(d).replace(".", ","), clamp = x => Math.max(0, Math.min(1, x));
-      const set = (k, pct, txt, col) => { const r = box.querySelector('[data-k="' + k + '"]'), n = r.querySelector(".hm-lv-nd"); n.style.left = (pct * 100).toFixed(1) + "%"; if (col) n.style.setProperty("--c", col); r.querySelector(".hm-lv-v").textContent = txt; };
-      function paint() {
+      const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const tgt = {}; let fresh = true, sweeping = false;
+      const set = (k, pct, txt, col) => { const r = box.querySelector('[data-k="' + k + '"]'), n = r.querySelector(".hm-lv-nd"); tgt[k] = pct; if (!sweeping) n.style.left = (pct * 100).toFixed(1) + "%"; if (col) n.style.setProperty("--c", col); r.querySelector(".hm-lv-v").textContent = txt; };
+      function sweep() {
+        fresh = false; if (reduce()) return;
+        sweeping = true;
+        const rows = ["w", "c"].map(k => box.querySelector('[data-k="' + k + '"] .hm-lv-nd'));
+        rows.forEach(n => { n.style.transition = "none"; n.style.left = "0%"; void n.getBoundingClientRect(); });
+        requestAnimationFrame(() => rows.forEach(n => { n.style.transition = "left .65s cubic-bezier(.4,0,.3,1)"; n.style.left = "100%"; }));
+        rows.forEach((n, i) => setTimeout(() => { n.style.transition = ""; n.style.left = ((tgt[i ? "c" : "w"] || 0) * 100).toFixed(1) + "%"; if (i) sweeping = false; }, 720 + i * 90));
+      }
+      function paint(open) {
         try {
           const day = getDay(currentDate), w = getEffectiveWaterLiters(currentDate, day);
           set("w", clamp(w / 4.5), fr(w, 1) + " / 4,5 L");
@@ -14736,8 +14747,11 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           set("c", p, mg + " mg", p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399");
         } catch (_) {}
       }
-      ["hero-macros", "hero-levels"].forEach(ev => document.addEventListener(ev, paint));
-      setInterval(paint, 60000); paint();
+      document.addEventListener("hero-macros", () => { paint(); if (fresh && document.documentElement.hasAttribute("data-tiles")) sweep(); });
+      document.addEventListener("hero-levels", () => paint());
+      new MutationObserver(() => { if (document.documentElement.hasAttribute("data-tiles")) { fresh = true; paint(); sweep(); } else fresh = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tiles"] });
+      setInterval(() => paint(), 60000); paint();
+      if (window.__heroMacros && document.documentElement.hasAttribute("data-tiles")) sweep();
     })();
 
     /* ---------- Tuiles de macros animées (option) ---------- */
