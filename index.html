@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261213-1628" />
+  <meta name="app-build" content="20261214-0416" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9368,7 +9368,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (!sheet) { sheet = document.createElement("div"); sheet.id = "qv-sheet"; sheet.className = "stock-sheet hidden"; document.body.appendChild(sheet); }
       sheet.innerHTML = `<div class="stock-sheet-panel qv-sheet-panel">
         <div class="stock-sheet-head"><strong class="qv-title">${f.label}</strong></div>
-        <div class="qv-sub">Fais glisser la règle puis valide.</div>
         <div class="qv-read"><span id="qv-read"></span><small>${f.unit}</small></div>
         <div class="qv-ruler-wrap"><div class="qv-ruler" id="qv-ruler"><div class="qv-track" id="qv-track"></div></div><div class="qv-needle"></div></div>
         <button type="button" class="qv-ok" id="qv-ok">Valider</button>
@@ -14856,7 +14855,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (!sheet) {
           sheet = document.createElement("div");
           sheet.id = "blk-sheet"; sheet.className = "hidden";
-          sheet.innerHTML = `<div class="bs-panel"><div class="bs-head"><div class="bs-title">Onglets et blocs</div><div style="display:flex;gap:8px;"><button type="button" class="bs-btn" id="bs-showall">Tout afficher</button></div></div><div class="bs-sec" style="margin-top:6px">Onglets</div><div class="bs-sub">Touche un onglet pour l'afficher ou le masquer, maintiens et fais-le glisser pour changer son ordre dans la barre du bas. Aujourd'hui reste toujours en premier.</div><div class="bs-tabs"></div><div class="bs-sec" style="margin-top:18px">Blocs</div><div class="bs-sub">Les blocs masqués ne sont pas supprimés : tu peux les réafficher ici.</div><div class="bs-list"></div></div>`;
+          sheet.innerHTML = `<div class="bs-panel"><div class="bs-head"><div class="bs-title">Onglets et blocs</div><div style="display:flex;gap:8px;"><button type="button" class="bs-btn" id="bs-showall">Tout afficher</button></div></div><div class="bs-sec" style="margin-top:6px">Onglets</div><div class="bs-tabs"></div><div class="bs-sec" style="margin-top:18px">Blocs</div><div class="bs-list"></div></div>`;
           document.body.appendChild(sheet);
           initTabDrag();
           sheet.addEventListener("click", e => {
