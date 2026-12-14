@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1035" />
+  <meta name="app-build" content="20261214-1045" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14564,19 +14564,21 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         @keyframes moodFade{from{opacity:0}to{opacity:1}}
         @keyframes msUp{from{transform:translate(-50%,44px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
         @keyframes msPop{from{transform:scale(.86)}to{transform:scale(1)}}
-        .mood-sheet{--mc:#85aab8;position:fixed;z-index:76;left:50%;bottom:0;width:100%;max-width:460px;transform:translateX(-50%);box-sizing:border-box;padding:10px 20px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 24%,var(--card)) 0%,var(--card) 68%);box-shadow:0 -14px 40px rgba(0,0,0,.45);animation:msUp .3s cubic-bezier(.2,.9,.25,1.05);color:var(--text);transition:background .25s}
+        .mood-sheet{--mc:#85aab8;position:fixed;z-index:76;left:50%;bottom:0;width:100%;max-width:460px;transform:translateX(-50%);box-sizing:border-box;padding:10px 16px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 24%,var(--card)) 0%,var(--card) 68%);box-shadow:0 -14px 40px rgba(0,0,0,.45);animation:msUp .3s cubic-bezier(.2,.9,.25,1.05);color:var(--text);transition:background .25s}
         .mood-sheet .ms-grab{width:38px;height:4px;border-radius:2px;background:var(--muted-2);opacity:.45;margin:0 auto 10px}
         .mood-sheet .ms-top{display:flex;align-items:center;gap:14px}
         .mood-sheet .ms-shape{width:68px;height:68px;flex:none}.mood-sheet .ms-shape svg{display:block;animation:msPop .2s ease-out}
-        .mood-sheet .ms-time{font-size:12px;color:var(--muted-2)}
+        .mood-sheet .ms-time{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted-2);padding:4px 11px 4px 9px;border-radius:999px;background:var(--card-in);cursor:pointer;margin-bottom:3px}
+        .mood-sheet .ms-time svg{width:13px;height:13px;flex:none}
+        .mood-sheet .ms-time-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
         .mood-sheet .ms-name{font-size:21px;font-weight:600;color:var(--mc);line-height:1.2}
         .mood-sheet .ms-ruler{display:block;width:100%;margin:6px 0 4px;touch-action:none;cursor:ew-resize;-webkit-user-select:none;user-select:none;outline:none}
         .mood-sheet .ms-ruler line{stroke:var(--text)}
-        .mood-sheet .ms-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
-        .mood-sheet .ms-tag{border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;font-family:inherit;background:var(--card-in);color:var(--text);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+        .mood-sheet .ms-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
+        .mood-sheet .ms-tag{border:0;border-radius:999px;padding:6px 9px;font-size:12px;font-weight:600;font-family:inherit;background:var(--card-in);color:var(--text);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
         .mood-sheet .ms-tag.on{background:var(--mc);color:#14110a}
         .mood-sheet .ms-tag.add{background:transparent;border:1px dashed var(--muted-2);color:var(--muted-2)}
-        .mood-sheet .ms-new{border:1px solid var(--muted-2);border-radius:999px;padding:7px 14px;font-size:13px;font-family:inherit;background:transparent;color:var(--text);width:130px;outline:none}
+        .mood-sheet .ms-new{border:1px solid var(--muted-2);border-radius:999px;padding:6px 11px;font-size:16px;font-family:inherit;background:transparent;color:var(--text);width:120px;outline:none}
         .mood-sheet .ms-ok{display:block;width:100%;margin-top:18px;height:48px;border:0;border-radius:999px;background:var(--text);color:var(--card);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
         @media (prefers-reduced-motion:reduce){.mood-sheet,.mood-sheet .ms-shape svg{animation:none}}`;
       document.head.appendChild(css);
@@ -14595,14 +14597,17 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (isCurrentDayLocked()) { toast("Journée verrouillée"); return; }
         const dayIso = currentDate, prev = getDay(dayIso).moods, NS = "http://www.w3.org/2000/svg";
         let val = prev.length ? prev[prev.length - 1].v : 3, lv = -1, dn = false;
-        const sel = new Set(), tNow = new Date(), time = String(tNow.getHours()).padStart(2, "0") + ":" + String(tNow.getMinutes()).padStart(2, "0");
+        const sel = new Set(), tNow = new Date(); let time = String(tNow.getHours()).padStart(2, "0") + ":" + String(tNow.getMinutes()).padStart(2, "0");
         if (!rd().hidden.some(x => x.toLowerCase() === "séance")) { try { if (getWorkoutsOfDay(dayIso).length) sel.add("Séance"); } catch (_) {} }
         scrim = document.createElement("div"); scrim.className = "mood-scrim";
         scrim.addEventListener("click", e => { e.preventDefault(); close(); });
         sheet = document.createElement("div"); sheet.className = "mood-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Humeur");
-        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><div class="ms-time"></div><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-tags"></div><button type="button" class="ms-ok">Valider</button>`;
+        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-tags"></div><button type="button" class="ms-ok">Valider</button>`;
         const $ = q => sheet.querySelector(q), rl = $(".ms-ruler"), ticks = [];
-        $(".ms-time").textContent = time;
+        const tIn = $(".ms-time-in"), tTxt = $(".ms-time-t");
+        tTxt.textContent = time; tIn.value = time;
+        tIn.addEventListener("input", () => { if (/^\d{2}:\d{2}$/.test(tIn.value)) { time = tIn.value; tTxt.textContent = time; } });
+        tIn.addEventListener("click", () => { try { tIn.showPicker && tIn.showPicker(); } catch (_) {} });
         for (let k = 0; k <= 40; k++) { const l = document.createElementNS(NS, "line"); l.setAttribute("stroke-linecap", "round"); l.setAttribute("stroke-width", "1.6"); rl.appendChild(l); ticks.push(l); }
         function draw(v) {
           const t = v / 6, n = Math.round(v), c = M.colors[n];
@@ -14660,9 +14665,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         paintTags();
         $(".ms-ok").addEventListener("click", () => {
           if (isCurrentDayLocked()) { close(); toast("Journée verrouillée"); return; }
-          const n = new Date(), t = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"), e = { v: Math.round(val), t, s: 7 }, tg = [...sel];
+          const t = time, e = { v: Math.round(val), t, s: 7 }, tg = [...sel];
           if (tg.length) e.tags = tg;
-          getDay(dayIso).moods.push(e); persistAndSync(); try { renderAll(); } catch (_) {}
+          const arr = getDay(dayIso).moods; arr.push(e); arr.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {}
           try { navigator.vibrate && navigator.vibrate(10); } catch (_) {}
           close(); toast("Humeur : " + M.names[e.v].toLowerCase() + " · " + t + (tg.length ? " · " + tg.join(", ") : ""));
         });
