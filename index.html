@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261213-1411" />
+  <meta name="app-build" content="20261213-1518" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14954,7 +14954,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         @keyframes altIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
         @media (prefers-reduced-motion:reduce){#alt-menu{animation:none}}`;
       document.head.appendChild(css);
-      let menu = null, owner = null;
+      let menu = null, owner = null, y0 = 0;
       const close = () => { if (menu) { menu.remove(); menu = null; owner = null; } };
       function open(sel) {
         close();
@@ -14963,6 +14963,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         menu.id = "alt-menu";
         menu.innerHTML = [...sel.options].map((o, i) => `<button type="button" data-i="${i}"><span class="am-ck">${i === sel.selectedIndex ? "✓" : ""}</span><span>${escapeHtml(o.textContent)}</span></button>`).join("");
         document.body.appendChild(menu);
+        y0 = window.scrollY;
         const r = sel.getBoundingClientRect(), zt = parseFloat(document.documentElement.style.zoom) || 1;
         const vw = window.innerWidth / zt, vh = window.innerHeight / zt;
         const rl = r.left / zt, rt = r.top / zt, rb = r.bottom / zt, rw = r.width / zt;
@@ -14988,8 +14989,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (s) { e.preventDefault(); e.stopPropagation(); if (owner === s) close(); else open(s); return; }
         if (menu && !menu.contains(e.target)) close();
       }, true);
-      window.addEventListener("scroll", close, { passive: true, capture: true });
+      window.addEventListener("scroll", () => { if (menu && Math.abs(window.scrollY - y0) > 40) close(); }, { passive: true, capture: true });
       window.addEventListener("resize", close);
+      document.addEventListener("click", () => { y0 = window.scrollY; }, true);
     })();
 
     requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("booting")));
