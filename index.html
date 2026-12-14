@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1126" />
+  <meta name="app-build" content="20261214-1153" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2467,7 +2467,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .health-tile-val { margin-top:4px; font-size:20px; font-weight:600; color:#fff; line-height:1.1; font-family: var(--serif); letter-spacing: -0.01em; }
     .health-tile-sub { margin-top:3px; font-size:10.5px; color:#94a3b8; }
     .mood-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
-    .mood-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 7px; border-radius:999px; font-size:10.5px; font-weight:600; color:#cbd5e1; background:color-mix(in srgb,var(--c) 13%,#0d1018); border:1px solid color-mix(in srgb,var(--c) 24%,#181f30); }
+    .mood-chip { cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 7px; border-radius:999px; font-size:10.5px; font-weight:600; color:#cbd5e1; background:color-mix(in srgb,var(--c) 13%,#0d1018); border:1px solid color-mix(in srgb,var(--c) 24%,#181f30); }
     .mood-chip i { width:7px; height:7px; border-radius:50%; background:var(--c); }
     .mood-week { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:10px; }
     .mood-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -6544,7 +6544,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const d = of(iso), last = d[d.length - 1];
       const days = []; for (let i = 6; i >= 0; i--) { const di = addDaysISO(iso, -i); days.push({ iso: di, a: avg(of(di)) }); }
       const have = days.filter(x => x.a !== null), wAvg = have.length ? have.reduce((x, y) => x + y.a, 0) / have.length : null;
-      const chips = d.map(m => `<span class="mood-chip" style="--c:${CL[m.v]}"><i></i>${escapeHtml(m.t)}${m.tags && m.tags.length ? " · " + escapeHtml(m.tags.join(", ")) : ""}</span>`).join("");
+      const chips = d.map((m, mi) => `<span class="mood-chip" role="button" tabindex="0" data-mi="${mi}" data-di="${iso}" style="--c:${CL[m.v]}"><i></i>${escapeHtml(m.t)}${m.tags && m.tags.length ? " · " + escapeHtml(m.tags.join(", ")) : ""}</span>`).join("");
       const cols = days.map(x => `<div class="mw-col${x.iso === iso ? " now" : ""}"><div class="mw-sh">${x.a === null ? '<i class="mw-none"></i>' : MOOD7.shape(Math.round(x.a), 26)}</div><span>${new Date(x.iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "narrow" }).toUpperCase()}<sup>${Number(x.iso.slice(8))}</sup></span></div>`).join("");
       const sub = [d.length ? d.length + " relevé" + (d.length > 1 ? "s" : "") : "Aucun relevé", wAvg !== null ? "Moy. 7 j : " + NM[Math.round(wAvg)].toLowerCase() : ""].filter(Boolean).join(" • ");
       return `<div class="health-tile wide">
@@ -14578,6 +14578,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .mood-sheet .ms-tag{border:0;border-radius:999px;padding:6px 9px;font-size:12px;font-weight:600;font-family:inherit;background:var(--card-in);color:var(--text);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
         .mood-sheet .ms-tag.on{background:var(--mc);color:#14110a}
         .mood-sheet .ms-tag.add{background:transparent;border:1px dashed var(--muted-2);color:var(--muted-2)}
+        .mood-sheet .ms-restore{display:block;margin:10px auto 0;background:none;border:0;padding:4px 8px;font-family:inherit;font-size:12px;font-weight:600;color:var(--muted-2);cursor:pointer}
+        .mood-sheet .ms-ghost{margin-top:4px}.mood-sheet .ms-ghost .ms-tag{background:transparent;border:1px dashed var(--muted-2);color:var(--muted-2)}
         .mood-sheet .ms-new{border:1px solid var(--muted-2);border-radius:999px;padding:6px 11px;font-size:16px;font-family:inherit;background:transparent;color:var(--text);width:120px;outline:none}
         .mood-sheet .ms-ok{display:block;width:100%;margin-top:18px;height:48px;border:0;border-radius:999px;background:var(--text);color:var(--card);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
         @media (prefers-reduced-motion:reduce){.mood-sheet,.mood-sheet .ms-shape svg{animation:none}}`;
@@ -14592,17 +14594,20 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         DEF.concat(st.custom, seen).forEach(t => { const k = t.toLowerCase(); if (!low.has(k) && !out.some(o => o.toLowerCase() === k)) out.push(t); });
         return out;
       }
-      window.__openMood = function () {
+      const openChip = e => { const c = e.target.closest && e.target.closest(".mood-chip[data-mi]"); if (!c) return; if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); } window.__openMood(c.dataset.di, Number(c.dataset.mi)); };
+      document.addEventListener("click", openChip); document.addEventListener("keydown", openChip);
+      window.__openMood = function (editIso, editIdx) {
         close();
         if (isCurrentDayLocked()) { toast("Journée verrouillée"); return; }
-        const dayIso = currentDate, prev = getDay(dayIso).moods, NS = "http://www.w3.org/2000/svg";
-        let val = prev.length ? prev[prev.length - 1].v : 3, lv = -1, dn = false;
-        const sel = new Set(), tNow = new Date(); let time = String(tNow.getHours()).padStart(2, "0") + ":" + String(tNow.getMinutes()).padStart(2, "0");
-        if (!rd().hidden.some(x => x.toLowerCase() === "séance")) { try { if (getWorkoutsOfDay(dayIso).length) sel.add("Séance"); } catch (_) {} }
+        const dayIso = editIso || currentDate, prev = getDay(dayIso).moods, NS = "http://www.w3.org/2000/svg";
+        const editing = editIso && prev[editIdx] ? prev[editIdx] : null;
+        let val = editing ? editing.v : prev.length ? prev[prev.length - 1].v : 3, lv = -1, dn = false, showHid = false;
+        const sel = new Set(editing ? (editing.tags || []) : []), tNow = new Date(); let time = editing ? editing.t : String(tNow.getHours()).padStart(2, "0") + ":" + String(tNow.getMinutes()).padStart(2, "0");
+        if (!editing && !rd().hidden.some(x => x.toLowerCase() === "séance")) { try { if (getWorkoutsOfDay(dayIso).length) sel.add("Séance"); } catch (_) {} }
         scrim = document.createElement("div"); scrim.className = "mood-scrim";
         scrim.addEventListener("click", e => { e.preventDefault(); close(); });
         sheet = document.createElement("div"); sheet.className = "mood-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Humeur");
-        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-tags"></div><button type="button" class="ms-ok">Valider</button>`;
+        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-tags"></div><div class="ms-rest"></div><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>`;
         const $ = q => sheet.querySelector(q), rl = $(".ms-ruler"), ticks = [];
         const tIn = $(".ms-time-in"), tTxt = $(".ms-time-t");
         tTxt.textContent = time; tIn.value = time;
@@ -14633,7 +14638,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const box = $(".ms-tags");
         function paintTags() {
           box.textContent = "";
-          tagList().forEach(name => {
+          const lst = tagList(); sel.forEach(x => { if (!lst.some(o => o.toLowerCase() === x.toLowerCase())) lst.push(x); });
+          lst.forEach(name => {
             const b = document.createElement("button"); b.type = "button"; b.className = "ms-tag" + (sel.has(name) ? " on" : ""); b.textContent = name;
             let tm = 0, lp = false;
             const cancel = () => clearTimeout(tm);
@@ -14661,15 +14667,34 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
             inp.onblur = done;
           });
           box.appendChild(add);
+          const rb = $(".ms-rest"); rb.textContent = "";
+          const hid = rd().hidden;
+          if (hid.length) {
+            const lk = document.createElement("button"); lk.type = "button"; lk.className = "ms-restore"; lk.textContent = "Étiquettes retirées (" + hid.length + ")";
+            lk.addEventListener("click", () => { showHid = !showHid; paintTags(); }); rb.appendChild(lk);
+            if (showHid) {
+              const g = document.createElement("div"); g.className = "ms-tags ms-ghost";
+              hid.forEach(name => {
+                const gb = document.createElement("button"); gb.type = "button"; gb.className = "ms-tag"; gb.textContent = "+ " + name;
+                gb.addEventListener("click", () => {
+                  const st = rd(); st.hidden = st.hidden.filter(x => x.toLowerCase() !== name.toLowerCase());
+                  if (!DEF.concat(st.custom).some(x => x.toLowerCase() === name.toLowerCase())) st.custom.push(name);
+                  wr(st); if (!st.hidden.length) showHid = false; paintTags();
+                });
+                g.appendChild(gb);
+              });
+              rb.appendChild(g);
+            }
+          }
         }
         paintTags();
         $(".ms-ok").addEventListener("click", () => {
           if (isCurrentDayLocked()) { close(); toast("Journée verrouillée"); return; }
           const t = time, e = { v: Math.round(val), t, s: 7 }, tg = [...sel];
           if (tg.length) e.tags = tg;
-          const arr = getDay(dayIso).moods; arr.push(e); arr.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {}
+          const arr = getDay(dayIso).moods; if (editing && arr[editIdx]) arr[editIdx] = e; else arr.push(e); arr.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {}
           try { navigator.vibrate && navigator.vibrate(10); } catch (_) {}
-          close(); toast("Humeur : " + M.names[e.v].toLowerCase() + " · " + t + (tg.length ? " · " + tg.join(", ") : ""));
+          close(); toast((editing ? "Humeur modifiée : " : "Humeur : ") + M.names[e.v].toLowerCase() + " · " + t + (tg.length ? " · " + tg.join(", ") : ""));
         });
         document.body.appendChild(scrim); document.body.appendChild(sheet);
         document.addEventListener("keydown", onKey, true);
