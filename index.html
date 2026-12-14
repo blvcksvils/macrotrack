@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1155" />
+  <meta name="app-build" content="20261214-1159" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14960,6 +14960,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const allBlocks = () => [...document.querySelectorAll("[data-blk]")].filter(el => !el.parentElement.closest("[data-blk]"));
       function applyHidden() {
         allBlocks().forEach(el => { const k = keyOf(el); el.classList.toggle("blk-hidden", !!k && k !== "t:" && hidden.has(k)); });
+        const ai = document.getElementById("ai-bar-zone"); if (ai) ai.classList.toggle("blk-hidden", hidden.has("ai-bar-zone"));
       }
       applyHidden(); window.__applyTabOrder();
       window.__applyHiddenBlocks = applyHidden;
@@ -15049,6 +15050,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           if (!tab || !lab || k === "t:") return;
           (groups[tab.id] = groups[tab.id] || []).push({ k, lab });
         });
+        (groups["tab-today-view"] = groups["tab-today-view"] || []).unshift({ k: "ai-bar-zone", lab: "Barre IA (saisie rapide)" });
         const body = Object.keys(TAB_NAMES).filter(t => groups[t] && groups[t].length).map(t => {
           const seen = new Set();
           const rows = groups[t].filter(r => !seen.has(r.k) && seen.add(r.k)).map(r => `<button type="button" class="bs-row" data-bs-key="${escapeHtml(r.k)}" aria-pressed="${hidden.has(r.k) ? "false" : "true"}"><span>${escapeHtml(r.lab)}</span><span class="opt-sw"></span></button>`).join("");
