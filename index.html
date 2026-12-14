@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1324" />
+  <meta name="app-build" content="20261214-1328" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -766,7 +766,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hm-lv-r { position:relative; flex:1; min-width:0; height:22px; }
     .hm-lv-t { position:absolute; left:0; bottom:0; display:block; shape-rendering:crispEdges; }
     .hm-lv-nd { position:absolute; bottom:0; left:0; width:2px; height:100%; margin-left:-1px; border-radius:2px; background:var(--c,#60a5fa); transition:left 1s cubic-bezier(.2,.9,.25,1.15), background .4s; }
-    .hm-lv-ex { position:absolute; bottom:0; left:0; width:2px; height:7px; margin-left:-1px; background:#38bdf8; display:none; }
+    .hm-lv-ex { position:absolute; bottom:0; left:0; width:2px; height:7px; margin-left:-1px; background:var(--c,#38bdf8); display:none; }
     .hm-lv-v { flex:0 0 78px; text-align:right; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.25; }
     .hm-lv-v small { display:block; font-size:11px; font-weight:600; color:var(--muted-2); } .hm-lv-v small:empty { display:none; }
     @media (prefers-reduced-motion:reduce) { .hm-lv-nd { transition:none; } }
@@ -14729,15 +14729,15 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     (function heroLevels() {
       const box = document.getElementById("hm-levels"); if (!box) return;
       const root = document.documentElement, row = k => box.querySelector('[data-k="' + k + '"]');
-      box.innerHTML = `<div class="hm-lv" data-k="w"><span class="hm-lv-n">Eau</span><div class="hm-lv-r"><svg class="hm-lv-t" aria-hidden="true"></svg><i class="hm-lv-ex"></i><i class="hm-lv-nd" style="--c:#38bdf8"></i></div><span class="hm-lv-v"><span class="m"></span><small></small></span></div><div class="hm-lv" data-k="c"><span class="hm-lv-n">Caféine</span><div class="hm-lv-r"><svg class="hm-lv-t" aria-hidden="true"></svg><i class="hm-lv-nd"></i></div><span class="hm-lv-v"><span class="m"></span><small></small></span></div>`;
+      box.innerHTML = `<div class="hm-lv" data-k="w"><span class="hm-lv-n">Eau</span><div class="hm-lv-r"><svg class="hm-lv-t" aria-hidden="true"></svg><i class="hm-lv-ex"></i><i class="hm-lv-nd" style="--c:#38bdf8"></i></div><span class="hm-lv-v"><span class="m"></span><small></small></span></div><div class="hm-lv" data-k="c"><span class="hm-lv-n">Caféine</span><div class="hm-lv-r"><svg class="hm-lv-t" aria-hidden="true"></svg><i class="hm-lv-ex"></i><i class="hm-lv-nd"></i></div><span class="hm-lv-v"><span class="m"></span><small></small></span></div>`;
       const fr = (v, d) => v.toFixed(d).replace(".", ","), clamp = x => Math.max(0, Math.min(1, x));
       const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const tgt = { w: 0, c: 0 }; let exp = null, W = 0, fresh = true, sweeping = false;
+      const tgt = { w: 0, c: 0 }; const exp = { w: null, c: null }; let W = 0, fresh = true, sweeping = false;
       const px = p => Math.round(clamp(p) * Math.max(0, W - 1)) + "px";
       const nd = k => row(k).querySelector(".hm-lv-nd");
       function place() {
         if (!sweeping) ["w", "c"].forEach(k => { nd(k).style.left = px(tgt[k]); });
-        const ex = row("w").querySelector(".hm-lv-ex"); ex.style.display = exp === null ? "none" : "block"; if (exp !== null) ex.style.left = px(exp);
+        ["w", "c"].forEach(k => { const ex = row(k).querySelector(".hm-lv-ex"); ex.style.display = exp[k] === null ? "none" : "block"; if (exp[k] !== null) ex.style.left = px(exp[k]); });
       }
       function ticks() {
         const r = box.querySelector(".hm-lv-r"), w = r ? r.clientWidth : 0; if (!w || w === W) return;
@@ -14765,11 +14765,14 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           let d = "";
           if (today) {
             const n = new Date(), h = n.getHours() + n.getMinutes() / 60, e = 4.5 * clamp((h - 7) / 15), dv = Math.round((w - e) * 10) / 10;
-            exp = clamp(e / 4.5); d = (dv > 0 ? "+ " : dv < 0 ? "- " : "") + fr(Math.abs(dv), 1) + " L";
-          } else exp = null;
+            exp.w = clamp(e / 4.5); d = (dv > 0 ? "+ " : dv < 0 ? "- " : "") + fr(Math.abs(dv), 1) + " L";
+          } else exp.w = null;
           txt("w", fr(w, 1) + " / 4,5 L", d);
-          const mg = today ? getActiveCaffeineEnergy(currentDate, day).activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
-          tgt.c = p; nd("c").style.setProperty("--c", p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399");
+          const en = today ? getActiveCaffeineEnergy(currentDate, day) : null, mg = en ? en.activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
+          const col = p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399";
+          tgt.c = p; nd("c").style.setProperty("--c", col);
+          let past = false; if (today) { const bt = new Date(), hm = String(cfg.bedtime || "22:30").split(":").map(Number); bt.setHours(hm[0] || 22, hm[1] || 30, 0, 0); past = Date.now() >= bt.getTime(); }
+          exp.c = en && !past ? clamp(en.bedtimeMg / 300) : null; row("c").querySelector(".hm-lv-ex").style.setProperty("--c", col);
           txt("c", mg + " mg", "");
           place();
         } catch (_) {}
