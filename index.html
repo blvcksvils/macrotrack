@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1008" />
+  <meta name="app-build" content="20261214-1013" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3326,13 +3326,10 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
   #day-panel .dp-items li { display: flex; justify-content: space-between; gap: 8px; }
   #day-panel .dp-items li span:last-child { color: var(--muted-2, #8b95a8); white-space: nowrap; }
   #day-panel .dp-ok { width: 100%; margin-top: 10px; min-height: 40px; border: 0; border-radius: 12px; background: var(--blue); color: var(--on-blue, #fff); font-size: 14px; font-weight: 700; cursor: pointer; }
-  #day-panel .dp-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  #day-panel .dp-chip { min-height: 38px; border: 0; border-radius: 10px; background: rgba(255,255,255,.06); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
   #day-panel .dp-line { display: flex; flex-direction: column; gap: 1px; padding: 7px 0; font-size: 13px; color: var(--text); }
   #day-panel .dp-line + .dp-line { border-top: .5px solid rgba(255,255,255,.07); }
   #day-panel .dp-line b { font-weight: 600; font-size: 11px; color: var(--muted-2, #8b95a8); }
   #day-panel .dp-line span { text-align: left; }
-  html[data-mode=light] #day-panel .dp-chip { background: rgba(0,0,0,.05); }
   html[data-mode=light] #day-panel .dp-line + .dp-line { border-top-color: rgba(0,0,0,.08); }
 }
 </style>
@@ -4240,15 +4237,6 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
   <aside id="day-panel" aria-label="Ma journée">
     <div class="dp-title">Ma journée</div>
     <div class="dp-card dp-next" id="dp-next"></div>
-    <div class="dp-card">
-      <div class="dp-h">Ajout rapide</div>
-      <div class="dp-chips">
-        <button type="button" class="dp-chip" data-dp="qb-coffee">Café</button>
-        <button type="button" class="dp-chip" data-dp="qb-water">Eau +0,5 L</button>
-        <button type="button" class="dp-chip" data-dp="supp">Compléments</button>
-        <button type="button" class="dp-chip" data-dp="qb-meal">Repas</button>
-      </div>
-    </div>
     <div class="dp-card" id="dp-sum"></div>
   </aside>
 
@@ -15123,13 +15111,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     function queue() { if (!raf) raf = requestAnimationFrame(refresh); }
     var view = document.getElementById("tab-today-view");
     if (view) new MutationObserver(queue).observe(view, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class"] });
-    panel.querySelectorAll(".dp-chip").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var k = b.getAttribute("data-dp");
-        if (k === "supp") { window.__openSuppQuick && window.__openSuppQuick(); return; }
-        var t = document.getElementById(k); t && t.click();
-      });
-    });
     window.addEventListener("resize", queue);
     queue();
   })();
