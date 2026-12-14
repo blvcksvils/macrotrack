@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-0918" />
+  <meta name="app-build" content="20261214-1008" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -769,6 +769,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mt-glow { position:absolute; left:-10%; right:-10%; bottom:-18%; height:calc(28% + var(--pct,0) * 38%); background:radial-gradient(ellipse 80% 100% at 50% 100%, rgba(var(--glow),.95), rgba(var(--glow),.35) 55%, transparent 78%); filter:blur(8px); opacity:.9; transition:height .9s cubic-bezier(.2,.8,.2,1); pointer-events:none; }
     .mt-title { position:absolute; top:10px; left:0; right:0; text-align:center; font-size:10.5px; letter-spacing:.01em; } .mt-title b { color:var(--c2); font-weight:600; }
     .mt-gauge { position:absolute; top:26px; left:50%; width:78%; transform:translateX(-50%); overflow:visible; }
+    @media (min-width:700px) { .mt-gauge { width:min(78%, 88px); } }
     .mt-needle { transform-origin:50px 62px; transition:transform 1s cubic-bezier(.2,.9,.25,1.15); }
     .mt-wob { transform-origin:50px 62px; animation:mtWob 3.4s ease-in-out infinite; } .mt-p .mt-wob { animation-delay:-.4s; } .mt-c .mt-wob { animation-delay:-1.5s; animation-duration:3.9s; } .mt-f .mt-wob { animation-delay:-2.4s; animation-duration:3.1s; }
     @keyframes mtWob { 0%,100% { transform:rotate(-.9deg); } 50% { transform:rotate(.9deg); } }
