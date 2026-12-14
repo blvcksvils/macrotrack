@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1308" />
+  <meta name="app-build" content="20261214-1324" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -761,12 +761,14 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hm-tiles { display:none; }
     .hm-levels { display:none; }
     html[data-tiles] .hm-levels { display:block; margin-top:8px; padding:9px 12px; border-radius:18px; background:#101114; border:1px solid rgba(255,255,255,.07); color:#f4f6fa; }
-    .hm-lv { display:flex; align-items:center; gap:10px; height:22px; } .hm-lv + .hm-lv { margin-top:6px; }
+    .hm-lv { display:flex; align-items:center; gap:10px; min-height:22px; } .hm-lv + .hm-lv { margin-top:6px; }
     .hm-lv-n { flex:0 0 52px; font-size:11.5px; font-weight:600; color:var(--muted-2); }
-    .hm-lv-r { position:relative; flex:1; min-width:0; height:22px; background:linear-gradient(90deg,rgba(255,255,255,.26) 1px,transparent 1px) left bottom/2.5% 38% repeat-x, linear-gradient(90deg,rgba(255,255,255,.34) 1px,transparent 1px) left bottom/12.5% 70% repeat-x; }
-    .hm-lv-r::after { content:""; position:absolute; right:0; bottom:0; width:1px; height:70%; background:rgba(255,255,255,.34); }
+    .hm-lv-r { position:relative; flex:1; min-width:0; height:22px; }
+    .hm-lv-t { position:absolute; left:0; bottom:0; display:block; shape-rendering:crispEdges; }
     .hm-lv-nd { position:absolute; bottom:0; left:0; width:2px; height:100%; margin-left:-1px; border-radius:2px; background:var(--c,#60a5fa); transition:left 1s cubic-bezier(.2,.9,.25,1.15), background .4s; }
-    .hm-lv-v { flex:0 0 auto; min-width:72px; text-align:right; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .hm-lv-ex { position:absolute; bottom:0; left:0; width:2px; height:7px; margin-left:-1px; background:#38bdf8; display:none; }
+    .hm-lv-v { flex:0 0 78px; text-align:right; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.25; }
+    .hm-lv-v small { display:block; font-size:11px; font-weight:600; color:var(--muted-2); } .hm-lv-v small:empty { display:none; }
     @media (prefers-reduced-motion:reduce) { .hm-lv-nd { transition:none; } }
     html[data-tiles] .hm-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
     html[data-tiles] .hm-mini-ring { display:none; }
@@ -14726,32 +14728,57 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     /* ---------- Niveaux d'eau et de caféine sous les tuiles de macros ---------- */
     (function heroLevels() {
       const box = document.getElementById("hm-levels"); if (!box) return;
-      box.innerHTML = `<div class="hm-lv" data-k="w"><span class="hm-lv-n">Eau</span><div class="hm-lv-r"><i class="hm-lv-nd" style="--c:#38bdf8"></i></div><span class="hm-lv-v"></span></div><div class="hm-lv" data-k="c"><span class="hm-lv-n">Caféine</span><div class="hm-lv-r"><i class="hm-lv-nd"></i></div><span class="hm-lv-v"></span></div>`;
+      const root = document.documentElement, row = k => box.querySelector('[data-k="' + k + '"]');
+      box.innerHTML = `<div class="hm-lv" data-k="w"><span class="hm-lv-n">Eau</span><div class="hm-lv-r"><svg class="hm-lv-t" aria-hidden="true"></svg><i class="hm-lv-ex"></i><i class="hm-lv-nd" style="--c:#38bdf8"></i></div><span class="hm-lv-v"><span class="m"></span><small></small></span></div><div class="hm-lv" data-k="c"><span class="hm-lv-n">Caféine</span><div class="hm-lv-r"><svg class="hm-lv-t" aria-hidden="true"></svg><i class="hm-lv-nd"></i></div><span class="hm-lv-v"><span class="m"></span><small></small></span></div>`;
       const fr = (v, d) => v.toFixed(d).replace(".", ","), clamp = x => Math.max(0, Math.min(1, x));
       const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const tgt = {}; let fresh = true, sweeping = false;
-      const set = (k, pct, txt, col) => { const r = box.querySelector('[data-k="' + k + '"]'), n = r.querySelector(".hm-lv-nd"); tgt[k] = pct; if (!sweeping) n.style.left = (pct * 100).toFixed(1) + "%"; if (col) n.style.setProperty("--c", col); r.querySelector(".hm-lv-v").textContent = txt; };
-      function sweep() {
-        fresh = false; if (reduce()) return;
-        sweeping = true;
-        const rows = ["w", "c"].map(k => box.querySelector('[data-k="' + k + '"] .hm-lv-nd'));
-        rows.forEach(n => { n.style.transition = "none"; n.style.left = "0%"; void n.getBoundingClientRect(); });
-        requestAnimationFrame(() => rows.forEach(n => { n.style.transition = "left .65s cubic-bezier(.4,0,.3,1)"; n.style.left = "100%"; }));
-        rows.forEach((n, i) => setTimeout(() => { n.style.transition = ""; n.style.left = ((tgt[i ? "c" : "w"] || 0) * 100).toFixed(1) + "%"; if (i) sweeping = false; }, 720 + i * 90));
+      const tgt = { w: 0, c: 0 }; let exp = null, W = 0, fresh = true, sweeping = false;
+      const px = p => Math.round(clamp(p) * Math.max(0, W - 1)) + "px";
+      const nd = k => row(k).querySelector(".hm-lv-nd");
+      function place() {
+        if (!sweeping) ["w", "c"].forEach(k => { nd(k).style.left = px(tgt[k]); });
+        const ex = row("w").querySelector(".hm-lv-ex"); ex.style.display = exp === null ? "none" : "block"; if (exp !== null) ex.style.left = px(exp);
       }
-      function paint(open) {
+      function ticks() {
+        const r = box.querySelector(".hm-lv-r"), w = r ? r.clientWidth : 0; if (!w || w === W) return;
+        W = w;
+        box.querySelectorAll(".hm-lv-t").forEach(sv => {
+          let t = ""; for (let i = 0; i <= 40; i++) { const x = Math.round(i * (w - 1) / 40) + .5, big = i % 5 === 0; t += `<line x1="${x}" y1="22" x2="${x}" y2="${big ? 7 : 14}" stroke="rgba(255,255,255,${big ? .34 : .26})"/>`; }
+          sv.setAttribute("width", w); sv.setAttribute("height", 22); sv.setAttribute("viewBox", "0 0 " + w + " 22"); sv.innerHTML = t;
+        });
+        if (fresh && root.hasAttribute("data-tiles")) sweep(); else place();
+      }
+      function sweep() {
+        if (!W) return; fresh = false; place(); if (reduce()) return;
+        sweeping = true;
+        const rows = ["w", "c"].map(nd);
+        rows.forEach(n => { n.style.transition = "none"; n.style.left = "0px"; void n.getBoundingClientRect(); });
+        requestAnimationFrame(() => rows.forEach(n => { n.style.transition = "left .65s cubic-bezier(.4,0,.3,1)"; n.style.left = px(1); }));
+        rows.forEach((n, i) => setTimeout(() => { n.style.transition = ""; n.style.left = px(tgt[i ? "c" : "w"]); if (i) sweeping = false; }, 720 + i * 90));
+      }
+      function txt(k, m, d) { const r = row(k); r.querySelector(".m").textContent = m; r.querySelector("small").textContent = d || ""; }
+      function paint() {
         try {
-          const day = getDay(currentDate), w = getEffectiveWaterLiters(currentDate, day);
-          set("w", clamp(w / 4.5), fr(w, 1) + " / 4,5 L");
-          const today = currentDate === todayISO(), mg = today ? getActiveCaffeineEnergy(currentDate, day).activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
-          set("c", p, mg + " mg", p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399");
+          ticks();
+          const day = getDay(currentDate), w = getEffectiveWaterLiters(currentDate, day), today = currentDate === todayISO();
+          tgt.w = clamp(w / 4.5);
+          let d = "";
+          if (today) {
+            const n = new Date(), h = n.getHours() + n.getMinutes() / 60, e = 4.5 * clamp((h - 7) / 15), dv = Math.round((w - e) * 10) / 10;
+            exp = clamp(e / 4.5); d = (dv > 0 ? "+ " : dv < 0 ? "- " : "") + fr(Math.abs(dv), 1) + " L";
+          } else exp = null;
+          txt("w", fr(w, 1) + " / 4,5 L", d);
+          const mg = today ? getActiveCaffeineEnergy(currentDate, day).activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
+          tgt.c = p; nd("c").style.setProperty("--c", p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399");
+          txt("c", mg + " mg", "");
+          place();
         } catch (_) {}
       }
-      document.addEventListener("hero-macros", () => { paint(); if (fresh && document.documentElement.hasAttribute("data-tiles")) sweep(); });
+      document.addEventListener("hero-macros", () => { paint(); if (fresh && root.hasAttribute("data-tiles")) sweep(); });
       document.addEventListener("hero-levels", () => paint());
-      new MutationObserver(() => { if (document.documentElement.hasAttribute("data-tiles")) { fresh = true; paint(); sweep(); } else fresh = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tiles"] });
+      new MutationObserver(() => { fresh = true; if (root.hasAttribute("data-tiles")) { paint(); sweep(); } }).observe(root, { attributes: true, attributeFilter: ["data-tiles"] });
+      try { const ro = new ResizeObserver(() => { W = 0; paint(); }); box.querySelectorAll(".hm-lv-r").forEach(r => ro.observe(r)); } catch (_) {}
       setInterval(() => paint(), 60000); paint();
-      if (window.__heroMacros && document.documentElement.hasAttribute("data-tiles")) sweep();
     })();
 
     /* ---------- Tuiles de macros animées (option) ---------- */
