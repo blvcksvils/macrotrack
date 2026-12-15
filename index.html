@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-2036" />
+  <meta name="app-build" content="20261214-2050" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -24,6 +24,7 @@
         __r.setProperty("--blue", __tv.blue); __r.setProperty("--blue-bright", __tv.bright);
         __r.setProperty("--accent-soft", __tv.soft); __r.setProperty("--on-blue", __tv.on); if (__tv.aiEnd) __r.setProperty("--ai-end", __tv.aiEnd);
         if (__tv.deco) document.documentElement.setAttribute("data-deco", __tv.deco);
+        if (__tv.surf) document.documentElement.setAttribute("data-surf", __tv.surf);
         var __w = JSON.parse(localStorage.getItem("macrotrack_wall_css_v1") || "null");
         if (__tv.deco && __w) { var __st = document.createElement("style"); __st.id = "wall-style"; __st.textContent = __w.css; document.head.appendChild(__st); var __m = document.querySelector('meta[name="theme-color"]'); if (__m) __m.setAttribute("content", __w.top); }
       }
@@ -808,7 +809,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mt-v { transition:transform .9s cubic-bezier(.3,.7,.2,1); }
     html[data-tsink] .mt-vw.sunk .mt-v { transform:translateX(6px); } html[data-tsink][data-dotnum] .mt-vw.sunk .mt-v { transform:translateX(10px); }
     .mt-u { transition:opacity .6s; display:inline-block; margin-left:5px; font-size:13px; font-weight:500; color:var(--c2); opacity:.75; vertical-align:baseline; }
-    html[data-oled][data-mode=dark] .mt-glow { opacity:.55; } html[data-oled][data-mode=dark] .mt-tile { box-shadow:none; }
+    html:is([data-oled],[data-surf=onyx])[data-mode=dark] .mt-glow { opacity:.55; } html:is([data-oled],[data-surf=onyx])[data-mode=dark] .mt-tile { box-shadow:none; }
     @media (prefers-reduced-motion:reduce) { .mt-vw.in, .mt-vw.out { animation:none; } .mt-glow, .mt-needle, .mt-vw { transition:none; } }
     .hero-top {
       display: flex;
@@ -4600,7 +4601,9 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       aptitan: { group: "apple", label: "Natural Titanium", primary: "#b8aea2", bright: "#d2c8bb", soft: "rgba(210, 200, 187, 0.20)", on: "#14110d" },
       apsilver:{ group: "apple", label: "Apple Silver", primary: "#a2aaad", bright: "#c3c9cc", soft: "rgba(195, 201, 204, 0.20)", on: "#0b0f14" },
       apweb:   { group: "apple", label: "Apple Blue Web", primary: "#0071e3", bright: "#2997ff", soft: "rgba(41, 151, 255, 0.22)" },
-      apwhite: { group: "apple", label: "Pure White", primary: "#ffffff", bright: "#ffffff", soft: "rgba(255, 255, 255, 0.18)", on: "#1d1d1f" }
+      apwhite: { group: "apple", label: "Pure White", primary: "#ffffff", bright: "#ffffff", soft: "rgba(255, 255, 255, 0.18)", on: "#1d1d1f" },
+      apspace: { group: "apple", label: "Space Black", primary: "#d2d2d7", bright: "#e8e8ed", soft: "rgba(232, 232, 237, 0.16)", on: "#1d1d1f", surf: "space", dot: "#1d1d1f" },
+      aponyx:  { group: "apple", label: "Onyx Black", primary: "#f5f5f7", bright: "#ffffff", soft: "rgba(255, 255, 255, 0.14)", on: "#000000", surf: "onyx", dot: "#000000" }
     };
     Object.assign(THEMES, {
       noel:     { group: "fetes", label: "Noël",           primary: "#c8102e", bright: "#ff4d5e", soft: "rgba(255, 77, 94, 0.22)", deco: "snow" },
@@ -5432,11 +5435,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const _aiEnd = _sat < 0.2 ? `color-mix(in srgb, ${t.primary} 55%, #000)` : "";
       if (_aiEnd) root.style.setProperty("--ai-end", _aiEnd); else root.style.removeProperty("--ai-end");
       if (t.deco) root.setAttribute("data-deco", t.deco); else root.removeAttribute("data-deco");
+      if (t.surf) root.setAttribute("data-surf", t.surf); else root.removeAttribute("data-surf");
       applyWall(t);
       if (window.__lightAdjust) window.__lightAdjust();
       cfg.theme = key;
       writeStore(CFG_KEY, cfg);
-      try { localStorage.setItem("macrotrack_theme_vars", JSON.stringify({ blue: t.primary, bright: t.bright, soft: t.soft, on: t.on || "#ffffff", deco: t.deco || "", aiEnd: _aiEnd })); } catch (_) {}
+      try { localStorage.setItem("macrotrack_theme_vars", JSON.stringify({ blue: t.primary, bright: t.bright, soft: t.soft, on: t.on || "#ffffff", deco: t.deco || "", surf: t.surf || "", aiEnd: _aiEnd })); } catch (_) {}
       renderThemeSwatches();
       try { if (typeof renderAll === "function" && typeof activeTab !== "undefined") renderAll(); } catch (_) {}
     }
@@ -5458,7 +5462,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const t = THEMES[k];
         return `
           <button class="theme-swatch-btn keep-enabled ${cfg.theme === k ? "active" : ""}" data-pick-theme="${k}" type="button">
-            <span class="theme-dot" style="background:${t.dot || t.bright};"></span>
+            <span class="theme-dot" style="background:${t.dot || t.bright};${t.surf ? "box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);" : ""}"></span>
             <span>${t.label}</span>
           </button>
         `;
@@ -14370,16 +14374,19 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const K = "macrotrack_lg_v1", root = document.documentElement;
       const BLK = ".panel-card,.accordion-card,.stats-explorer-card,.hero-macros-card,.cheat-card,.qb-btn,.date-bar,.mode-switch-wrap,.sticky-stats-bar,.ai-sub-drawer,.ai-bar-card,.cloud-panel,.stock-card,.stock-summary,.history-card-item,.hist-day,.bottom-bar-inner,#blk-sheet .bs-panel,#recov-sheet .rs-panel,.stock-sheet-panel,.cal-panel,.theme-popover,.activity-rings-btn,.app-mark,.icon-chip,.todo-chip,.metric-box-inner,.upd-banner,.toast,#reorder-bar";
       (function oledCss() {
-        const OS = BLK.split(",").map(x => "html[data-oled][data-mode=dark]:not(#_o):not(#_o):not(#_o) " + x).join(",");
+        const OS = BLK.split(",").map(x => "html:is([data-oled],[data-surf=onyx])[data-mode=dark]:not(#_o):not(#_o):not(#_o) " + x).join(",");
         const st = document.createElement("style"); st.id = "oled-style";
         st.textContent =
-          "html[data-oled][data-mode][data-mode=dark]{--bg:#000!important;--card:#0b0b0c!important;--card-in:rgba(255,255,255,.04)!important;--border:#1a1a1c!important;--muted-2:#7c7c82!important}" +
-          "html[data-oled][data-mode=dark],html[data-oled][data-mode=dark] body{background:#000!important}" +
-          "html[data-oled][data-mode=dark][data-deco]::before,html[data-oled][data-mode=dark] body::before,html[data-oled][data-mode=dark] body::after{display:none!important;background:none!important}" +
+          "html:is([data-oled],[data-surf=onyx])[data-mode][data-mode=dark]{--bg:#000!important;--card:#0b0b0c!important;--card-in:rgba(255,255,255,.04)!important;--border:#1a1a1c!important;--muted-2:#7c7c82!important}" +
+          "html:is([data-oled],[data-surf=onyx])[data-mode=dark],html:is([data-oled],[data-surf=onyx])[data-mode=dark] body{background:#000!important}" +
+          "html:is([data-oled],[data-surf=onyx])[data-mode=dark][data-deco]::before,html:is([data-oled],[data-surf=onyx])[data-mode=dark] body::before,html:is([data-oled],[data-surf=onyx])[data-mode=dark] body::after{display:none!important;background:none!important}" +
           OS + "{background-image:none!important;background-color:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-color:var(--border)!important}" +
-          "html[data-oled][data-mode=dark] .hm-donut,html[data-oled][data-mode=dark] .hm-mini-ring,html[data-oled][data-mode=dark] #header-rings-svg,html[data-oled][data-mode=dark] .day-ring,html[data-oled][data-mode=dark] .hm-dot{filter:saturate(.62) brightness(.68)}" +
-          "html[data-oled][data-mode=dark] .hm-track{stroke:rgba(255,255,255,.05)!important}" +
-          "html[data-oled][data-mode=dark] .hm-mini-ring{background-color:rgba(255,255,255,.05)}";
+          "html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-donut,html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-mini-ring,html:is([data-oled],[data-surf=onyx])[data-mode=dark] #header-rings-svg,html:is([data-oled],[data-surf=onyx])[data-mode=dark] .day-ring,html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-dot{filter:saturate(.62) brightness(.68)}" +
+          "html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-track{stroke:rgba(255,255,255,.05)!important}" +
+          "html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-mini-ring{background-color:rgba(255,255,255,.05)}" +
+          "html[data-surf=space][data-mode][data-mode=dark]{--bg:#1d1d1f!important;--card:#2a2a2d!important;--card-in:rgba(255,255,255,.06)!important;--border:#3a3a3d!important;--muted-2:#8e8e93!important}" +
+          "html[data-surf=space][data-mode=dark],html[data-surf=space][data-mode=dark] body{background:#1d1d1f!important}" +
+          "html[data-surf=space][data-mode=dark][data-deco]::before,html[data-surf=space][data-mode=dark] body::before,html[data-surf=space][data-mode=dark] body::after{display:none!important;background:none!important}";
         document.head.appendChild(st);
       })();
       const sel = BLK.split(",").map(x => "html[data-lg] " + x).join(",");
