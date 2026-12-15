@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-2050" />
+  <meta name="app-build" content="20261214-2104" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -809,7 +809,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mt-v { transition:transform .9s cubic-bezier(.3,.7,.2,1); }
     html[data-tsink] .mt-vw.sunk .mt-v { transform:translateX(6px); } html[data-tsink][data-dotnum] .mt-vw.sunk .mt-v { transform:translateX(10px); }
     .mt-u { transition:opacity .6s; display:inline-block; margin-left:5px; font-size:13px; font-weight:500; color:var(--c2); opacity:.75; vertical-align:baseline; }
-    html:is([data-oled],[data-surf=onyx])[data-mode=dark] .mt-glow { opacity:.55; } html:is([data-oled],[data-surf=onyx])[data-mode=dark] .mt-tile { box-shadow:none; }
+    html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] .mt-glow { opacity:.55; } html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] .mt-tile { box-shadow:none; }
     @media (prefers-reduced-motion:reduce) { .mt-vw.in, .mt-vw.out { animation:none; } .mt-glow, .mt-needle, .mt-vw { transition:none; } }
     .hero-top {
       display: flex;
@@ -4603,7 +4603,8 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       apweb:   { group: "apple", label: "Apple Blue Web", primary: "#0071e3", bright: "#2997ff", soft: "rgba(41, 151, 255, 0.22)" },
       apwhite: { group: "apple", label: "Pure White", primary: "#ffffff", bright: "#ffffff", soft: "rgba(255, 255, 255, 0.18)", on: "#1d1d1f" },
       apspace: { group: "apple", label: "Space Black", primary: "#d2d2d7", bright: "#e8e8ed", soft: "rgba(232, 232, 237, 0.16)", on: "#1d1d1f", surf: "space", dot: "#1d1d1f" },
-      aponyx:  { group: "apple", label: "Onyx Black", primary: "#f5f5f7", bright: "#ffffff", soft: "rgba(255, 255, 255, 0.14)", on: "#000000", surf: "onyx", dot: "#000000" }
+      aponyx:  { group: "apple", label: "Onyx Black", primary: "#f5f5f7", bright: "#ffffff", soft: "rgba(255, 255, 255, 0.14)", on: "#000000", surf: "onyx", dot: "#000000" },
+      apjet:   { group: "apple", label: "Jet Black", primary: "#f5f5f7", bright: "#ffffff", soft: "rgba(255, 255, 255, 0.12)", on: "#000000", surf: "jet", dot: "#000000" }
     };
     Object.assign(THEMES, {
       noel:     { group: "fetes", label: "Noël",           primary: "#c8102e", bright: "#ff4d5e", soft: "rgba(255, 77, 94, 0.22)", deco: "snow" },
@@ -14374,16 +14375,19 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const K = "macrotrack_lg_v1", root = document.documentElement;
       const BLK = ".panel-card,.accordion-card,.stats-explorer-card,.hero-macros-card,.cheat-card,.qb-btn,.date-bar,.mode-switch-wrap,.sticky-stats-bar,.ai-sub-drawer,.ai-bar-card,.cloud-panel,.stock-card,.stock-summary,.history-card-item,.hist-day,.bottom-bar-inner,#blk-sheet .bs-panel,#recov-sheet .rs-panel,.stock-sheet-panel,.cal-panel,.theme-popover,.activity-rings-btn,.app-mark,.icon-chip,.todo-chip,.metric-box-inner,.upd-banner,.toast,#reorder-bar";
       (function oledCss() {
-        const OS = BLK.split(",").map(x => "html:is([data-oled],[data-surf=onyx])[data-mode=dark]:not(#_o):not(#_o):not(#_o) " + x).join(",");
+        const OS = BLK.split(",").map(x => "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark]:not(#_o):not(#_o):not(#_o) " + x).join(",");
         const st = document.createElement("style"); st.id = "oled-style";
         st.textContent =
-          "html:is([data-oled],[data-surf=onyx])[data-mode][data-mode=dark]{--bg:#000!important;--card:#0b0b0c!important;--card-in:rgba(255,255,255,.04)!important;--border:#1a1a1c!important;--muted-2:#7c7c82!important}" +
-          "html:is([data-oled],[data-surf=onyx])[data-mode=dark],html:is([data-oled],[data-surf=onyx])[data-mode=dark] body{background:#000!important}" +
-          "html:is([data-oled],[data-surf=onyx])[data-mode=dark][data-deco]::before,html:is([data-oled],[data-surf=onyx])[data-mode=dark] body::before,html:is([data-oled],[data-surf=onyx])[data-mode=dark] body::after{display:none!important;background:none!important}" +
+          "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode][data-mode=dark]{--bg:#000!important;--card:#0b0b0c!important;--card-in:rgba(255,255,255,.04)!important;--border:#1a1a1c!important;--muted-2:#7c7c82!important}" +
+          "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark],html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] body{background:#000!important}" +
+          "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark][data-deco]::before,html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] body::before,html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] body::after{display:none!important;background:none!important}" +
           OS + "{background-image:none!important;background-color:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-color:var(--border)!important}" +
-          "html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-donut,html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-mini-ring,html:is([data-oled],[data-surf=onyx])[data-mode=dark] #header-rings-svg,html:is([data-oled],[data-surf=onyx])[data-mode=dark] .day-ring,html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-dot{filter:saturate(.62) brightness(.68)}" +
-          "html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-track{stroke:rgba(255,255,255,.05)!important}" +
-          "html:is([data-oled],[data-surf=onyx])[data-mode=dark] .hm-mini-ring{background-color:rgba(255,255,255,.05)}" +
+          "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] .hm-donut,html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] .hm-mini-ring,html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] #header-rings-svg,html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] .day-ring,html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] .hm-dot{filter:saturate(.62) brightness(.68)}" +
+          "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] .hm-track{stroke:rgba(255,255,255,.05)!important}" +
+          "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark] .hm-mini-ring{background-color:rgba(255,255,255,.05)}" +
+          "html[data-surf=jet][data-mode][data-mode=dark]{--card:#000!important;--card-in:rgba(255,255,255,.035)!important;--border:#1c1c1e!important}" +
+          "html[data-surf=jet][data-mode=dark] .mt-tile{background:#000!important;border-color:#1c1c1e!important}" +
+          "html[data-surf=jet][data-mode=dark] .hm-levels{background:#000!important;border-color:#1c1c1e!important}" +
           "html[data-surf=space][data-mode][data-mode=dark]{--bg:#1d1d1f!important;--card:#2a2a2d!important;--card-in:rgba(255,255,255,.06)!important;--border:#3a3a3d!important;--muted-2:#8e8e93!important}" +
           "html[data-surf=space][data-mode=dark],html[data-surf=space][data-mode=dark] body{background:#1d1d1f!important}" +
           "html[data-surf=space][data-mode=dark][data-deco]::before,html[data-surf=space][data-mode=dark] body::before,html[data-surf=space][data-mode=dark] body::after{display:none!important;background:none!important}";
