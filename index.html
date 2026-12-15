@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-2106" />
+  <meta name="app-build" content="20261215-0743" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2684,8 +2684,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .qv-ruler { height:100%; overflow-x:scroll; overflow-y:hidden; overscroll-behavior:contain; touch-action:pan-x; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
     .qv-ruler::-webkit-scrollbar { display:none; }
     .qv-track { position:relative; height:100%; }
-    .qv-ticks { position:absolute; bottom:22px; height:30px; background-image:repeating-linear-gradient(90deg,#5b6372 0 1px,transparent 1px var(--qv-px)),repeating-linear-gradient(90deg,#9aa3b2 0 2px,transparent 2px var(--qv-major)); background-size:100% 14px,100% 30px; background-position:0 100%,0 100%; background-repeat:no-repeat; }
-    .qv-lbl { position:absolute; bottom:2px; transform:translateX(-50%); font-size:11px; font-weight:700; color:#8b95a8; white-space:nowrap; }
+    .qv-ticks { position:absolute; bottom:22px; height:30px; background-image:repeating-linear-gradient(90deg,#9aa3b2 0 2px,transparent 2px var(--qv-major)),repeating-linear-gradient(90deg,#5b6372 0 1px,transparent 1px var(--qv-px)); background-size:100% 30px,100% 14px; background-position:0 100%,0 100%; background-repeat:no-repeat; }
+    .qv-lbl { position:absolute; bottom:2px; width:48px; margin-left:-24px; text-align:center; font-size:11px; font-weight:700; color:#8b95a8; white-space:nowrap; }
     .qv-needle { position:absolute; left:50%; top:10px; bottom:10px; width:3px; margin-left:-1.5px; border-radius:3px; background:#fff; pointer-events:none; }
     .qv-ruler-wrap::before,.qv-ruler-wrap::after { content:""; position:absolute; top:0; bottom:0; width:56px; z-index:1; pointer-events:none; }
     .qv-ruler-wrap::before { left:0; background:linear-gradient(90deg,rgba(20,25,38,.9),rgba(20,25,38,0)); }
@@ -9499,11 +9499,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const W = ruler.clientWidth || 320;
       track.style.width = ((vals.length - 1) * PX + W + 1) + "px";
       const tk = document.createElement("div");
-      tk.className = "qv-ticks"; tk.style.left = (W / 2) + "px"; tk.style.width = ((vals.length - 1) * PX + 1) + "px";
+      tk.className = "qv-ticks"; tk.style.left = Math.round(W / 2) + "px"; tk.style.width = ((vals.length - 1) * PX + 1) + "px";
       tk.style.setProperty("--qv-px", PX + "px"); tk.style.setProperty("--qv-major", (PX * major) + "px");
       track.appendChild(tk);
       for (let i = 0; i < vals.length; i += major) {
-        const l = document.createElement("div"); l.className = "qv-lbl"; l.style.left = (W / 2 + i * PX) + "px";
+        const l = document.createElement("div"); l.className = "qv-lbl"; l.style.left = (Math.round(W / 2) + i * PX + 1) + "px";
         l.textContent = f.fmt ? f.fmt(vals[i]) : (f.dec ? String(Math.round(vals[i])) : fmtV(vals[i])); track.appendChild(l);
       }
       const paint = () => { readEl.textContent = fmtV(vals[cur]); };
