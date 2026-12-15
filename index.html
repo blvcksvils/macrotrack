@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261214-1453" />
+  <meta name="app-build" content="20261214-1536" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14772,7 +14772,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
       function put(el, parts, sz) { const sv = parts.length ? dots(parts, sz) : null; el.textContent = sv ? "" : parts.map(q => q[0]).join(""); if (sv) el.appendChild(sv); }
       function txt(k, m, d, tint) {
-        const r = row(k); put(r.querySelector(".m"), [[m[0], tint], [m[1], GRY]], 1.3); put(r.querySelector("small"), d ? [[d, GRY]] : [], 1.1);
+        const r = row(k); put(r.querySelector(".m"), [[m[0], tint], [m[1], GRY]], 1.15); put(r.querySelector("small"), d ? [[d, GRY]] : [], 1);
         r.querySelector(".hm-lv-v").setAttribute("aria-label", m[0] + m[1] + (d ? ", " + d : ""));
       }
       function paint() {
