@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261215-1839" />
+  <meta name="app-build" content="20261215-1917" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13583,17 +13583,20 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const sessions7 = per.reduce((a, p) => a + p.wk.length, 0);
         const minutes7 = per.reduce((a, p) => a + p.wk.reduce((x, w) => x + loadOf(w).mins, 0), 0);
         const restDays7 = trained.filter(t => !t).length;
+        // Charge = durée × intensité (volume soulevé en musculation, fréquence cardiaque en cardio) ; le nombre de séances n'entre plus dans les seuils.
+        const dayLoad = per.map(p => p.wk.reduce((x, w) => x + loadOf(w).load, 0));
+        const load7 = dayLoad.reduce((a, b) => a + b, 0);
         let streak = 0, i0 = trained[0] ? 0 : 1;
         for (let i = i0; i < 7 && trained[i]; i++) streak++;
-        const doubles = per.filter(p => p.wk.length >= 2).length;
+        const heavyDays = dayLoad.filter(v => v >= 120).length;
 
         const flags = [];
         if (streak >= 4) flags.push(`${streak} jours d'entraînement d'affilée`);
-        if (restDays7 === 0 && sessions7 >= 5) flags.push("Aucun jour de repos sur 7 jours");
-        else if (restDays7 === 1 && sessions7 >= 6) flags.push("Un seul jour de repos sur 7 jours");
-        if (minutes7 > 600) flags.push(`${fmtMinutes(minutes7)} d'entraînement sur 7 jours`);
-        if (doubles >= 2) flags.push(`${doubles} jours avec plusieurs séances`);
-        if (slpAvg3 !== null && slpAvg3 < 6.5 && sessions7 >= 4) flags.push(`Sommeil court (moy. ${slpAvg3.toFixed(1).replace(".", ",")} h) malgré un volume élevé`);
+        if (restDays7 === 0 && load7 >= 300) flags.push("Aucun jour de repos sur 7 jours");
+        else if (restDays7 === 1 && load7 >= 420) flags.push("Un seul jour de repos sur 7 jours");
+        if (load7 > 720) flags.push(`Charge d'entraînement élevée sur 7 jours (${fmtMinutes(minutes7)}, intensité comprise)`);
+        if (heavyDays >= 2) flags.push(`${heavyDays} jours très chargés (durée et intensité)`);
+        if (slpAvg3 !== null && slpAvg3 < 6.5 && load7 >= 240) flags.push(`Sommeil court (moy. ${slpAvg3.toFixed(1).replace(".", ",")} h) malgré un volume élevé`);
         if (remain > 12 && trained[0] && isToday && (per[0].wk.length >= 2)) flags.push("Nouvelle séance alors que la récupération n'est pas terminée");
 
         let level = "ok";
@@ -13602,7 +13605,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const readyAt = remain > 0 ? new Date(nowMs + remain * 3600000) : null;
         const list = [];
         per.forEach(({ iso, wk }) => wk.forEach(w => list.push({ d: new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }), n: (w.source === "hevy" ? "Hevy · " : "Fitness · ") + (w.name || "Séance"), m: fmtMinutes(loadOf(w).mins) })));
-        return { list, score, remain, level, flags, sessions7, minutes7, restDays7, streak, slpLast, slpAvg3, readyAt, sleepMul };
+        return { list, score, remain, level, flags, sessions7, minutes7, load7, restDays7, streak, slpLast, slpAvg3, readyAt, sleepMul };
       }
 
       const COL = { ok: "#22c55e", warn: "#f59e0b", rest: "#ef4444" };
@@ -13627,7 +13630,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
 
       function aiPrompt(r) {
-        return `Tu es un coach sportif bienveillant. Tutoie l'utilisateur. Analyse sa charge d'entraînement pour éviter la bigorexie (pratique sportive compulsive) et le surentraînement. Données des 7 derniers jours : ${r.sessions7} séances, ${Math.round(r.minutes7)} min au total, ${r.restDays7} jours de repos, ${r.streak} jours d'affilée en cours, sommeil dernière nuit ${r.slpLast ? r.slpLast.toFixed(1) + " h" : "inconnu"}, score de récupération calculé ${r.score}/100 (prêt dans environ ${Math.round(r.remain)} h). Alertes : ${r.flags.join(" ; ") || "aucune"}. Réponds en français, 70 mots maximum, ton calme, factuel et bienveillant (pas de ton dramatique, pas d'ordre, pas de supposition sur sa santé mentale), sans markdown ni astérisques : 1) verdict clair (s'entraîner / séance légère / repos), 2) une raison chiffrée, 3) un conseil concret. Reste prudent : ces données peuvent contenir des doublons de séances (Apple Fitness + Hevy). Si la charge est vraiment élevée sans jour de repos, suggère simplement de planifier une pause. Pas d'avis médical.`;
+        return `Tu es un coach sportif bienveillant. Tutoie l'utilisateur. Analyse sa charge d'entraînement pour éviter la bigorexie (pratique sportive compulsive) et le surentraînement. Données des 7 derniers jours : ${Math.round(r.minutes7)} min d'entraînement au total (charge pondérée par l'intensité : ${Math.round(r.load7)} min équivalentes ; base ton analyse sur la durée et l'intensité des séances, pas sur leur nombre), ${r.restDays7} jours de repos, ${r.streak} jours d'affilée en cours, sommeil dernière nuit ${r.slpLast ? r.slpLast.toFixed(1) + " h" : "inconnu"}, score de récupération calculé ${r.score}/100 (prêt dans environ ${Math.round(r.remain)} h). Alertes : ${r.flags.join(" ; ") || "aucune"}. Réponds en français, 70 mots maximum, ton calme, factuel et bienveillant (pas de ton dramatique, pas d'ordre, pas de supposition sur sa santé mentale), sans markdown ni astérisques : 1) verdict clair (s'entraîner / séance légère / repos), 2) une raison chiffrée, 3) un conseil concret. Reste prudent : ces données peuvent contenir des doublons de séances (Apple Fitness + Hevy). Si la charge est vraiment élevée sans jour de repos, suggère simplement de planifier une pause. Pas d'avis médical.`;
       }
 
       function open() {
