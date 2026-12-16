@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261215-1645" />
+  <meta name="app-build" content="20261215-1836" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7462,13 +7462,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         writeStore(LOGS_KEY, store); pushCloudDay(iso); renderAll();
       });
     }
-    // Sel automatique : +2 g quand Repas 1 / 3 / 4 sont validés, retiré s'ils sont dévalidés (idempotent)
+    // Sel automatique : +2 g quand Repas 1 / 3 / 4 (jour d'entraînement) ou Repas 1 / 2 / 3 (jour de repos) sont validés, retiré s'ils sont dévalidés (idempotent)
     function syncAutoSalt(d) {
       if (!d || !d.meals) return;
       d.saltAuto = (d.saltAuto && typeof d.saltAuto === "object") ? d.saltAuto : {};
       const plan = getPlan(d);
       const eligible = {};
-      (plan.meals || []).forEach(m => { if (/^Repas [134]$/.test(m.name)) eligible[m.id] = true; });
+      const saltRe = d.mode === "rest" ? /^Repas [123]$/ : /^Repas [134]$/;
+      (plan.meals || []).forEach(m => { if (saltRe.test(m.name)) eligible[m.id] = true; });
       Object.keys(eligible).forEach(id => {
         const st = d.meals[id];
         if (st && st.checked && !d.saltAuto[id]) { d.saltAuto[id] = true; d.salt = Math.round(((Number(d.salt) || 0) + 2) * 10) / 10; }
