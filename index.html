@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261216-0807" />
+  <meta name="app-build" content="20261216-0818" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14096,7 +14096,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       Object.defineProperty(ACTIONS, "nav-add", { enumerable: true, get() {
         const t = id => { const e = document.getElementById(id); return e ? e.textContent : ""; };
         const go = id => () => { const b = document.getElementById(id); b && b.click(); };
-        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🧪", "Compléments", () => window.__openSuppQuick && window.__openSuppQuick(), ""], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]].concat(window.__getPrefs().mood ? [["🙂", "Humeur", () => window.__openMood && window.__openMood(), ""]] : []);
+        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🧪", "Compléments", () => window.__openSuppQuick && window.__openSuppQuick(), ""], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]].concat(window.__getPrefs().mood ? [["🙂", "Humeur", () => window.__openMood && window.__openMood(), ""]] : []).concat([["🏋️", "Séance (capture)", go("btn-import-workout"), ""]]);
       } });
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
       function close() {
