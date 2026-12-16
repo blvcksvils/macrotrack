@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261215-1927" />
+  <meta name="app-build" content="20261215-1936" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -779,12 +779,12 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hm-bars { display:none; }
     html[data-tiles][data-tbars] .hm-tiles, html[data-tiles][data-tbars] .hm-levels { display:none; }
     html[data-tiles][data-tbars] .hm-bars { display:block; margin-top:12px; padding:12px 14px; border-radius:18px; background:#101114; border:1px solid rgba(255,255,255,.07); color:#f4f6fa; }
-    .hb-r { position:relative; display:flex; align-items:center; gap:10px; height:20px; } .hb-r + .hb-r { margin-top:9px; } .hb-r.hb-sp { margin-top:16px; } .hb-r[data-k=w] { margin-bottom:11px; }
+    .hb-r { position:relative; display:flex; align-items:center; gap:10px; height:14px; } .hb-r + .hb-r { margin-top:10px; } .hb-r.hb-sp { margin-top:16px; }
     .hb-n { flex:0 0 52px; font-size:12px; font-weight:800; } .hb-n.g { font-size:11.5px; font-weight:600; color:var(--muted-2); }
-    .hb-bar { position:relative; flex:1; display:flex; gap:2px; height:14px; min-width:0; }
-    .hb-bar i { display:block; height:100%; border-radius:5px; min-width:4px; }
-    .hb-mk { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; border-radius:2px; background:#f1f3f7; }
-    .hb-v { position:relative; flex:0 0 78px; display:flex; justify-content:flex-end; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; } .hb-v svg { display:block; }
+    .hb-bar { position:relative; flex:1; display:flex; gap:3px; height:5px; min-width:0; }
+    .hb-bar i { display:block; height:100%; border-radius:999px; min-width:5px; }
+    .hb-mk { position:absolute; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#f1f3f7; box-shadow:0 0 0 1.5px #101114; }
+    .hb-v { position:relative; flex:0 0 118px; display:flex; justify-content:flex-end; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; } .hb-v svg { display:block; }
     .hb-v small { position:absolute; right:0; top:calc(100% + 2px); font-size:11px; font-weight:600; color:var(--muted-2); line-height:1; } .hb-v small:empty { display:none; }
     html[data-tiles] .hm-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
     html[data-tiles] .hm-mini-ring { display:none; }
@@ -14841,15 +14841,15 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     (function heroBars() {
       const box = document.getElementById("hm-bars"); if (!box) return;
       const root = document.documentElement, GRY = "#8b93a3", clamp = x => Math.max(0, Math.min(1, x)), fr = (v, d) => v.toFixed(d).replace(".", ",");
-      const MAC = [["p", "P", "#60a5fa", "#dbeafe"], ["c", "G", "#fb923c", "#ffedd5"], ["f", "L", "#22d3ee", "#cffafe"]];
+      const MAC = [["p", "P", "#f87171", "#fecaca"], ["c", "G", "#fb923c", "#ffedd5"], ["f", "L", "#22d3ee", "#cffafe"]];
       const row = (k, n, cls) => `<div class="hb-r ${cls || ""}" data-k="${k}"><span class="hb-n ${/^[pcf]$/.test(k) ? "" : "g"}" ${/^[pcf]$/.test(k) ? `style="color:${MAC.find(m => m[0] === k)[2]}"` : ""}>${n}</span><div class="hb-bar"></div><span class="hb-v"><span class="m"></span><small></small></span></div>`;
       box.innerHTML = MAC.map(m => row(m[0], m[1])).join("") + row("w", "Eau", "hb-sp") + row("k", "Caféine");
-      const fill = (col, f, cur) => { const on = `linear-gradient(180deg,${col}88,${col} 45%,${col})`, off = col + "26"; return `<i style="${f >= .999 ? `background:${on}` : f <= .001 ? `background:${off}` : `background:${on} left/${(f * 100).toFixed(1)}% 100% no-repeat,${off}`}${cur ? ";box-shadow:0 0 0 1.5px #a78bfa" : ""}"></i>`; };
+      const fill = (col, f, cur) => { const on = `linear-gradient(90deg,${col}b8,${col})`, off = col + "26"; return `<i style="${f >= .999 ? `background:${on}` : f <= .001 ? `background:${off}` : `background:${on} left/${(f * 100).toFixed(1)}% 100% no-repeat,${off}`}${cur ? ";box-shadow:0 0 0 1px #a78bfa" : ""}"></i>`; };
       const put = (el, parts, sz) => { if (window.__dotsPut) window.__dotsPut(el, parts, sz); else el.textContent = parts.map(q => q[0]).join(""); };
       const setRow = (k, barHtml, parts, delta, label) => {
         const r = box.querySelector(`[data-k="${k}"]`); r.querySelector(".hb-bar").innerHTML = barHtml;
-        put(r.querySelector(".m"), parts, 1.15); put(r.querySelector("small"), delta ? [[delta, GRY]] : [], 1);
-        r.querySelector(".hb-v").setAttribute("aria-label", label);
+        put(r.querySelector(".m"), delta ? parts.concat([[" (" + delta + ")", GRY]]) : parts, 1.05); put(r.querySelector("small"), [], 1);
+        r.querySelector(".hb-v").setAttribute("aria-label", label + (delta ? ", " + delta : ""));
       };
       function macroSegs(day, key, T, stats) {
         const plan = getPlan(day), segs = []; let doneSum = 0;
@@ -14951,7 +14951,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         "4": ["00010","00110","01010","10010","11111","00010","00010"], "5": ["11111","10000","11110","00001","00001","10001","01110"],
         "6": ["00110","01000","10000","11110","10001","10001","01110"], "7": ["11111","00001","00010","00100","01000","01000","01000"],
         "8": ["01110","10001","10001","01110","10001","10001","01110"], "9": ["01110","10001","10001","01111","00001","00010","01100"],
-        "%": ["11000","11001","00010","00100","01000","10011","00011"], ".": ["0","0","0","0","0","1","1"], ",": ["0","0","0","0","0","1","1"],
+        "%": ["11000","11001","00010","00100","01000","10011","00011"], "(": ["001","010","100","100","100","010","001"], ")": ["100","010","001","001","001","010","100"], ".": ["0","0","0","0","0","1","1"], ",": ["0","0","0","0","0","1","1"],
         "—": ["00000","00000","00000","11111","00000","00000","00000"],
         "L": ["10000","10000","10000","10000","10000","10000","11111"], "h": ["10000","10000","10110","11001","10001","10001","10001"],
         "k": ["10000","10000","10010","10100","11000","10100","10010"], "l": ["01100","00100","00100","00100","00100","00100","01110"],
