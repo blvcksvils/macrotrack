@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261215-1936" />
+  <meta name="app-build" content="20261215-2003" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -83,7 +83,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       function at(n, on, v) { if (on) r.setAttribute(n, v === undefined ? "1" : v); else r.removeAttribute(n); }
       st.zoom = p.ts === 100 ? "" : String(p.ts / 100); st.setProperty("--zm", String(p.ts / 100));
       at("data-dens", p.dens === "airy", "airy"); at("data-rad", p.rad !== "std", p.rad); at("data-font", p.font !== "sys", p.font); at("data-icon", ["tuile", "pastille", "verre", "point", "neon"].indexOf(p.icon) >= 0, p.icon);
-      st.setProperty("--lgi", String(p.lgi / 100)); st.setProperty("--dockT", String(p.dockT / 100)); at("data-tabcol", p.tabcol); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-dock", p.dock); at("data-dotnum", p.dotnum); at("data-oled", p.oled); at("data-tsink", p.tsink); at("data-tletter", p.tletter); at("data-tbars", p.tstyle === "bars"); at("data-badges", p.badges); at("data-hide-imports", p.hideImports); at("data-hide-radar", p.hideRadar); at("data-hide-history", p.hideHistory); at("data-hide-stock", p.hideStock); window.__applyTabOrder();
+      st.setProperty("--lgi", String(p.lgi / 100)); st.setProperty("--dockT", String(p.dockT / 100)); at("data-tabcol", p.tabcol); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-dock", p.dock); at("data-dotnum", p.dotnum); at("data-oled", p.oled); at("data-tsink", p.tsink); at("data-tletter", p.tletter); at("data-tbars", !!p.tstyle && p.tstyle !== "needle", p.tstyle); at("data-badges", p.badges); at("data-hide-imports", p.hideImports); at("data-hide-radar", p.hideRadar); at("data-hide-history", p.hideHistory); at("data-hide-stock", p.hideStock); window.__applyTabOrder();
       var fx = p.wb !== 100 || p.wbl > 0; at("data-wallfx", fx); st.setProperty("--wb", String(p.wb / 100)); st.setProperty("--wbl", p.wbl + "px");
     };
     try { window.__applyPrefs(); } catch (e) {}
@@ -786,6 +786,13 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hb-mk { position:absolute; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#f1f3f7; box-shadow:0 0 0 1.5px #101114; }
     .hb-v { position:relative; flex:0 0 118px; display:flex; justify-content:flex-end; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; } .hb-v svg { display:block; }
     .hb-v small { position:absolute; right:0; top:calc(100% + 2px); font-size:11px; font-weight:600; color:var(--muted-2); line-height:1; } .hb-v small:empty { display:none; }
+    .ha-r { display:flex; align-items:center; gap:10px; } .ha-r + .ha-r { margin-top:8px; } .ha-r.sp { margin-top:14px; }
+    .ha-n { flex:0 0 52px; font-size:12px; font-weight:800; } .ha-n.g { font-size:11.5px; font-weight:600; color:var(--muted-2); }
+    .ha-g { flex:1; min-width:0; display:block; } .ha-g svg { display:block; }
+    .ha-v { flex:0 0 112px; display:flex; justify-content:flex-end; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; } .ha-v svg { display:block; }
+    html[data-tiles][data-tbars] #hm-bars[data-st=leds] { padding:9px 14px; } #hm-bars[data-st=leds] .ha-r { height:9px; } #hm-bars[data-st=leds] .ha-r + .ha-r { margin-top:6px; } #hm-bars[data-st=leds] .ha-r.sp { margin-top:9px; } #hm-bars[data-st=leds] .ha-n { font-size:11px; line-height:1; } #hm-bars[data-st=leds] .ha-n.g { font-size:11px; }
+    .ha-5 { display:flex; justify-content:space-between; } .ha-5 > div { display:flex; flex-direction:column; align-items:center; gap:4px; width:20%; } .ha-5 b { font-size:11px; font-weight:800; line-height:1; } .ha-5 svg { display:block; }
+    .ha-rg { display:flex; align-items:center; gap:16px; } .ha-rg > .ha-g { flex:0 0 104px; } .ha-lg { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; } .ha-lg > div { display:flex; align-items:center; gap:8px; } .ha-lg i { width:8px; height:8px; border-radius:50%; flex:0 0 8px; } .ha-lg .l { flex:0 0 52px; font-size:11.5px; font-weight:600; color:var(--muted-2); } .ha-lg svg { display:block; }
     html[data-tiles] .hm-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
     html[data-tiles] .hm-mini-ring { display:none; }
     html[data-tiles] .hm-body { justify-content:center; }
@@ -14273,7 +14280,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "dotnum", t: "sw", l: "Gros chiffres en points" },
           { k: "oled", t: "sw", l: "Noir intégral (anneaux sobres)" },
           { k: "tsink", t: "sw", l: "Tuiles : chiffres qui s'abaissent" },
-          { k: "tstyle", t: "seg", l: "Macros, eau et caféine", o: [["needle", "Aiguilles"], ["bars", "Barres"]] },
+          { k: "tstyle", t: "seg", l: "Macros, eau et caféine", o: [["needle", "Aiguilles"], ["bars", "Barres"], ["rulers", "Règles"], ["gauges", "Cadrans"], ["leds", "Points"], ["rings", "Anneaux"]] },
           { k: "tletter", t: "sw", l: "Tuiles repliées : première lettre seulement" },
           { k: "mood", t: "sw", l: "Humeur dans l'ajout rapide" },
           { k: "dockT", t: "range", l: "Transparence du dock", min: 0, max: 70, step: 5, fmt: v => v + " %" },
@@ -14843,7 +14850,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const root = document.documentElement, GRY = "#8b93a3", clamp = x => Math.max(0, Math.min(1, x)), fr = (v, d) => v.toFixed(d).replace(".", ",");
       const MAC = [["p", "P", "#f87171", "#fecaca"], ["c", "G", "#fb923c", "#ffedd5"], ["f", "L", "#22d3ee", "#cffafe"]];
       const row = (k, n, cls) => `<div class="hb-r ${cls || ""}" data-k="${k}"><span class="hb-n ${/^[pcf]$/.test(k) ? "" : "g"}" ${/^[pcf]$/.test(k) ? `style="color:${MAC.find(m => m[0] === k)[2]}"` : ""}>${n}</span><div class="hb-bar"></div><span class="hb-v"><span class="m"></span><small></small></span></div>`;
-      box.innerHTML = MAC.map(m => row(m[0], m[1])).join("") + row("w", "Eau", "hb-sp") + row("k", "Caféine");
+      const build = () => { box.innerHTML = MAC.map(m => row(m[0], m[1])).join("") + row("w", "Eau", "hb-sp") + row("k", "Caféine"); box.dataset.st = "bars"; }; build();
       const fill = (col, f, cur) => { const on = `linear-gradient(90deg,${col}b8,${col})`, off = col + "26"; return `<i style="${f >= .999 ? `background:${on}` : f <= .001 ? `background:${off}` : `background:${on} left/${(f * 100).toFixed(1)}% 100% no-repeat,${off}`}${cur ? ";box-shadow:0 0 0 1px #a78bfa" : ""}"></i>`; };
       const put = (el, parts, sz) => { if (window.__dotsPut) window.__dotsPut(el, parts, sz); else el.textContent = parts.map(q => q[0]).join(""); };
       const setRow = (k, barHtml, parts, delta, label) => {
@@ -14864,8 +14871,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         return segs;
       }
       function paint() {
-        if (!root.hasAttribute("data-tiles") || !root.hasAttribute("data-tbars")) return;
+        if (!root.hasAttribute("data-tiles") || root.getAttribute("data-tbars") !== "bars") return;
         try {
+          if (box.dataset.st !== "bars") build();
           const day = getDay(currentDate), stats = getDayStats(day), T = stats.targets;
           MAC.forEach(m => {
             const key = m[0], goal = T[key], val = { p: stats.valP, c: stats.valC, f: stats.valF }[key], segs = macroSegs(day, key, goal, stats);
@@ -14888,6 +14896,102 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
       document.addEventListener("hero-macros", paint); document.addEventListener("hero-levels", paint);
       new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-tiles", "data-tbars", "data-dotnum"] });
+      setInterval(paint, 60000); paint();
+    })();
+
+    /* ---------- Règles, cadrans, points et anneaux (option « Macros, eau et caféine ») ---------- */
+    (function heroAlt() {
+      const box = document.getElementById("hm-bars"); if (!box) return;
+      const root = document.documentElement, GRY = "#8b93a3", STY = ["rulers", "gauges", "leds", "rings"];
+      const clamp = x => Math.max(0, Math.min(1, x)), fr = (v, d) => v.toFixed(d).replace(".", ",");
+      const PAL = { p: ["#fecaca", "#f87171", "#b91c1c"], c: ["#fed7aa", "#fb923c", "#c2410c"], f: ["#a5f3fc", "#22d3ee", "#0e7490"], w: ["#bae6fd", "#38bdf8", "#0369a1"], g: ["#a7f3d0", "#34d399", "#047857"], a: ["#fde68a", "#fbbf24", "#b45309"], r: ["#fecdd3", "#fb7185", "#be123c"] };
+      const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+      const mix = (a, b, t) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+      const ramp = (pal, t) => t < .5 ? mix(pal[0], pal[1], t * 2) : mix(pal[1], pal[2], (t - .5) * 2);
+      const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let items = [], disp = [], fresh = true, raf = 0, animating = false, uid = 0, t0 = 0;
+      const slots = () => [...box.querySelectorAll("[data-i]")];
+      const gfx = i => box.querySelector(`[data-i="${i}"] .ha-g`) || box.querySelector(".ha-rg > .ha-g");
+      function build(st) {
+        const lab = (it, i) => it.id.length === 1 && "pcf".includes(it.id) ? `<span class="ha-n" style="color:${it.pal[1]}">${it.lab}</span>` : `<span class="ha-n g">${it.lab}</span>`;
+        if (st === "rulers" || st === "leds") box.innerHTML = items.map((it, i) => `<div class="ha-r${i === 3 ? " sp" : ""}" data-i="${i}">${lab(it, i)}<div class="ha-g"></div><span class="ha-v"><span class="m"></span></span></div>`).join("");
+        else if (st === "gauges") box.innerHTML = `<div class="ha-5">${items.map((it, i) => `<div data-i="${i}"><b style="color:${i < 3 ? it.pal[1] : "#8e8e93"}">${i === 4 ? "Caf." : it.lab}</b><div class="ha-g"></div><span class="m"></span></div>`).join("")}</div>`;
+        else box.innerHTML = `<div class="ha-rg"><div class="ha-g"></div><div class="ha-lg">${items.map((it, i) => `<div data-i="${i}"><i style="background:${it.pal[1]}"></i><span class="l">${it.lab}</span><span class="m"></span></div>`).join("")}</div></div>`;
+        box.dataset.st = st;
+      }
+      const ticksSvg = (W, h) => { let t = ""; for (let i = 0; i <= 40; i++) { const x = Math.round(i * (W - 1) / 40) + .5, big = i % 5 === 0; t += `<line x1="${x}" y1="${h}" x2="${x}" y2="${h - (big ? 13 : 8)}" stroke="rgba(255,255,255,${big ? .34 : .26})"/>`; } return t; };
+      function drawRuler(it, f, el) {
+        const W = el.clientWidth || 176, id = "ru" + (++uid), nx = Math.round(clamp(f) * (W - 1)), mx = it.mk == null ? null : Math.round(clamp(it.mk) * (W - 1));
+        el.innerHTML = `<svg width="${W}" height="16" viewBox="0 0 ${W} 16" style="shape-rendering:crispEdges"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="16"><stop offset="0" stop-color="${it.pal[0]}"/><stop offset=".5" stop-color="${it.pal[1]}"/><stop offset="1" stop-color="${it.pal[2]}"/></linearGradient></defs>${ticksSvg(W, 16)}<rect x="${nx - 1}" y="0" width="2" height="16" rx="1" fill="url(#${id})"/>${mx === null ? "" : `<rect x="${mx - 1}" y="10" width="2" height="6" fill="${it.pal[1]}"/>`}</svg>`;
+      }
+      function drawLed(it, f, el) {
+        const W = el.clientWidth || 176, n = Math.max(24, Math.floor(W / 5.2)), step = (W - 5) / (n - 1), on = Math.round(clamp(f) * n), mi = it.mk == null ? -1 : Math.round(clamp(it.mk) * (n - 1));
+        let t = ""; for (let i = 0; i < n; i++) { const cx = (2.5 + i * step).toFixed(1); t += i < on ? `<circle cx="${cx}" cy="4" r="2.2" fill="${ramp(it.pal, i / (n - 1))}"/>` : `<circle cx="${cx}" cy="4" r="1.3" fill="rgba(255,255,255,.17)"/>`; if (i === mi) t += `<circle cx="${cx}" cy="4" r="3.6" fill="none" stroke="#f1f3f7" stroke-width="1"/>`; }
+        el.innerHTML = `<svg width="${W}" height="8" viewBox="0 0 ${W} 8">${t}</svg>`;
+      }
+      function drawGauge(it, f, el) {
+        const cx = 30, cy = 34; let t = "";
+        for (let i = 0; i <= 20; i++) { const a = (-60 + i * 6) * Math.PI / 180, r2 = i % 5 ? 24 : 26; t += `<line x1="${(cx + Math.sin(a) * 21).toFixed(1)}" y1="${(cy - Math.cos(a) * 21).toFixed(1)}" x2="${(cx + Math.sin(a) * r2).toFixed(1)}" y2="${(cy - Math.cos(a) * r2).toFixed(1)}" stroke="rgba(255,255,255,.3)" stroke-width="${i % 5 ? .7 : 1}"/>`; }
+        const a = (-60 + clamp(f) * 120) * Math.PI / 180, id = "ga" + (++uid), X = r => (cx + Math.sin(a) * r).toFixed(1), Y = r => (cy - Math.cos(a) * r).toFixed(1);
+        t += `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${X(8)}" y1="${Y(8)}" x2="${X(20)}" y2="${Y(20)}"><stop offset="0" stop-color="${it.pal[0]}"/><stop offset=".5" stop-color="${it.pal[1]}"/><stop offset="1" stop-color="${it.pal[2]}"/></linearGradient></defs><line x1="${X(8)}" y1="${Y(8)}" x2="${X(20)}" y2="${Y(20)}" stroke="url(#${id})" stroke-width="1.9" stroke-linecap="round"/>`;
+        if (it.mk != null) { const m = (-60 + clamp(it.mk) * 120) * Math.PI / 180; t += `<circle cx="${(cx + Math.sin(m) * 29.5).toFixed(1)}" cy="${(cy - Math.cos(m) * 29.5).toFixed(1)}" r="1.7" fill="#f1f3f7"/>`; }
+        el.innerHTML = `<svg width="60" height="38" viewBox="0 0 60 38">${t}</svg>`;
+      }
+      function drawRings(el) {
+        const N = 48; let t = "";
+        items.forEach((it, i) => {
+          const r = 46 - i * 8.5, c = 2 * Math.PI * r, f = clamp(disp[i] == null ? it.f : disp[i]);
+          t += `<circle cx="52" cy="52" r="${r}" fill="none" stroke="${it.pal[1]}" stroke-opacity=".16" stroke-width="5"/>`;
+          if (f > 0.004) {
+            for (let j = 0; j < N; j++) { const s0 = j / N, e0 = Math.min(f, (j + 1) / N); if (e0 <= s0) break; t += `<circle cx="52" cy="52" r="${r}" fill="none" stroke="${ramp(it.pal, (j + .5) / N)}" stroke-width="5" stroke-dasharray="${((e0 - s0) * c + .5).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-s0 * c).toFixed(2)}" transform="rotate(-90 52 52)"/>`; }
+            const a0 = -Math.PI / 2, a1 = a0 + f * 2 * Math.PI;
+            t += `<circle cx="${(52 + Math.cos(a0) * r).toFixed(2)}" cy="${(52 + Math.sin(a0) * r).toFixed(2)}" r="2.5" fill="${it.pal[0]}"/><circle cx="${(52 + Math.cos(a1) * r).toFixed(2)}" cy="${(52 + Math.sin(a1) * r).toFixed(2)}" r="2.5" fill="${it.pal[2]}"/>`;
+          }
+          if (it.mk != null) { const m = -Math.PI / 2 + clamp(it.mk) * 2 * Math.PI; t += `<circle cx="${(52 + Math.cos(m) * r).toFixed(2)}" cy="${(52 + Math.sin(m) * r).toFixed(2)}" r="1.8" fill="#f1f3f7"/>`; }
+        });
+        el.innerHTML = `<svg width="104" height="104" viewBox="0 0 104 104">${t}</svg>`;
+      }
+      function redraw() {
+        const st = box.dataset.st;
+        if (st === "rings") { drawRings(box.querySelector(".ha-rg > .ha-g")); return; }
+        items.forEach((it, i) => { const el = box.querySelector(`[data-i="${i}"] .ha-g`); if (!el) return; const f = disp[i] == null ? it.f : disp[i]; (st === "rulers" ? drawRuler : st === "leds" ? drawLed : drawGauge)(it, f, el); });
+      }
+      const eIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, eBack = t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+      function run() {
+        cancelAnimationFrame(raf);
+        if (reduce()) { animating = false; disp = items.map(it => it.f); redraw(); return; }
+        animating = true; t0 = performance.now(); disp = items.map(() => 0); redraw();
+        const tick = now => {
+          const el = now - t0; let alive = false;
+          disp = items.map((it, i) => { const u = el - i * 55; if (u < 0) { alive = true; return 0; } if (u < 650) { alive = true; return eIO(u / 650); } if (u < 720) { alive = true; return 1; } const v = (u - 720) / 1000; if (v >= 1) return it.f; alive = true; return 1 + (it.f - 1) * eBack(v); });
+          redraw(); if (alive) raf = requestAnimationFrame(tick); else animating = false;
+        };
+        raf = requestAnimationFrame(tick);
+      }
+      function put(el, parts, sz) { if (window.__dotsPut) window.__dotsPut(el, parts, sz); else el.textContent = parts.map(q => q[0]).join(""); }
+      function paint() {
+        const st = root.getAttribute("data-tbars");
+        if (!root.hasAttribute("data-tiles") || STY.indexOf(st) < 0) { cancelAnimationFrame(raf); animating = false; if (STY.indexOf(st) < 0) fresh = true; return; }
+        try {
+          const day = getDay(currentDate), stats = getDayStats(day), T = stats.targets, today = currentDate === todayISO();
+          const M = [["p", "P", stats.valP, T.p], ["c", "G", stats.valC, T.c], ["f", "L", stats.valF, T.f]];
+          const it = M.map(m => ({ id: m[0], lab: m[1], pal: PAL[m[0]], f: clamp(m[2] / m[3]), mk: null, parts: [[String(Math.round(m[2])), PAL[m[0]][0]], [" / " + Math.round(m[3]) + " g", GRY]], short: [[String(Math.round(m[2])), PAL[m[0]][0]]] }));
+          const w = getEffectiveWaterLiters(currentDate, day); let d = "", wm = null;
+          if (today) { const n = new Date(), hh = n.getHours() + n.getMinutes() / 60, e = 4.5 * clamp((hh - 7) / 15), dv = Math.round((w - e) * 10) / 10; d = " (" + (dv > 0 ? "+ " : dv < 0 ? "- " : "") + fr(Math.abs(dv), 1) + " L)"; wm = e / 4.5; }
+          it.push({ id: "w", lab: "Eau", pal: PAL.w, f: clamp(w / 4.5), mk: wm, parts: [[fr(w, 1), PAL.w[0]], [" / 4,5 L", GRY]].concat(d ? [[d, GRY]] : []), short: [[fr(w, 1), PAL.w[0]]] });
+          const en = today ? getActiveCaffeineEnergy(currentDate, day) : null, mg = en ? en.activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
+          let past = false; if (today) { const bt = new Date(), hm = String(cfg.bedtime || "22:30").split(":").map(Number); bt.setHours(hm[0] || 22, hm[1] || 30, 0, 0); past = Date.now() >= bt.getTime(); }
+          it.push({ id: "k", lab: "Caféine", pal: p >= .75 ? PAL.r : p >= .4 ? PAL.a : PAL.g, f: p, mk: en && !past ? clamp(en.bedtimeMg / 300) : null, parts: [[String(mg), p >= .75 ? PAL.r[0] : p >= .4 ? PAL.a[0] : PAL.g[0]], [" mg", GRY]], short: [[String(mg), p >= .75 ? PAL.r[0] : p >= .4 ? PAL.a[0] : PAL.g[0]]] });
+          items = it;
+          if (box.dataset.st !== st) { build(st); fresh = true; }
+          const sz = st === "leds" ? 1 : 1.05;
+          slots().forEach((el, i) => { const m = el.querySelector(".m"); put(m, st === "gauges" ? items[i].short : items[i].parts, sz); el.setAttribute("aria-label", items[i].lab + " " + items[i].parts.map(q => q[0]).join("")); });
+          if (fresh) { fresh = false; run(); } else if (!animating) { disp = items.map(x => x.f); redraw(); }
+        } catch (_) {}
+      }
+      document.addEventListener("hero-macros", paint); document.addEventListener("hero-levels", paint);
+      new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-tiles", "data-tbars", "data-dotnum"] });
+      try { new ResizeObserver(() => { if (!animating && STY.indexOf(box.dataset.st) >= 0) { redraw(); } }).observe(box); } catch (_) {}
       setInterval(paint, 60000); paint();
     })();
 
