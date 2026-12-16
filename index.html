@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261216-0830" />
+  <meta name="app-build" content="20261216-0914" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2632,7 +2632,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .cal-cell.empty { pointer-events:none; }
     .cal-cell span { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
     .cal-cell.today span { color:var(--blue-bright); font-weight:800; }
-    .cal-cell.sel span { background:var(--blue-bright); color:#fff; font-weight:800; }
+    .cal-cell.sel span { background:var(--blue); color:var(--on-blue, #fff); font-weight:800; }
     .cal-dot { position:absolute; bottom:2px; width:3px; height:3px; border-radius:50%; background:#8b95a8; }
     .cal-cell.sel .cal-dot { background:var(--blue-bright); }
     .cal-foot { display:flex; justify-content:space-between; padding:4px 2px 0; }
@@ -4648,8 +4648,8 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       foret:    { group: "fetes", label: "Forêt",          primary: "#2f9e6e", bright: "#4fc08c", soft: "rgba(79, 192, 140, 0.22)", deco: "foret" }
     });
     Object.assign(THEMES, {
-      mgreen: { group: "monster", label: "Original", primary: "#95d600", bright: "#95d600", soft: "rgba(149, 214, 0, 0.22)", on: "#ffffff", deco: "mgreen", dot: "linear-gradient(135deg, #0b0b0b 40%, #95d600 41%, #95d600 58%, #0b0b0b 59%)" },
-      mwhite: { group: "monster", label: "Ultra White", primary: "#e8f4ff", bright: "#e8f4ff", soft: "rgba(232, 244, 255, 0.22)", on: "#ffffff", deco: "mwhite", dot: "linear-gradient(135deg, #0b0b0b 40%, #e8f4ff 41%, #e8f4ff 58%, #0b0b0b 59%)" },
+      mgreen: { group: "monster", label: "Original", primary: "#95d600", bright: "#95d600", soft: "rgba(149, 214, 0, 0.22)", on: "#0b1200", deco: "mgreen", dot: "linear-gradient(135deg, #0b0b0b 40%, #95d600 41%, #95d600 58%, #0b0b0b 59%)" },
+      mwhite: { group: "monster", label: "Ultra White", primary: "#e8f4ff", bright: "#e8f4ff", soft: "rgba(232, 244, 255, 0.22)", on: "#0a0e14", deco: "mwhite", dot: "linear-gradient(135deg, #0b0b0b 40%, #e8f4ff 41%, #e8f4ff 58%, #0b0b0b 59%)" },
       mred: { group: "monster", label: "Ultra Red", primary: "#ff2a2a", bright: "#ff2a2a", soft: "rgba(255, 42, 42, 0.22)", on: "#ffffff", deco: "mred", dot: "linear-gradient(135deg, #0b0b0b 40%, #ff2a2a 41%, #ff2a2a 58%, #0b0b0b 59%)" },
       mblue: { group: "monster", label: "Ultra Blue", primary: "#2f8bff", bright: "#2f8bff", soft: "rgba(47, 139, 255, 0.22)", on: "#ffffff", deco: "mblue", dot: "linear-gradient(135deg, #0b0b0b 40%, #2f8bff 41%, #2f8bff 58%, #0b0b0b 59%)" },
       mviolet: { group: "monster", label: "Ultra Violet", primary: "#a35cff", bright: "#a35cff", soft: "rgba(163, 92, 255, 0.22)", on: "#ffffff", deco: "mviolet", dot: "linear-gradient(135deg, #0b0b0b 40%, #a35cff 41%, #a35cff 58%, #0b0b0b 59%)" },
