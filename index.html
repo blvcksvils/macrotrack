@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261215-0743" />
+  <meta name="app-build" content="20261215-1645" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13638,10 +13638,10 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         sheet.innerHTML = `<div class="rs-panel"><div class="rs-head"><div class="rs-title">Récupération</div></div>
           <div class="rs-state">
             <div class="rs-state-top"><span class="rs-eyebrow">ÉTAT</span><span class="rs-dots" aria-hidden="true"><i class="${r.level === "ok" ? "on" : ""}" style="--d:${COL.ok}"></i><i class="${r.level === "warn" ? "on" : ""}" style="--d:${COL.warn}"></i><i class="${r.level === "rest" ? "on" : ""}" style="--d:${COL.rest}"></i></span></div>
-            <div class="rs-kw">${r.level === "rest" ? "Repos conseillé" : r.level === "warn" ? "À ménager" : "Prêt"}</div>
+            <div class="rs-kw">${r.level === "rest" ? (r.readyAt ? "Repos conseillé" : "Semaine chargée") : r.level === "warn" ? "À ménager" : "Prêt"}</div>
             <div class="rs-num">${r.score}<small>%</small></div>
             <div class="rs-big">${escapeHtml(r.level === "rest" && !r.readyAt ? "Dernière séance récupérée" : fmtReady(r))}</div>
-          <div class="rs-sub">${r.level === "rest" ? (r.readyAt ? "Ton corps a besoin de repos aujourd'hui." : "Charge de la semaine élevée → repos conseillé") : r.level === "warn" ? "Récupération en cours : privilégie une séance légère." : "Tu peux t'entraîner normalement."}</div>
+          <div class="rs-sub">${r.level === "rest" ? (r.readyAt ? "Ton corps a besoin de repos aujourd'hui." : "Récupération de la dernière séance terminée, mais la semaine est très chargée : un jour de repos est conseillé.") : r.level === "warn" ? "Récupération en cours : privilégie une séance légère." : "Tu peux t'entraîner normalement."}</div>
           </div>
           <div class="rs-grid">
             <div class="rs-cell"><b>${r.sessions7}</b><span>séances sur 7 jours</span></div>
