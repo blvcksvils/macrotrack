@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261216-0818" />
+  <meta name="app-build" content="20261216-0830" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10871,6 +10871,37 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       };
     }
     window.__openSuppQuick = openSuppQuick;
+    // Ajout rapide : menu de la séance (import d'une capture Apple Fitness, comme le 📷 de l'onglet Santé)
+    window.__openWorkoutQuick = function () {
+      let sheet = document.getElementById("workout-quick-sheet");
+      if (!sheet) {
+        sheet = document.createElement("div");
+        sheet.id = "workout-quick-sheet";
+        sheet.className = "stock-sheet hidden";
+        document.body.appendChild(sheet);
+      }
+      sheet.innerHTML = `
+        <div class="stock-sheet-panel">
+          <div class="stock-sheet-head">
+            <strong>Ajouter une séance</strong>
+          </div>
+          <div class="stock-sheet-body ms-body">
+            <div class="ms-item"><button type="button" class="ms-row" data-wk="import">
+              <span class="ms-check">🏋️</span>
+              <span class="ms-name">Capture Apple Fitness<i>Une ou plusieurs photos</i></span>
+            </button></div>
+          </div>
+        </div>`;
+      if (window.__iconize) window.__iconize(sheet);
+      sheet.classList.remove("hidden");
+      sheet.onclick = e => {
+        if (e.target === sheet) { sheet.classList.add("hidden"); return; }
+        if (!e.target.closest("[data-wk]")) return;
+        sheet.classList.add("hidden");
+        const inp = document.getElementById("workout-photo-input");
+        if (inp) inp.click();
+      };
+    };
     ["creatine", "eaa"].forEach(kind => {
       on("card-" + kind, "click", () => {
         if (isCurrentDayLocked()) { toast("Journée figée 🔒"); return; }
@@ -14096,7 +14127,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       Object.defineProperty(ACTIONS, "nav-add", { enumerable: true, get() {
         const t = id => { const e = document.getElementById(id); return e ? e.textContent : ""; };
         const go = id => () => { const b = document.getElementById(id); b && b.click(); };
-        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🧪", "Compléments", () => window.__openSuppQuick && window.__openSuppQuick(), ""], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]].concat(window.__getPrefs().mood ? [["🙂", "Humeur", () => window.__openMood && window.__openMood(), ""]] : []).concat([["🏋️", "Séance (capture)", go("btn-import-workout"), ""]]);
+        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🧪", "Compléments", () => window.__openSuppQuick && window.__openSuppQuick(), ""], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]].concat(window.__getPrefs().mood ? [["🙂", "Humeur", () => window.__openMood && window.__openMood(), ""]] : []).concat([["🏋️", "Séance (capture)", () => window.__openWorkoutQuick && window.__openWorkoutQuick(), ""]]);
       } });
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
       function close() {
