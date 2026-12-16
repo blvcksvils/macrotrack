@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261215-2034" />
+  <meta name="app-build" content="20261216-0800" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10814,7 +10814,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
       const row = (kind, name, dose) => {
         const items = stockBuildItems().filter(x => x.kind === kind);
-        const cur = d[kind + "Prod"] || (items[0] ? items[0].id : "");
+        // par défaut : le dernier produit pris (le plus récent, tous jours confondus), s'il existe encore
+        let lastId = "", lastTs = -1;
+        Object.keys(store).forEach(k => { const x = store[k]; if (x && typeof x === "object" && x[kind + "Prod"] && (Number(x[kind + "Ts"]) || 0) > lastTs) { lastTs = Number(x[kind + "Ts"]) || 0; lastId = x[kind + "Prod"]; } });
+        const cur = d[kind + "Prod"] || (items.some(it => it.id === lastId) ? lastId : (items[0] ? items[0].id : ""));
         const sel = `<select class="ms-alt" data-supp-sel="${kind}" aria-label="Produit">${items.map(it => `<option value="${escapeHtml(it.id)}" ${it.id === cur ? "selected" : ""}>${escapeHtml(it.brand + " " + it.name)} (${it.rem} ${stockUnit(it, it.rem)})</option>`).join("")}<option value="">Sans décompte du stock</option></select>`;
         return `<div class="ms-item"><button type="button" class="ms-row${d[kind] ? " on" : ""}" data-supp="${kind}">
           <span class="ms-check">${d[kind] ? "✓" : ""}</span>
