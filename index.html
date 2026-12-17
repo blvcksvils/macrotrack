@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261217-1229" />
+  <meta name="app-build" content="20261217-1236" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2516,6 +2516,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .mw-col.now span { color:#cbd5e1; }
     .mw-col span sup { font-size:7.5px; font-weight:700; margin-left:1px; vertical-align:top; position:relative; top:-1px; opacity:.8; }
     .mw-col.now .mw-tr { background-color:rgba(255,255,255,.07); }
+    .ft-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .ft-add { border:1px solid #1e273b; background:#0e131f; color:#cbd5e1; font:inherit; font-size:10.5px; font-weight:700; border-radius:999px; padding:3px 10px; cursor:pointer; }
     .ft-side { font-size:10.5px; color:#94a3b8; text-align:right; line-height:1.45; }
     .ft-chart { display:block; width:100%; height:auto; margin-top:8px; }
     .ft-bar { fill:rgba(255,255,255,.16); }
@@ -6614,6 +6616,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <div class="mood-week">${cols}</div>
           </div>`;
     }
+    const ENERGY_NAMES = ["Épuisé", "Très fatigué", "Fatigué", "Correct", "En forme", "Très en forme", "Plein d'énergie"];
+    const ENERGY_COL = ["#f87171", "#fb923c", "#fbbf24", "#c2c96a", "#86d17a", "#4ade80", "#34d399"];
     const FATIGUE_LV = [[25, "Frais", "#34d399"], [45, "Normale", "#9bd17a"], [65, "Modérée", "#fbbf24"], [101, "Élevée", "#f87171"]];
     function fatigueDays(iso) {
       const cl = x => Math.max(0, Math.min(1, x));
@@ -6624,7 +6628,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const di = addDaysISO(iso, -i), ms = moodsOf(di), comps = [];
         const h = getEffectiveSleepHours(di, store[di] ? getDay(di) : null);
         if (h > 0) comps.push([cl((8 - h) / 3) * 100, 3]);
-        const en = ms.filter(m => typeof m.e === "number").map(m => m.e);
+        const en = (store[di] && Array.isArray(getDay(di).energy) ? getDay(di).energy : []).map(m => m.e);
         if (en.length) comps.push([(6 - en.reduce((x, y) => x + y, 0) / en.length) / 6 * 100, 4]);
         else if (ms.some(m => (m.tags || []).some(t => String(t).toLowerCase() === "fatigue"))) comps.push([75, 1.5]);
         if (ms.length) comps.push([(6 - ms.reduce((x, m) => x + m.v, 0) / ms.length) / 6 * 100, 0.8]);
@@ -6651,11 +6655,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const avg = have.length ? Math.round(have.reduce((x, y) => x + y.f, 0) / have.length) : null;
       const peak = have.length ? have.reduce((m, y) => y.f > m.f ? y : m, have[0]) : null;
       const L = cur.f !== null ? lv(cur.f) : null;
+      const enList = (store[iso] && Array.isArray(getDay(iso).energy)) ? getDay(iso).energy : [];
+      const enChips = enList.map((m, mi) => `<span class="mood-chip" role="button" tabindex="0" data-en-i="${mi}" data-en-d="${iso}" style="--c:${ENERGY_COL[m.e]}"><i></i>${escapeHtml(m.t)} · ${ENERGY_NAMES[m.e].toLowerCase()}</span>`).join("");
       return `<div class="health-tile wide">
-            <div class="health-tile-lbl">🔋 Fatigue</div>
+            <div class="ft-top"><div class="health-tile-lbl">🔋 Fatigue</div><button type="button" class="ft-add" data-ft-add>＋ Énergie</button></div>
             <div class="mood-head"><div><div class="health-tile-val"${L ? ` style="color:${L[2]}"` : ""}>${L ? L[1] : "—"}</div>
             <div class="health-tile-sub">${cur.f !== null ? "Score " + cur.f + " sur 100" : "Aucune donnée"}</div></div>
             ${avg !== null ? `<div class="ft-side">Moy. 7 j : ${avg}<br>Pic : ${new Date(peak.iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long" })}</div>` : ""}</div>
+            ${enChips ? `<div class="mood-chips">${enChips}</div>` : ""}
             ${have.length ? `<svg class="ft-chart" viewBox="0 0 322 90" aria-hidden="true">${bars}${path ? `<path class="ft-line" d="${path}"/>` : ""}${dots}</svg>
             <div class="ft-days">${labels}</div>
             <div class="ft-legend"><span><i class="ft-lg-l"></i>Fatigue</span><span><i class="ft-lg-b"></i>Charge d'entraînement</span></div>` : ""}
@@ -6903,10 +6910,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         let v = m.v;
         if (m.s !== 7) { if (v > 4) return null; v = [0, 2, 3, 5, 6][v]; } else if (v > 6) return null;
         const o = { v, t: typeof m.t === "string" ? m.t.slice(0, 5) : "", s: 7 };
-        if (Number.isInteger(m.e) && m.e >= 0 && m.e <= 6) o.e = m.e;
         if (Array.isArray(m.tags)) { const tg = m.tags.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, 24)).slice(0, 10); if (tg.length) o.tags = tg; }
         return o;
       }).filter(Boolean).slice(-24) : [];
+      d.energy = Array.isArray(d.energy) ? d.energy.map(m => (!m || !Number.isInteger(m.e) || m.e < 0 || m.e > 6) ? null : { e: m.e, t: typeof m.t === "string" ? m.t.slice(0, 5) : "" }).filter(Boolean).slice(-24) : [];
       d.creatine = Boolean(d.creatine);
       d.eaa = Boolean(d.eaa);
       if (!d.creatine) { d.creatineProd = null; }
@@ -14190,7 +14197,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       Object.defineProperty(ACTIONS, "nav-add", { enumerable: true, get() {
         const t = id => { const e = document.getElementById(id); return e ? e.textContent : ""; };
         const go = id => () => { const b = document.getElementById(id); b && b.click(); };
-        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🧪", "Compléments", () => window.__openSuppQuick && window.__openSuppQuick(), ""], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]].concat(window.__getPrefs().mood ? [["🙂", "Humeur", () => window.__openMood && window.__openMood(), ""]] : []).concat([["🏋️", "Séance (capture)", () => window.__openWorkoutQuick && window.__openWorkoutQuick(), ""]]);
+        return [["☕", "Café", go("qb-coffee"), t("qb-coffee-val")], ["🧪", "Compléments", () => window.__openSuppQuick && window.__openSuppQuick(), ""], ["🍽️", "Repas", go("qb-meal"), t("qb-meal-val")], ["💧", "Eau +0,5 L", go("qb-water"), t("qb-water-val")]].concat(window.__getPrefs().mood ? [["🙂", "Humeur", () => window.__openMood && window.__openMood(), ""], ["⚡", "Énergie", () => window.__openEnergy && window.__openEnergy(), ""]] : []).concat([["🏋️", "Séance (capture)", () => window.__openWorkoutQuick && window.__openWorkoutQuick(), ""]]);
       } });
       let menu = null, scrim = null, timer = 0, st = null, swallowUntil = 0;
       function close() {
@@ -14788,7 +14795,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         scrim = document.createElement("div"); scrim.className = "mood-scrim";
         scrim.addEventListener("click", e => { e.preventDefault(); close(); });
         sheet = document.createElement("div"); sheet.className = "mood-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Humeur");
-        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-en"><div class="ms-en-h"><span>Énergie</span><span class="ms-en-v"></span><button type="button" class="ms-en-x" aria-label="Retirer l'énergie" hidden>×</button></div><input type="range" class="ms-en-r unset" min="0" max="6" step="1" value="3" aria-label="Énergie"></div><div class="ms-tags"></div><div class="ms-rest"></div><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>${editing ? '<button type="button" class="ms-del">Supprimer ce relevé</button>' : ""}`;
+        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-tags"></div><div class="ms-rest"></div><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>${editing ? '<button type="button" class="ms-del">Supprimer ce relevé</button>' : ""}`;
         const $ = q => sheet.querySelector(q), rl = $(".ms-ruler"), ticks = [];
         const tIn = $(".ms-time-in"), tTxt = $(".ms-time-t");
         tTxt.textContent = time; tIn.value = time;
@@ -14816,14 +14823,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         rl.addEventListener("pointerup", up); rl.addEventListener("pointercancel", up);
         rl.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); val = Math.max(0, Math.min(6, Math.round(val) + (e.key === "ArrowRight" ? 1 : -1))); draw(val); } });
         draw(val);
-        const EN = ["Épuisé", "Très fatigué", "Fatigué", "Correct", "En forme", "Très en forme", "Plein d'énergie"];
-        const enR = $(".ms-en-r"), enV = $(".ms-en-v"), enX = $(".ms-en-x");
-        let en = editing && typeof editing.e === "number" ? editing.e : null;
-        const paintEn = () => { enR.classList.toggle("unset", en === null); if (en !== null) enR.value = en; enV.textContent = en === null ? "Non renseignée" : EN[en]; enX.hidden = en === null; };
-        const setEn = () => { const n = Number(enR.value); if (n !== en) { en = n; try { navigator.vibrate && navigator.vibrate(4); } catch (_) {} } paintEn(); };
-        enR.addEventListener("input", setEn); enR.addEventListener("pointerup", setEn); enR.addEventListener("change", setEn);
-        enX.addEventListener("click", () => { en = null; enR.value = 3; paintEn(); });
-        paintEn();
         const box = $(".ms-tags");
         function paintTags() {
           box.textContent = "";
@@ -14881,7 +14880,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           if (isCurrentDayLocked()) { close(); toast("Journée verrouillée"); return; }
           const t = time, e = { v: Math.round(val), t, s: 7 }, tg = [...sel];
           if (tg.length) e.tags = tg;
-          if (en !== null) e.e = en;
           const arr = getDay(dayIso).moods; if (editing && arr[editIdx]) arr[editIdx] = e; else arr.push(e); arr.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {}
           try { navigator.vibrate && navigator.vibrate(10); } catch (_) {}
           close(); toast((editing ? "Humeur modifiée : " : "Humeur : ") + M.names[e.v].toLowerCase() + " · " + t + (tg.length ? " · " + tg.join(", ") : ""));
@@ -14893,6 +14891,56 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           arr.splice(editIdx, 1); persistAndSync(); try { renderAll(); } catch (_) {}
           close();
           toast("Relevé supprimé", () => { const a2 = getDay(dayIso).moods; a2.push(gone); a2.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {} });
+        });
+        document.body.appendChild(scrim); document.body.appendChild(sheet);
+        document.addEventListener("keydown", onKey, true);
+      };
+    })();
+
+    (function energyQuick() {
+      const NM = ENERGY_NAMES, CL = ENERGY_COL;
+      let sheet = null, scrim = null;
+      function close() { if (sheet) { sheet.remove(); sheet = null; } if (scrim) { scrim.remove(); scrim = null; } document.removeEventListener("keydown", onKey, true); }
+      function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
+      const open = e => {
+        const t = e.target.closest && e.target.closest("[data-ft-add],[data-en-i]"); if (!t) return;
+        if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
+        if (t.hasAttribute("data-ft-add")) window.__openEnergy(); else window.__openEnergy(t.dataset.enD, Number(t.dataset.enI));
+      };
+      document.addEventListener("click", open); document.addEventListener("keydown", open);
+      window.__openEnergy = function (editIso, editIdx) {
+        close();
+        if (isCurrentDayLocked()) { toast("Journée verrouillée"); return; }
+        const dayIso = editIso || currentDate, prev = getDay(dayIso).energy || [];
+        const editing = editIso && prev[editIdx] ? prev[editIdx] : null;
+        let val = editing ? editing.e : prev.length ? prev[prev.length - 1].e : 3;
+        const tNow = new Date(); let time = editing ? editing.t : String(tNow.getHours()).padStart(2, "0") + ":" + String(tNow.getMinutes()).padStart(2, "0");
+        scrim = document.createElement("div"); scrim.className = "mood-scrim";
+        scrim.addEventListener("click", ev => { ev.preventDefault(); close(); });
+        sheet = document.createElement("div"); sheet.className = "mood-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Énergie");
+        sheet.innerHTML = `<div class="ms-grab"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div><div class="ms-en"><input type="range" class="ms-en-r" min="0" max="6" step="1" aria-label="Énergie"></div><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>${editing ? '<button type="button" class="ms-del">Supprimer ce relevé</button>' : ""}`;
+        const $ = q => sheet.querySelector(q), r = $(".ms-en-r"), tIn = $(".ms-time-in"), tTxt = $(".ms-time-t");
+        tTxt.textContent = time; tIn.value = time;
+        tIn.addEventListener("input", () => { if (/^\d{2}:\d{2}$/.test(tIn.value)) { time = tIn.value; tTxt.textContent = time; } });
+        tIn.addEventListener("click", () => { try { tIn.showPicker && tIn.showPicker(); } catch (_) {} });
+        const paint = () => { sheet.style.setProperty("--mc", CL[val]); $(".ms-name").textContent = NM[val]; };
+        r.value = val; paint();
+        r.addEventListener("input", () => { const n = Number(r.value); if (n !== val) { val = n; try { navigator.vibrate && navigator.vibrate(4); } catch (_) {} paint(); } });
+        $(".ms-ok").addEventListener("click", () => {
+          if (isCurrentDayLocked()) { close(); toast("Journée verrouillée"); return; }
+          const en = { e: val, t: time }, d = getDay(dayIso); if (!Array.isArray(d.energy)) d.energy = [];
+          if (editing && d.energy[editIdx]) d.energy[editIdx] = en; else d.energy.push(en);
+          d.energy.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {}
+          try { navigator.vibrate && navigator.vibrate(10); } catch (_) {}
+          close(); toast((editing ? "Énergie modifiée : " : "Énergie : ") + NM[val].toLowerCase() + " · " + time);
+        });
+        const dl = $(".ms-del");
+        if (dl) dl.addEventListener("click", () => {
+          if (isCurrentDayLocked()) { close(); toast("Journée verrouillée"); return; }
+          const arr = getDay(dayIso).energy, gone = arr[editIdx]; if (!gone) { close(); return; }
+          arr.splice(editIdx, 1); persistAndSync(); try { renderAll(); } catch (_) {}
+          close();
+          toast("Relevé supprimé", () => { const a2 = getDay(dayIso).energy; a2.push(gone); a2.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {} });
         });
         document.body.appendChild(scrim); document.body.appendChild(sheet);
         document.addEventListener("keydown", onKey, true);
