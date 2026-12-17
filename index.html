@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261217-1313" />
+  <meta name="app-build" content="20261217-1317" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12130,6 +12130,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       resBox.textContent = `Rédaction de la réponse (${start} au ${end})...`;
       try {
         const data = buildCoachDataForQuestion(qKey, start, end);
+        let feel = ""; try { feel = window.__bilanFeel ? window.__bilanFeel() : ""; } catch (_) {}
         const contextLines = [ctx1, ctx2].filter(Boolean).map((c, i) => `Contexte ${i + 1} : ${c}`).join("\n");
         const isFull = qKey === "full";
         const others = Object.keys(COACH_QUESTION_SPECS)
@@ -12162,7 +12163,7 @@ ${lastWeekAns ? `- Ce que j'ai répondu à cette même question la semaine préc
 
 Données autorisées pour cette question :
 ${data}
-${contextLines ? `\nContexte fourni par l'utilisateur pour cette question uniquement :\n${contextLines}` : ""}`;
+${feel ? `\nMon ressenti de la semaine, noté sur les curseurs du bilan (0 à 10). Tiens-en compte pour rester cohérent avec ce que je ressens : si un point concerne cette question, intègre-le naturellement (en arrondi, sans écrire "x sur 10" à chaque fois) ; sinon ne l'utilise pas et n'aborde pas ces sujets :\n${feel}\n` : ""}${contextLines ? `\nContexte fourni par l'utilisateur pour cette question uniquement :\n${contextLines}` : ""}`;
 
         const reply = await callAI([{ parts: [{ text: prompt }] }], false, { deep: true });
         if (!reply) { resBox.classList.add("hidden"); return; }
@@ -12245,7 +12246,6 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
         const w = all[curKey] || (all[curKey] = {});
         const empty = v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length);
         if (empty) delete w[k]; else w[k] = v;
-        if (!Object.keys(w).length) delete all[curKey];
         persist();
         paintRow(k);
         updateCount();
@@ -12344,10 +12344,30 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
         if (!built) build();
         const { start, end } = getNormalizedAiRange();
         curKey = end;
+        // Les curseurs ne repartent pas de zéro : une nouvelle période reprend les dernières réponses (hors valeurs automatiques)
+        if (!all[curKey]) {
+          const pk = Object.keys(all).filter(x => x < curKey).sort().pop();
+          if (pk && all[pk]) {
+            const w = {};
+            SPEC.forEach(sp => { if (!AUTO.includes(sp.k) && all[pk][sp.k] !== undefined) w[sp.k] = JSON.parse(JSON.stringify(all[pk][sp.k])); });
+            if (Object.keys(w).length) { all[curKey] = w; persist(); }
+          }
+        }
         sugg = computeSugg(start, end);
         paintAll();
       }
       window.__bilanRefresh = refresh;
+      // Ressenti saisi sur les curseurs, pour la rédaction des réponses au coach
+      window.__bilanFeel = () => {
+        if (!built) { try { refresh(false); } catch (_) {} }
+        const L = [];
+        SPEC.forEach(sp => {
+          const v = eff(sp.k);
+          if (sp.type === "scale" && typeof v === "number") L.push(`${sp.t} : ${v}/10${sp.ends ? ` (${sp.ends[0]}, ${sp.ends[1]})` : ""}`);
+          else if (sp.type === "multi" && Array.isArray(v) && v.length) L.push(`${sp.t} : ${v.join(", ")}`);
+        });
+        return L.join("\n");
+      };
 
       // curseur : toucher / glisser / clavier
       function idxAt(sc, x) {
@@ -12443,7 +12463,7 @@ ${contextLines ? `\nContexte fourni par l'utilisateur pour cette question unique
       on("btn-bf-clear", "click", () => {
         if (!Object.keys(cur()).length) return;
         if (!confirm("Vider les curseurs et mesures saisis pour cette période ? Poids, tour de taille et pas reviennent en automatique.")) return;
-        delete all[curKey]; persist(); paintAll();
+        all[curKey] = {}; persist(); paintAll();
       });
 
       refresh(true);
