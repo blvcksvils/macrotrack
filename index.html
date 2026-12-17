@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261217-1317" />
+  <meta name="app-build" content="20261217-1320" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -6609,7 +6609,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const cols = days.map(x => `<div class="mw-col${x.iso === iso ? " now" : ""}"><div class="mw-sh">${x.a === null ? '<i class="mw-none"></i>' : MOOD7.shape(Math.round(x.a), 26)}</div><span>${new Date(x.iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "narrow" }).toUpperCase()}<sup>${Number(x.iso.slice(8))}</sup></span></div>`).join("");
       const sub = [d.length ? d.length + " relevé" + (d.length > 1 ? "s" : "") : "Aucun relevé", wAvg !== null ? "Moy. 7 j : " + NM[Math.round(wAvg)].toLowerCase() : ""].filter(Boolean).join(" • ");
       return `<div class="health-tile wide">
-            <div class="health-tile-lbl">🙂 Humeur</div>
+            <div class="ft-top"><div class="health-tile-lbl">🙂 Humeur</div><button type="button" class="ft-add" data-mood-add>＋ Humeur</button></div>
             <div class="mood-head"><div><div class="health-tile-val"${last ? ` style="color:${CL[last.v]}"` : ""}>${last ? NM[last.v] : "—"}</div>
             <div class="health-tile-sub">${escapeHtml(sub)}</div></div>${last ? MOOD7.shape(last.v, 44) : ""}</div>
             ${chips ? `<div class="mood-chips">${chips}</div>` : ""}
@@ -14805,6 +14805,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
       const openChip = e => { const c = e.target.closest && e.target.closest(".mood-chip[data-mi]"); if (!c) return; if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); } window.__openMood(c.dataset.di, Number(c.dataset.mi)); };
       document.addEventListener("click", openChip); document.addEventListener("keydown", openChip);
+      document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-mood-add]")) window.__openMood(); });
       window.__openMood = function (editIso, editIdx) {
         close();
         if (isCurrentDayLocked()) { toast("Journée verrouillée"); return; }
