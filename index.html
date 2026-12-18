@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261217-2141" />
+  <meta name="app-build" content="20261217-2150" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2539,6 +2539,22 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .aa-copy { border:0; border-radius:999px; background:var(--accent-soft); color:var(--blue-bright); font:inherit; font-size:11px; font-weight:700; padding:4px 10px; cursor:pointer; }
     .aa-t { margin-top:6px; font-size:13px; line-height:1.4; color:var(--text); white-space:pre-wrap; user-select:text; -webkit-user-select:text; }
     .aa-t.aa-none { color:var(--muted-2); }
+    .wk-h { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .wk-nav { display:flex; align-items:center; gap:4px; }
+    .wk-nav button { background:rgba(255,255,255,.07); border:0; color:inherit; width:30px; height:30px; border-radius:10px; font-size:16px; cursor:pointer; }
+    .wk-nav button:disabled { opacity:.3; }
+    .wk-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+    .wk-k { background:rgba(255,255,255,.05); border-radius:14px; padding:9px 12px; min-width:0; }
+    .wk-k small { display:block; font-size:11px; color:#8b95a8; }
+    .wk-k b { display:block; font-size:19px; font-weight:600; margin:1px 0; }
+    .wk-k em { font-style:normal; font-size:11px; color:#8b95a8; }
+    .wk-k em.up { color:#e0a85a; } .wk-k em.ok { color:#6ccf8e; }
+    .wk-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; text-align:center; font-size:11px; color:#8b95a8; background:rgba(255,255,255,.05); border-radius:14px; padding:10px 8px; margin-bottom:10px; }
+    .wk-dot { margin:5px auto 0; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+    .wk-dot.ok { background:#2f7d4f; } .wk-dot.mid { background:#8a6a2a; }
+    .wk-rows { background:rgba(255,255,255,.05); border-radius:14px; padding:6px 12px; margin-bottom:10px; font-size:12px; }
+    .wk-rows div { display:flex; justify-content:space-between; gap:8px; padding:5px 0; }
+    .wk-note { background:rgba(255,255,255,.05); border-radius:14px; padding:10px 12px; margin-bottom:10px; font-size:12px; line-height:1.5; color:#c9d1e0; }
     .auto-badge { display:inline-block; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:999px; margin-left:5px; background:rgba(16,185,129,.16); color:#34d399; border:1px solid rgba(16,185,129,.35); vertical-align:middle; }
     .health-strip { display:flex; flex-wrap:nowrap; width:100%; gap:6px; margin-top:7px; cursor:pointer; }
     .health-chip { gap:4px; flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; text-align:center; background:#0e131f; border:1px solid #1e273b; border-radius:999px; padding:5px 8px; font-size:10px; font-weight:700; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
@@ -4168,6 +4184,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 
     <div id="tab-history-view" class="hidden">
      <div class="cols"><div class="col">
+      <div class="panel-card" id="week-card"></div>
       <div class="panel-card" id="evo-card">
         <div id="insights-card"></div>
       </div>
@@ -8232,7 +8249,67 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
     }
 
+    // Écran Semaine : 7 jours se terminant à window.__wkEnd (aujourd'hui par défaut)
+    function renderWeek() {
+      const box = document.getElementById("week-card"); if (!box) return;
+      const t = todayISO(); let end = window.__wkEnd || t; if (end > t) end = t;
+      const days = n => Array.from({ length: 7 }, (_, i) => addDaysISO(end, -(6 - i) - n * 7));
+      const cur = days(0), prev = days(1);
+      const info = iso => { const d = store[iso] ? getDay(iso) : null; if (!d) return null; const st = getDayStats(d); return hasDayData(d, st) ? { d, st } : null; };
+      const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+      const col = (list, fn) => list.map(iso => { const x = info(iso); if (!x) return null; const v = fn(iso, x.d, x.st); return v > 0 ? v : null; }).filter(v => v !== null);
+      const mk = fn => [avg(col(cur, fn)), avg(col(prev, fn))];
+      const nf = (v, n = 0) => v === null ? "—" : v.toLocaleString("fr-FR", { maximumFractionDigits: n, minimumFractionDigits: n });
+      const diff = (a, b, n, unit, bad) => { if (a === null || b === null) return ""; const x = a - b; if (Math.abs(x) < Math.pow(10, -n) / 2) return `<em>stable</em>`; return `<em class="${bad && bad(x) ? "up" : ""}">${x > 0 ? "+" : "−"}${nf(Math.abs(x), n)}${unit} vs sem. précédente</em>`; };
+      const [kc, kcP] = mk((i, d, st) => st.valKcal), [pr] = mk((i, d, st) => st.valP);
+      const [wt, wtP] = mk((i, d) => Number(d.weight)), [sl, slP] = mk((i, d) => getEffectiveSleepHours(i, d) || 0);
+      const [wa] = mk((i, d) => getEffectiveWaterLiters(i, d) || 0);
+      const lastTg = (() => { for (let i = cur.length - 1; i >= 0; i--) { const x = info(cur[i]); if (x) return x.st.targets; } return null; })();
+      let okN = 0, tot = 0; const out = [];
+      const dots = cur.map(iso => {
+        const x = info(iso); const L = ["D", "L", "M", "M", "J", "V", "S"][new Date(iso + "T12:00:00").getDay()];
+        if (!x) return `<div>${L}<div class="wk-dot"></div></div>`;
+        if (!(x.st.valKcal > 0)) return `<div>${L}<div class="wk-dot"></div></div>`;
+        tot++; const tg = x.st.targets && x.st.targets.kcal || 0, ok = tg > 0 && Math.abs(x.st.valKcal - tg) / tg <= 0.1;
+        if (ok) okN++; else out.push(["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][new Date(iso + "T12:00:00").getDay()]);
+        return `<div>${L}<div class="wk-dot ${ok ? "ok" : "mid"}">${ok ? "✓" : ""}</div></div>`;
+      }).join("");
+      let seances = 0; cur.forEach(iso => { try { seances += getWorkoutsOfDay(iso).length; } catch (_) {} });
+      let en = null; try { const v = []; cur.forEach(iso => { const d = store[iso] ? getDay(iso) : null; (d && d.energy || []).forEach(x => v.push(x.e)); }); en = avg(v); } catch (_) {}
+      const notes = [];
+      if (wt !== null && wtP !== null && Math.abs(wt - wtP) >= 0.5) notes.push(`Le poids ${wt > wtP ? "monte" : "baisse"} un peu`);
+      if (sl !== null && slP !== null && slP - sl >= 0.5) notes.push("le sommeil baisse");
+      let note = notes.length ? notes.join(" et ") + "." : "";
+      if (tot && out.length && out.length <= 3) note += (note ? " " : "") + `${out.length > 1 ? "Les jours hors cible sont" : "Le jour hors cible est"} ${out.join(", ").replace(/, ([^,]*)$/, " et $1")}.`;
+      const first = cur[0], fmtD = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+      const nowOnly = !cur.some(iso => info(iso));
+      box.innerHTML = `
+        <div class="wk-h"><div><div class="eyebrow">SEMAINE</div><strong style="font-size:14.5px;">${fmtD(first)} – ${fmtD(end)}</strong></div>
+          <div class="wk-nav"><button type="button" data-wk="-1" aria-label="Semaine précédente">‹</button><button type="button" data-wk="1" aria-label="Semaine suivante" ${end >= t ? "disabled" : ""}>›</button></div></div>
+        ${nowOnly ? `<div style="color:#7c879c;font-size:12px;margin-bottom:6px;">Aucune journée enregistrée sur cette période.</div>` : `
+        <div class="wk-grid">
+          <div class="wk-k"><small>Calories moy.</small><b>${nf(kc)}</b>${lastTg ? `<em>cible ${nf(lastTg.kcal)}</em>` : ""}</div>
+          <div class="wk-k"><small>Protéines moy.</small><b>${nf(pr)} g</b>${lastTg ? `<em>cible ${nf(lastTg.p)} g</em>` : ""}</div>
+          <div class="wk-k"><small>Poids</small><b>${wt === null ? "—" : nf(wt, 1) + " kg"}</b>${diff(wt, wtP, 1, " kg", x => x > 0)}</div>
+          <div class="wk-k"><small>Sommeil moy.</small><b>${sl === null ? "—" : formatSleepHours(sl)}</b>${sl !== null && slP !== null ? diff(sl * 60, slP * 60, 0, " min", x => x < 0) : ""}</div>
+        </div>
+        <div class="wk-days" title="Jours dans la cible calorique (±10 %)">${dots}</div>
+        <div class="wk-rows">
+          <div><span>Régularité</span><span>${okN} jour${okN > 1 ? "s" : ""} sur ${tot} dans la cible</span></div>
+          <div><span>Séances</span><span>${seances}</span></div>
+          ${en !== null ? `<div><span>Énergie moyenne</span><span>${ENERGY_NAMES[Math.min(6, Math.max(0, Math.round(en)))]}</span></div>` : ""}
+          ${wa !== null ? `<div><span>Eau moyenne</span><span>${nf(wa, 1)} L</span></div>` : ""}
+        </div>
+        ${note ? `<div class="wk-note">${escapeHtml(note)}</div>` : ""}`}
+        <button class="reuse-btn full-width" type="button" id="btn-wk-bilan">Ouvrir le bilan pour Alex</button>`;
+    }
+    document.addEventListener("click", e => {
+      const n = e.target.closest && e.target.closest("[data-wk]");
+      if (n && !n.disabled) { const t = todayISO(); let end = addDaysISO(window.__wkEnd || t, Number(n.getAttribute("data-wk")) * 7); if (end > t) end = t; window.__wkEnd = end; renderWeek(); return; }
+      if (e.target.closest && e.target.closest("#btn-wk-bilan")) { switchMainTab("radar"); setTimeout(() => { const b = document.getElementById("btn-ai-all"); b && b.scrollIntoView({ block: "center" }); }, 250); }
+    });
     function renderHistory() {
+      try { renderWeek(); } catch (_) {}
       try { renderBadges(); } catch (_) {}
       try { renderInsights(); } catch (_) {}
       try { renderYearGrid(); } catch (_) {}
