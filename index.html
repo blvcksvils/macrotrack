@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261217-2122" />
+  <meta name="app-build" content="20261217-2139" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2531,6 +2531,14 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .ft-legend span { display:inline-flex; align-items:center; gap:5px; }
     .ft-lg-l { display:inline-block; width:14px; height:2px; border-radius:2px; background:#fbbf24; }
     .ft-lg-b { display:inline-block; width:9px; height:9px; border-radius:3px; background:rgba(255,255,255,.16); }
+    .ai-all-box { margin-top:8px; display:flex; flex-direction:column; gap:8px; }
+    .aa-row { background:var(--card-in); border-radius:14px; padding:10px 12px; }
+    .aa-h { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted-2); }
+    .aa-h b { color:var(--text); font-size:11px; }
+    .aa-h span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .aa-copy { border:0; border-radius:999px; background:var(--accent-soft); color:var(--blue-bright); font:inherit; font-size:11px; font-weight:700; padding:4px 10px; cursor:pointer; }
+    .aa-t { margin-top:6px; font-size:13px; line-height:1.4; color:var(--text); white-space:pre-wrap; user-select:text; -webkit-user-select:text; }
+    .aa-t.aa-none { color:var(--muted-2); }
     .auto-badge { display:inline-block; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:999px; margin-left:5px; background:rgba(16,185,129,.16); color:#34d399; border:1px solid rgba(16,185,129,.35); vertical-align:middle; }
     .health-strip { display:flex; flex-wrap:nowrap; width:100%; gap:6px; margin-top:7px; cursor:pointer; }
     .health-chip { gap:4px; flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; text-align:center; background:#0e131f; border:1px solid #1e273b; border-radius:999px; padding:5px 8px; font-size:10px; font-weight:700; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
@@ -4084,6 +4092,8 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
             </div>
 
             <div class="ai-result-box hidden" id="ai-weekly-result"></div>
+            <button class="reuse-btn full-width" id="btn-ai-all" type="button" style="margin-top:8px;">✨ Tout générer pour Alex</button>
+            <div class="ai-all-box hidden" id="ai-all-result"></div>
           </div>
         </div>
 
@@ -12112,23 +12122,13 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       return L.join("\n");
     }
 
-    on("btn-ai-weekly", "click", async () => {
-      const btn = document.getElementById("btn-ai-weekly");
-      const resBox = document.getElementById("ai-weekly-result");
-      const ctx1El = document.getElementById("coach-context-1");
-      const ctx2El = document.getElementById("coach-context-2");
+    // Rédige la réponse à une question du bilan (sert au bouton ✨ et à « Tout générer »)
+    async function coachGenerate(qKey) {
       const { start, end } = getNormalizedAiRange();
-      const qKey = getCoachKey();
       const spec = COACH_QUESTION_SPECS[qKey] || COACH_QUESTION_SPECS.q04;
       const rangeKey = `${start}|${end}`;
-      const ctx1 = (ctx1El ? ctx1El.value : "").trim();
-      const ctx2 = (ctx2El ? ctx2El.value : "").trim();
-
-      btn.disabled = true;
-      btn.textContent = "⏳";
-      resBox.classList.remove("hidden");
-      resBox.textContent = `Rédaction de la réponse (${start} au ${end})...`;
-      try {
+      const cc = coachCtxStore[qKey] || ["", ""];
+      const ctx1 = String(cc[0] || "").trim(), ctx2 = String(cc[1] || "").trim();
         const data = buildCoachDataForQuestion(qKey, start, end);
         let feel = ""; try { feel = window.__bilanFeel ? window.__bilanFeel() : ""; } catch (_) {}
         const contextLines = [ctx1, ctx2].filter(Boolean).map((c, i) => `Contexte ${i + 1} : ${c}`).join("\n");
@@ -12166,11 +12166,26 @@ ${data}
 ${feel ? `\nMon ressenti de la semaine, noté sur les curseurs du bilan (0 à 10). Tiens-en compte pour rester cohérent avec ce que je ressens : si un point concerne cette question, intègre-le naturellement (en arrondi, sans écrire "x sur 10" à chaque fois) ; sinon ne l'utilise pas et n'aborde pas ces sujets :\n${feel}\n` : ""}${contextLines ? `\nContexte fourni par l'utilisateur pour cette question uniquement :\n${contextLines}` : ""}`;
 
         const reply = await callAI([{ parts: [{ text: prompt }] }], false, { deep: true });
-        if (!reply) { resBox.classList.add("hidden"); return; }
+        if (!reply) return null;
         const text = coachCleanWords(reply.trim());
-        resBox.textContent = text;
         coachAnswers[qKey] = { text, range: rangeKey };
         try { coachHistSave(qKey, rangeKey, text); } catch (_) {}
+        return text;
+    }
+
+    on("btn-ai-weekly", "click", async () => {
+      const btn = document.getElementById("btn-ai-weekly");
+      const resBox = document.getElementById("ai-weekly-result");
+      const { start, end } = getNormalizedAiRange();
+      const qKey = getCoachKey();
+      btn.disabled = true;
+      btn.textContent = "⏳";
+      resBox.classList.remove("hidden");
+      resBox.textContent = `Rédaction de la réponse (${start} au ${end})...`;
+      try {
+        const text = await coachGenerate(qKey);
+        if (!text) { resBox.classList.add("hidden"); return; }
+        resBox.textContent = text;
       } catch (err) {
         resBox.textContent = "Erreur : " + (err.message || "échec");
       } finally {
@@ -12178,6 +12193,48 @@ ${feel ? `\nMon ressenti de la semaine, noté sur les curseurs du bilan (0 à 10
         btn.textContent = "✨";
       }
     });
+
+    // Bilan complet : toutes les questions d'un coup, l'une après l'autre pour que les réponses restent cohérentes
+    (function coachAll() {
+      const ORDER = ["q04", "q05", "q08", "q15", "q16", "q17", "q18"];
+      const btn = document.getElementById("btn-ai-all"), box = document.getElementById("ai-all-result");
+      if (!btn || !box) return;
+      let running = false;
+      const rangeKeyNow = () => { const r = getNormalizedAiRange(); return `${r.start}|${r.end}`; };
+      function paint(errKey) {
+        const rk = rangeKeyNow();
+        const rows = ORDER.map(k => {
+          const a = coachAnswers[k], ok = a && a.range === rk, t = COACH_QUESTION_SPECS[k].title;
+          return `<div class="aa-row"><div class="aa-h"><b>${k.toUpperCase()}</b><span>${escapeHtml(t)}</span>${ok ? `<button type="button" class="aa-copy" data-aa="${k}" aria-label="Copier la réponse ${k.toUpperCase()}">Copier</button>` : ""}</div><div class="aa-t${ok ? "" : " aa-none"}">${ok ? escapeHtml(a.text) : (errKey === k ? "Échec : relance pour réessayer" : "—")}</div></div>`;
+        }).join("");
+        const any = ORDER.some(k => coachAnswers[k] && coachAnswers[k].range === rk);
+        box.innerHTML = rows + (any ? `<button type="button" class="reuse-btn full-width aa-all" data-aa="all">Tout copier</button>` : "");
+        box.classList.toggle("hidden", !any && !running);
+      }
+      btn.addEventListener("click", async () => {
+        if (running) return;
+        running = true; btn.disabled = true; const label = btn.textContent;
+        let failed = null;
+        try {
+          for (let n = 0; n < ORDER.length; n++) {
+            btn.textContent = `Rédaction ${n + 1} / ${ORDER.length}…`;
+            paint();
+            try { const t = await coachGenerate(ORDER[n]); if (!t) { failed = ORDER[n]; break; } }
+            catch (_) { failed = ORDER[n]; break; }
+          }
+        } finally { running = false; btn.disabled = false; btn.textContent = label; paint(failed); loadCoachCtx(); }
+      });
+      box.addEventListener("click", e => {
+        const b = e.target.closest("[data-aa]"); if (!b) return;
+        const rk = rangeKeyNow(), one = k => { const a = coachAnswers[k]; return a && a.range === rk ? a.text : ""; };
+        if (b.dataset.aa === "all") {
+          const txt = ORDER.filter(k => one(k)).map(k => `${k.toUpperCase()} — ${COACH_QUESTION_SPECS[k].title}\n${one(k)}`).join("\n\n");
+          copyToClipboard(txt, "Bilan copié");
+        } else copyToClipboard(one(b.dataset.aa), "Réponse copiée");
+      });
+      document.addEventListener("change", e => { if (e.target && (e.target.id === "ai-date-from" || e.target.id === "ai-date-to")) paint(); });
+      paint();
+    })();
 
     document.querySelectorAll("[data-clear-ctx]").forEach(btn => {
       btn.addEventListener("click", () => {
