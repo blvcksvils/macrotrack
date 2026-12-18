@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261218-0441" />
+  <meta name="app-build" content="20261218-0448" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2566,9 +2566,11 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hf-v { font-size:21px; font-weight:600; margin:2px 0 0; line-height:1.15; }
     .hf-v small { font-size:12px; font-weight:500; color:#8b95a8; margin-left:2px; }
     .hf-s { font-size:11px; color:#8b95a8; margin:1px 0 7px; }
-    .hf-c .hf-b { height:4px; border-radius:2px; background:rgba(255,255,255,.09); overflow:hidden; }
+    .hf-c .hf-b { position:relative; height:4px; border-radius:2px; background:rgba(255,255,255,.09); }
     .hf-g2 .hf-b { margin-top:9px; }
     .hf-c .hf-b i { display:block; height:100%; width:0; border-radius:2px; background:var(--c); transition:width .7s cubic-bezier(.2,.8,.2,1), background .4s; }
+    .hf-dot { position:absolute; top:50%; left:0; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#f4f6fb; box-shadow:0 0 0 2px #25262c; transition:left .7s cubic-bezier(.2,.8,.2,1); display:none; }
+    .hf-g2 .hf-s { margin:7px 0 0; min-height:13px; }
     .hf-c.over .hf-s { color:#fb7185; }
     .wk-h { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
     .wk-nav { display:flex; align-items:center; gap:4px; }
@@ -15201,8 +15203,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const NAMES = { p: "Protéines", c: "Glucides", f: "Lipides" }, COL = { p: "#f87171", c: "#fb923c", f: "#22d3ee" };
       box.innerHTML = `<div class="hf-kc"><div class="hf-bar" id="hf-kbar"><i></i></div><div class="hf-cap" id="hf-kcap"></div></div>
         <div class="hf-grid hf-g3">${["p", "c", "f"].map(k => `<div class="hf-c" data-k="${k}" style="--c:${COL[k]}"><div class="hf-n"><span>${NAMES[k]}</span></div><div class="hf-v"><span class="hf-val">0</span><small>g</small></div><div class="hf-s"></div><div class="hf-b"><i></i></div></div>`).join("")}</div>
-        <div class="hf-grid hf-g2"><div class="hf-c" data-k="w" style="--c:#38bdf8"><div class="hf-n"><span>Eau</span><em class="hf-t"></em></div><div class="hf-b"><i></i></div></div>
-        <div class="hf-c" data-k="m" style="--c:#34d399"><div class="hf-n"><span>Caféine</span><em class="hf-t"></em></div><div class="hf-b"><i></i></div></div></div>`;
+        <div class="hf-grid hf-g2"><div class="hf-c" data-k="w" style="--c:#38bdf8"><div class="hf-n"><span>Eau</span><em class="hf-t"></em></div><div class="hf-b"><i></i><b class="hf-dot"></b></div><div class="hf-s"></div></div>
+        <div class="hf-c" data-k="m" style="--c:#34d399"><div class="hf-n"><span>Caféine</span><em class="hf-t"></em></div><div class="hf-b"><i></i><b class="hf-dot"></b></div><div class="hf-s"></div></div></div>`;
       const cell = k => box.querySelector('.hf-c[data-k="' + k + '"]');
       const fill = (el, p) => { el.querySelector(".hf-b i, i").style.width = Math.round(clamp(p) * 100) + "%"; };
       function paint() {
@@ -15221,9 +15223,18 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           });
           const day = getDay(currentDate), w = getEffectiveWaterLiters(currentDate, day) || 0, today = currentDate === todayISO();
           const cw = cell("w"); cw.querySelector(".hf-t").textContent = fr(w, 1) + " / 4,5 L"; cw.querySelector(".hf-b i").style.width = Math.round(clamp(w / 4.5) * 100) + "%";
+          { const dot = cw.querySelector(".hf-dot"), sub = cw.querySelector(".hf-s");
+            if (today) { const n = new Date(), h = n.getHours() + n.getMinutes() / 60, e = 4.5 * clamp((h - 7) / 15), dv = Math.round((w - e) * 10) / 10;
+              dot.style.display = "block"; dot.style.left = Math.round(clamp(e / 4.5) * 100) + "%";
+              sub.textContent = dv < 0 ? "retard de " + fr(-dv, 1) + " L" : dv > 0 ? "avance de " + fr(dv, 1) + " L" : "dans le rythme"; sub.style.color = dv < 0 ? "#fbbf24" : ""; }
+            else { dot.style.display = "none"; sub.textContent = ""; } }
           const en = today ? getActiveCaffeineEnergy(currentDate, day) : null, mg = en ? en.activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
           const cm = cell("m"); cm.style.setProperty("--c", p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399");
           cm.querySelector(".hf-t").textContent = mg + " mg"; cm.querySelector(".hf-b i").style.width = Math.round(p * 100) + "%";
+          { const dot = cm.querySelector(".hf-dot"), sub = cm.querySelector(".hf-s"); let past = false;
+            if (today) { const bt = new Date(), hm = String(cfg.bedtime || "22:30").split(":").map(Number); bt.setHours(hm[0] || 22, hm[1] || 30, 0, 0); past = Date.now() >= bt.getTime(); }
+            if (en && !past) { dot.style.display = "block"; dot.style.left = Math.round(clamp(en.bedtimeMg / 300) * 100) + "%"; sub.textContent = "au coucher : " + Math.round(en.bedtimeMg) + " mg"; }
+            else { dot.style.display = "none"; sub.textContent = ""; } }
         } catch (_) {}
       }
       document.addEventListener("hero-macros", paint); document.addEventListener("hero-levels", paint);
