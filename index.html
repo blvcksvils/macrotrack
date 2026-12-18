@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261218-0448" />
+  <meta name="app-build" content="20261218-0449" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2570,7 +2570,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hf-g2 .hf-b { margin-top:9px; }
     .hf-c .hf-b i { display:block; height:100%; width:0; border-radius:2px; background:var(--c); transition:width .7s cubic-bezier(.2,.8,.2,1), background .4s; }
     .hf-dot { position:absolute; top:50%; left:0; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#f4f6fb; box-shadow:0 0 0 2px #25262c; transition:left .7s cubic-bezier(.2,.8,.2,1); display:none; }
-    .hf-g2 .hf-s { margin:7px 0 0; min-height:13px; }
+    .hf-g2 .hf-s { margin:7px 0 0; } .hf-g2 .hf-s:empty { display:none; }
     .hf-c.over .hf-s { color:#fb7185; }
     .wk-h { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
     .wk-nav { display:flex; align-items:center; gap:4px; }
@@ -15226,8 +15226,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { const dot = cw.querySelector(".hf-dot"), sub = cw.querySelector(".hf-s");
             if (today) { const n = new Date(), h = n.getHours() + n.getMinutes() / 60, e = 4.5 * clamp((h - 7) / 15), dv = Math.round((w - e) * 10) / 10;
               dot.style.display = "block"; dot.style.left = Math.round(clamp(e / 4.5) * 100) + "%";
-              sub.textContent = dv < 0 ? "retard de " + fr(-dv, 1) + " L" : dv > 0 ? "avance de " + fr(dv, 1) + " L" : "dans le rythme"; sub.style.color = dv < 0 ? "#fbbf24" : ""; }
-            else { dot.style.display = "none"; sub.textContent = ""; } }
+              sub.textContent = ""; }
+            else dot.style.display = "none"; }
           const en = today ? getActiveCaffeineEnergy(currentDate, day) : null, mg = en ? en.activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
           const cm = cell("m"); cm.style.setProperty("--c", p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399");
           cm.querySelector(".hf-t").textContent = mg + " mg"; cm.querySelector(".hf-b i").style.width = Math.round(p * 100) + "%";
