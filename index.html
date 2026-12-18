@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261217-2155" />
+  <meta name="app-build" content="20261217-2205" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2539,6 +2539,11 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .aa-copy { border:0; border-radius:999px; background:var(--accent-soft); color:var(--blue-bright); font:inherit; font-size:11px; font-weight:700; padding:4px 10px; cursor:pointer; }
     .aa-t { margin-top:6px; font-size:13px; line-height:1.4; color:var(--text); white-space:pre-wrap; user-select:text; -webkit-user-select:text; }
     .aa-t.aa-none { color:var(--muted-2); }
+.cl-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .cl-end { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+    .col-collapsed > .cl-body { display:none; }
+    #tab-stock-view > .panel-card.col-collapsed, #tab-history-view > .panel-card.col-collapsed, #tab-imports-view > .panel-card.col-collapsed { flex:0 0 auto; }
+    .col-collapsed > .cl-hd { margin-bottom:0 !important; }
     .wk-h { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
     .wk-nav { display:flex; align-items:center; gap:4px; }
     .wk-nav button { background:rgba(255,255,255,.07); border:0; color:inherit; width:30px; height:30px; border-radius:10px; font-size:16px; cursor:pointer; }
@@ -4171,7 +4176,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     </div>
 
     <div id="tab-stock-view" class="hidden">
-      <div class="panel-card">
+      <div class="panel-card" id="stock-inv-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
           <div>
             <div class="eyebrow">INVENTAIRE & DOSES</div>
@@ -4217,7 +4222,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     <div id="tab-imports-view" class="hidden">
       <div class="cols"><div class="col">
         <div class="panel-card" id="sync-card"></div>
-        <div class="panel-card">
+        <div class="panel-card" id="apple-card">
           <div class="whey-head">
             <div style="min-width:0;flex:1;">
               <div class="eyebrow">APPLE SANTÉ & FITNESS</div>
@@ -4230,7 +4235,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
           <div class="health-tiles" id="health-tiles"></div>
         </div>
       </div><div class="col">
-        <div class="panel-card">
+        <div class="panel-card" id="sessions-card">
           <div class="whey-head">
             <div class="eyebrow keep-case">Séances du jour (Hevy & Apple Fitness)</div>
             <button class="mic-btn" id="btn-import-workout" type="button" title="Importer une séance depuis une capture Apple Fitness" aria-label="Importer une séance" style="margin-left:0;">📷</button>
@@ -13051,8 +13056,33 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       openQuickValue(k === "sleepHours" ? "sleepHours" : k);
     });
     // Repli des cartes (état mémorisé)
-    const COLLAPSE_MAP = { badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" }, sync: { card: "sync-card", body: ".sy-body" }, insights: { card: "insights-card", body: ".in-body" } };
+    const COLLAPSE_MAP = { week: { card: "week-card", body: ".cl-body" }, year: { card: "year-card", body: ".cl-body" }, apple: { card: "apple-card", body: ".cl-body" }, sessions: { card: "sessions-card", body: ".cl-body" }, gauge: { card: "score-gauge-card", body: ".cl-body" }, stock: { card: "stock-inv-card", body: ".cl-body" }, badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" }, sync: { card: "sync-card", body: ".sy-body" }, insights: { card: "insights-card", body: ".in-body" } };
     function collapseState() { try { return JSON.parse(localStorage.getItem("macrotrack_collapse_v1") || "{}") || {}; } catch (_) { return {}; } }
+    // Rend un bloc repliable : l'en-tête reste visible, le reste passe dans .cl-body
+    function clWrap(key) {
+      const cfg = COLLAPSE_MAP[key], card = cfg && document.getElementById(cfg.card);
+      if (!card || card.querySelector(":scope > .cl-body")) return;
+      const hd = card.firstElementChild; if (!hd) return;
+      hd.classList.add("cl-hd");
+      const pill = document.createElement("span");
+      pill.className = "acc-chevron-pill"; pill.setAttribute("data-collapse", key); pill.setAttribute("role", "button"); pill.setAttribute("aria-label", "Replier ou déplier"); pill.textContent = "▼";
+      const end = document.createElement("div"); end.className = "cl-end";
+      const last = hd.lastElementChild;
+      if (last) { hd.insertBefore(end, last); end.appendChild(last); } else hd.appendChild(end);
+      end.appendChild(pill);
+      const body = document.createElement("div"); body.className = "cl-body";
+      while (hd.nextSibling) body.appendChild(hd.nextSibling);
+      card.appendChild(body);
+      applyCollapse(key, false);
+    }
+    function clInit() {
+      ["apple", "sessions", "gauge", "stock", "week", "year"].forEach(clWrap);
+      ["week-card", "year-card"].forEach(id => {
+        const el = document.getElementById(id); if (!el || el.__clObs) return;
+        el.__clObs = new MutationObserver(() => { const k = id === "week-card" ? "week" : "year"; if (el.firstElementChild && !el.querySelector(":scope > .cl-body")) clWrap(k); });
+        el.__clObs.observe(el, { childList: true });
+      });
+    }
     function applyCollapse(key, animate) {
       const cfg = COLLAPSE_MAP[key], card = cfg && document.getElementById(cfg.card);
       if (!card) return;
@@ -13077,6 +13107,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify(st)); } catch (_) {}
       applyCollapse(key, true);
     });
+    clInit();
     function openBadgeDetail(id) {
       const b = badgeState().find(x => x.id === id);
       if (!b) return;
