@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261218-0449" />
+  <meta name="app-build" content="20261218-0451" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15233,7 +15233,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           cm.querySelector(".hf-t").textContent = mg + " mg"; cm.querySelector(".hf-b i").style.width = Math.round(p * 100) + "%";
           { const dot = cm.querySelector(".hf-dot"), sub = cm.querySelector(".hf-s"); let past = false;
             if (today) { const bt = new Date(), hm = String(cfg.bedtime || "22:30").split(":").map(Number); bt.setHours(hm[0] || 22, hm[1] || 30, 0, 0); past = Date.now() >= bt.getTime(); }
-            if (en && !past) { dot.style.display = "block"; dot.style.left = Math.round(clamp(en.bedtimeMg / 300) * 100) + "%"; sub.textContent = "au coucher : " + Math.round(en.bedtimeMg) + " mg"; }
+            if (en && !past) { dot.style.display = "block"; dot.style.left = Math.round(clamp(en.bedtimeMg / 300) * 100) + "%"; sub.textContent = ""; }
             else { dot.style.display = "none"; sub.textContent = ""; } }
         } catch (_) {}
       }
