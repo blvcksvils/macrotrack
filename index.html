@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261217-1545" />
+  <meta name="app-build" content="20261217-2117" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14536,7 +14536,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const K = "macrotrack_lg_v1", root = document.documentElement;
       const BLK = ".panel-card,.accordion-card,.stats-explorer-card,.hero-macros-card,.cheat-card,.qb-btn,.date-bar,.mode-switch-wrap,.sticky-stats-bar,.ai-sub-drawer,.ai-bar-card,.cloud-panel,.stock-card,.stock-summary,.history-card-item,.hist-day,.bottom-bar-inner,#blk-sheet .bs-panel,#recov-sheet .rs-panel,.stock-sheet-panel,.cal-panel,.theme-popover,.activity-rings-btn,.app-mark,.icon-chip,.todo-chip,.metric-box-inner,.upd-banner,.toast,#reorder-bar";
       (function oledCss() {
-        const OS = BLK.split(",").map(x => "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark]:not(#_o):not(#_o):not(#_o) " + x).join(",");
+        const OS = BLK.split(",").map(x => "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode=dark]:not([data-lg]):not(#_o):not(#_o):not(#_o) " + x).join(",");
         const st = document.createElement("style"); st.id = "oled-style";
         st.textContent =
           "html:is([data-oled],[data-surf=onyx],[data-surf=jet])[data-mode][data-mode=dark]{--bg:#000!important;--card:#0b0b0c!important;--card-in:rgba(255,255,255,.04)!important;--border:#1a1a1c!important;--muted-2:#7c7c82!important}" +
