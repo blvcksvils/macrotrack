@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261218-1150" />
+  <meta name="app-build" content="20261218-1151" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2572,6 +2572,13 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hf-dot { position:absolute; top:50%; left:0; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#f4f6fb; box-shadow:0 0 0 2px #25262c; transition:left .7s cubic-bezier(.2,.8,.2,1); display:none; }
     .hf-g2 .hf-s { margin:7px 0 0; } .hf-g2 .hf-s:empty { display:none; }
     .hf-c.over .hf-s { color:#fb7185; }
+    /* Courbe de poids : tracé animé et point qui la parcourt */
+    .wc { position:relative; touch-action:pan-y; }
+    .wc.play polyline { stroke-dasharray:1; stroke-dashoffset:1; animation:wcDraw 1.3s cubic-bezier(.2,.8,.2,1) forwards; }
+    .wc.play polygon { animation:fadeIn 1.2s ease both; }
+    @keyframes wcDraw { to { stroke-dashoffset:0; } }
+    .wc-dot { position:absolute; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:var(--text); box-shadow:0 0 0 2px var(--card, #1d1e23); pointer-events:none; opacity:0; transition:opacity .3s; }
+    .wc-tip { position:absolute; transform:translate(-50%,-135%); background:rgba(120,130,150,.28); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); color:var(--text); font-size:11px; font-weight:600; padding:3px 8px; border-radius:8px; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .3s; }
     /* Anneau de score à graduations */
     .tg-t { stroke:rgba(148,163,184,.22); stroke-width:2.6; stroke-linecap:round; }
     .tg-t.on { stroke:var(--text); }
@@ -13372,7 +13379,8 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const dots = P.map((p, i) => p.w ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="2.2" fill="#8b95a8" opacity=".7"/>` : "").join("");
       const line = S.map((v, i) => v ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null).filter(Boolean).join(" ");
       const cg = curveDefs("var(--blue-bright)", W), lp = line.split(" "), fx = lp[0].split(",")[0], lx = lp[lp.length - 1].split(",")[0];
-      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:90px;display:block;"><defs>${cg.defs}</defs><polygon points="${fx},${H} ${line} ${lx},${H}" fill="url(#${cg.id}a)"/>${dots}<polyline points="${line}" fill="none" stroke="url(#${cg.id}s)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+      const wcData = S.map((v, i) => v ? [Math.round(x(i) / W * 1000) / 10, Math.round(y(v) / H * 1000) / 10, Math.round(v * 10) / 10, P[i].iso] : null).filter(Boolean);
+      return `<div class="wc"><svg data-wc='${JSON.stringify(wcData)}' viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:90px;display:block;"><defs>${cg.defs}</defs><polygon points="${fx},${H} ${line} ${lx},${H}" fill="url(#${cg.id}a)"/>${dots}<polyline points="${line}" fill="none" stroke="url(#${cg.id}s)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="wc-dot"></i><span class="wc-tip"></span></div>`;
     }
     function weightInsights(tr, days) {
       const out = [], f1 = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR"), dm = iso => iso.slice(8) + "/" + iso.slice(5, 7);
@@ -13501,6 +13509,45 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         <div class="yg-leg"><i style="background:${colorOf(0)}"></i>0 %<i style="background:${colorOf(50)};margin-left:6px"></i>50 %<i style="background:${colorOf(100)};margin-left:6px"></i>100 %</div>`;
     }
 
+    // Courbe de poids : le tracé se dessine puis un point la parcourt ; on peut le faire glisser au doigt
+    function wcInit(root) {
+      const wc = root.querySelector(".wc"); if (!wc) return;
+      const svg = wc.querySelector("svg"), pl = svg.querySelector("polyline"), dot = wc.querySelector(".wc-dot"), tip = wc.querySelector(".wc-tip");
+      let pts = []; try { pts = JSON.parse(svg.getAttribute("data-wc") || "[]"); } catch (_) {}
+      if (pts.length < 2 || !pl) return;
+      pl.setAttribute("pathLength", "1");
+      const dm = iso => iso.slice(8) + "/" + iso.slice(5, 7), clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+      const show = (k, withTip) => {
+        const q = pts[k]; dot.style.left = q[0] + "%"; dot.style.top = q[1] + "%"; dot.style.opacity = 1;
+        tip.style.left = clampN(q[0], 16, 84) + "%"; tip.style.top = q[1] + "%"; tip.textContent = String(q[2]).replace(".", ",") + " kg · " + dm(q[3]); tip.style.opacity = withTip ? 1 : 0;
+      };
+      const last = pts.length - 1;
+      show(last, false);
+      const calm = document.documentElement.hasAttribute("data-calm") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const key = window.__evoDays + "|" + pts.length + "|" + pts[last][2];
+      const play = root.__wcKey !== key && !calm; root.__wcKey = key;
+      let busy = false;
+      if (play) {
+        wc.classList.add("play"); dot.style.opacity = 0;
+        const run = () => {
+          busy = true; const t0 = performance.now() + 900, dur = 1500;
+          const f = now => {
+            if (!wc.isConnected) return;
+            if (now < t0) return requestAnimationFrame(f);
+            const u = Math.min(1, (now - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            show(Math.round(e * last), true);
+            if (u < 1) requestAnimationFrame(f); else { busy = false; setTimeout(() => { if (!busy) tip.style.opacity = 0; }, 1400); }
+          };
+          requestAnimationFrame(f);
+        };
+        if (wc.getClientRects().length) run();
+        else { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); } }); io.observe(wc); }
+      }
+      const at = ev => { const r = wc.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 100; let b = 0, bd = 1e9; pts.forEach((q, i) => { const d = Math.abs(q[0] - px); if (d < bd) { bd = d; b = i; } }); busy = true; show(b, true); };
+      wc.addEventListener("pointerdown", at); wc.addEventListener("pointermove", ev => { if (ev.pressure > 0 || ev.pointerType === "mouse") at(ev); });
+      const end = () => { busy = false; setTimeout(() => { if (!busy) { tip.style.opacity = 0; show(last, false); } }, 900); };
+      wc.addEventListener("pointerup", end); wc.addEventListener("pointercancel", end); wc.addEventListener("pointerleave", end);
+    }
     function renderInsights() {
       const box = document.getElementById("insights-card"); if (!box) return;
       const evoDays = [7, 30, 90].includes(window.__evoDays) ? window.__evoDays : 30;
@@ -13511,6 +13558,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       box.innerHTML = `<div class="bd-head"><div><div class="eyebrow">ÉVOLUTION</div><strong style="font-size:14.5px;">Poids et enseignements</strong></div><span class="acc-chevron-pill" data-collapse="insights" role="button" aria-label="Replier ou déplier">▼</span></div>
         <div class="in-body"><div class="evo-seg" role="group" aria-label="Période">${[7, 30, 90].map(n => `<button type="button" data-evo-days="${n}" class="${n === evoDays ? "on" : ""}" aria-pressed="${n === evoDays}">${n} j</button>`).join("")}</div>${tr.n >= 3 ? `<div class="in-weight"><div><div class="in-big">${(Math.round(cur * 10) / 10).toLocaleString("fr-FR")} kg</div><div class="in-sub">tendance lissée${rateTxt ? " • " + rateTxt : ""}</div></div></div>${weightChartSvg(tr)}` : `<div class="wr-empty">Pas assez de pesées pour tracer une tendance.</div>`}
         ${ins.length ? `<details class="in-explain" ${window.__evoExplainOpen === false ? "" : "open"}><summary><strong>Analyse</strong><span class="acc-chevron-pill" aria-hidden="true">${window.__evoExplainOpen === false ? "▶" : "▼"}</span></summary>${ins.map(t => `<p>${escapeHtml(t)}</p>`).join("")}</details>` : `<div class="in-sub" style="margin-top:8px;">Pas encore assez de données pour dégager des tendances fiables.</div>`}</div>`;
+      wcInit(box);
       applyCollapse("insights", false);
     }
 
