@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261217-2205" />
+  <meta name="app-build" content="20261218-0410" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2544,6 +2544,32 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .col-collapsed > .cl-body { display:none; }
     #tab-stock-view > .panel-card.col-collapsed, #tab-history-view > .panel-card.col-collapsed, #tab-imports-view > .panel-card.col-collapsed { flex:0 0 auto; }
     .col-collapsed > .cl-hd { margin-bottom:0 !important; }
+    /* Macros du jour : une seule famille visuelle (barres fines et cartes) */
+    #hero-macros-card .hm-tiles, #hero-macros-card .hm-levels, #hero-macros-card .hm-bars { display:none !important; }
+    #hero-macros-card .hero-eyebrow { display:flex; align-items:center; gap:8px; }
+    #hero-macros-card .cl-hd { margin-bottom:2px; }
+    #hero-macros-card .hm-sum { display:none; font-size:12px; font-weight:600; color:#cbd5e1; letter-spacing:0; text-transform:none; }
+    #hero-macros-card.col-collapsed .hm-sum { display:inline; }
+    #hero-macros-card .cl-hd .hero-eyebrow { flex:1; min-width:0; }
+    html[data-tiles] #hero-macros-card .hm-body { justify-content:flex-start; }
+    html[data-tiles] #hero-macros-card .hm-center .hero-kcal-num { font-size:36px; }
+    .hf-kc { margin-top:8px; }
+    .hf-bar { height:8px; border-radius:4px; background:rgba(255,255,255,.09); overflow:hidden; }
+    .hf-bar i { display:block; height:100%; width:0; border-radius:4px; background:#f4f6fb; transition:width .7s cubic-bezier(.2,.8,.2,1); }
+    .hf-bar.over i { background:#fb7185; }
+    .hf-cap { font-size:12px; color:#8b95a8; margin-top:6px; }
+    .hf-grid { display:grid; gap:8px; margin-top:12px; }
+    .hf-g3 { grid-template-columns:repeat(3,minmax(0,1fr)); } .hf-g2 { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:8px; }
+    .hf-c { background:rgba(255,255,255,.055); border-radius:14px; padding:10px; min-width:0; --c:#60a5fa; }
+    .hf-n { display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:11px; font-weight:600; color:var(--c); }
+    .hf-n em { font-style:normal; font-weight:500; color:#8b95a8; white-space:nowrap; }
+    .hf-v { font-size:21px; font-weight:600; margin:2px 0 0; line-height:1.15; }
+    .hf-v small { font-size:12px; font-weight:500; color:#8b95a8; margin-left:2px; }
+    .hf-s { font-size:11px; color:#8b95a8; margin:1px 0 7px; }
+    .hf-c .hf-b { height:4px; border-radius:2px; background:rgba(255,255,255,.09); overflow:hidden; }
+    .hf-g2 .hf-b { margin-top:9px; }
+    .hf-c .hf-b i { display:block; height:100%; width:0; border-radius:2px; background:var(--c); transition:width .7s cubic-bezier(.2,.8,.2,1), background .4s; }
+    .hf-c.over .hf-s { color:#fb7185; }
     .wk-h { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
     .wk-nav { display:flex; align-items:center; gap:4px; }
     .wk-nav button { background:rgba(255,255,255,.07); border:0; color:inherit; width:30px; height:30px; border-radius:10px; font-size:16px; cursor:pointer; }
@@ -3583,7 +3609,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 
     <div id="tab-today-view" class="lockable-zone">
       <div class="hero-macros-card keep-enabled" id="hero-macros-card" title="Appuyer pour basculer Validé / Restant" role="button" aria-label="Basculer entre calories validées et restantes">
-        <div class="hero-eyebrow"><span id="hero-eyebrow-text">CALORIES VALIDÉES</span></div>
+        <div class="hero-eyebrow"><span id="hero-eyebrow-text">CALORIES VALIDÉES</span><span class="hm-sum" id="hm-sum"></span></div>
         <div class="hm-body">
           <div class="hm-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -3596,6 +3622,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
         <div class="hm-tiles" id="hm-tiles"></div>
         <div class="hm-levels" id="hm-levels"></div>
         <div class="hm-bars" id="hm-bars"></div>
+        <div class="hm-flat" id="hm-flat"></div>
       </div>
 
       <div class="quick-bar" id="quick-bar">
@@ -9940,7 +9967,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (cur < 360) stops.push(`transparent ${cur.toFixed(2)}deg 360deg`);
         const donut = document.getElementById("hm-donut");
         if (donut) donut.style.background = segs.length ? `conic-gradient(${stops.join(",")})` : "none";
-        window.__heroMacros = { rem: !!heroRemainingMode, p: [dayStats.valP, goal.p], c: [dayStats.valC, goal.c], f: [dayStats.valF, goal.f] };
+        window.__heroMacros = { rem: !!heroRemainingMode, k: [dayStats.valKcal, goal.kcal], p: [dayStats.valP, goal.p], c: [dayStats.valC, goal.c], f: [dayStats.valF, goal.f] };
         document.dispatchEvent(new Event("hero-macros"));
         if (currentDate === todayISO()) {
           try {
@@ -11437,8 +11464,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (activeTab === "today") renderCaffeineEnergy(getDay(currentDate));
     }, 60000);
 
-    on("hero-macros-card", "click", () => {
-      if (window.__mtTap && window.__mtTap()) return;
+    on("hero-macros-card", "click", e => {
+      if (e.target.closest && e.target.closest("[data-collapse]")) return;
       heroRemainingMode = !heroRemainingMode;
       renderAll();
     });
@@ -13056,7 +13083,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       openQuickValue(k === "sleepHours" ? "sleepHours" : k);
     });
     // Repli des cartes (état mémorisé)
-    const COLLAPSE_MAP = { week: { card: "week-card", body: ".cl-body" }, year: { card: "year-card", body: ".cl-body" }, apple: { card: "apple-card", body: ".cl-body" }, sessions: { card: "sessions-card", body: ".cl-body" }, gauge: { card: "score-gauge-card", body: ".cl-body" }, stock: { card: "stock-inv-card", body: ".cl-body" }, badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" }, sync: { card: "sync-card", body: ".sy-body" }, insights: { card: "insights-card", body: ".in-body" } };
+    const COLLAPSE_MAP = { hero: { card: "hero-macros-card", body: ".cl-body" }, week: { card: "week-card", body: ".cl-body" }, year: { card: "year-card", body: ".cl-body" }, apple: { card: "apple-card", body: ".cl-body" }, sessions: { card: "sessions-card", body: ".cl-body" }, gauge: { card: "score-gauge-card", body: ".cl-body" }, stock: { card: "stock-inv-card", body: ".cl-body" }, badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" }, sync: { card: "sync-card", body: ".sy-body" }, insights: { card: "insights-card", body: ".in-body" } };
     function collapseState() { try { return JSON.parse(localStorage.getItem("macrotrack_collapse_v1") || "{}") || {}; } catch (_) { return {}; } }
     // Rend un bloc repliable : l'en-tête reste visible, le reste passe dans .cl-body
     function clWrap(key) {
@@ -13076,7 +13103,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       applyCollapse(key, false);
     }
     function clInit() {
-      ["apple", "sessions", "gauge", "stock", "week", "year"].forEach(clWrap);
+      ["hero", "apple", "sessions", "gauge", "stock", "week", "year"].forEach(clWrap);
       ["week-card", "year-card"].forEach(id => {
         const el = document.getElementById(id); if (!el || el.__clObs) return;
         el.__clObs = new MutationObserver(() => { const k = id === "week-card" ? "week" : "year"; if (el.firstElementChild && !el.querySelector(":scope > .cl-body")) clWrap(k); });
@@ -15164,6 +15191,42 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         document.body.appendChild(scrim); document.body.appendChild(sheet);
         document.addEventListener("keydown", onKey, true);
       };
+    })();
+
+    /* ---------- Macros du jour : cartes et barres fines ---------- */
+    (function macroFlat() {
+      const box = document.getElementById("hm-flat"); if (!box) return;
+      const fr = (v, d) => v.toFixed(d).replace(".", ","), clamp = x => Math.max(0, Math.min(1, x));
+      const NAMES = { p: "Protéines", c: "Glucides", f: "Lipides" }, COL = { p: "#60a5fa", c: "#fb923c", f: "#22d3ee" };
+      box.innerHTML = `<div class="hf-kc"><div class="hf-bar" id="hf-kbar"><i></i></div><div class="hf-cap" id="hf-kcap"></div></div>
+        <div class="hf-grid hf-g3">${["p", "c", "f"].map(k => `<div class="hf-c" data-k="${k}" style="--c:${COL[k]}"><div class="hf-n"><span>${NAMES[k]}</span></div><div class="hf-v"><span class="hf-val">0</span><small>g</small></div><div class="hf-s"></div><div class="hf-b"><i></i></div></div>`).join("")}</div>
+        <div class="hf-grid hf-g2"><div class="hf-c" data-k="w" style="--c:#38bdf8"><div class="hf-n"><span>Eau</span><em class="hf-t"></em></div><div class="hf-b"><i></i></div></div>
+        <div class="hf-c" data-k="m" style="--c:#34d399"><div class="hf-n"><span>Caféine</span><em class="hf-t"></em></div><div class="hf-b"><i></i></div></div></div>`;
+      const cell = k => box.querySelector('.hf-c[data-k="' + k + '"]');
+      const fill = (el, p) => { el.querySelector(".hf-b i, i").style.width = Math.round(clamp(p) * 100) + "%"; };
+      function paint() {
+        try {
+          const d = window.__heroMacros; if (!d) return;
+          const [kv, kg] = d.k || [0, 0], kr = Math.round(kg - kv);
+          document.getElementById("hf-kbar").classList.toggle("over", kr < 0);
+          document.querySelector("#hf-kbar i").style.width = Math.round(clamp(kg > 0 ? kv / kg : 0) * 100) + "%";
+          document.getElementById("hf-kcap").textContent = d.rem ? "validé : " + Math.round(kv).toLocaleString("fr-FR") + " kcal" : (kr > 0 ? "reste " + kr.toLocaleString("fr-FR") + " kcal" : kr === 0 ? "objectif atteint" : "dépassé de " + (-kr).toLocaleString("fr-FR") + " kcal");
+          const sum = document.getElementById("hm-sum"); if (sum) sum.textContent = Math.round(kv).toLocaleString("fr-FR") + " / " + Math.round(kg).toLocaleString("fr-FR") + " kcal";
+          ["p", "c", "f"].forEach(k => {
+            const c = cell(k), goal = d[k][1], val = d[k][0], rem = Math.round(goal - val), v = Math.round(val);
+            c.querySelector(".hf-val").textContent = d.rem ? (rem < 0 ? "+" + (-rem) : String(rem)) : String(v);
+            c.querySelector(".hf-s").textContent = d.rem ? "validé " + v + " g" : (rem >= 0 ? "sur " + Math.round(goal) + " g" : "dépassé de " + (-rem) + " g");
+            c.classList.toggle("over", rem < 0); c.querySelector(".hf-b i").style.width = Math.round(clamp(goal > 0 ? val / goal : 0) * 100) + "%";
+          });
+          const day = getDay(currentDate), w = getEffectiveWaterLiters(currentDate, day) || 0, today = currentDate === todayISO();
+          const cw = cell("w"); cw.querySelector(".hf-t").textContent = fr(w, 1) + " / 4,5 L"; cw.querySelector(".hf-b i").style.width = Math.round(clamp(w / 4.5) * 100) + "%";
+          const en = today ? getActiveCaffeineEnergy(currentDate, day) : null, mg = en ? en.activeMg : Math.round(getCaffeineBreakdown(day).totalMg), p = clamp(mg / 300);
+          const cm = cell("m"); cm.style.setProperty("--c", p >= .75 ? "#fb7185" : p >= .4 ? "#fbbf24" : "#34d399");
+          cm.querySelector(".hf-t").textContent = mg + " mg"; cm.querySelector(".hf-b i").style.width = Math.round(p * 100) + "%";
+        } catch (_) {}
+      }
+      document.addEventListener("hero-macros", paint); document.addEventListener("hero-levels", paint);
+      paint();
     })();
 
     /* ---------- Niveaux d'eau et de caféine sous les tuiles de macros ---------- */
