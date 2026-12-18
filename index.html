@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261218-1020" />
+  <meta name="app-build" content="20261218-1038" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8337,7 +8337,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           ${wa !== null ? `<div><span>Eau moyenne</span><span>${nf(wa, 1)} L</span></div>` : ""}
         </div>
         ${note ? `<div class="wk-note">${escapeHtml(note.charAt(0).toUpperCase() + note.slice(1))}</div>` : ""}`}
-        <button class="reuse-btn full-width" type="button" id="btn-wk-bilan">Ouvrir le bilan pour Alex</button>`;
+        <button class="reuse-btn full-width" type="button" id="btn-wk-bilan">Bilan</button>`;
     }
     document.addEventListener("click", e => {
       const n = e.target.closest && e.target.closest("[data-wk]");
