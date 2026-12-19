@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261218-1219" />
+  <meta name="app-build" content="20261218-1535" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5739,7 +5739,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
     // Score global d'un jour (même calcul que « Équilibre global » du radar)
     // Pondération du score : calories, protéines et eau comptent double
-    const SCORE_W = { kcal: 2, p: 2, c: 1, f: 1, water: 2, salt: 1, sleep: 1, supp: 1 };
+    const SCORE_W = { kcal: 2, p: 2, c: 1, f: 1, water: 2, salt: 1, sleep: 1 };
     function dayAxisPcts(iso, day, stats) {
       const cap = v => Math.min(100, Math.round(v));
       const effSleep = getEffectiveSleepHours(iso, day);
@@ -5751,8 +5751,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         f: cap((stats.valF / STAT_METRICS_META.fat.goal) * 100),
         water: cap((effWater / 4.5) * 100),
         salt: cap((day.salt / 6.0) * 100),
-        sleep: effSleep ? cap((effSleep / 8.0) * 100) : 0,
-        supp: (day.creatine ? 50 : 0) + (day.eaa ? 50 : 0)
+        sleep: effSleep ? cap((effSleep / 8.0) * 100) : 0
       };
     }
     function wAvg(a, keys) { let n = 0, d = 0; keys.forEach(k => { n += a[k] * SCORE_W[k]; d += SCORE_W[k]; }); return d ? n / d : 0; }
@@ -6883,8 +6882,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         { label: "Lipides", pct: Math.min(100, Math.round((stats.valF / STAT_METRICS_META.fat.goal) * 100)), raw: `${Math.round(stats.valF)} g` },
         { label: "Eau", pct: Math.min(100, Math.round((effWater / 4.5) * 100)), raw: `${effWater.toFixed(2)} L` },
         { label: "Sel", pct: Math.min(100, Math.round((day.salt / 6.0) * 100)), raw: `${day.salt.toFixed(1)} g` },
-        { label: "Sommeil", pct: sleepPct, raw: sleepRaw },
-        { label: "Créatine + EAA", pct: (day.creatine ? 50 : 0) + (day.eaa ? 50 : 0), raw: `Créa ${day.creatine ? "OK" : "Non"} • EAA ${day.eaa ? "OK" : "Non"}` }
+        { label: "Sommeil", pct: sleepPct, raw: sleepRaw }
       ];
 
       const avgScore = getDayGlobalScore(currentDate);
@@ -7677,7 +7675,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const axes = [
         { pct: wAvg(A, ["kcal", "p", "c", "f"]) / 100, color: "#4ade80", t: "Nutrition" },
         { pct: wAvg(A, ["water", "salt"]) / 100, color: "#38bdf8", t: "Hydratation" },
-        { pct: wAvg(A, ["sleep", "supp"]) / 100, color: "#a78bfa", t: "Récupération" }
+        { pct: wAvg(A, ["sleep"]) / 100, color: "#a78bfa", t: "Récupération" }
       ];
       const f = Math.max(0, Math.min(1, globalPct / 100)), NT = 22, litT = Math.round(f * NT);
       let tk = "";
