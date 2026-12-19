@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261219-0654" />
+  <meta name="app-build" content="20261219-0657" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8344,7 +8344,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function colsHtml(items) {
       return `<div class="cc">${items.map(it => {
         const f = Math.max(0, Math.min(1, it.pct));
-        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}"><div class="cc-h" style="height:${Math.round((1 - f) * 100)}%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div><p class="cc-v">${it.val}</p><p class="cc-l">${it.ico || it.lab}</p></div>`;
+        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}"><div class="cc-h" style="height:${Math.round((1 - f) * 100)}%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div>${it.ico ? "" : `<p class="cc-v">${it.val}</p>`}<p class="cc-l">${it.ico || it.lab}</p></div>`;
       }).join("")}</div>`;
     }
     const CI = {
