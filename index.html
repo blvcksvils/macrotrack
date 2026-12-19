@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261219-0537" />
+  <meta name="app-build" content="20261219-0654" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2589,7 +2589,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .cc-f { position:relative; width:100%; border-radius:16px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; font-size:11px; font-weight:600; box-sizing:border-box; min-height:30px; }
     .cc-i.sel .cc-p { box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset; }
     .cc-v { font-size:12px; font-weight:600; color:var(--text); margin:0; white-space:nowrap; }
-    .cc-l { font-size:11px; color:var(--muted-2); margin:0; white-space:nowrap; }
+    .cc-l { display:flex; justify-content:center; font-size:11px; color:var(--muted-2); margin:0; white-space:nowrap; }
     #week-card .cc, #insights-card .cc { margin:6px 0 10px; }
     #week-card .cc-p, #insights-card .cc-p { height:96px; border-radius:14px; }
     #week-card .cc-f, #insights-card .cc-f { border-radius:14px; }
@@ -8344,9 +8344,17 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function colsHtml(items) {
       return `<div class="cc">${items.map(it => {
         const f = Math.max(0, Math.min(1, it.pct));
-        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}"><div class="cc-h" style="height:${Math.round((1 - f) * 100)}%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div><p class="cc-v">${it.val}</p><p class="cc-l">${it.lab}</p></div>`;
+        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}"><div class="cc-h" style="height:${Math.round((1 - f) * 100)}%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div><p class="cc-v">${it.val}</p><p class="cc-l">${it.ico || it.lab}</p></div>`;
       }).join("")}</div>`;
     }
+    const CI = {
+      bottle: "M104 24h48v32h-48ZM104 56h48l20 36v128a16 16 0 0 1-16 16H100a16 16 0 0 1-16-16V92Z",
+      avocado: "M128 24c-20 0-28 24-34 44-6 20-38 44-38 92a72 72 0 0 0 144 0c0-48-32-72-38-92-6-20-14-44-34-44ZM128 138a26 26 0 1 0 0 52 26 26 0 0 0 0-52Z",
+      drumstick: "M176 24a56 56 0 0 0-50 81l-62 62a24 24 0 1 0 25 25l62-62A56 56 0 1 0 176 24Z"
+    };
+    const ci = (name, color) => CI[name]
+        ? `<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="${color}" stroke-width="16" stroke-linejoin="round" style="display:block"><path d="${CI[name]}"/></svg>`
+        : `<svg width="20" height="20" viewBox="0 0 24 24" fill="${color}" style="display:block"><path transform="scale(.09375)" d="${PH[name]}"/></svg>`;
     const DJ = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
     function colSeries(kind, end) {
       const fr1 = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR");
@@ -15369,9 +15377,9 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const mg = currentDate === todayISO() ? (getActiveCaffeineEnergy(currentDate, day) || {}).activeMg : undefined;
           const cf = mg !== undefined ? mg : Math.round(getCaffeineBreakdown(day).totalMg), cp = clamp(cf / 300);
           const mk = (k, lab, v, g, color, unit) => { const r = Math.round(g - v); return { k, lab, color, pct: g > 0 ? v / g : 0, val: d.rem ? (r < 0 ? "+" + (-r) : String(r)) : String(Math.round(v)), inner: Math.round(g > 0 ? v / g * 100 : 0) + "%" }; };
-          const it = [mk("kcal", "Kcal", d.k[0], d.k[1], "#f2f2f4"), mk("p", "P", d.p[0], d.p[1], "#f87171"), mk("c", "G", d.c[0], d.c[1], "#fb923c"), mk("f", "L", d.f[0], d.f[1], "#22d3ee"),
-            { k: "w", lab: "E", color: "#38bdf8", pct: clamp(w / 4.5), val: d.rem ? fr(Math.max(0, 4.5 - w), 1) : fr(w, 1), inner: Math.round(clamp(w / 4.5) * 100) + "%" },
-            { k: "m", lab: "C", color: cp >= .75 ? "#fb7185" : cp >= .4 ? "#fbbf24" : "#34d399", pct: cp, val: cf + "", inner: Math.round(cp * 100) + "%" }];
+          const it = [{ ...mk("kcal", "Kcal", d.k[0], d.k[1], "#f2f2f4"), ico: ci("flame", "#f2f2f4") }, { ...mk("p", "P", d.p[0], d.p[1], "#f87171"), ico: ci("drumstick", "#f87171") }, { ...mk("c", "G", d.c[0], d.c[1], "#fb923c"), ico: ci("wheat", "#fb923c") }, { ...mk("f", "L", d.f[0], d.f[1], "#22d3ee"), ico: ci("avocado", "#22d3ee") },
+            { k: "w", lab: "E", ico: ci("bottle", "#38bdf8"), color: "#38bdf8", pct: clamp(w / 4.5), val: d.rem ? fr(Math.max(0, 4.5 - w), 1) : fr(w, 1), inner: Math.round(clamp(w / 4.5) * 100) + "%" },
+            { k: "m", lab: "C", ico: ci("coffee", cp >= .75 ? "#fb7185" : cp >= .4 ? "#fbbf24" : "#34d399"), color: cp >= .75 ? "#fb7185" : cp >= .4 ? "#fbbf24" : "#34d399", pct: cp, val: cf + "", inner: Math.round(cp * 100) + "%" }];
           cbox.innerHTML = colsHtml(it);
         } catch (_) {}
       }
