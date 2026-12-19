@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261218-1539" />
+  <meta name="app-build" content="20261218-1544" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2532,6 +2532,9 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .ft-lg-l { display:inline-block; width:14px; height:2px; border-radius:2px; background:#fbbf24; }
     .ft-lg-b { display:inline-block; width:9px; height:9px; border-radius:3px; background:rgba(255,255,255,.16); }
     .ai-all-box { margin-top:8px; display:flex; flex-direction:column; gap:8px; }
+    .aa-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .aa-actions.hidden { display:none; }
+    .aa-actions .reuse-btn { width:100%; min-height:44px; justify-content:center; }
     .aa-row { background:var(--card-in); border-radius:14px; padding:10px 12px; }
     .aa-h { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted-2); }
     .aa-h b { color:var(--text); font-size:11px; }
@@ -4148,6 +4151,10 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 
             <div class="ai-result-box hidden" id="ai-weekly-result"></div>
             <button class="reuse-btn full-width" id="btn-ai-all" type="button" style="margin-top:8px;">✨ Tout générer</button>
+            <div class="aa-actions hidden" id="ai-all-actions">
+              <button type="button" class="reuse-btn" data-aa="all">Tout copier</button>
+              <button type="button" class="reuse-btn" data-aa="clear">Tout vider</button>
+            </div>
             <div class="ai-all-box hidden" id="ai-all-result"></div>
           </div>
         </div>
@@ -12340,7 +12347,7 @@ ${feel ? `\nMon ressenti de la semaine, noté sur les curseurs du bilan (0 à 10
     // Bilan complet : toutes les questions d'un coup, l'une après l'autre pour que les réponses restent cohérentes
     (function coachAll() {
       const ORDER = ["q04", "q05", "q08", "q15", "q16", "q17", "q18"];
-      const btn = document.getElementById("btn-ai-all"), box = document.getElementById("ai-all-result");
+      const btn = document.getElementById("btn-ai-all"), box = document.getElementById("ai-all-result"), acts = document.getElementById("ai-all-actions");
       if (!btn || !box) return;
       let running = false;
       const rangeKeyNow = () => { const r = getNormalizedAiRange(); return `${r.start}|${r.end}`; };
@@ -12351,8 +12358,9 @@ ${feel ? `\nMon ressenti de la semaine, noté sur les curseurs du bilan (0 à 10
           return `<div class="aa-row"><div class="aa-h"><b>${k.toUpperCase()}</b><span>${escapeHtml(t)}</span>${ok ? `<button type="button" class="aa-copy" data-aa="${k}" aria-label="Copier la réponse ${k.toUpperCase()}">Copier</button>` : ""}</div><div class="aa-t${ok ? "" : " aa-none"}">${ok ? escapeHtml(a.text) : (errKey === k ? "Échec : relance pour réessayer" : "—")}</div></div>`;
         }).join("");
         const any = ORDER.some(k => coachAnswers[k] && coachAnswers[k].range === rk);
-        box.innerHTML = rows + (any ? `<button type="button" class="reuse-btn full-width aa-all" data-aa="all">Tout copier</button>` : "");
+        box.innerHTML = rows;
         box.classList.toggle("hidden", !any && !running);
+        if (acts) acts.classList.toggle("hidden", !any || running);
       }
       btn.addEventListener("click", async () => {
         if (running) return;
@@ -12367,14 +12375,21 @@ ${feel ? `\nMon ressenti de la semaine, noté sur les curseurs du bilan (0 à 10
           }
         } finally { running = false; btn.disabled = false; btn.textContent = label; paint(failed); loadCoachCtx(); }
       });
-      box.addEventListener("click", e => {
+      const onAA = e => {
         const b = e.target.closest("[data-aa]"); if (!b) return;
         const rk = rangeKeyNow(), one = k => { const a = coachAnswers[k]; return a && a.range === rk ? a.text : ""; };
-        if (b.dataset.aa === "all") {
+        if (b.dataset.aa === "clear") {
+          if (running || !confirm("Vider toutes les réponses générées pour cette période ?")) return;
+          ORDER.forEach(k => { if (coachAnswers[k] && coachAnswers[k].range === rk) delete coachAnswers[k]; });
+          try { const h = coachHistRead(); ORDER.forEach(k => { if (h[k]) h[k] = h[k].filter(x => x.range !== rk); }); localStorage.setItem(COACH_HIST_KEY, JSON.stringify(h)); } catch (_) {}
+          paint(); loadCoachCtx();
+        } else if (b.dataset.aa === "all") {
           const txt = ORDER.filter(k => one(k)).map(k => `${k.toUpperCase()} — ${COACH_QUESTION_SPECS[k].title}\n${one(k)}`).join("\n\n");
           copyToClipboard(txt, "Bilan copié");
         } else copyToClipboard(one(b.dataset.aa), "Réponse copiée");
-      });
+      };
+      box.addEventListener("click", onAA);
+      if (acts) acts.addEventListener("click", onAA);
       document.addEventListener("change", e => { if (e.target && (e.target.id === "ai-date-from" || e.target.id === "ai-date-to")) paint(); });
       paint();
     })();
