@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261219-0536" />
+  <meta name="app-build" content="20261219-0537" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15369,7 +15369,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const mg = currentDate === todayISO() ? (getActiveCaffeineEnergy(currentDate, day) || {}).activeMg : undefined;
           const cf = mg !== undefined ? mg : Math.round(getCaffeineBreakdown(day).totalMg), cp = clamp(cf / 300);
           const mk = (k, lab, v, g, color, unit) => { const r = Math.round(g - v); return { k, lab, color, pct: g > 0 ? v / g : 0, val: d.rem ? (r < 0 ? "+" + (-r) : String(r)) : String(Math.round(v)), inner: Math.round(g > 0 ? v / g * 100 : 0) + "%" }; };
-          const it = [mk("kcal", "K", d.k[0], d.k[1], "#f2f2f4"), mk("p", "P", d.p[0], d.p[1], "#f87171"), mk("c", "G", d.c[0], d.c[1], "#fb923c"), mk("f", "L", d.f[0], d.f[1], "#22d3ee"),
+          const it = [mk("kcal", "Kcal", d.k[0], d.k[1], "#f2f2f4"), mk("p", "P", d.p[0], d.p[1], "#f87171"), mk("c", "G", d.c[0], d.c[1], "#fb923c"), mk("f", "L", d.f[0], d.f[1], "#22d3ee"),
             { k: "w", lab: "E", color: "#38bdf8", pct: clamp(w / 4.5), val: d.rem ? fr(Math.max(0, 4.5 - w), 1) : fr(w, 1), inner: Math.round(clamp(w / 4.5) * 100) + "%" },
             { k: "m", lab: "C", color: cp >= .75 ? "#fb7185" : cp >= .4 ? "#fbbf24" : "#34d399", pct: cp, val: cf + "", inner: Math.round(cp * 100) + "%" }];
           cbox.innerHTML = colsHtml(it);
