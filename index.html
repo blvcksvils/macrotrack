@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261220-1246" />
+  <meta name="app-build" content="20261220-1249" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8551,9 +8551,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       box.innerHTML = `<div class="eyebrow">MUSCLES</div><strong style="font-size:14.5px;">${sel ? "Séries du jour" : "7 derniers jours"}</strong>
         <div class="mb-days">${chips}</div>
         ${radar}
-        ${entries.length ? `<div class="mb-list">${entries.map(([m, v]) => `<div class="mb-r"><span>${escapeHtml(m)}</span><span class="mb-b"><i style="width:${Math.max(4, Math.round(v / mx * 100))}%"></i></span><span class="mb-v">${fm(v)}</span></div>`).join("")}</div>` : `<div class="mb-e">Aucune séance Hevy ${sel ? "ce jour-là" : "sur les 7 derniers jours"}.</div>`}
-        ${entries.length && none.length ? `<div class="mb-n2">Aucune série : ${none.map(m => escapeHtml(m.toLowerCase())).join(", ")}</div>` : ""}
-        ${entries.length && estimated ? `<div class="mb-n2">Certaines séances ont des muscles estimés d'après le nom des exercices.</div>` : ""}`;
+        ${entries.length ? `<div class="mb-list">${entries.map(([m, v]) => `<div class="mb-r"><span>${escapeHtml(m)}</span><span class="mb-b"><i style="width:${Math.max(4, Math.round(v / mx * 100))}%"></i></span><span class="mb-v">${fm(v)}</span></div>`).join("")}</div>` : `<div class="mb-e">Aucune séance Hevy ${sel ? "ce jour-là" : "sur les 7 derniers jours"}.</div>`}`;
     }
     document.addEventListener("click", e => {
       const b = e.target.closest && e.target.closest("[data-mus]"); if (!b) return;
