@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261220-1244" />
+  <meta name="app-build" content="20261220-1246" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3427,10 +3427,10 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     #muscles-card .mb-v { text-align:right; }
     #muscles-card .mb-n2, #muscles-card .mb-e { font-size:12px; color:var(--muted-2); margin-top:8px; }
     #patterns-card .pt-s { font-size:12px; color:var(--muted-2); margin:2px 0 10px; }
-    #patterns-card .pt-c { background:rgba(127,127,127,.09); border-radius:14px; padding:12px 13px; margin-top:8px; }
-    #patterns-card .pt-t { font-size:12px; color:var(--muted-2); margin-bottom:4px; }
-    #patterns-card .pt-h { font-size:14px; font-weight:600; line-height:1.3; margin-bottom:10px; }
-    #patterns-card .pt-r { display:grid; grid-template-columns:112px 1fr 60px; gap:8px; align-items:center; font-size:12px; padding:3px 0; }
+    #patterns-card .pt-c { background:rgba(127,127,127,.09); border-radius:12px; padding:9px 11px; margin-top:6px; }
+    #patterns-card .pt-t { font-size:11px; color:var(--muted-2); margin-bottom:2px; }
+    #patterns-card .pt-h { font-size:13px; font-weight:600; line-height:1.25; margin-bottom:6px; }
+    #patterns-card .pt-r { display:grid; grid-template-columns:104px 1fr 56px; gap:8px; align-items:center; font-size:11.5px; padding:1px 0; }
     #patterns-card .pt-l { color:var(--muted-2); }
     #patterns-card .pt-b { height:8px; border-radius:4px; background:rgba(127,127,127,.18); display:block; }
     #patterns-card .pt-b i { display:block; height:8px; border-radius:4px; background:var(--blue-bright); }
@@ -8569,7 +8569,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const f1 = v => (Math.round(Math.abs(v) * 10) / 10).toLocaleString("fr-FR");
       const sleepOf = iso => { const d = store[iso] ? getDay(iso) : null; const h = d ? getEffectiveSleepHours(iso, d) : 0; return h > 0 ? h : null; };
       const cards = [];
-      const card = (title, head, rows, note) => `<div class="pt-c"><div class="pt-t">${title}</div><div class="pt-h">${head}</div>${rows.map(r => `<div class="pt-r"><span class="pt-l">${r.lab}</span><span class="pt-b"><i style="width:${Math.max(4, Math.round(r.pct))}%;${r.hi ? "" : "background:var(--muted-2)"}"></i></span><span class="pt-v">${r.val}</span></div>`).join("")}<div class="pt-n">${note}</div></div>`;
+      const card = (title, head, rows, note) => `<div class="pt-c"><div class="pt-t">${title}</div><div class="pt-h">${head}</div>${rows.map(r => `<div class="pt-r"><span class="pt-l">${r.lab}</span><span class="pt-b"><i style="width:${Math.max(4, Math.round(r.pct))}%;${r.hi ? "" : "background:var(--muted-2)"}"></i></span><span class="pt-v">${r.val}</span></div>`).join("")}</div>`;
       const bars = (a, b) => { const m = Math.max(Math.abs(a), Math.abs(b), 1e-9); return [Math.abs(a) / m * 90, Math.abs(b) / m * 90]; };
 
       // 1. Sommeil de la nuit et charge soulevée le jour même
@@ -8631,7 +8631,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         }
       } catch (_) {}
 
-      box.innerHTML = `<div class="eyebrow">TENDANCES</div><strong style="font-size:14.5px;">Ce que tes données montrent</strong><div class="pt-s">${N} jours, simples tendances</div>` +
+      box.innerHTML = `<div class="eyebrow">TENDANCES</div><strong style="font-size:14.5px;display:block;margin-bottom:4px;">Ce que tes données montrent</strong>` +
         (cards.length ? cards.join("") : `<div class="pt-e">Pas encore assez de données : il faut une dizaine de séances, une vingtaine de nuits ou six semaines.</div>`);
     }
 
