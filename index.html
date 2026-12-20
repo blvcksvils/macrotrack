@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261220-1208" />
+  <meta name="app-build" content="20261220-1244" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3412,15 +3412,14 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     #muscles-card .mb-d b { font-size:13px; font-weight:600; color:var(--text); }
     #muscles-card .mb-d.on { background:var(--blue-bright); color:#fff; }
     #muscles-card .mb-d.on b { color:#fff; }
-    #muscles-card .mb-figs { display:flex; justify-content:center; gap:14px; margin:6px 0 4px; }
-    #muscles-card .mb-fig { display:flex; flex-direction:column; align-items:center; font-size:11px; color:var(--muted-2); width:38%; }
-    #muscles-card .mb-fig svg { width:100%; height:auto; }
-    #muscles-card .mb-n { fill:rgba(127,127,127,.10); }
-    #muscles-card .mb-0 { fill:rgba(127,127,127,.20); stroke:var(--card); stroke-width:1.5; }
-    #muscles-card .mb-1 { fill:var(--blue-bright); fill-opacity:.38; stroke:var(--card); stroke-width:1.5; }
-    #muscles-card .mb-2 { fill:var(--blue-bright); fill-opacity:.68; stroke:var(--card); stroke-width:1.5; }
-    #muscles-card .mb-3 { fill:var(--blue-bright); stroke:var(--card); stroke-width:1.5; }
-    #muscles-card .mb-l { fill:none; stroke:var(--card); stroke-width:1.4; stroke-linecap:round; }
+    #muscles-card .mr { display:block; width:100%; max-width:300px; margin:6px auto 0; }
+    #muscles-card .mr-g { fill:none; stroke:rgba(127,127,127,.28); stroke-width:.8; }
+    #muscles-card .mr-t { fill:var(--muted-2); font-size:9.5px; }
+    #muscles-card .mr-c { fill:var(--blue-bright); fill-opacity:.28; stroke:var(--blue-bright); stroke-width:1.8; stroke-linejoin:round; }
+    #muscles-card .mr-p { fill:none; stroke:var(--muted-2); stroke-width:1.2; stroke-dasharray:3 3; stroke-linejoin:round; }
+    #muscles-card .mr-lg { display:flex; justify-content:center; gap:16px; font-size:11px; color:var(--muted-2); margin:2px 0 6px; }
+    #muscles-card .mr-lg i { display:inline-block; width:14px; height:0; border-top:2px solid var(--blue-bright); vertical-align:middle; margin-right:6px; }
+    #muscles-card .mr-lg i.p { border-top:2px dashed var(--muted-2); }
     #muscles-card .mb-list { margin-top:8px; }
     #muscles-card .mb-r { display:grid; grid-template-columns:96px 1fr 34px; gap:8px; align-items:center; font-size:13px; padding:4px 0; }
     #muscles-card .mb-b { height:6px; border-radius:3px; background:rgba(127,127,127,.18); display:block; }
@@ -8505,45 +8504,53 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (e.target.closest && e.target.closest("#btn-wk-bilan")) { switchMainTab("radar"); setTimeout(() => { const b = document.getElementById("btn-ai-all"); b && b.scrollIntoView({ block: "center" }); }, 250); }
     });
     // ---------- Muscles travaillés (7 derniers jours, d'après Hevy) ----------
-    const MUS_FRONT = [["Épaules", "M62 70 Q44 72 40 96 Q46 104 56 100 Q62 90 66 76 Z", 1], ["Pectoraux", "M100 74 L100 118 Q84 126 68 112 Q62 96 66 80 Q84 70 100 74 Z", 1], ["Abdos", "M86 124 Q100 128 114 124 L112 196 Q100 204 88 196 Z", 0], ["Biceps", "M42 100 Q36 120 38 148 L52 150 Q58 126 56 104 Q50 104 42 100 Z", 1], ["Avant-bras", "M38 154 L30 212 L44 216 Q52 186 53 156 Z", 1], ["Quadriceps", "M70 206 Q86 214 100 210 L98 292 Q86 300 76 290 Q68 250 70 206 Z", 1], ["Mollets", "M78 300 Q88 304 94 300 L92 372 Q86 380 80 372 Z", 1], ["Trapèzes", "M100 58 L84 64 Q76 68 66 72 Q84 70 100 74 Z", 1]];
-    const MUS_BACK = [["Dos", "M66 90 Q64 120 72 160 Q86 168 98 150 L100 126 Q84 114 66 90 Z", 1], ["Épaules", "M62 70 Q44 72 40 96 Q46 104 56 100 Q62 90 66 76 Z", 1], ["Trapèzes", "M100 58 L78 68 Q70 74 64 84 Q84 96 100 120 Q116 96 136 84 Q130 74 122 68 Z", 0], ["Lombaires", "M88 160 L112 160 L114 202 Q100 208 86 202 Z", 0], ["Triceps", "M42 100 Q36 120 38 148 L52 150 Q58 126 56 104 Q50 104 42 100 Z", 1], ["Avant-bras", "M38 154 L30 212 L44 216 Q52 186 53 156 Z", 1], ["Fessiers", "M70 206 Q86 198 99 206 L99 244 Q84 254 72 242 Q66 224 70 206 Z", 1], ["Ischios", "M72 250 Q88 256 98 250 L96 306 Q86 312 76 304 Q70 280 72 250 Z", 1], ["Mollets", "M76 314 Q88 318 96 314 L94 376 Q86 384 80 376 Z", 1]];
-    const MUS_CORE = ["Pectoraux", "Dos", "Épaules", "Biceps", "Triceps", "Quadriceps", "Ischios", "Fessiers", "Mollets", "Abdos"];
+    const MUS_CORE = ["Pectoraux", "Dos", "Épaules", "Biceps", "Triceps", "Abdos", "Quadriceps", "Ischios", "Fessiers", "Mollets"];
     window.__musSel = window.__musSel || null;
     function renderMuscles() {
       const box = document.getElementById("muscles-card"); if (!box) return;
       const today = todayISO(), days = Array.from({ length: 7 }, (_, i) => addDaysISO(today, i - 6));
+      const prevDays = Array.from({ length: 7 }, (_, i) => addDaysISO(today, i - 13));
       const sel = days.includes(window.__musSel) ? window.__musSel : null;
-      const set = {}; let estimated = false, nWk = 0;
-      getAllHevyWorkouts(7).forEach(w => {
-        if (sel && w.iso !== sel) return;
-        if (!days.includes(w.iso)) return;
-        nWk++;
-        (Array.isArray(w.exercises) ? w.exercises : []).forEach(ex => {
-          const n = Number(ex.setsCount) || (Array.isArray(ex.sets) ? ex.sets.length : 0);
-          if (!n) return;
-          if (!ex.exact) estimated = true;
-          (Array.isArray(ex.muscles) ? ex.muscles : []).forEach(m => { set[m] = (set[m] || 0) + n; });
-          (Array.isArray(ex.secondary) ? ex.secondary : []).forEach(m => { set[m] = (set[m] || 0) + n / 2; });
+      const all = getAllHevyWorkouts(14);
+      let estimated = false;
+      const agg = list => {
+        const set = {};
+        all.forEach(w => {
+          if (!list.includes(w.iso)) return;
+          (Array.isArray(w.exercises) ? w.exercises : []).forEach(ex => {
+            const n = Number(ex.setsCount) || (Array.isArray(ex.sets) ? ex.sets.length : 0);
+            if (!n) return;
+            if (!ex.exact) estimated = true;
+            (Array.isArray(ex.muscles) ? ex.muscles : []).forEach(m => { set[m] = (set[m] || 0) + n; });
+            (Array.isArray(ex.secondary) ? ex.secondary : []).forEach(m => { set[m] = (set[m] || 0) + n / 2; });
+          });
         });
-      });
-      const lowMax = sel ? 3 : 6, midMax = sel ? 6 : 11;
-      const lvl = v => !v ? 0 : v <= lowMax ? 1 : v <= midMax ? 2 : 3;
-      const reg = (list, flip) => list.map(([m, d, mir]) => {
-        const c = "mb-" + lvl(set[m] || 0);
-        return `<path class="${c}" d="${d}"/>` + (mir ? `<path class="${c}" d="${d}" transform="translate(200 0) scale(-1 1)"/>` : "");
-      }).join("");
-      const fig = (list, lab) => `<div class="mb-fig"><svg viewBox="0 0 200 400" role="img" aria-label="${lab}"><ellipse class="mb-n" cx="100" cy="30" rx="17" ry="21"/><path class="mb-n" d="M62 66 Q100 56 138 66 L134 130 Q130 176 128 204 Q114 216 100 216 Q86 216 72 204 Q70 176 66 130 Z"/><path class="mb-n" d="M70 204 L100 214 L98 380 L78 380 L74 296 Z"/><path class="mb-n" d="M130 204 L100 214 L102 380 L122 380 L126 296 Z"/><path class="mb-n" d="M60 70 Q42 72 38 100 L30 214 L46 218 Q56 160 62 100 Z"/><path class="mb-n" d="M140 70 Q158 72 162 100 L170 214 L154 218 Q144 160 138 100 Z"/><rect class="mb-n" x="91" y="48" width="18" height="12" rx="4"/><ellipse class="mb-n" cx="28" cy="224" rx="8" ry="11"/><ellipse class="mb-n" cx="172" cy="224" rx="8" ry="11"/><ellipse class="mb-n" cx="84" cy="386" rx="11" ry="6"/><ellipse class="mb-n" cx="116" cy="386" rx="11" ry="6"/>${reg(list)}${lab === "Face" ? '<path class="mb-l" d="M88 148 H112 M88 168 H112 M100 128 V198"/>' : '<path class="mb-l" d="M100 62 V200"/>'}</svg><span>${lab}</span></div>`;
+        return set;
+      };
+      const set = agg(sel ? [sel] : days), prev = sel ? null : agg(prevDays);
       const fm = v => (Math.round(v * 2) / 2).toLocaleString("fr-FR");
       const entries = Object.entries(set).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
       const mx = Math.max(1, ...entries.map(e => e[1]));
       const none = MUS_CORE.filter(m => !set[m]);
+
+      // Graphique en toile d'araignée : période actuelle (plein) et 7 jours précédents (pointillés)
+      const N = MUS_CORE.length, R = 78, C = 120;
+      const top = Math.max(6, ...MUS_CORE.map(m => set[m] || 0), ...MUS_CORE.map(m => prev ? (prev[m] || 0) : 0));
+      const pt = (i, k) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + Math.cos(a) * R * k, C + Math.sin(a) * R * k]; };
+      const poly = (src, k0) => MUS_CORE.map((m, i) => pt(i, Math.min(1, (src[m] || 0) / top)).map(v => Math.round(v * 10) / 10).join(",")).join(" ");
+      const rings = [0.25, 0.5, 0.75, 1].map(k => `<polygon class="mr-g" points="${MUS_CORE.map((m, i) => pt(i, k).join(",")).join(" ")}"/>`).join("");
+      const axes = MUS_CORE.map((m, i) => { const [x, y] = pt(i, 1); return `<line class="mr-g" x1="${C}" y1="${C}" x2="${x}" y2="${y}"/>`; }).join("");
+      const labs = MUS_CORE.map((m, i) => { const [x, y] = pt(i, 1.2), anc = x < C - 6 ? "end" : x > C + 6 ? "start" : "middle"; return `<text class="mr-t" x="${x}" y="${y + 3}" text-anchor="${anc}">${m}</text>`; }).join("");
+      const radar = entries.length || (prev && Object.keys(prev).length)
+        ? `<svg class="mr" viewBox="-34 4 308 232" role="img" aria-label="Répartition des séries par muscle">${rings}${axes}${prev && Object.keys(prev).length ? `<polygon class="mr-p" points="${poly(prev)}"/>` : ""}<polygon class="mr-c" points="${poly(set)}"/>${labs}</svg>${prev && Object.keys(prev).length ? `<div class="mr-lg"><span><i class="c"></i>7 derniers jours</span><span><i class="p"></i>7 jours précédents</span></div>` : ""}` : "";
+
       const chips = days.map(iso => {
         const d = new Date(iso + "T12:00:00");
         return `<button type="button" class="mb-d${iso === sel ? " on" : ""}" data-mus="${iso}" aria-pressed="${iso === sel}"><span>${["D", "L", "M", "M", "J", "V", "S"][d.getDay()]}</span><b>${Number(iso.slice(8))}</b></button>`;
       }).join("");
       box.innerHTML = `<div class="eyebrow">MUSCLES</div><strong style="font-size:14.5px;">${sel ? "Séries du jour" : "7 derniers jours"}</strong>
         <div class="mb-days">${chips}</div>
-        <div class="mb-figs">${fig(MUS_FRONT, "Face")}${fig(MUS_BACK, "Dos")}</div>
+        ${radar}
         ${entries.length ? `<div class="mb-list">${entries.map(([m, v]) => `<div class="mb-r"><span>${escapeHtml(m)}</span><span class="mb-b"><i style="width:${Math.max(4, Math.round(v / mx * 100))}%"></i></span><span class="mb-v">${fm(v)}</span></div>`).join("")}</div>` : `<div class="mb-e">Aucune séance Hevy ${sel ? "ce jour-là" : "sur les 7 derniers jours"}.</div>`}
         ${entries.length && none.length ? `<div class="mb-n2">Aucune série : ${none.map(m => escapeHtml(m.toLowerCase())).join(", ")}</div>` : ""}
         ${entries.length && estimated ? `<div class="mb-n2">Certaines séances ont des muscles estimés d'après le nom des exercices.</div>` : ""}`;
