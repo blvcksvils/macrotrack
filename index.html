@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261220-0822" />
+  <meta name="app-build" content="20261220-1112" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7387,6 +7387,13 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
               .map(x => `  ${x.ok ? "✅" : "❌"} ${new Date(x.ts || 0).toLocaleString("fr-FR")} • ${(x.metrics || []).join(",") || "—"} • ${x.workouts || 0} séance(s)${x.err ? " • " + x.err : ""}`))
           : ["Dernières réceptions du Worker : aucune (Worker sans healthLog ou rien reçu)"]),
         (healthMeta && healthMeta.ts && Date.now() - Number(healthMeta.ts) > 12 * 3600e3) ? "⚠️ Rien reçu depuis plus de 12 h : vérifie l'automatisation Health Auto Export." : "",
+        (() => {
+          try {
+            const n = performance.getEntriesByType("navigation")[0], pf = window.__perf || {};
+            const kb = k => Math.round(((localStorage.getItem(k) || "").length) / 1024);
+            return `Mesures d'ouverture : page chargée en ${n ? Math.round(n.domContentLoadedEventEnd) : "?"} ms • journal téléchargé ${pf.logsKb != null ? pf.logsKb + " Ko en " + pf.logsMs + " ms" : "pas encore"} • santé téléchargée ${pf.healthKb != null ? pf.healthKb + " Ko" : "pas encore"} • stockage local ${kb("macrotrack_ascend_logs_v4")} Ko (journal) + ${kb(HEALTH_KEY)} Ko (santé)`;
+          } catch (_) { return ""; }
+        })(),
         `Données brutes (${currentDate}) : ${curRaw ? JSON.stringify(curRaw) : "null (aucune donnée pour cette date)"}`
       ].filter(Boolean);
       lastHealthDiag = lines.join("\n");
@@ -7471,7 +7478,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           if (showToast) toast(errNote);
           return false;
         }
-        const rh = await resHealth.json();
+        const __ht = await resHealth.text();
+        window.__perf = Object.assign(window.__perf || {}, { healthKb: Math.round(__ht.length / 1024) });
+        const rh = JSON.parse(__ht);
         const rm = resMeta.ok ? await resMeta.json() : null;
 
         if (rh && typeof rh === "object") {
@@ -7524,12 +7533,15 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       setSyncState("syncing", "Synchronisation cloud...");
       try {
         const userBase = `${baseUrl}/users/${encodeURIComponent(uid)}`;
+        const __t0 = performance.now();
         const [resLogs, resStock] = await Promise.all([
           fetch(`${userBase}/logs.json`, { cache: "no-store" }),
           fetch(`${userBase}/stockMeta.json`, { cache: "no-store" })
         ]);
         if (!resLogs.ok) throw new Error(resLogs.status === 404 ? "HTTP 404 (URL Firebase introuvable)" : "HTTP " + resLogs.status);
-        const remoteLogs = await resLogs.json();
+        const __txt = await resLogs.text();
+        window.__perf = Object.assign(window.__perf || {}, { logsMs: Math.round(performance.now() - __t0), logsKb: Math.round(__txt.length / 1024) });
+        const remoteLogs = JSON.parse(__txt);
         const remoteStock = resStock.ok ? await resStock.json() : null;
 
         let updated = false;
