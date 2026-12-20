@@ -1,4 +1,4 @@
-const CACHE_NAME = "macrotrack-v7";
+const CACHE_NAME = "macrotrack-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -31,25 +31,16 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Vérification de mise à jour de l'appli : toujours directement sur le réseau
-  if (url.searchParams.has("chk")) return;
 
-  // Ouverture immédiate depuis la copie enregistrée, mise à jour récupérée en arrière-plan
   event.respondWith(
-    caches.open(CACHE_NAME).then(async cache => {
-      const cached = await cache.match(req, { ignoreSearch: true });
-      const refresh = fetch(req, { cache: "no-cache" })
-        .then(res => {
-          if (res && res.ok) cache.put(req, res.clone());
-          return res;
-        })
-        .catch(() => null);
-      if (cached) {
-        event.waitUntil(refresh);
-        return cached;
-      }
-      const res = await refresh;
-      return res || Response.error();
-    })
+    fetch(req)
+      .then(res => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });
