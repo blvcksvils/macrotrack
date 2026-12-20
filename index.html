@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261219-1603" />
+  <meta name="app-build" content="20261220-0822" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2591,6 +2591,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .cc-f { position:relative; width:100%; border-radius:16px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; font-size:11px; font-weight:600; box-sizing:border-box; min-height:30px; }
     .cc-i.sel .cc-p { box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset; }
     .cc-v { font-size:12px; font-weight:600; color:var(--text); margin:0; white-space:nowrap; }
+    .cc-l sup { font-size:.68em; line-height:0; vertical-align:super; margin-left:1px; }
     .cc-l { display:flex; justify-content:center; font-size:11px; color:var(--muted-2); margin:0; white-space:nowrap; }
     #week-card .cc, #insights-card .cc { margin:6px 0 10px; }
     #week-card .cc-p, #insights-card .cc-p { height:96px; border-radius:14px; }
@@ -8347,7 +8348,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function colsHtml(items) {
       return `<div class="cc">${items.map(it => {
         const f = Math.max(0, Math.min(1, it.pct));
-        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}"><div class="cc-h" style="height:100%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div>${it.ico ? "" : `<p class="cc-v">${it.val}</p>`}<p class="cc-l">${it.ico || it.lab}</p></div>`;
+        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}"><div class="cc-h" style="height:100%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div>${it.ico ? "" : `<p class="cc-v">${it.val}</p>`}<p class="cc-l">${it.ico || `<span>${it.lab}</span>`}</p></div>`;
       }).join("")}</div>`;
     }
     const CI = {
@@ -8443,7 +8444,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           <div class="wk-k"><small>Sommeil moy.</small><b>${sl === null ? "—" : formatSleepHours(sl)}</b>${sl !== null && slP !== null ? diff(sl * 60, slP * 60, 0, " min", x => x < 0) : ""}</div>
         </div>
         <div class="wk-days" title="Jours dans la cible calorique (±10 %)">${dots}</div>
-        ${COLS_ON() ? `<div data-colend="${end}">${colsHtml(cur.map(iso => { const x = info(iso), tg = x && x.st.targets && x.st.targets.kcal || 0, v = x ? x.st.valKcal : 0, ok = tg > 0 && Math.abs(v - tg) / tg <= 0.1; return { k: "kcal", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + Number(iso.slice(8)), color: ok ? "#4ade80" : "#fbbf24", pct: tg > 0 ? v / tg : 0, val: v > 0 ? Math.round(v).toLocaleString("fr-FR") : "—", inner: "" }; }))}${colsHtml(cur.map(iso => { const d = store[iso] ? getDay(iso) : null, h = d ? getEffectiveSleepHours(iso, d) || 0 : 0; return { k: "sleep", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + Number(iso.slice(8)), color: "#a78bfa", pct: h / 8, val: h ? formatSleepHours(h) : "—", inner: "" }; }))}</div>` : ""}
+        ${COLS_ON() ? `<div data-colend="${end}">${colsHtml(cur.map(iso => { const x = info(iso), tg = x && x.st.targets && x.st.targets.kcal || 0, v = x ? x.st.valKcal : 0, ok = tg > 0 && Math.abs(v - tg) / tg <= 0.1; return { k: "kcal", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", color: ok ? "#4ade80" : "#fbbf24", pct: tg > 0 ? v / tg : 0, val: v > 0 ? Math.round(v).toLocaleString("fr-FR") : "—", inner: "" }; }))}${colsHtml(cur.map(iso => { const d = store[iso] ? getDay(iso) : null, h = d ? getEffectiveSleepHours(iso, d) || 0 : 0; return { k: "sleep", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", color: "#a78bfa", pct: h / 8, val: h ? formatSleepHours(h) : "—", inner: "" }; }))}</div>` : ""}
         <div class="wk-rows">
           <div><span>Régularité</span><span>${okN} jour${okN > 1 ? "s" : ""} sur ${tot} dans la cible</span></div>
           <div><span>Séances</span><span>${seances}</span></div>
