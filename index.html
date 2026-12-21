@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261220-1249" />
+  <meta name="app-build" content="20261221-0409" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3409,9 +3409,9 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 <style id="year-grid-css">
     #muscles-card .mb-days { display:flex; gap:6px; margin:10px 0 6px; }
     #muscles-card .mb-d { flex:1; border:0; border-radius:10px; background:rgba(127,127,127,.12); color:var(--muted-2); padding:6px 0; display:flex; flex-direction:column; align-items:center; gap:2px; font:inherit; font-size:11px; cursor:pointer; }
-    #muscles-card .mb-d b { font-size:13px; font-weight:600; color:var(--text); }
+    #muscles-card .mb-d { font-size:15px; font-weight:600; padding:9px 0; }
+    #muscles-card .mb-d sup { font-size:.68em; line-height:0; vertical-align:super; margin-left:1px; font-weight:500; }
     #muscles-card .mb-d.on { background:var(--blue-bright); color:#fff; }
-    #muscles-card .mb-d.on b { color:#fff; }
     #muscles-card .mr { display:block; width:100%; max-width:300px; margin:6px auto 0; }
     #muscles-card .mr-g { fill:none; stroke:rgba(127,127,127,.28); stroke-width:.8; }
     #muscles-card .mr-t { fill:var(--muted-2); font-size:9.5px; }
@@ -8546,7 +8546,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
       const chips = days.map(iso => {
         const d = new Date(iso + "T12:00:00");
-        return `<button type="button" class="mb-d${iso === sel ? " on" : ""}" data-mus="${iso}" aria-pressed="${iso === sel}"><span>${["D", "L", "M", "M", "J", "V", "S"][d.getDay()]}</span><b>${Number(iso.slice(8))}</b></button>`;
+        return `<button type="button" class="mb-d${iso === sel ? " on" : ""}" data-mus="${iso}" aria-pressed="${iso === sel}"><span>${["D", "L", "M", "M", "J", "V", "S"][d.getDay()]}<sup>${Number(iso.slice(8))}</sup></span></button>`;
       }).join("");
       box.innerHTML = `<div class="eyebrow">MUSCLES</div><strong style="font-size:14.5px;">${sel ? "Séries du jour" : "7 derniers jours"}</strong>
         <div class="mb-days">${chips}</div>
