@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261221-0805" />
+  <meta name="app-build" content="20261221-0824" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8388,7 +8388,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     const CI = {
       bottle: "M104 24h48v32h-48ZM104 56h48l20 36v128a16 16 0 0 1-16 16H100a16 16 0 0 1-16-16V92Z",
       avocado: "M128 24c-20 0-28 24-34 44-6 20-38 44-38 92a72 72 0 0 0 144 0c0-48-32-72-38-92-6-20-14-44-34-44ZM128 138a26 26 0 1 0 0 52 26 26 0 0 0 0-52Z",
-      drumstick: "M176 24a56 56 0 0 0-50 81l-62 62a24 24 0 1 0 25 25l62-62A56 56 0 1 0 176 24Z"
+      egg: "M80 56C108 36 150 40 176 58C192 68 214 66 228 82C252 108 244 150 218 176C196 198 170 202 146 210C114 220 76 224 50 202C22 178 22 132 34 104C42 82 62 68 80 56ZM90 124a34 34 0 1 0 68 0a34 34 0 1 0-68 0Z"
     };
     const ci = (name, color) => CI[name]
         ? `<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="${color}" stroke-width="16" stroke-linejoin="round" style="display:block"><path d="${CI[name]}"/></svg>`
@@ -15570,7 +15570,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const mg = currentDate === todayISO() ? (getActiveCaffeineEnergy(currentDate, day) || {}).activeMg : undefined;
           const cf = mg !== undefined ? mg : Math.round(getCaffeineBreakdown(day).totalMg), cp = clamp(cf / 300);
           const mk = (k, lab, v, g, color, unit) => { const r = Math.round(g - v); return { k, lab, color, pct: g > 0 ? v / g : 0, val: d.rem ? (r < 0 ? "+" + (-r) : String(r)) : String(Math.round(v)), inner: Math.round(g > 0 ? v / g * 100 : 0) + "%" }; };
-          const it = [{ ...mk("kcal", "Kcal", d.k[0], d.k[1], "#f2f2f4"), ico: ci("flame", "#f2f2f4") }, { ...mk("p", "P", d.p[0], d.p[1], "#f87171"), ico: ci("drumstick", "#f87171") }, { ...mk("c", "G", d.c[0], d.c[1], "#fb923c"), ico: ci("wheat", "#fb923c") }, { ...mk("f", "L", d.f[0], d.f[1], "#22d3ee"), ico: ci("avocado", "#22d3ee") },
+          const it = [{ ...mk("kcal", "Kcal", d.k[0], d.k[1], "#f2f2f4"), ico: ci("flame", "#f2f2f4") }, { ...mk("p", "P", d.p[0], d.p[1], "#f87171"), ico: ci("egg", "#f87171") }, { ...mk("c", "G", d.c[0], d.c[1], "#fb923c"), ico: ci("wheat", "#fb923c") }, { ...mk("f", "L", d.f[0], d.f[1], "#22d3ee"), ico: ci("avocado", "#22d3ee") },
             { k: "w", lab: "E", ico: ci("bottle", "#38bdf8"), color: "#38bdf8", pct: clamp(w / 4.5), val: d.rem ? fr(Math.max(0, 4.5 - w), 1) : fr(w, 1), inner: Math.round(clamp(w / 4.5) * 100) + "%" },
             { k: "m", lab: "C", ico: ci("coffee", cp >= .75 ? "#fb7185" : cp >= .4 ? "#fbbf24" : "#34d399"), color: cp >= .75 ? "#fb7185" : cp >= .4 ? "#fbbf24" : "#34d399", pct: cp, val: cf + "", inner: Math.round(cp * 100) + "%" }];
           cbox.innerHTML = colsHtml(it);
