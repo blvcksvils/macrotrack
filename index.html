@@ -7359,8 +7359,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function undoableToast(msg, snap, iso) {
       toast(msg, () => {
         try { store[iso] = JSON.parse(snap); } catch (_) { return; }
-        writeStore(LOGS_KEY, store);
-        persistAndSync(); renderAll();
+        store[iso].updatedAt = Date.now(); lastLocalEditAt = Date.now();
+        writeStore(LOGS_KEY, store); pushCloudDay(iso); renderAll();
       });
     }
 
