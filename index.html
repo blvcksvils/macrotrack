@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261221-2017" />
+  <meta name="app-build" content="20261222-0451" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -6711,8 +6711,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     const MOOD7 = (() => {
       const names = ["Très désagréable", "Désagréable", "Plutôt désagréable", "Neutre", "Plutôt agréable", "Agréable", "Très agréable"];
       const colors = ["#7c83c9", "#8393d0", "#8aa0d6", "#a5a8b4", "#9bbfb0", "#7fcfb0", "#6bd1a4"];
-      const shape = (i, size) => {
-        const c = colors[i];
+      const shape = (i, size, col) => {
+        const c = col || colors[i];
         return `<svg viewBox="-52 -52 104 104" width="${size}" height="${size}" aria-hidden="true"><circle r="47" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="${size > 60 ? 4 : 6}"/><circle r="${(18 + i * 4.2).toFixed(1)}" fill="${c}"/></svg>`;
       };
       return { names, colors, shape };
@@ -6726,12 +6726,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const days = []; for (let i = 6; i >= 0; i--) { const di = addDaysISO(iso, -i); days.push({ iso: di, a: avg(of(di)) }); }
       const have = days.filter(x => x.a !== null), wAvg = have.length ? have.reduce((x, y) => x + y.a, 0) / have.length : null;
       const chips = d.map((m, mi) => `<span class="mood-chip" role="button" tabindex="0" data-mi="${mi}" data-di="${iso}" style="--c:${CL[m.v]}"><i></i>${escapeHtml(m.t)}${m.tags && m.tags.length ? " · " + escapeHtml(m.tags.join(", ")) : ""}</span>`).join("");
-      const cols = days.map(x => `<div class="mw-col${x.iso === iso ? " now" : ""}"><div class="mw-sh">${x.a === null ? '<i class="mw-none"></i>' : MOOD7.shape(Math.round(x.a), 22, false)}</div><span>${new Date(x.iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "narrow" }).toUpperCase()}<sup>${Number(x.iso.slice(8))}</sup></span></div>`).join("");
+      const cols = days.map(x => `<div class="mw-col${x.iso === iso ? " now" : ""}"><div class="mw-sh">${x.a === null ? '<i class="mw-none"></i>' : MOOD7.shape(Math.round(x.a), 22)}</div><span>${new Date(x.iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "narrow" }).toUpperCase()}<sup>${Number(x.iso.slice(8))}</sup></span></div>`).join("");
       const sub = [d.length ? d.length + " relevé" + (d.length > 1 ? "s" : "") : "Aucun relevé", wAvg !== null ? "Moy. 7 j : " + NM[Math.round(wAvg)].toLowerCase() : ""].filter(Boolean).join(" • ");
       return `<div class="health-tile wide">
             <div class="ft-top"><div class="health-tile-lbl">🙂 Humeur</div><button type="button" class="ft-add" data-mood-add>＋ Humeur</button></div>
             <div class="mood-head"><div><div class="health-tile-val"${last ? ` style="color:${CL[last.v]}"` : ""}>${last ? NM[last.v] : "—"}</div>
-            <div class="health-tile-sub">${escapeHtml(sub)}</div></div>${last ? MOOD7.shape(last.v, 40, false) : ""}</div>
+            <div class="health-tile-sub">${escapeHtml(sub)}</div></div>${last ? MOOD7.shape(last.v, 40) : ""}</div>
             ${chips ? `<div class="mood-chips">${chips}</div>` : ""}
             <div class="mood-week">${cols}</div>
           </div>`;
@@ -15316,6 +15316,34 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     })();
 
     // Gros chiffres en matrice de points (option Réglages > Présentation)
+    // Cadran à sept niveaux et rond de couleur, communs aux feuilles Humeur et Énergie
+    function levelDial(sheet, names, colors, start) {
+      const $ = q => sheet.querySelector(q), rl = $(".ms-ruler"), ticks = [], NS = "http://www.w3.org/2000/svg";
+      let val = start, lv = -1, dn = false;
+      for (let k = 0; k <= 40; k++) { const l = document.createElementNS(NS, "line"); l.setAttribute("stroke-linecap", "round"); l.setAttribute("stroke-width", "1.6"); rl.appendChild(l); ticks.push(l); }
+      function draw(v) {
+        const t = v / 6, n = Math.round(v), c = colors[n];
+        for (let k = 0; k <= 40; k++) {
+          const tt = k / 40, d = Math.abs(tt - t), len = 4 + 14 * Math.exp(-Math.pow(d * 13, 2)), a = (-38 + 76 * tt) * Math.PI / 180, R = 140, l = ticks[k];
+          l.setAttribute("x1", (100 + R * Math.sin(a)).toFixed(2)); l.setAttribute("y1", (158 - R * Math.cos(a)).toFixed(2));
+          l.setAttribute("x2", (100 + (R + len) * Math.sin(a)).toFixed(2)); l.setAttribute("y2", (158 - (R + len) * Math.cos(a)).toFixed(2));
+          if (d < 0.0125) { l.style.stroke = c; l.setAttribute("stroke-opacity", "1"); } else { l.style.stroke = ""; l.setAttribute("stroke-opacity", (0.16 + 0.3 * Math.exp(-Math.pow(d * 9, 2))).toFixed(2)); }
+        }
+        rl.setAttribute("aria-valuenow", n); rl.setAttribute("aria-valuetext", names[n]);
+        if (n !== lv) {
+          if (lv >= 0) { try { navigator.vibrate && navigator.vibrate(4); } catch (_) {} }
+          lv = n; sheet.style.setProperty("--mc", c); $(".ms-shape").innerHTML = MOOD7.shape(n, 68, c); $(".ms-name").textContent = names[n];
+        }
+      }
+      const at = e => { const r = rl.getBoundingClientRect(); val = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 6; draw(val); };
+      rl.addEventListener("pointerdown", e => { dn = true; try { rl.setPointerCapture(e.pointerId); } catch (_) {} at(e); });
+      rl.addEventListener("pointermove", e => { if (dn) at(e); });
+      const up = () => { if (!dn) return; dn = false; val = Math.round(val); draw(val); };
+      rl.addEventListener("pointerup", up); rl.addEventListener("pointercancel", up);
+      rl.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); val = Math.max(0, Math.min(6, Math.round(val) + (e.key === "ArrowRight" ? 1 : -1))); draw(val); } });
+      draw(val);
+      return () => Math.round(val);
+    }
     /* ---------- Humeur rapide (bouton du menu « + ») ---------- */
     (function moodQuick() {
       const M = MOOD7, TKEY = "macrotrack_mood_tags_v1";
@@ -15337,17 +15365,6 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .mood-sheet .ms-name{font-size:21px;font-weight:600;color:var(--mc);line-height:1.2}
         .mood-sheet .ms-ruler{display:block;width:100%;margin:6px 0 4px;touch-action:none;cursor:ew-resize;-webkit-user-select:none;user-select:none;outline:none}
         .mood-sheet .ms-ruler line{stroke:var(--text)}
-        .mood-sheet .ms-en{margin-top:10px}
-        .mood-sheet .ms-en-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted-2)}
-        .mood-sheet .ms-en-v{margin-left:auto;color:var(--text)}
-        .mood-sheet .ms-en-x{border:0;background:var(--card-in);color:var(--muted-2);width:22px;height:22px;border-radius:50%;font-size:14px;line-height:1;font-family:inherit;cursor:pointer;padding:0}
-        .mood-sheet .ms-en-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:2px 0 0;background:transparent;touch-action:none;outline:none}
-        .mood-sheet .ms-en-r::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--card-in)}
-        .mood-sheet .ms-en-r::-moz-range-track{height:6px;border-radius:99px;background:var(--card-in)}
-        .mood-sheet .ms-en-r::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;border:0;background:var(--mc);box-shadow:0 1px 6px rgba(0,0,0,.35)}
-        .mood-sheet .ms-en-r::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;background:var(--mc);box-shadow:0 1px 6px rgba(0,0,0,.35)}
-        .mood-sheet .ms-en-r.unset::-webkit-slider-thumb{opacity:.4}
-        .mood-sheet .ms-en-r.unset::-moz-range-thumb{opacity:.4}
         .mood-sheet .ms-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
         .mood-sheet .ms-tag{border:0;border-radius:999px;padding:6px 9px;font-size:12px;font-weight:600;font-family:inherit;background:var(--card-in);color:var(--text);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
         .mood-sheet .ms-tag.on{background:var(--mc);color:#14110a}
@@ -15375,41 +15392,20 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       window.__openMood = function (editIso, editIdx) {
         close();
         if (isCurrentDayLocked()) { toast("Journée verrouillée"); return; }
-        const dayIso = editIso || currentDate, prev = getDay(dayIso).moods, NS = "http://www.w3.org/2000/svg";
+        const dayIso = editIso || currentDate, prev = getDay(dayIso).moods;
         const editing = editIso && prev[editIdx] ? prev[editIdx] : null;
-        let val = editing ? editing.v : prev.length ? prev[prev.length - 1].v : 3, lv = -1, dn = false, showHid = false;
+        let showHid = false; const val = editing ? editing.v : prev.length ? prev[prev.length - 1].v : 3;
         const sel = new Set(editing ? (editing.tags || []) : []), tNow = new Date(); let time = editing ? editing.t : String(tNow.getHours()).padStart(2, "0") + ":" + String(tNow.getMinutes()).padStart(2, "0");
         scrim = document.createElement("div"); scrim.className = "mood-scrim";
         scrim.addEventListener("click", e => { e.preventDefault(); close(); });
         sheet = document.createElement("div"); sheet.className = "mood-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Humeur");
         sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Humeur" aria-valuemin="0" aria-valuemax="6"></svg><div class="ms-tags"></div><div class="ms-rest"></div><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>${editing ? '<button type="button" class="ms-del">Supprimer ce relevé</button>' : ""}`;
-        const $ = q => sheet.querySelector(q), rl = $(".ms-ruler"), ticks = [];
+        const $ = q => sheet.querySelector(q);
         const tIn = $(".ms-time-in"), tTxt = $(".ms-time-t");
         tTxt.textContent = time; tIn.value = time;
         tIn.addEventListener("input", () => { if (/^\d{2}:\d{2}$/.test(tIn.value)) { time = tIn.value; tTxt.textContent = time; } });
         tIn.addEventListener("click", () => { try { tIn.showPicker && tIn.showPicker(); } catch (_) {} });
-        for (let k = 0; k <= 40; k++) { const l = document.createElementNS(NS, "line"); l.setAttribute("stroke-linecap", "round"); l.setAttribute("stroke-width", "1.6"); rl.appendChild(l); ticks.push(l); }
-        function draw(v) {
-          const t = v / 6, n = Math.round(v), c = M.colors[n];
-          for (let k = 0; k <= 40; k++) {
-            const tt = k / 40, d = Math.abs(tt - t), len = 4 + 14 * Math.exp(-Math.pow(d * 13, 2)), a = (-38 + 76 * tt) * Math.PI / 180, R = 140, l = ticks[k];
-            l.setAttribute("x1", (100 + R * Math.sin(a)).toFixed(2)); l.setAttribute("y1", (158 - R * Math.cos(a)).toFixed(2));
-            l.setAttribute("x2", (100 + (R + len) * Math.sin(a)).toFixed(2)); l.setAttribute("y2", (158 - (R + len) * Math.cos(a)).toFixed(2));
-            if (d < 0.0125) { l.style.stroke = c; l.setAttribute("stroke-opacity", "1"); } else { l.style.stroke = ""; l.setAttribute("stroke-opacity", (0.16 + 0.3 * Math.exp(-Math.pow(d * 9, 2))).toFixed(2)); }
-          }
-          rl.setAttribute("aria-valuenow", n); rl.setAttribute("aria-valuetext", M.names[n]);
-          if (n !== lv) {
-            if (lv >= 0) { try { navigator.vibrate && navigator.vibrate(4); } catch (_) {} }
-            lv = n; sheet.style.setProperty("--mc", c); $(".ms-shape").innerHTML = M.shape(n, 68); $(".ms-name").textContent = M.names[n];
-          }
-        }
-        const at = e => { const r = rl.getBoundingClientRect(); val = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 6; draw(val); };
-        rl.addEventListener("pointerdown", e => { dn = true; try { rl.setPointerCapture(e.pointerId); } catch (_) {} at(e); });
-        rl.addEventListener("pointermove", e => { if (dn) at(e); });
-        const up = () => { if (!dn) return; dn = false; val = Math.round(val); draw(val); };
-        rl.addEventListener("pointerup", up); rl.addEventListener("pointercancel", up);
-        rl.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); val = Math.max(0, Math.min(6, Math.round(val) + (e.key === "ArrowRight" ? 1 : -1))); draw(val); } });
-        draw(val);
+        const level = levelDial(sheet, M.names, M.colors, val);
         const box = $(".ms-tags");
         function paintTags() {
           box.textContent = "";
@@ -15465,7 +15461,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         paintTags();
         $(".ms-ok").addEventListener("click", () => {
           if (isCurrentDayLocked()) { close(); toast("Journée verrouillée"); return; }
-          const t = time, e = { v: Math.round(val), t, s: 7 }, tg = [...sel];
+          const t = time, e = { v: level(), t, s: 7 }, tg = [...sel];
           if (tg.length) e.tags = tg;
           const arr = getDay(dayIso).moods; if (editing && arr[editIdx]) arr[editIdx] = e; else arr.push(e); arr.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {}
           try { navigator.vibrate && navigator.vibrate(10); } catch (_) {}
@@ -15500,26 +15496,24 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (isCurrentDayLocked()) { toast("Journée verrouillée"); return; }
         const dayIso = editIso || currentDate, prev = getDay(dayIso).energy || [];
         const editing = editIso && prev[editIdx] ? prev[editIdx] : null;
-        let val = editing ? editing.e : prev.length ? prev[prev.length - 1].e : 3;
+        const val = editing ? editing.e : prev.length ? prev[prev.length - 1].e : 3;
         const tNow = new Date(); let time = editing ? editing.t : String(tNow.getHours()).padStart(2, "0") + ":" + String(tNow.getMinutes()).padStart(2, "0");
         scrim = document.createElement("div"); scrim.className = "mood-scrim";
         scrim.addEventListener("click", ev => { ev.preventDefault(); close(); });
         sheet = document.createElement("div"); sheet.className = "mood-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Énergie");
-        sheet.innerHTML = `<div class="ms-grab"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div><div class="ms-en"><input type="range" class="ms-en-r" min="0" max="6" step="1" aria-label="Énergie"></div><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>${editing ? '<button type="button" class="ms-del">Supprimer ce relevé</button>' : ""}`;
-        const $ = q => sheet.querySelector(q), r = $(".ms-en-r"), tIn = $(".ms-time-in"), tTxt = $(".ms-time-t");
+        sheet.innerHTML = `<div class="ms-grab"></div><div class="ms-top"><div class="ms-shape"></div><div><label class="ms-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ms-time-t"></span><input type="time" class="ms-time-in" aria-label="Modifier l'heure"></label><div class="ms-name"></div></div></div><svg class="ms-ruler" viewBox="0 0 200 56" role="slider" tabindex="0" aria-label="Énergie" aria-valuemin="0" aria-valuemax="6"></svg><button type="button" class="ms-ok">${editing ? "Enregistrer" : "Valider"}</button>${editing ? '<button type="button" class="ms-del">Supprimer ce relevé</button>' : ""}`;
+        const $ = q => sheet.querySelector(q), tIn = $(".ms-time-in"), tTxt = $(".ms-time-t");
         tTxt.textContent = time; tIn.value = time;
         tIn.addEventListener("input", () => { if (/^\d{2}:\d{2}$/.test(tIn.value)) { time = tIn.value; tTxt.textContent = time; } });
         tIn.addEventListener("click", () => { try { tIn.showPicker && tIn.showPicker(); } catch (_) {} });
-        const paint = () => { sheet.style.setProperty("--mc", CL[val]); $(".ms-name").textContent = NM[val]; };
-        r.value = val; paint();
-        r.addEventListener("input", () => { const n = Number(r.value); if (n !== val) { val = n; try { navigator.vibrate && navigator.vibrate(4); } catch (_) {} paint(); } });
+        const level = levelDial(sheet, NM, CL, val);
         $(".ms-ok").addEventListener("click", () => {
           if (isCurrentDayLocked()) { close(); toast("Journée verrouillée"); return; }
-          const en = { e: val, t: time }, d = getDay(dayIso); if (!Array.isArray(d.energy)) d.energy = [];
+          const lvl = level(), en = { e: lvl, t: time }, d = getDay(dayIso); if (!Array.isArray(d.energy)) d.energy = [];
           if (editing && d.energy[editIdx]) d.energy[editIdx] = en; else d.energy.push(en);
           d.energy.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); persistAndSync(); try { renderAll(); } catch (_) {}
           try { navigator.vibrate && navigator.vibrate(10); } catch (_) {}
-          close(); toast((editing ? "Énergie modifiée : " : "Énergie : ") + NM[val].toLowerCase() + " · " + time);
+          close(); toast((editing ? "Énergie modifiée : " : "Énergie : ") + NM[lvl].toLowerCase() + " · " + time);
         });
         const dl = $(".ms-del");
         if (dl) dl.addEventListener("click", () => {
