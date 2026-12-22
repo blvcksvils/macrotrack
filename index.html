@@ -5815,11 +5815,12 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const cap = v => Math.min(100, Math.round(v));
       const effSleep = getEffectiveSleepHours(iso, day);
       const effWater = getEffectiveWaterLiters(iso, day);
+      const tg = stats.targets;
       return {
-        kcal: cap((stats.valKcal / STAT_METRICS_META.calories.goal) * 100),
-        p: cap((stats.valP / STAT_METRICS_META.protein.goal) * 100),
-        c: cap((stats.valC / STAT_METRICS_META.carbs.goal) * 100),
-        f: cap((stats.valF / STAT_METRICS_META.fat.goal) * 100),
+        kcal: cap((stats.valKcal / tg.kcal) * 100),
+        p: cap((stats.valP / tg.p) * 100),
+        c: cap((stats.valC / tg.c) * 100),
+        f: cap((stats.valF / tg.f) * 100),
         water: cap((effWater / 4.5) * 100),
         salt: cap((day.salt / 6.0) * 100),
         sleep: effSleep ? cap((effSleep / 8.0) * 100) : 0
@@ -6937,10 +6938,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         : "Non renseigné";
 
       const axes = [
-        { label: "Calories", pct: Math.min(100, Math.round((stats.valKcal / STAT_METRICS_META.calories.goal) * 100)), raw: `${Math.round(stats.valKcal)} kcal` },
-        { label: "Protéines", pct: Math.min(100, Math.round((stats.valP / STAT_METRICS_META.protein.goal) * 100)), raw: `${Math.round(stats.valP)} g` },
-        { label: "Glucides", pct: Math.min(100, Math.round((stats.valC / STAT_METRICS_META.carbs.goal) * 100)), raw: `${Math.round(stats.valC)} g` },
-        { label: "Lipides", pct: Math.min(100, Math.round((stats.valF / STAT_METRICS_META.fat.goal) * 100)), raw: `${Math.round(stats.valF)} g` },
+        { label: "Calories", pct: Math.min(100, Math.round((stats.valKcal / stats.targets.kcal) * 100)), raw: `${Math.round(stats.valKcal)} kcal` },
+        { label: "Protéines", pct: Math.min(100, Math.round((stats.valP / stats.targets.p) * 100)), raw: `${Math.round(stats.valP)} g` },
+        { label: "Glucides", pct: Math.min(100, Math.round((stats.valC / stats.targets.c) * 100)), raw: `${Math.round(stats.valC)} g` },
+        { label: "Lipides", pct: Math.min(100, Math.round((stats.valF / stats.targets.f) * 100)), raw: `${Math.round(stats.valF)} g` },
         { label: "Eau", pct: Math.min(100, Math.round((effWater / 4.5) * 100)), raw: `${effWater.toFixed(2)} L` },
         { label: "Sel", pct: Math.min(100, Math.round((day.salt / 6.0) * 100)), raw: `${day.salt.toFixed(1)} g` },
         { label: "Sommeil", pct: sleepPct, raw: sleepRaw }
