@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261221-1946" />
+  <meta name="app-build" content="20261221-2016" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7279,6 +7279,18 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       return { p, c, f, kcal };
     }
 
+    // Cible du jour = total du plan avec les alternatives choisies, à la quantité prévue par le plan.
+    // Un aliment hors des alternatives prévues, ou une quantité modifiée, ne change pas la cible.
+    function getDayTargets(day, plan) {
+      const T = { kcal: 0, p: 0, c: 0, f: 0 };
+      plan.meals.forEach(m => m.items.forEach((it, i) => {
+        const got = day.meals[m.id] && day.meals[m.id].items[i], o = got && it.options.find(x => x.food === got.food);
+        const x = itemMacros(o ? o.food : it.defaultFood, o ? o.qty : it.defaultQty);
+        T.kcal += x.kcal; T.p += x.p; T.c += x.c; T.f += x.f;
+      }));
+      Object.keys(T).forEach(k => { T[k] = Math.floor(T[k] + 1e-6); });
+      return T.kcal > 0 ? T : plan.targets;
+    }
     function getDayStats(day) {
       const plan = getPlan(day);
       let valKcal = 0, valP = 0, valC = 0, valF = 0, checkedMeals = 0, checkedFoods = 0, totalFoods = 0;
@@ -7336,7 +7348,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         valKcal += ck > 0 ? ck : (cp * 4 + cc * 4 + cf * 9);
       });
 
-      return { valKcal, valP, valC, valF, checkedMeals, checkedFoods, totalFoods, totalMeals: plan.meals.length, targets: plan.targets };
+      return { valKcal, valP, valC, valF, checkedMeals, checkedFoods, totalFoods, totalMeals: plan.meals.length, targets: getDayTargets(day, plan) };
     }
 
     let toastTimer = null;
@@ -10248,7 +10260,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
       if (heroKcalEl) {
         if (heroRemainingMode) {
-          const remKcal = Math.round(plan.targets.kcal - dayStats.valKcal);
+          const remKcal = Math.round(dayStats.targets.kcal - dayStats.valKcal);
           if (eyebrowTxt) eyebrowTxt.textContent = "CALORIES À VALIDER";
           if (modeChip) modeChip.textContent = "VOIR VALIDÉ ⇄";
           heroKcalEl.textContent = remKcal < 0 ? `+${Math.abs(remKcal)}` : remKcal;
@@ -10261,7 +10273,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         }
       }
       {
-        const goal = plan.targets;
+        const goal = dayStats.targets;
         const kP = Math.max(0, dayStats.valP) * 4, kC = Math.max(0, dayStats.valC) * 4, kF = Math.max(0, dayStats.valF) * 9, tot = kP + kC + kF, CIRC = 289.03;
         const COL = { p: ["#fecaca", "#f87171", "#b91c1c"], c: ["#c2410c", "#f97316", "#fde68a"], f: ["#cffafe", "#22d3ee", "#06b6d4"] };
         const segs = [["p", kP], ["c", kC], ["f", kF]].filter(x => x[1] > 0);
@@ -10301,7 +10313,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (sCap) sCap.textContent = es.source === "manual" ? "Saisi à la main" : (es.steps > 0 ? "Auto" : "Non synchronisé");
       }
 
-      const pct = plan.targets.kcal > 0 ? Math.min(100, Math.round((dayStats.valKcal / plan.targets.kcal) * 100)) : 0;
+      const pct = dayStats.targets.kcal > 0 ? Math.min(100, Math.round((dayStats.valKcal / dayStats.targets.kcal) * 100)) : 0;
       const fillEl = document.getElementById("hero-progress-fill");
       const remPct = 100 - pct;
       if (fillEl) fillEl.style.width = `${heroRemainingMode ? remPct : pct}%`;
@@ -12311,10 +12323,10 @@ Donne le grammage exact de remplacement pour matcher au mieux les macros princip
         const day = getDay(currentDate);
         const plan = getPlan(day);
         const st = getDayStats(day);
-        const remP = Math.round(plan.targets.p - st.valP);
-        const remC = Math.round(plan.targets.c - st.valC);
-        const remF = Math.round(plan.targets.f - st.valF);
-        const remKcal = Math.round(plan.targets.kcal - st.valKcal);
+        const remP = Math.round(st.targets.p - st.valP);
+        const remC = Math.round(st.targets.c - st.valC);
+        const remF = Math.round(st.targets.f - st.valF);
+        const remKcal = Math.round(st.targets.kcal - st.valKcal);
         const allowedList = Object.keys(FOODS).join(", ");
 
         const prompt = `Tu es un coach nutrition musculation direct et précis.
