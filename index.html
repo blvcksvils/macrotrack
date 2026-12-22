@@ -7288,7 +7288,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const x = itemMacros(o ? o.food : it.defaultFood, o ? o.qty : it.defaultQty);
         T.kcal += x.kcal; T.p += x.p; T.c += x.c; T.f += x.f;
       }));
-      Object.keys(T).forEach(k => { T[k] = Math.floor(T[k] + 1e-6); });
       return T.kcal > 0 ? T : plan.targets;
     }
     function getDayStats(day) {
@@ -7981,7 +7980,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const wVal = getEffectiveWaterLiters(x.iso, x.d);
         const stp = getEffectiveSteps(x.iso, x.d).steps;
         const wkMinDay = getWorkoutMinutes(x.iso);
-        out.push(`- ${x.iso} (${x.d.mode === "rest" ? "Repos" : "Train"}) : ${Math.round(x.st.valKcal)}/${x.st.targets.kcal || 2388} kcal | P${Math.round(x.st.valP)} G${Math.round(x.st.valC)} L${Math.round(x.st.valF)} | Eau ${wVal.toFixed(2)}L | Sel ${x.d.salt.toFixed(1)}g | Caf ${Math.round(x.caf.totalMg)}mg | Sommeil ${sVal ? formatSleepHours(sVal) : "—"} | Poids ${x.d.weight ? x.d.weight.toFixed(1) + "kg" : "—"} | Taille ${x.d.waist ? x.d.waist.toFixed(1) + "cm" : "—"} | Pas ${stp || "—"} | Séances ${x.wk.length} (${fmtMinutes(wkMinDay)})`);
+        out.push(`- ${x.iso} (${x.d.mode === "rest" ? "Repos" : "Train"}) : ${Math.round(x.st.valKcal)}/${Math.round(x.st.targets.kcal || 2388)} kcal | P${Math.round(x.st.valP)} G${Math.round(x.st.valC)} L${Math.round(x.st.valF)} | Eau ${wVal.toFixed(2)}L | Sel ${x.d.salt.toFixed(1)}g | Caf ${Math.round(x.caf.totalMg)}mg | Sommeil ${sVal ? formatSleepHours(sVal) : "—"} | Poids ${x.d.weight ? x.d.weight.toFixed(1) + "kg" : "—"} | Taille ${x.d.waist ? x.d.waist.toFixed(1) + "cm" : "—"} | Pas ${stp || "—"} | Séances ${x.wk.length} (${fmtMinutes(wkMinDay)})`);
       });
 
       return out.join("\n");
