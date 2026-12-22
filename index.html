@@ -8598,7 +8598,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         let load = 0; try { load = window.__dayLoad ? window.__dayLoad(iso) : 0; } catch (_) {}
         return { iso, t: i, d, sleep: h > 0 ? h : null, caf, load, dev: done ? st.valKcal - st.targets.kcal : null, w: d && Number(d.weight) > 0 && !isCarried(d, "weight") ? Number(d.weight) : null };
       });
-      const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
+      // Seuil qui partage les jours en deux groupes les plus égaux possible, même avec beaucoup de valeurs identiques
+      const cut = a => { let best = null, gap = Infinity; new Set(a).forEach(v => { const n = a.filter(x => x >= v).length, e = Math.abs(2 * n - a.length); if (e < gap) { gap = e; best = v; } }); return best; };
       const min = v => `${sign(v)}${Math.round(Math.abs(v) * 60)} min`, kg = v => `${sign(v)}${Math.abs(v).toFixed(2).replace(".", ",")} kg`;
       const T = [];
 
@@ -8621,13 +8622,13 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       // 2. Caféine après 14 h (cafés, boissons, boosters) -> nuit suivante
       T.push({ title: "Caféine et sommeil", rows: next(q => q.caf, (q, n) => n.sleep), min: 0.25, head: v => `${min(v)} de sommeil après de la caféine prise après 14 h`, none: "Pas de lien fiable entre la caféine après 14 h et ta nuit", labs: ["Avant 14 h", "Après 14 h"], f: formatSleepHours });
       // 3. Charge d'entraînement du jour -> nuit suivante
-      const ml = med(days.filter(q => q.load > 0).map(q => q.load));
-      T.push({ title: "Charge et sommeil", rows: next(q => q.d ? q.load > ml : null, (q, n) => n.sleep), min: 0.25, head: v => `${min(v)} de sommeil après tes journées d'entraînement les plus chargées`, none: "Pas de lien fiable entre la charge du jour et ta nuit", labs: ["Autres jours", "Jours chargés"], f: formatSleepHours });
+      const ml = cut(days.filter(q => q.d && q.sleep).map(q => Math.round(q.load)));
+      T.push({ title: "Charge et sommeil", rows: next(q => q.d ? Math.round(q.load) >= ml : null, (q, n) => n.sleep), min: 0.25, head: v => `${min(v)} de sommeil après tes journées d'entraînement les plus chargées`, none: "Pas de lien fiable entre la charge du jour et ta nuit", labs: ["Autres jours", "Jours chargés"], f: formatSleepHours });
       // 4. Sommeil -> calories du jour même, par rapport à la cible
       T.push({ title: "Sommeil et calories", rows: days.filter(q => q.sleep && q.dev !== null).map(q => ({ y: q.dev, g: q.sleep >= 7 ? 0 : 1, t: q.t })), min: 60, head: v => `${sign(v)}${Math.round(Math.abs(v) / 10) * 10} kcal les jours où tu as dormi moins de 7 h`, none: "Pas de lien fiable entre ta nuit et tes calories", labs: ["7 h et plus", "Moins de 7 h"], f: v => `${sign(v)}${Math.round(Math.abs(v))} kcal`, signed: true });
       // 5. Calories du jour -> variation de poids le lendemain matin
-      const mk = med(days.filter(q => q.dev !== null).map(q => q.dev));
-      T.push({ title: "Calories et poids", rows: next(q => q.dev === null ? null : q.dev > mk, (q, n) => q.w && n.w ? n.w - q.w : null), min: 0.1, head: v => `${kg(v)} le lendemain de tes journées les plus caloriques`, none: "Pas de lien fiable entre les calories du jour et le poids du lendemain", labs: ["Autres jours", "Plus caloriques"], f: kg, signed: true });
+      const mk = cut(days.filter(q => q.dev !== null).map(q => Math.round(q.dev)));
+      T.push({ title: "Calories et poids", rows: next(q => q.dev === null ? null : Math.round(q.dev) >= mk, (q, n) => q.w && n.w ? n.w - q.w : null), min: 0.1, head: v => `${kg(v)} le lendemain de tes journées les plus caloriques`, none: "Pas de lien fiable entre les calories du jour et le poids du lendemain", labs: ["Autres jours", "Plus caloriques"], f: kg, signed: true });
 
       const ok = T.filter(x => { const a = x.rows.filter(r => r.g).length; return a >= 5 && x.rows.length - a >= 5 && x.rows.length >= 12 && (x.res = compareDays(x.rows)); });
       // Plus on teste de liens, plus on risque un faux positif : seuil corrigé en conséquence (Holm)
