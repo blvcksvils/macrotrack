@@ -8454,7 +8454,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const nf = (v, n = 0) => v === null ? "—" : v.toLocaleString("fr-FR", { maximumFractionDigits: n, minimumFractionDigits: n });
       const diff = (a, b, n, unit, bad) => { if (a === null || b === null) return ""; const x = a - b; if (Math.abs(x) < Math.pow(10, -n) / 2) return `<em>stable</em>`; return `<em class="${bad && bad(x) ? "up" : ""}">${x > 0 ? "+" : "−"}${nf(Math.abs(x), n)}${unit} vs sem. précédente</em>`; };
       const [kc, kcP] = mk((i, d, st) => isDayInProgress(i, d, st) ? 0 : st.valKcal), [pr] = mk((i, d, st) => isDayInProgress(i, d, st) ? 0 : st.valP);
-      const [wt, wtP] = mk((i, d) => Number(d.weight)), [sl, slP] = mk((i, d) => getEffectiveSleepHours(i, d) || 0);
+      const [wt, wtP] = mk((i, d) => isCarried(d, "weight") ? 0 : Number(d.weight)), [sl, slP] = mk((i, d) => getEffectiveSleepHours(i, d) || 0);
       const [wa] = mk((i, d, st) => isDayInProgress(i, d, st) ? 0 : getEffectiveWaterLiters(i, d) || 0);
       const lastTg = (() => { for (let i = cur.length - 1; i >= 0; i--) { const x = info(cur[i]); if (x) return x.st.targets; } return null; })();
       let okN = 0, tot = 0; const out = [];
@@ -13335,7 +13335,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const d = store[iso] ? getDay(iso) : null;
         const st = d ? getDayStats(d) : null;
         const h = getHealthDay(iso);
-        const w = d && Number(d.weight) > 0 ? Number(d.weight) : (h && Number(h.weight) > 0 ? Number(h.weight) : null);
+        const w = d && Number(d.weight) > 0 && !isCarried(d, "weight") ? Number(d.weight) : (h && Number(h.weight) > 0 ? Number(h.weight) : null);
         rows[iso] = {
           logged: !!(d && hasDayData(d, st)),
           prot: !!(st && st.targets && st.targets.p && st.valP >= st.targets.p * 0.9),
@@ -13655,7 +13655,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const t = todayISO(), pts = [];
       for (let i = days - 1; i >= 0; i--) {
         const iso = addDaysISO(t, -i), d = store[iso] ? getDay(iso) : null, h = getHealthDay(iso);
-        const w = d && Number(d.weight) > 0 ? Number(d.weight) : (h && Number(h.weight) > 0 ? Number(h.weight) : null);
+        const w = d && Number(d.weight) > 0 && !isCarried(d, "weight") ? Number(d.weight) : (h && Number(h.weight) > 0 ? Number(h.weight) : null);
         pts.push({ iso, w });
       }
       let ema = null; const sm = pts.map(p => { if (p.w) ema = ema === null ? p.w : ema + 0.2 * (p.w - ema); return ema; });
@@ -13693,7 +13693,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       }
       let mx = 0, np = 0; for (let k = 1; k < real.length; k++) if (real[k].i - real[k - 1].i === 1) { np++; mx = Math.max(mx, Math.abs(real[k].w - real[k - 1].w)); }
       if (np >= 3 && mx >= 0.5) out.push(`Poids : variation jusqu'à ${f1(mx)} kg d'un jour à l'autre, ce qui est normal ; la ligne lissée est plus parlante que chaque pesée.`);
-      const wa = tr.pts.map((p, i) => { const d = store[p.iso] ? getDay(p.iso) : null; return { i, iso: p.iso, w: d && Number(d.waist) > 0 ? Number(d.waist) : null }; }).filter(p => p.w);
+      const wa = tr.pts.map((p, i) => { const d = store[p.iso] ? getDay(p.iso) : null; return { i, iso: p.iso, w: d && Number(d.waist) > 0 && !isCarried(d, "waist") ? Number(d.waist) : null }; }).filter(p => p.w);
       if (wa.length >= 2 && wa[wa.length - 1].i - wa[0].i >= 5) {
         const a = wa[0].w, b = wa[wa.length - 1].w, d = b - a;
         out.push(Math.abs(d) < 0.3 ? `Tour de taille : stable, autour de ${f1(b)} cm.` : `Tour de taille : ${d < 0 ? "baisse" : "hausse"} de ${f1(Math.abs(d))} cm (de ${f1(a)} à ${f1(b)} cm).`);
