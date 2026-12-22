@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261222-0451" />
+  <meta name="app-build" content="20261222-0452" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -6713,7 +6713,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const colors = ["#7c83c9", "#8393d0", "#8aa0d6", "#a5a8b4", "#9bbfb0", "#7fcfb0", "#6bd1a4"];
       const shape = (i, size, col) => {
         const c = col || colors[i];
-        return `<svg viewBox="-52 -52 104 104" width="${size}" height="${size}" aria-hidden="true"><circle r="47" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="${size > 60 ? 4 : 6}"/><circle r="${(18 + i * 4.2).toFixed(1)}" fill="${c}"/></svg>`;
+        return `<svg viewBox="-52 -52 104 104" width="${size}" height="${size}" aria-hidden="true" style="--c:${c}"><circle r="47" fill="none" stroke="var(--c)" stroke-opacity=".35" stroke-width="${size > 60 ? 4 : 6}"/><circle r="${(18 + i * 4.2).toFixed(1)}" fill="var(--c)"/></svg>`;
       };
       return { names, colors, shape };
     })();
