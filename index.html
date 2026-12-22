@@ -8000,6 +8000,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     }
     setTimeout(carryMeasures, 2500); setInterval(carryMeasures, 60000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) carryMeasures(); });
+    // Journée en cours pas encore complète : à laisser hors des moyennes de calories, macros et eau
+    function isDayInProgress(iso, d, st) { return iso === todayISO() && !d.dayLocked && !(st.valKcal >= st.targets.kcal * 0.9); }
     function hasDayData(d, st) {
       if (!d) return false;
       return (
@@ -8414,8 +8416,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         weight: { t: "Poids", u: "kg", g: () => null, v: x => Number(x.d.weight) || 0, f: v => fr1(v) + " kg", c: "#f2f2f4" },
         sleep: { t: "Sommeil", u: "", g: () => 8, v: (x, iso) => getEffectiveSleepHours(iso, x.d) || 0, f: v => formatSleepHours(v), c: "#a78bfa" }
       }[kind];
-      const rows = days.map(iso => { const x = get(iso); const v = x ? M.v(x, iso) : 0; return { iso, v: v > 0 ? v : null, g: x ? M.g(x) : null, lab: v > 0 ? M.f(v) : "—" }; });
-      const real = rows.filter(r => r.v !== null);
+      const rows = days.map(iso => { const x = get(iso); const v = x ? M.v(x, iso) : 0; return { iso, v: v > 0 ? v : null, g: x ? M.g(x) : null, lab: v > 0 ? M.f(v) : "—", part: !!x && !["weight", "sleep"].includes(kind) && isDayInProgress(iso, x.d, x.st) }; });
+      const real = rows.filter(r => r.v !== null && !r.part);
       return { M, rows, avg: real.length ? real.reduce((a, r) => a + r.v, 0) / real.length : null };
     }
     window.__colSheet = function (kind, end) {
@@ -8451,15 +8453,15 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const mk = fn => [avg(col(cur, fn)), avg(col(prev, fn))];
       const nf = (v, n = 0) => v === null ? "—" : v.toLocaleString("fr-FR", { maximumFractionDigits: n, minimumFractionDigits: n });
       const diff = (a, b, n, unit, bad) => { if (a === null || b === null) return ""; const x = a - b; if (Math.abs(x) < Math.pow(10, -n) / 2) return `<em>stable</em>`; return `<em class="${bad && bad(x) ? "up" : ""}">${x > 0 ? "+" : "−"}${nf(Math.abs(x), n)}${unit} vs sem. précédente</em>`; };
-      const [kc, kcP] = mk((i, d, st) => st.valKcal), [pr] = mk((i, d, st) => st.valP);
+      const [kc, kcP] = mk((i, d, st) => isDayInProgress(i, d, st) ? 0 : st.valKcal), [pr] = mk((i, d, st) => isDayInProgress(i, d, st) ? 0 : st.valP);
       const [wt, wtP] = mk((i, d) => Number(d.weight)), [sl, slP] = mk((i, d) => getEffectiveSleepHours(i, d) || 0);
-      const [wa] = mk((i, d) => getEffectiveWaterLiters(i, d) || 0);
+      const [wa] = mk((i, d, st) => isDayInProgress(i, d, st) ? 0 : getEffectiveWaterLiters(i, d) || 0);
       const lastTg = (() => { for (let i = cur.length - 1; i >= 0; i--) { const x = info(cur[i]); if (x) return x.st.targets; } return null; })();
       let okN = 0, tot = 0; const out = [];
       const dots = cur.map(iso => {
         const x = info(iso); const L = ["D", "L", "M", "M", "J", "V", "S"][new Date(iso + "T12:00:00").getDay()] + "<sup>" + Number(iso.slice(8)) + "</sup>";
         if (!x) return `<div>${L}<div class="wk-dot"></div></div>`;
-        if (!(x.st.valKcal > 0)) return `<div>${L}<div class="wk-dot"></div></div>`;
+        if (!(x.st.valKcal > 0) || isDayInProgress(iso, x.d, x.st)) return `<div>${L}<div class="wk-dot"></div></div>`;
         tot++; const tg = x.st.targets && x.st.targets.kcal || 0, ok = tg > 0 && Math.abs(x.st.valKcal - tg) / tg <= 0.1;
         if (ok) okN++; else out.push(["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][new Date(iso + "T12:00:00").getDay()]);
         return `<div>${L}<div class="wk-dot ${ok ? "ok" : "mid"}">${ok ? "✓" : ""}</div></div>`;
