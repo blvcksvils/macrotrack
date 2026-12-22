@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261221-2016" />
+  <meta name="app-build" content="20261221-2017" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10291,7 +10291,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (currentDate === todayISO()) {
           try {
             const es = getEffectiveSteps(currentDate, day);
-            queueWidgetPush({ d: currentDate, kcal: [Math.round(dayStats.valKcal), goal.kcal], p: [Math.round(dayStats.valP), goal.p], c: [Math.round(dayStats.valC), goal.c], f: [Math.round(dayStats.valF), goal.f], water: [Math.round(getEffectiveWaterLiters(currentDate, day) * 100) / 100, 4.5], caf: Math.round(getCaffeineBreakdown(day).totalMg), steps: Math.round(es.steps || 0), wk: getWorkoutsOfDay(currentDate).length });
+            queueWidgetPush({ d: currentDate, kcal: [Math.round(dayStats.valKcal), Math.round(goal.kcal)], p: [Math.round(dayStats.valP), Math.round(goal.p)], c: [Math.round(dayStats.valC), Math.round(goal.c)], f: [Math.round(dayStats.valF), Math.round(goal.f)], water: [Math.round(getEffectiveWaterLiters(currentDate, day) * 100) / 100, 4.5], caf: Math.round(getCaffeineBreakdown(day).totalMg), steps: Math.round(es.steps || 0), wk: getWorkoutsOfDay(currentDate).length });
           } catch (e) { /* le widget n'est pas essentiel */ }
         }
       }
