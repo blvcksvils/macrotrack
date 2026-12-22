@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261221-0824" />
+  <meta name="app-build" content="20261221-1941" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7976,9 +7976,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
     function isCarried(d, f) { return !!(d && d.carried && d.carried[f] !== undefined && Number(d.carried[f]) === Number(d[f]) && d[f] > 0); }
     // À partir de midi, une mesure absente reprend la valeur de la veille (une saisie ou un import ultérieur la remplace)
-    function carryMeasures() {
+    async function carryMeasures() {
       try {
-        if (!window.__getPrefs().carry || new Date().getHours() < 12) return;
+        if (!window.__getPrefs().carry || new Date().getHours() < 12 || document.hidden) return;
+        const need = () => { const c = store[todayISO()], p = store[addDaysISO(todayISO(), -1)]; return !!p && !(c && c.dayLocked) && ["weight", "waist"].some(f => Number(p[f]) > 0 && !(c && Number(c[f]) > 0)); };
+        if (!need()) return;
+        // La journée doit être à jour avant d'écrire : sinon une copie ancienne remplacerait dans le cloud les saisies faites sur un autre appareil
+        if ((cfg.url || "").trim() && (cfg.uid || "").trim() && !(await pullCloud(false))) return;
+        if (!need()) return;
         const t = todayISO(), y = addDaysISO(t, -1), dy = store[y];
         if (!dy || typeof dy !== "object") return;
         const cur = store[t] && typeof store[t] === "object" ? store[t] : null;
@@ -7989,7 +7994,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           if (cur && Number(cur[f]) > 0) return;
           const d = getDay(t); d[f] = yv; d.carried = Object.assign({}, d.carried, { [f]: yv }); changed = true;
         });
-        if (changed) { persistAndSync(); renderAll(); }
+        if (changed) { store[t].updatedAt = Date.now(); writeStore(LOGS_KEY, store); pushCloudDay(t); renderAll(); }
       } catch (_) {}
     }
     setTimeout(carryMeasures, 2500); setInterval(carryMeasures, 60000);
