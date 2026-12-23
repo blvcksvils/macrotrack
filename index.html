@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261222-1018" />
+  <meta name="app-build" content="20261223-1143" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8624,7 +8624,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const vol = {};
       getAllHevyWorkouts(N).forEach(w => {
         const v = Number(w.volumeKg) || 0; if (!(v > 0)) return;
-        const s = String(w.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
+        const s = sessionKey(w.name);
         (vol[s] = vol[s] || []).push({ iso: w.iso, v });
       });
       const r1 = [];
@@ -8941,6 +8941,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       return w.source === "hevy" || Boolean(w.volumeKg) || (Array.isArray(w.exercises) && w.exercises.length > 0);
     }
 
+    // Nom de séance comparable : sans le numéro d'ordre (« #5 - BRAS » = « BRAS »), mais « LEGS 1 » et « LEGS 2 » restent différentes
+    function sessionKey(name) {
+      return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^\s*#\s*\d+/, "").replace(/[^a-z0-9]+/g, " ").trim();
+    }
     function getAllHevyWorkouts(daysSpan = null) {
       const minIso = daysSpan ? addDaysISO(todayISO(), -(daysSpan - 1)) : null;
       const all = [];
