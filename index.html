@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261223-1143" />
+  <meta name="app-build" content="20261223-1144" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2663,14 +2663,16 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .muscle-bar-track { height:7px; background:#090c13; border:1px solid #181f30; border-radius:999px; overflow:hidden; }
     .muscle-bar-fill { height:100%; background:linear-gradient(90deg, var(--blue), var(--cyan)); border-radius:999px; }
     .muscle-bar-val { font-size:9.5px; font-weight:700; color:#94a3b8; white-space:nowrap; }
-    .hevy-ex-details { margin-top:6px; background:#090c13; border:1px solid #181f30; border-radius:8px; padding:5px 8px; }
-    .hevy-ex-details summary { cursor:pointer; font-size:10.5px; font-weight:700; color:var(--blue-bright); list-style:none; }
-    .hevy-ex-details summary::-webkit-details-marker { display:none; }
-    .hevy-ex-item { padding:5px 0; border-top:1px solid rgba(255,255,255,.05); font-size:10.5px; }
-    .hevy-ex-item:first-of-type { border-top:none; margin-top:4px; }
-    .hevy-ex-head { display:flex; justify-content:space-between; gap:6px; font-weight:700; color:#e2e8f0; }
-    .hevy-sets-pills { display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
-    .hevy-set-chip { font-size:9.5px; font-weight:600; padding:1px 6px; border-radius:6px; background:#121724; border:1px solid #1e273b; color:#cbd5e1; }
+    .hx-list { margin-top:10px; }
+    .hx { border-top:1px solid var(--border); }
+    .hx-h { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; align-items:center; padding:10px 0; list-style:none; }
+    summary.hx-h { cursor:pointer; } summary.hx-h::-webkit-details-marker { display:none; }
+    .hx-n { grid-column:1; font-size:13.5px; font-weight:500; line-height:1.3; color:var(--text); }
+    .hx-s { grid-column:1; font-size:12px; line-height:1.45; color:var(--muted-2); }
+    .hx-d { grid-column:2; grid-row:1 / 3; font-size:12.5px; font-weight:500; color:var(--muted-2); }
+    .hx-d.up { color:#4fc79a; } .hx-d.dn { color:#f0974a; }
+    .hx-p { display:flex; gap:10px; padding:0 0 10px; font-size:12px; color:var(--muted-2); }
+    .hx-p sup { font-size:.68em; line-height:0; vertical-align:super; margin-left:1px; }
 
     button { transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.2s ease, border-color 0.2s ease; }
     button:active:not(:disabled) { transform: scale(0.97); }
@@ -6831,36 +6833,37 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       </div>`;
     }
 
+    // Exercices d'une séance Hevy : séries, et écart de charge totale avec la dernière séance du même nom
+    const exOpen = new Set();
+    document.addEventListener("toggle", e => {
+      const d = e.target; if (!d.classList || !d.classList.contains("hx")) return;
+      if (d.open) exOpen.add(d.dataset.hx); else exOpen.delete(d.dataset.hx);
+    }, true);
     function buildHevyExercisesHtml(w) {
       if (!w || !Array.isArray(w.exercises) || !w.exercises.length) return "";
-      const exRows = w.exercises.map(ex => {
-        const setsHtml = Array.isArray(ex.sets) && ex.sets.length
-          ? ex.sets.map(s => {
-              const kgTxt = Number(s.kg) > 0 ? `${s.kg}kg` : "PDC";
-              const rpeTxt = s.rpe ? ` @${s.rpe}` : "";
-              return `<span class="hevy-set-chip">${s.reps || 0}×${kgTxt}${rpeTxt}</span>`;
-            }).join("")
-          : "";
-        const mBadge = Array.isArray(ex.muscles) && ex.muscles.length
-          ? `<span style="font-size:9px;color:#8b95a8;font-weight:600;">${escapeHtml(ex.muscles.join(", "))}</span>`
-          : "";
-        return `
-          <div class="hevy-ex-item">
-            <div class="hevy-ex-head">
-              <span>${escapeHtml(ex.name || "Exercice")}</span>
-              <span style="color:var(--blue-bright);font-size:10px;white-space:nowrap;">${ex.volumeKg ? `${Number(ex.volumeKg).toLocaleString("fr-FR")} kg` : `${ex.setsCount || 0} séries`}</span>
-            </div>
-            ${mBadge}
-            ${setsHtml ? `<div class="hevy-sets-pills">${setsHtml}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-      return `
-        <details class="hevy-ex-details">
-          <summary>📋 Détail exercices (${w.exercises.length})</summary>
-          <div style="margin-top:4px;">${exRows}</div>
-        </details>
-      `;
+      const nb = v => String(v).replace(".", ","), all = getAllHevyWorkouts(), sig = JSON.stringify(w.exercises);
+      const me = all.find(x => JSON.stringify(x.exercises) === sig) || w, k = sessionKey(me.name), at = x => String(x.start || x.iso || "");
+      const prev = k && at(me) ? all.find(x => Array.isArray(x.exercises) && x.exercises.length && sessionKey(x.name) === k && at(x) < at(me)) : null;
+      const setsTxt = ex => {
+        const L = (Array.isArray(ex.sets) ? ex.sets : []).filter(s => Number(s.reps) > 0);
+        if (!L.length) return `${Number(ex.setsCount) || (ex.sets || []).length || 0} séries`;
+        const kg = L.some(s => Number(s.kg) > 0), t = L.map(s => (Number(s.kg) > 0 ? `${s.reps} × ${nb(s.kg)}` : `${s.reps}`) + (s.rpe ? ` @${nb(s.rpe)}` : ""));
+        return t.join(" · ") + (kg ? " kg" : " rép.");
+      };
+      const work = ex => (ex.sets || []).reduce((a, s) => { const r = Number(s.reps) || 0; return { v: a.v + r * (Number(s.kg) || 0), r: a.r + r }; }, { v: 0, r: 0 });
+      const nth = (list, i) => list.slice(0, i).filter(x => x.name === list[i].name).length;
+      return `<div class="hx-list">${w.exercises.map((ex, i) => {
+        const old = prev ? prev.exercises.filter(x => x.name === ex.name)[nth(w.exercises, i)] : null;
+        let d = "";
+        if (old) {
+          const a = work(ex), b = work(old), r = a.v > 0 && b.v > 0 ? a.v / b.v : !a.v && !b.v && a.r > 0 && b.r > 0 ? a.r / b.r : 0, pc = (r - 1) * 100;
+          if (r) d = Math.abs(pc) < 2 ? `<span class="hx-d">=</span>` : `<span class="hx-d ${pc > 0 ? "up" : "dn"}">${pc > 0 ? "+" : "−"}${Math.round(Math.abs(pc))} %</span>`;
+        }
+        const head = `<span class="hx-n">${escapeHtml(ex.name || "Exercice")}</span><span class="hx-s">${setsTxt(ex)}</span>${d}`;
+        if (!old) return `<div class="hx"><div class="hx-h">${head}</div></div>`;
+        const id = `${at(me)}|${i}`, pd = new Date(prev.iso + "T12:00:00");
+        return `<details class="hx" data-hx="${escapeHtml(id)}"${exOpen.has(id) ? " open" : ""}><summary class="hx-h">${head}</summary><div class="hx-p"><span>${["D", "L", "M", "M", "J", "V", "S"][pd.getDay()]}<sup>${pd.getDate()}</sup></span><span>${setsTxt(old)}</span></div></details>`;
+      }).join("")}</div>`;
     }
 
     function fmtTonnage(kg) {
