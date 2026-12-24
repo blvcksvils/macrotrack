@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261224-1010" />
+  <meta name="app-build" content="20261224-1011" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3387,14 +3387,14 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 .bottom-bar-inner .nav-pill { top: 4px !important; bottom: 4px !important; background: rgba(255,255,255,.11) !important; box-shadow: none !important; }
 /* Dock en tuiles (téléphone et tablette) : arrondi de la barre = arrondi des tuiles + espace autour ; l'ordinateur garde sa barre latérale */
 @media not all and (min-width: 1280px) and (hover: hover) and (pointer: fine) {
-  html { --dk-r: 23px; --dk-tile: rgba(255,255,255,.075); --dk-c: #d6d6da; }
-  html[data-mode=light] { --dk-tile: rgba(0,0,0,.055); --dk-c: #48484c; }
+  html { --dk-r: 23px; --dk-tile: rgba(255,255,255,.075); --dk-c: #d6d6da; --dk-i: #fff; }
+  html[data-mode=light] { --dk-tile: rgba(0,0,0,.055); --dk-c: #48484c; --dk-i: #111; }
   html .bottom-bar .bottom-bar-inner { transition: width .28s cubic-bezier(.3,.8,.3,1), margin-left .28s cubic-bezier(.3,.8,.3,1); }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) { --dk-w: min(100%, calc(var(--n, 5) * 62px + 8px)); box-sizing: border-box; width: var(--dk-w) !important; margin-left: calc((100% - var(--dk-w)) / 2) !important; margin-right: 0 !important; padding: 6px !important; gap: 6px !important; border-width: 1px !important; border-radius: calc(var(--dk-r) + 7px) !important; }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) .tab-nav-btn, html .bottom-bar .bottom-bar-inner:not(.collapsed) .nav-add { flex: 1 1 0; min-width: 0; width: auto; height: 56px; margin: 0; padding: 0; border-radius: var(--dk-r); }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) .tab-nav-btn { color: var(--dk-c) !important; background: var(--dk-tile); }
   html .bottom-bar .bottom-bar-inner:not(.collapsed):not(.nm-on) .tab-nav-btn.active { color: var(--on-blue, #fff) !important; }
-  html .bottom-bar .bottom-bar-inner.nav-idle:not(.collapsed):not(.nm-on) .tab-nav-btn.active { color: var(--text) !important; }
+  html .bottom-bar .bottom-bar-inner.nav-idle:not(.collapsed):not(.nm-on) .tab-nav-btn.active { color: var(--dk-i) !important; }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) .nav-add { box-shadow: none; }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) .nav-pill { top: 6px !important; bottom: 6px !important; border-radius: var(--dk-r); background: var(--blue) !important; box-shadow: none !important; }
   html .bottom-bar .bottom-bar-inner.nav-idle:not(.collapsed) .nav-pill { background: color-mix(in srgb, var(--blue) 22%, var(--dk-tile)) !important; transition: background .8s ease; }
@@ -15233,7 +15233,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .tab-nav-btn svg{transition:transform .18s ease,color .2s ease}
         .tab-nav-btn:active svg{transform:scale(.82)}
         .tab-nav-btn.nav-anim svg{animation-duration:.62s;animation-timing-function:cubic-bezier(.3,1.4,.5,1);animation-fill-mode:both;transform-origin:50% 55%}
-        .tab-nav-btn.nav-anim svg *{transform-box:view-box;transform-origin:12px 12px}
+        .tab-nav-btn.nav-anim svg *{transform-box:view-box;transform-origin:0 0}
         #nav-today.nav-anim svg{animation-name:navPop}
         #nav-imports.nav-anim svg{animation-name:navBeat;animation-duration:.85s;filter:drop-shadow(0 0 0 transparent)}
         #nav-radar.nav-anim svg{animation-name:navSpin}
