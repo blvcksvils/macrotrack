@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261224-0651" />
+  <meta name="app-build" content="20261224-1010" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3387,15 +3387,18 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 .bottom-bar-inner .nav-pill { top: 4px !important; bottom: 4px !important; background: rgba(255,255,255,.11) !important; box-shadow: none !important; }
 /* Dock en tuiles (téléphone et tablette) : arrondi de la barre = arrondi des tuiles + espace autour ; l'ordinateur garde sa barre latérale */
 @media not all and (min-width: 1280px) and (hover: hover) and (pointer: fine) {
-  html { --dk-r: 23px; --dk-tile: rgba(255,255,255,.075); --dk-on: #e4e5e7; --dk-on-c: #111; --dk-c: #d6d6da; }
-  html[data-mode=light] { --dk-tile: rgba(0,0,0,.055); --dk-on: #1c1c1e; --dk-on-c: #fff; --dk-c: #48484c; }
+  html { --dk-r: 23px; --dk-tile: rgba(255,255,255,.075); --dk-c: #d6d6da; }
+  html[data-mode=light] { --dk-tile: rgba(0,0,0,.055); --dk-c: #48484c; }
   html .bottom-bar .bottom-bar-inner { transition: width .28s cubic-bezier(.3,.8,.3,1), margin-left .28s cubic-bezier(.3,.8,.3,1); }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) { --dk-w: min(100%, calc(var(--n, 5) * 62px + 8px)); box-sizing: border-box; width: var(--dk-w) !important; margin-left: calc((100% - var(--dk-w)) / 2) !important; margin-right: 0 !important; padding: 6px !important; gap: 6px !important; border-width: 1px !important; border-radius: calc(var(--dk-r) + 7px) !important; }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) .tab-nav-btn, html .bottom-bar .bottom-bar-inner:not(.collapsed) .nav-add { flex: 1 1 0; min-width: 0; width: auto; height: 56px; margin: 0; padding: 0; border-radius: var(--dk-r); }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) .tab-nav-btn { color: var(--dk-c) !important; background: var(--dk-tile); }
-  html .bottom-bar .bottom-bar-inner:not(.collapsed):not(.nm-on) .tab-nav-btn.active { color: var(--dk-on-c) !important; }
+  html .bottom-bar .bottom-bar-inner:not(.collapsed):not(.nm-on) .tab-nav-btn.active { color: var(--on-blue, #fff) !important; }
+  html .bottom-bar .bottom-bar-inner.nav-idle:not(.collapsed):not(.nm-on) .tab-nav-btn.active { color: var(--text) !important; }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) .nav-add { box-shadow: none; }
-  html .bottom-bar .bottom-bar-inner:not(.collapsed) .nav-pill { top: 6px !important; bottom: 6px !important; border-radius: var(--dk-r); background: var(--dk-on) !important; box-shadow: none !important; }
+  html .bottom-bar .bottom-bar-inner:not(.collapsed) .nav-pill { top: 6px !important; bottom: 6px !important; border-radius: var(--dk-r); background: var(--blue) !important; box-shadow: none !important; }
+  html .bottom-bar .bottom-bar-inner.nav-idle:not(.collapsed) .nav-pill { background: color-mix(in srgb, var(--blue) 22%, var(--dk-tile)) !important; transition: background .8s ease; }
+  html .bottom-bar .bottom-bar-inner.nav-idle:not(.collapsed) .tab-nav-btn { transition: color .8s ease; }
   html .bottom-bar .bottom-bar-inner:not(.collapsed) .nav-badge { top: 7px; }
   html body .nav-menu.nm-wide { border-radius: calc(var(--dk-r) + 7px); }
   html body .nav-menu.nm-wide button { border-radius: var(--dk-r); }
@@ -13290,6 +13293,20 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       document.addEventListener("click", e => {
         if (!inner.classList.contains("collapsed") && !e.target.closest(".bottom-bar-inner")) collapse();
       });
+    })();
+
+    // ---------- Dock : la couleur d'accent de l'onglet ouvert s'estompe après 3 secondes ----------
+    (function navIdleHighlight() {
+      const inner = document.querySelector(".bottom-bar-inner");
+      if (!inner) return;
+      let t = 0;
+      const arm = () => { clearTimeout(t); inner.classList.remove("nav-idle"); if (inner.classList.contains("collapsed")) return; t = setTimeout(() => inner.classList.add("nav-idle"), 3000); };
+      const has = (m, c) => (m.oldValue || "").split(" ").includes(c) !== m.target.classList.contains(c);
+      const mo = new MutationObserver(ms => { if (ms.some(m => has(m, m.target === inner ? "collapsed" : "active"))) arm(); });
+      const o = { attributes: true, attributeFilter: ["class"], attributeOldValue: true };
+      mo.observe(inner, o); inner.querySelectorAll(".tab-nav-btn").forEach(b => mo.observe(b, o));
+      inner.addEventListener("click", e => { if (e.target.closest(".tab-nav-btn.active")) arm(); });
+      arm();
     })();
 
     // ---------- Dates du rapport coach : même calendrier ----------
