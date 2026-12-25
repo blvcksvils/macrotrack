@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261224-2219" />
+  <meta name="app-build" content="20261224-2220" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9870,7 +9870,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const on = isFreeDay(day), lk = day.dayLocked ? " disabled" : "";
         const ms = getPlan(day).meals.filter(m => !(day.meals[m.id] && day.meals[m.id].checked));
         fb.innerHTML = !day.cheats.length ? "" : `<div class="free-r"><span>Repas libre</span><button type="button" class="lg-switch" id="btn-free" role="switch" aria-checked="${on}" aria-label="Repas libre"${lk}><i></i></button></div>` +
-          (on ? `<label class="free-r"><span>Remplace</span><select id="free-for"${lk}><option value="">Aucun repas</option>${ms.map(m => `<option value="${escapeHtml(m.id)}"${m.id === day.freeFor ? " selected" : ""}>${escapeHtml(m.name)}</option>`).join("")}</select></label>` : "");
+          (on ? `<label class="free-r"><span>Remplace</span><select id="free-for" class="status-pill gauge-sel"${lk}><option value="">Aucun repas</option>${ms.map(m => `<option value="${escapeHtml(m.id)}"${m.id === day.freeFor ? " selected" : ""}>${escapeHtml(m.name)}</option>`).join("")}</select></label>` : "");
         if (pill && on) pill.textContent = `Repas libre${totalCheatKcal > 0 ? ` • ${Math.round(totalCheatKcal)} kcal` : ""}`;
       }
       if (!listEl) return;
@@ -12547,7 +12547,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       if (!["q04", "q15", "q16", "q18", "full"].includes(qKey)) return [];
       const ok = days.filter(x => cardioMinOf(x.iso) >= 20).length;
       const out = [`Cardio de 20 min ou plus : ${ok} jour${ok > 1 ? "s" : ""} sur ${n}`];
-      if (qKey !== "q18" && qKey !== "q04") { const pl = foodDays(days).map(x => x.st.totalFoods ? (x.st.checkedFoods / x.st.totalFoods) * 100 : 0); out.push(`Respect du plan alimentaire : environ ${Math.round((pl.reduce((a, b) => a + b, 0) / (pl.length || 1)) / 5) * 5} %`); }
+      if (qKey !== "q18" && qKey !== "q04") { const pl = foodDays(days).map(x => x.st.totalFoods ? (x.st.checkedFoods / x.st.totalFoods) * 100 : 0); out.push(`Respect du plan alimentaire${days.some(x => isFreeDay(x.d)) ? " (hors repas libre, à préciser)" : ""} : environ ${Math.round((pl.reduce((a, b) => a + b, 0) / (pl.length || 1)) / 5) * 5} %`); }
       return out;
     }
     function primingClean(text) {
@@ -12592,7 +12592,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
         case "q04": {
           const plan = avg(fd.map(x => x.st.totalFoods ? (x.st.checkedFoods / x.st.totalFoods) * 100 : 0));
           const ok = fd.filter(x => Math.abs(x.st.valKcal - (x.st.targets.kcal || 2388)) <= (x.st.targets.kcal || 2388) * 0.1).length;
-          L.push(`Respect du plan alimentaire : environ ${rndTo(plan, 5)} %`);
+          L.push(`Respect du plan alimentaire${free.length ? " (hors repas libre, à préciser)" : ""} : environ ${rndTo(plan, 5)} %`);
           L.push(`Calories : en moyenne ${fmtRnd(avg(fd.map(x => x.st.valKcal)), 50, "kcal")} pour un objectif d'environ ${rndTo(tK, 50)} • jours proches de l'objectif : ${ok} sur ${fd.length}`);
           L.push(`Macros : protéines ${fmtRnd(avg(fd.map(x => x.st.valP)), 5, "g")}, glucides ${fmtRnd(avg(fd.map(x => x.st.valC)), 5, "g")}, lipides ${fmtRnd(avg(fd.map(x => x.st.valF)), 5, "g")}`);
           L.push(`Écarts : ${cheats.length ? cheats.length + " (" + cheats.map(c => c.replace(/\s*\(\+\d+ kcal\)/, "")).join(" ; ") + ")" : "aucun"}`);
