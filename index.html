@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261225-0656" />
+  <meta name="app-build" content="20261225-0709" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2599,7 +2599,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .trip-ck.on { background:var(--blue); border-color:var(--blue); } .trip-ck.on svg { display:block; }
     #btn-trip-add { width:100%; min-height:42px; margin-top:8px; } #trip-card .cheat-text-input { font-size:16px; min-height:42px; }
     #trip-bilan { width:100%; min-height:42px; margin-top:8px; border:0; border-radius:12px; background:var(--card-in); color:var(--text); font:inherit; font-size:13px; font-weight:600; }
-    .trip-sheet .free-r input { min-width:150px; min-height:40px; box-sizing:border-box; font:inherit; font-size:16px; color:var(--text); background:var(--card-in); border:0; border-radius:10px; padding:8px 10px; }
+    .trip-sheet .free-r input[type="text"] { width:60%; text-align:right; } .trip-sheet .free-r input { min-width:150px; min-height:40px; box-sizing:border-box; font:inherit; font-size:16px; color:var(--text); background:var(--card-in); border:0; border-radius:10px; padding:8px 10px; }
     .wk-dot.free { background:color-mix(in srgb, #5b9bd0 45%, transparent); }
     .free-r { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px; margin-top:8px; font-size:13px; color:var(--text); }
     .free-r + .free-r { margin-top:0; } .free-r select { max-width:60%; }
@@ -5830,7 +5830,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (n) { tzLog = [...m.values()].sort((a, b) => a.ts - b.ts); writeStore(TZ_KEY, tzLog); }
       return n > 0;
     }
-    // Mode vacances : périodes { s, e } ; les jours concernés ont des objectifs allégés et restent à part des moyennes et des tendances
+    // Mode vacances : périodes { s, e, n } (n : destination, facultative) ; les jours concernés ont des objectifs allégés et restent à part des moyennes et des tendances
     const TRIP_KEY = "macrotrack_trips_v1";
     let trips = readStore(TRIP_KEY, null);
     if (!trips || !Array.isArray(trips.list)) trips = { ts: 0, list: [] };
@@ -8155,17 +8155,19 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     const saltDays = days => days.filter(x => !(isTripDay(x.iso) && !(x.d.salt > 0)));
     const tripCardio = iso => window.__cardioMin ? Math.round(window.__cardioMin(iso)) : 0;
     const tripLift = iso => { try { return getWorkoutsOfDay(iso).filter(w => isHevyWorkout(w)).length; } catch (_) { return 0; } };
+    const tripDest = T => [...new Set(T.map(x => (tripOf(x.iso) || {}).n).filter(Boolean))].join(", ");
     function tripLines(days) {
       const T = days.filter(x => isTripDay(x.iso)), k = T.length; if (!k) return [];
       const c = fn => T.filter(fn).length, avg = a => a.length ? a.reduce((p, v) => p + v, 0) / a.length : null;
       const en = avg(T.flatMap(x => (x.d.energy || []).map(e => e.e))), md = avg(T.flatMap(x => (x.d.moods || []).map(m => m.v))), nm = (a, v) => a[Math.min(6, Math.max(0, Math.round(v)))].toLowerCase();
-      return [`VACANCES : ${k === days.length ? "toute la période" : `${k} jour${k > 1 ? "s" : ""} sur ${days.length}`}. Objectifs allégés vus avec le coach : des protéines à chaque repas, de l'eau, 20 minutes de cardio par jour et une séance de musculation si possible.`,
+      const dest = tripDest(T);
+      return [`VACANCES${dest ? ` (destination : ${dest})` : ""} : ${k === days.length ? "toute la période" : `${k} jour${k > 1 ? "s" : ""} sur ${days.length}`}. Objectifs allégés vus avec le coach : des protéines à chaque repas, de l'eau, 20 minutes de cardio par jour et une séance de musculation si possible.`,
         `VACANCES, objectifs tenus : protéines à chaque repas ${c(x => x.d.tripProt)} jour${c(x => x.d.tripProt) > 1 ? "s" : ""} sur ${k} ; cardio de 20 min ${c(x => tripCardio(x.iso) >= 20)} sur ${k} ; eau ${fmtHalf(avg(T.map(x => getEffectiveWaterLiters(x.iso, x.d) || 0)), "L")} par jour ; ${T.reduce((a, x) => a + tripLift(x.iso), 0)} séance(s) de musculation${en === null ? "" : ` ; énergie : ${nm(ENERGY_NAMES, en)}`}${md === null ? "" : ` ; humeur : ${nm(MOOD7.names, md)}`}.`];
     }
     // Consigne du bilan quand la période, ou la semaine qui suit, tombe pendant les vacances
     function tripRule(qKey, start, end) {
       const { days } = getFinishedDaysData(start, end), k = days.filter(x => isTripDay(x.iso)).length, out = [];
-      if (k) out.push(`${k === days.length ? "J'étais en vacances toute la période" : "J'étais en vacances une partie de la période"} : dis-le clairement et simplement quand ça concerne la question. Pour ces jours-là, juge uniquement les objectifs allégés vus avec le coach (protéines à chaque repas, eau, 20 minutes de cardio, séance si possible). Aucun pourcentage de respect du plan, aucun écart à lister pour ces jours : les repas sont notés à l'estime et ce n'est pas un échec.`);
+      if (k) out.push(`${k === days.length ? "J'étais en vacances toute la période" : "J'étais en vacances une partie de la période"}${tripDest(days.filter(x => isTripDay(x.iso))) ? ` (destination : ${tripDest(days.filter(x => isTripDay(x.iso)))}, à citer une seule fois)` : ""} : dis-le clairement et simplement quand ça concerne la question. Pour ces jours-là, juge uniquement les objectifs allégés vus avec le coach (protéines à chaque repas, eau, 20 minutes de cardio, séance si possible). Aucun pourcentage de respect du plan, aucun écart à lister pour ces jours : les repas sont notés à l'estime et ce n'est pas un échec.`);
       if (qKey === "q16") {
         const nx = Array.from({ length: 7 }, (_, i) => addDaysISO(end, i + 2)).filter(isTripDay).length;
         if (nx >= 4) out.push("La semaine prochaine, je suis en vacances : les objectifs à proposer sont des protéines à chaque repas, l'eau, 20 minutes de cardio par jour et une séance si possible, pas le plan à la lettre.");
@@ -11782,23 +11784,24 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     // Réglage (roue dentée) : interrupteur et dates
     function openTripSheet() {
       const scrim = document.createElement("div"), sh = document.createElement("div"), t = nextTrip();
-      const st = { on: !!t, s: t ? t.s : "", e: t ? t.e : "" };
+      const st = { on: !!t, s: t ? t.s : "", e: t ? t.e : "", n: t && t.n || "" };
       scrim.style.cssText = "position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.5)"; sh.className = "mood-sheet trip-sheet";
       const close = () => { scrim.remove(); sh.remove(); };
       const paint = () => {
         sh.innerHTML = `<div class="ms-grab"></div><div class="free-r"><strong>Mode vacances</strong><button type="button" class="lg-switch" role="switch" aria-checked="${st.on}" aria-label="Mode vacances"><i></i></button></div>` +
-          (st.on ? `<label class="free-r"><span>Début</span><input type="date" data-k="s" value="${st.s}"></label><label class="free-r"><span>Fin</span><input type="date" data-k="e" value="${st.e}"></label>` : "") + `<button type="button" class="ms-ok">OK</button>`;
+          (st.on ? `<label class="free-r"><span>Destination</span><input type="text" data-k="n" maxlength="60" autocomplete="off" autocapitalize="words" value="${escapeHtml(st.n)}"></label><label class="free-r"><span>Début</span><input type="date" data-k="s" value="${st.s}"></label><label class="free-r"><span>Fin</span><input type="date" data-k="e" value="${st.e}"></label>` : "") + `<button type="button" class="ms-ok">OK</button>`;
       };
       const read = e => { const k = e.target.dataset.k; if (k) st[k] = e.target.value; };
       sh.addEventListener("input", read); sh.addEventListener("change", read);
       sh.addEventListener("click", e => {
-        if (e.target.closest(".lg-switch")) { st.on = !st.on; if (st.on && !t) { st.s = ""; st.e = ""; } paint(); return; }
+        if (e.target.closest(".lg-switch")) { st.on = !st.on; if (st.on && !t) { st.s = ""; st.e = ""; st.n = ""; } paint(); return; }
         if (!e.target.closest(".ms-ok")) return;
         const now = todayISO();
         if (st.on) {
           if (!st.s || !st.e) { toast("Indique le début et la fin"); return; }
           if (st.e < st.s) { toast("La fin est avant le début"); return; }
-          if (!t) trips.list.push({ s: st.s, e: st.e }); else { t.s = st.s; t.e = st.e; }
+          const n = st.n.trim();
+          if (!t) trips.list.push({ s: st.s, e: st.e, n }); else { t.s = st.s; t.e = st.e; t.n = n; }
           saveTrips();
         } else if (t) {
           // les jours déjà passés en vacances le restent
