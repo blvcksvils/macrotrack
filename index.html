@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261224-2241" />
+  <meta name="app-build" content="20261224-2300" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5787,6 +5787,36 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    // Fuseau de l'iPhone au fil du temps ({ ts, off } en minutes, 600 = Tahiti), partagé avec les autres appareils et le Worker (séances Hevy)
+    const TZ_KEY = "macrotrack_tzlog_v1";
+    let tzLog = (() => { const a = readStore(TZ_KEY, []); return Array.isArray(a) ? a : []; })();
+    function tzOffAt(ts) { let o = 600; for (const e of tzLog) { if (e.ts > ts) break; o = e.off; } return o; }
+    function mergeTz(list) {
+      const m = new Map(tzLog.map(e => [e.ts, e])); let n = 0;
+      list.forEach(e => { if (e && Number.isFinite(e.ts) && Number.isFinite(e.off) && Math.abs(e.off) <= 900 && !m.has(e.ts)) { m.set(e.ts, { ts: e.ts, off: e.off }); n++; } });
+      if (n) { tzLog = [...m.values()].sort((a, b) => a.ts - b.ts); writeStore(TZ_KEY, tzLog); }
+      return n > 0;
+    }
+    let tzSyncAt = 0, tzWarned = false;
+    async function syncTz() {
+      const base = (cfg.url || "").trim().replace(/\/+$/, ""), uid = (cfg.uid || "").trim();
+      const url = `${base}/users/${encodeURIComponent(uid)}/tzLog.json`, off = new Date().getTimezoneOffset(), phone = /iPhone/.test(navigator.userAgent);
+      const moved = () => phone && (!tzLog.length || tzLog[tzLog.length - 1].off !== off);
+      if (moved()) { mergeTz([{ ts: Date.now(), off }]); renderAll(); }
+      if (!base || !uid || !navigator.onLine || Date.now() - tzSyncAt < 60000) return;
+      tzSyncAt = Date.now();
+      try {
+        const r = await fetch(url, { cache: "no-store" }), rem = r.ok ? (await r.json()) || {} : {};
+        if (mergeTz(Object.values(rem))) renderAll();
+        const miss = {}; tzLog.forEach(e => { if (!rem[e.ts]) miss[e.ts] = e; });
+        let st = r.status;
+        if (phone && r.ok && Object.keys(miss).length) st = (await fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(miss) })).status;
+        if ((st === 401 || st === 403) && !tzWarned) { tzWarned = true; toast("Fuseau horaire refusé par Firebase"); }
+      } catch (_) {}
+    }
+    setTimeout(syncTz, 1500); setInterval(syncTz, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) syncTz(); });
+
     function addDaysISO(iso, delta) {
       const base = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : todayISO();
       const [y, m, d] = base.split("-").map(Number);
@@ -5909,14 +5939,17 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     }
 
     function tsToTimeInput(ts) {
-      const d = ts ? new Date(ts) : new Date();
-      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      const t = ts || Date.now(), d = new Date(t - tzOffAt(t) * 60000);
+      return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
     }
 
     function timeInputToTs(iso, hhmm) {
       const [y, m, d] = iso.split("-").map(Number);
       const [hh, mm] = (hhmm || "12:00").split(":").map(Number);
-      return new Date(y, m - 1, d, hh || 0, mm || 0, 0).getTime();
+      // heure du lieu où se trouvait l'iPhone à ce moment-là
+      const w = Date.UTC(y, m - 1, d, hh || 0, mm || 0, 0), last = tzLog.length ? tzLog[tzLog.length - 1].off : 600;
+      const a = w + last * 60000; if (tzOffAt(a) === last) return a;
+      const b = w + tzOffAt(a) * 60000; return b;
     }
 
     function parseSleepHours(raw) {
@@ -8646,7 +8679,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const days = Array.from({ length: N }, (_, i) => {
         const iso = addDaysISO(today, i - (N - 1)), d = store[iso] ? getDay(iso) : null, st = d ? getDayStats(d) : null;
         const h = getEffectiveSleepHours(iso, d), done = d && !isFreeDay(d) && iso < today && st.valKcal >= st.targets.kcal * 0.5;
-        const [y, m, dd] = iso.split("-").map(Number), at = hh => new Date(y, m - 1, dd, hh).getTime();
+        const [y, m, dd] = iso.split("-").map(Number), at = hh => hh < 24 ? timeInputToTs(iso, hh + ":00") : timeInputToTs(iso, "0:00") + hh * 3600000;
         let caf = null;
         if (d) {
           const it = [...(d.coffeeItems || []).map(x => ({ ts: x.ts, mg: Number(x.mg) || 80 })), ...(d.energyItems || []).map(x => ({ ts: x.ts, mg: Number(x.mg) || 0 })), ...(d.boosters || []).map(x => ({ ts: x.ts, mg: boosterEntryStats(x).caffeineMg }))];
@@ -10272,7 +10305,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           if (!done0 && st.doneAt) { delete st.doneAt; }
           else if (done0 && !st.doneAt && prev0 === false && !day.dayLocked) { st.doneAt = Date.now(); setTimeout(persistAndSync, 0); }
         }
-        const doneTime = (st.checked && st.doneAt) ? new Date(st.doneAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Pacific/Tahiti" }) : "";
+        const doneTime = (st.checked && st.doneAt) ? tsToTimeInput(st.doneAt) : "";
 
         const card = document.createElement("div");
         card.className = "meal-card" + (mealHasAnyOrAll ? " validated" : "") + (isNextMeal ? " meal-next" : "");
