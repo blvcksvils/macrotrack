@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261224-2233" />
+  <meta name="app-build" content="20261224-2241" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11609,7 +11609,26 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       getDay(currentDate).freeFor = e.target.value; persistAndSync(); renderAll();
     });
 
-    on("btn-add-cheat", "click", () => {
+    // Valeurs écrites dans le texte (« … 830 kcal P82 G48 L33 ») : lues directement, sans IA
+    function parseCheatText(t) {
+      const m = t.match(/(\d+(?:[.,]\d+)?)\s*kcal\b/i); if (!m) return null;
+      const num = s => Math.round(Number(String(s).replace(",", "."))) || 0, out = { kcal: num(m[1]), p: 0, c: 0, f: 0 };
+      let text = t.replace(m[0], " ");
+      [["P", "p"], ["G", "c"], ["L", "f"]].forEach(([k, f]) => { const x = text.match(new RegExp("(^|[\\s,;(•])" + k + "\\s*:?\\s*(\\d+(?:[.,]\\d+)?)(\\s*g\\b)?")); if (x) { out[f] = num(x[2]); text = text.replace(x[0], " "); } });
+      out.text = text.replace(/\s+/g, " ").replace(/\s+,/g, ",").replace(/^[\s,;:•=()-]+|[\s,;:•=()-]+$/g, "");
+      return out.text ? out : null;
+    }
+    async function estimateCheats(text) {
+      const prompt = `Estime les calories et macros de ce repas. Repas : ${JSON.stringify(text)}
+Un élément par plat ou aliment cité, sans rien ajouter. Respecte les quantités données ; sinon prends une portion adulte moyenne. Renvoie UNIQUEMENT un JSON valide :
+{"items":[{"text":"nom court en français avec la quantité retenue","kcal":0,"p":0,"c":0,"f":0}]}
+kcal, p (protéines g), c (glucides g) et f (lipides g) sont des nombres entiers.`;
+      const raw = await callAI([{ parts: [{ text: prompt }] }], true); if (!raw) return [];
+      const n = v => Math.max(0, Math.round(Number(v) || 0)), a = parseAiJson(raw);
+      return (Array.isArray(a && a.items) ? a.items : []).slice(0, 20).map(x => ({ text: String(x && x.text || "").trim().slice(0, 80), kcal: n(x && x.kcal), p: n(x && x.p), c: n(x && x.c), f: n(x && x.f) })).filter(x => x.text && x.kcal > 0 && x.kcal < 5000);
+    }
+
+    on("btn-add-cheat", "click", async () => {
       if (isCurrentDayLocked()) return;
       const txtEl = document.getElementById("cheat-text-input");
       const kcalEl = document.getElementById("cheat-kcal-input");
@@ -11625,9 +11644,22 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         toast("Indique un écart à ajouter");
         return;
       }
+      let list = null, est = false;
+      if (kcalEl && kcalEl.value.trim() === "" && !(p > 0 || c > 0 || f > 0)) {
+        const own = parseCheatText(text);
+        if (own) list = [own];
+        else {
+          const iso = currentDate, btn = document.getElementById("btn-add-cheat"), lab = btn.textContent;
+          btn.disabled = true; btn.textContent = "Estimation…";
+          try { list = await estimateCheats(text); } catch (_) { list = []; } finally { btn.disabled = false; btn.textContent = lab; }
+          if (!list.length) { toast("Estimation impossible : indique les kcal"); return; }
+          if (iso !== currentDate) { toast("Jour changé pendant l'estimation : rien n'a été ajouté"); return; }
+          est = true;
+        }
+      }
       if (kcal === 0 && (p > 0 || c > 0 || f > 0)) kcal = Math.round(p * 4 + c * 4 + f * 9);
       const d = getDay(currentDate);
-      d.cheats.push({ text, kcal, p, c, f });
+      d.cheats.push(...(list || [{ text, kcal, p, c, f }]));
       if (txtEl) txtEl.value = "";
       if (kcalEl) kcalEl.value = "";
       if (pEl) pEl.value = "";
@@ -11635,7 +11667,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (fEl) fEl.value = "";
       persistAndSync();
       renderAll();
-      toast("Écart ajouté");
+      toast(est ? `Estimation : ${list.reduce((a, x) => a + x.kcal, 0)} kcal, à vérifier` : "Écart ajouté");
     });
 
     on("coffee-type-select", "change", e => {
