@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261224-2300" />
+  <meta name="app-build" content="20261224-2303" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2590,6 +2590,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .cc-h { position:absolute; left:0; right:0; top:0; background:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 2px,transparent 2px 6px); }
     .cc-f { position:relative; width:100%; border-radius:16px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; font-size:11px; font-weight:600; box-sizing:border-box; min-height:30px; }
     html[data-trip] [data-acc-card="today_meals_plan"], html[data-trip] [data-acc-card="today_cheats"] { display:none !important; }
+    html[data-trip] #hf-kcap, html[data-trip] #hm-flat .hf-g3 .hf-s, html[data-trip] #hm-flat .hf-g3 .hf-b, html[data-trip] #hf-kbar { display:none; } .mood-sheet.trip-sheet { --mc:var(--card); }
     #trip-card.hidden, #trip-bilan.hidden { display:none; }
     .trip-h { display:flex; justify-content:space-between; align-items:baseline; font-size:14.5px; } .trip-h span { font-size:12px; color:var(--muted-2); }
     #trip-goals { margin:6px 0 2px; } #trip-goals > * { display:flex; align-items:center; gap:10px; width:100%; min-height:42px; padding:0; border:0; background:none; color:var(--text); font:inherit; font-size:13.5px; text-align:left; }
@@ -3710,6 +3711,14 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     </div>
 
     <div id="tab-today-view" class="lockable-zone">
+      <div id="trip-card" class="cheat-card hidden">
+        <div class="trip-h"><strong>Vacances</strong><span id="trip-day"></span></div>
+        <div id="trip-goals"></div>
+        <div class="cheat-row-text"><input type="text" id="trip-text" class="cheat-text-input" aria-label="Repas" /></div>
+        <button class="cheat-add-btn" id="btn-trip-add" type="button">+ Ajouter</button>
+        <div class="cheat-list" id="trip-list"></div>
+        <button type="button" id="trip-bilan" class="hidden"></button>
+      </div>
       <div class="hero-macros-card keep-enabled" id="hero-macros-card" title="Appuyer pour basculer Validé / Restant" role="button" aria-label="Basculer entre calories validées et restantes">
         <div class="hero-eyebrow"><span id="hero-eyebrow-text">CALORIES VALIDÉES</span><span class="hm-sum" id="hm-sum"></span></div>
         <div class="hm-body">
@@ -3735,15 +3744,6 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       </div>
 
       <div id="todo-missing" class="todo-missing hidden" aria-label="Données à renseigner"></div>
-
-      <div id="trip-card" class="cheat-card hidden">
-        <div class="trip-h"><strong>Vacances</strong><span id="trip-day"></span></div>
-        <div id="trip-goals"></div>
-        <div class="cheat-row-text"><input type="text" id="trip-text" class="cheat-text-input" aria-label="Repas" /></div>
-        <button class="cheat-add-btn" id="btn-trip-add" type="button">+ Ajouter</button>
-        <div class="cheat-list" id="trip-list"></div>
-        <button type="button" id="trip-bilan" class="hidden"></button>
-      </div>
 
       <div class="cols"><div class="col">
         <div class="accordion-card" data-acc-card="today_meals_plan">
@@ -8021,7 +8021,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const avgGoalC = fd.reduce((a, x) => a + (x.st.targets.c || 255), 0) / nf;
       const avgGoalF = fd.reduce((a, x) => a + (x.st.targets.f || 56), 0) / nf;
       const avgWater = days.reduce((a, x) => a + getEffectiveWaterLiters(x.iso, x.d), 0) / n;
-      const avgSalt = days.reduce((a, x) => a + x.d.salt, 0) / n;
+      const saltD = saltDays(days), avgSalt = saltD.length ? saltD.reduce((a, x) => a + x.d.salt, 0) / saltD.length : 0;
       const avgCafMg = days.reduce((a, x) => a + x.caf.totalMg, 0) / n;
       const avgCoffee = days.reduce((a, x) => a + x.d.coffee, 0) / n;
       const avgEnergy = days.reduce((a, x) => a + x.d.energyDrinks, 0) / n;
@@ -8056,7 +8056,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
 
       if (!days.every(x => isTripDay(x.iso))) out.push(`Macros vs obj. moy. : ${Math.round(avgKcal)}/${Math.round(avgGoalKcal)} kcal | P ${Math.round(avgP)}/${Math.round(avgGoalP)}g | G ${Math.round(avgC)}/${Math.round(avgGoalC)}g | L ${Math.round(avgF)}/${Math.round(avgGoalF)}g`);
-      out.push(`Eau vs obj. ~4,0 L : ${avgWater.toFixed(2)} L/j | Sel vs obj. 6,0 g : ${avgSalt.toFixed(1)} g/j`);
+      out.push(`Eau vs obj. ~4,0 L : ${avgWater.toFixed(2)} L/j${saltD.length ? ` | Sel vs obj. 6,0 g : ${avgSalt.toFixed(1)} g/j` : ""}`);
       out.push(`Caféine : moy. ${Math.round(avgCafMg)} mg/j (cafés moy. ${avgCoffee.toFixed(1)}/j, énergisantes moy. ${avgEnergy.toFixed(1)}/j)`);
 
       if (sleeps.length) {
@@ -8138,6 +8138,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function freeLines(days) {
       return tripLines(days).concat(days.filter(x => isFreeDay(x.d) && !isTripDay(x.iso)).map(x => { const m = freeMealName(x.d); return `Repas libre le ${x.iso.slice(8)}/${x.iso.slice(5, 7)}${m ? ` à la place de « ${m} »` : ""} : ${x.d.cheats.map(c => c.text).join(", ")}. À signaler clairement au coach ; jour mis à part dans le respect du plan et les moyennes alimentaires.`; }));
     }
+    const saltDays = days => days.filter(x => !(isTripDay(x.iso) && !(x.d.salt > 0)));
     const tripCardio = iso => window.__cardioMin ? Math.round(window.__cardioMin(iso)) : 0;
     const tripLift = iso => { try { return getWorkoutsOfDay(iso).filter(w => isHevyWorkout(w)).length; } catch (_) { return 0; } };
     function tripLines(days) {
@@ -8150,7 +8151,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     // Consigne du bilan quand la période, ou la semaine qui suit, tombe pendant les vacances
     function tripRule(qKey, start, end) {
       const { days } = getFinishedDaysData(start, end), k = days.filter(x => isTripDay(x.iso)).length, out = [];
-      if (k) out.push(`${k === days.length ? "J'étais en vacances toute la période" : "J'étais en vacances une partie de la période"} : dis-le clairement et simplement quand ça concerne la question. Pour ces jours-là, juge uniquement les objectifs allégés vus avec toi (protéines à chaque repas, eau, 20 minutes de cardio, séance si possible). Aucun pourcentage de respect du plan, aucun écart à lister pour ces jours : les repas sont notés à l'estime et ce n'est pas un échec.`);
+      if (k) out.push(`${k === days.length ? "J'étais en vacances toute la période" : "J'étais en vacances une partie de la période"} : dis-le clairement et simplement quand ça concerne la question. Pour ces jours-là, juge uniquement les objectifs allégés vus avec le coach (protéines à chaque repas, eau, 20 minutes de cardio, séance si possible). Aucun pourcentage de respect du plan, aucun écart à lister pour ces jours : les repas sont notés à l'estime et ce n'est pas un échec.`);
       if (qKey === "q16") {
         const nx = Array.from({ length: 7 }, (_, i) => addDaysISO(end, i + 2)).filter(isTripDay).length;
         if (nx >= 4) out.push("La semaine prochaine, je suis en vacances : les objectifs à proposer sont des protéines à chaque repas, l'eau, 20 minutes de cardio par jour et une séance si possible, pas le plan à la lettre.");
@@ -10899,7 +10900,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const toClose = cards.filter(c => !isSectionClosed(c.dataset.accCard) && c.getBoundingClientRect().bottom < top - 8);
       if (!toClose.length) return;
       const anchor = cards.find(c => !toClose.includes(c) && c.getBoundingClientRect().bottom >= top)
-        || (activeTab === "today" ? document.querySelector(".cheat-card") : null);
+        || (activeTab === "today" ? document.querySelector(".cols .cheat-card") : null);
       const oldTop = anchor ? anchor.getBoundingClientRect().top : 0;
       toClose.forEach(c => autoClosed.add(c.dataset.accCard));
       applyAccordionStates();
@@ -11726,7 +11727,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const w = getEffectiveWaterLiters(currentDate, day) || 0, c = tripCardio(currentDate), s = tripLift(currentDate);
       const ck = on => `<i class="trip-ck${on ? " on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`;
       document.getElementById("trip-goals").innerHTML = `<button type="button" id="trip-prot" role="switch" aria-checked="${!!day.tripProt}"${lk}>${ck(day.tripProt)}<span>Protéines à chaque repas</span></button>
-        <div>${ck(w >= 4)}<span>Eau</span><b>${L(w)} / 4 L</b></div><div>${ck(c >= 20)}<span>Cardio</span><b>${c} / 20 min</b></div><div>${ck(s > 0)}<span>Séance, si possible</span></div>`;
+        <div>${ck(w >= 4.5)}<span>Eau</span><b>${L(w)} / 4,5 L</b></div><div>${ck(c >= 20)}<span>Cardio</span><b>${c} / 20 min</b></div><div>${ck(s > 0)}<span>Séance, si possible</span></div>`;
       document.getElementById("trip-list").innerHTML = day.cheats.map((x, i) => `<div class="cheat-item"><div style="min-width:0;"><div style="word-break:break-word;">${escapeHtml(x.text)}</div>${x.p > 0 || x.c > 0 || x.f > 0 ? `<div class="cheat-item-sub">P ${x.p || 0}g • G ${x.c || 0}g • L ${x.f || 0}g</div>` : ""}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${x.kcal > 0 ? `<span class="cheat-item-kcal">${Math.round(x.kcal)} kcal</span>` : `<button type="button" class="reuse-btn" data-trip-est="${i}"${lk}>Estimer</button>`}<button class="whey-del-btn" data-trip-del="${i}" type="button" aria-label="Supprimer"${lk}>×</button></div></div>`).join("");
       const b = bilanTahiti(), due = b.due && currentDate === todayISO(), bb = document.getElementById("trip-bilan"), at = new Date(b.at);
@@ -12817,7 +12818,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
           break;
         }
         case "q08": {
-          L.push(`Eau moy. : ${avg(water).toFixed(2)} L/j • Sel moy. : ${avg(days.map(x => x.d.salt)).toFixed(1)} g/j`);
+          L.push(`Eau moy. : ${avg(water).toFixed(2)} L/j${saltDays(days).length ? ` • Sel moy. : ${avg(saltDays(days).map(x => x.d.salt)).toFixed(1)} g/j` : ""}`);
           L.push(`Écarts alimentaires : ${cheats.length ? cheats.join(" ; ") : "aucun"}`);
           L.push("Aucune donnée de transit dans l'app : s'appuyer uniquement sur le contexte utilisateur.");
           break;
@@ -15860,7 +15861,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           const day = getDay(currentDate), w = getEffectiveWaterLiters(currentDate, day) || 0;
           const mg = currentDate === todayISO() ? (getActiveCaffeineEnergy(currentDate, day) || {}).activeMg : undefined;
           const cf = mg !== undefined ? mg : Math.round(getCaffeineBreakdown(day).totalMg), cp = clamp(cf / 300);
-          const mk = (k, lab, v, g, color, unit) => { const r = Math.round(g - v); return { k, lab, color, pct: g > 0 ? v / g : 0, val: d.rem ? (r < 0 ? "+" + (-r) : String(r)) : String(Math.round(v)), inner: Math.round(g > 0 ? v / g * 100 : 0) + "%" }; };
+          const mk = (k, lab, v, g, color, unit) => { const r = Math.round(g - v); return { k, lab, color, pct: g > 0 ? v / g : 0, val: d.rem ? (r < 0 ? "+" + (-r) : String(r)) : String(Math.round(v)), inner: isTripDay(currentDate) ? "" : Math.round(g > 0 ? v / g * 100 : 0) + "%" }; };
           const it = [{ ...mk("kcal", "Kcal", d.k[0], d.k[1], "#f2f2f4"), ico: ci("flame", "#f2f2f4") }, { ...mk("p", "P", d.p[0], d.p[1], "#f87171"), ico: ci("egg", "#f87171") }, { ...mk("c", "G", d.c[0], d.c[1], "#fb923c"), ico: ci("wheat", "#fb923c") }, { ...mk("f", "L", d.f[0], d.f[1], "#22d3ee"), ico: ci("avocado", "#22d3ee") },
             { k: "w", lab: "E", ico: ci("bottle", "#38bdf8"), color: "#38bdf8", pct: clamp(w / 4.5), val: d.rem ? fr(Math.max(0, 4.5 - w), 1) : fr(w, 1), inner: Math.round(clamp(w / 4.5) * 100) + "%" },
             { k: "m", lab: "C", ico: ci("coffee", cp >= .75 ? "#fb7185" : cp >= .4 ? "#fbbf24" : "#34d399"), color: cp >= .75 ? "#fb7185" : cp >= .4 ? "#fbbf24" : "#34d399", pct: cp, val: cf + "", inner: Math.round(cp * 100) + "%" }];
