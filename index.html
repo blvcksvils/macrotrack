@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261224-2303" />
+  <meta name="app-build" content="20261225-0449" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2599,7 +2599,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .trip-ck.on { background:var(--blue); border-color:var(--blue); } .trip-ck.on svg { display:block; }
     #btn-trip-add { width:100%; min-height:42px; margin-top:8px; } #trip-card .cheat-text-input { font-size:16px; min-height:42px; }
     #trip-bilan { width:100%; min-height:42px; margin-top:8px; border:0; border-radius:12px; background:var(--card-in); color:var(--text); font:inherit; font-size:13px; font-weight:600; }
-    .trip-sheet .free-r input { font:inherit; font-size:16px; color:var(--text); background:var(--card-in); border:0; border-radius:10px; padding:8px 10px; }
+    .trip-sheet .free-r input { min-width:150px; min-height:40px; box-sizing:border-box; font:inherit; font-size:16px; color:var(--text); background:var(--card-in); border:0; border-radius:10px; padding:8px 10px; }
     .cc-p.free { background:transparent; border:1.5px dashed var(--muted-2); box-sizing:border-box; } .cc-p.free > * { display:none !important; }
     .wk-dot.free { background:transparent; border:1.5px dashed var(--muted-2); box-sizing:border-box; }
     .free-r { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px; margin-top:8px; font-size:13px; color:var(--text); }
@@ -5817,10 +5817,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (n) { tzLog = [...m.values()].sort((a, b) => a.ts - b.ts); writeStore(TZ_KEY, tzLog); }
       return n > 0;
     }
-    // Mode vacances : périodes { s, e, n } ; les jours concernés ont des objectifs allégés et restent à part des moyennes et des tendances
+    // Mode vacances : périodes { s, e } ; les jours concernés ont des objectifs allégés et restent à part des moyennes et des tendances
     const TRIP_KEY = "macrotrack_trips_v1";
     let trips = readStore(TRIP_KEY, null);
-    if (!trips || !Array.isArray(trips.list)) trips = { ts: 0, list: [{ s: "2026-12-26", e: "2027-01-10", n: "en Nouvelle-Zélande" }] };
+    if (!trips || !Array.isArray(trips.list)) trips = { ts: 0, list: [] };
     const tripOf = iso => trips.list.find(t => iso >= t.s && iso <= t.e) || null;
     const isTripDay = iso => !!iso && !!tripOf(iso);
     const nextTrip = () => trips.list.filter(t => t.e >= todayISO()).sort((a, b) => a.s < b.s ? -1 : 1)[0] || null;
@@ -8143,9 +8143,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     const tripLift = iso => { try { return getWorkoutsOfDay(iso).filter(w => isHevyWorkout(w)).length; } catch (_) { return 0; } };
     function tripLines(days) {
       const T = days.filter(x => isTripDay(x.iso)), k = T.length; if (!k) return [];
-      const c = fn => T.filter(fn).length, avg = a => a.length ? a.reduce((p, v) => p + v, 0) / a.length : null, t = tripOf(T[0].iso);
+      const c = fn => T.filter(fn).length, avg = a => a.length ? a.reduce((p, v) => p + v, 0) / a.length : null;
       const en = avg(T.flatMap(x => (x.d.energy || []).map(e => e.e))), md = avg(T.flatMap(x => (x.d.moods || []).map(m => m.v))), nm = (a, v) => a[Math.min(6, Math.max(0, Math.round(v)))].toLowerCase();
-      return [`VACANCES${t.n ? " " + t.n : ""} : ${k === days.length ? "toute la période" : `${k} jour${k > 1 ? "s" : ""} sur ${days.length}`}. Objectifs allégés vus avec le coach : des protéines à chaque repas, de l'eau, 20 minutes de cardio par jour et une séance de musculation si possible.`,
+      return [`VACANCES : ${k === days.length ? "toute la période" : `${k} jour${k > 1 ? "s" : ""} sur ${days.length}`}. Objectifs allégés vus avec le coach : des protéines à chaque repas, de l'eau, 20 minutes de cardio par jour et une séance de musculation si possible.`,
         `VACANCES, objectifs tenus : protéines à chaque repas ${c(x => x.d.tripProt)} jour${c(x => x.d.tripProt) > 1 ? "s" : ""} sur ${k} ; cardio de 20 min ${c(x => tripCardio(x.iso) >= 20)} sur ${k} ; eau ${fmtHalf(avg(T.map(x => getEffectiveWaterLiters(x.iso, x.d) || 0)), "L")} par jour ; ${T.reduce((a, x) => a + tripLift(x.iso), 0)} séance(s) de musculation${en === null ? "" : ` ; énergie : ${nm(ENERGY_NAMES, en)}`}${md === null ? "" : ` ; humeur : ${nm(MOOD7.names, md)}`}.`];
     }
     // Consigne du bilan quand la période, ou la semaine qui suit, tombe pendant les vacances
@@ -11761,25 +11761,31 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     });
     // Réglage (roue dentée) : interrupteur et dates
     function openTripSheet() {
-      const scrim = document.createElement("div"), sh = document.createElement("div");
+      const scrim = document.createElement("div"), sh = document.createElement("div"), t = nextTrip();
+      const st = { on: !!t, s: t ? t.s : "", e: t ? t.e : "" };
       scrim.style.cssText = "position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.5)"; sh.className = "mood-sheet trip-sheet";
       const close = () => { scrim.remove(); sh.remove(); };
       const paint = () => {
-        const t = nextTrip();
-        sh.innerHTML = `<div class="ms-grab"></div><div class="free-r"><strong>Mode vacances</strong><button type="button" class="lg-switch" role="switch" aria-checked="${!!t}" aria-label="Mode vacances"><i></i></button></div>` +
-          (t ? `<label class="free-r"><span>Début</span><input type="date" data-k="s" value="${t.s}"></label><label class="free-r"><span>Fin</span><input type="date" data-k="e" value="${t.e}"></label>` : "") + `<button type="button" class="ms-ok">OK</button>`;
+        sh.innerHTML = `<div class="ms-grab"></div><div class="free-r"><strong>Mode vacances</strong><button type="button" class="lg-switch" role="switch" aria-checked="${st.on}" aria-label="Mode vacances"><i></i></button></div>` +
+          (st.on ? `<label class="free-r"><span>Début</span><input type="date" data-k="s" value="${st.s}"></label><label class="free-r"><span>Fin</span><input type="date" data-k="e" value="${st.e}"></label>` : "") + `<button type="button" class="ms-ok">OK</button>`;
       };
+      const read = e => { const k = e.target.dataset.k; if (k) st[k] = e.target.value; };
+      sh.addEventListener("input", read); sh.addEventListener("change", read);
       sh.addEventListener("click", e => {
-        if (e.target.closest(".ms-ok")) return close();
-        if (!e.target.closest(".lg-switch")) return;
-        const t = nextTrip(), now = todayISO();
-        // les jours déjà passés en vacances le restent
-        if (!t) trips.list.push({ s: now, e: addDaysISO(now, 14) }); else if (t.s >= now) trips.list.splice(trips.list.indexOf(t), 1); else t.e = addDaysISO(now, -1);
-        saveTrips(); paint();
-      });
-      sh.addEventListener("change", e => {
-        const t = nextTrip(), k = e.target.dataset.k, v = e.target.value; if (!t || !k || !v) return paint();
-        t[k] = v; if (t.e < t.s) t[k === "s" ? "e" : "s"] = v; saveTrips(); paint();
+        if (e.target.closest(".lg-switch")) { st.on = !st.on; if (st.on && !t) { st.s = ""; st.e = ""; } paint(); return; }
+        if (!e.target.closest(".ms-ok")) return;
+        const now = todayISO();
+        if (st.on) {
+          if (!st.s || !st.e) { toast("Indique le début et la fin"); return; }
+          if (st.e < st.s) { toast("La fin est avant le début"); return; }
+          if (!t) trips.list.push({ s: st.s, e: st.e }); else { t.s = st.s; t.e = st.e; }
+          saveTrips();
+        } else if (t) {
+          // les jours déjà passés en vacances le restent
+          if (t.s >= now) trips.list.splice(trips.list.indexOf(t), 1); else t.e = addDaysISO(now, -1);
+          saveTrips();
+        }
+        close();
       });
       scrim.addEventListener("click", close); paint(); document.body.append(scrim, sh);
     }
