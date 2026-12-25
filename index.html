@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261225-0449" />
+  <meta name="app-build" content="20261225-0458" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2600,8 +2600,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     #btn-trip-add { width:100%; min-height:42px; margin-top:8px; } #trip-card .cheat-text-input { font-size:16px; min-height:42px; }
     #trip-bilan { width:100%; min-height:42px; margin-top:8px; border:0; border-radius:12px; background:var(--card-in); color:var(--text); font:inherit; font-size:13px; font-weight:600; }
     .trip-sheet .free-r input { min-width:150px; min-height:40px; box-sizing:border-box; font:inherit; font-size:16px; color:var(--text); background:var(--card-in); border:0; border-radius:10px; padding:8px 10px; }
-    .cc-p.free { background:transparent; border:1.5px dashed var(--muted-2); box-sizing:border-box; } .cc-p.free > * { display:none !important; }
-    .wk-dot.free { background:transparent; border:1.5px dashed var(--muted-2); box-sizing:border-box; }
+    .wk-dot.free { background:color-mix(in srgb, #5b9bd0 45%, transparent); }
     .free-r { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px; margin-top:8px; font-size:13px; color:var(--text); }
     .free-r + .free-r { margin-top:0; } .free-r select { max-width:60%; }
     .cc-i.sel .cc-p { box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset; }
@@ -8549,7 +8548,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     function colsHtml(items) {
       return `<div class="cc">${items.map(it => {
         const f = Math.max(0, Math.min(1, it.pct));
-        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p${it.free ? " free" : ""}" style="--c:${it.color}"><div class="cc-h" style="height:100%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div>${it.ico ? "" : `<p class="cc-v">${it.val}</p>`}<p class="cc-l">${it.ico || `<span>${it.lab}</span>`}</p></div>`;
+        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}"><div class="cc-h" style="height:100%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div>${it.ico ? "" : `<p class="cc-v">${it.val}</p>`}<p class="cc-l">${it.ico || `<span>${it.lab}</span>`}</p></div>`;
       }).join("")}</div>`;
     }
     const CI = {
@@ -8648,7 +8647,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           <div class="wk-k"><small>Sommeil moy.</small><b>${sl === null ? "—" : formatSleepHours(sl)}</b>${sl !== null && slP !== null ? diff(sl * 60, slP * 60, 0, " min", x => x < 0) : ""}</div>
         </div>
         <div class="wk-days" title="Jours dans la cible calorique (±10 %)">${dots}</div>
-        ${COLS_ON() ? `<div data-colend="${end}">${colsHtml(cur.map(iso => { const x = info(iso), tg = x && x.st.targets && x.st.targets.kcal || 0, v = x ? x.st.valKcal : 0, ok = tg > 0 && Math.abs(v - tg) / tg <= 0.1; return { k: "kcal", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", free: !!x && isAside(x.d), color: ok ? "#4ade80" : "#fbbf24", pct: tg > 0 ? v / tg : 0, val: v > 0 ? Math.round(v).toLocaleString("fr-FR") : "—", inner: "" }; }))}${colsHtml(cur.map(iso => { const d = store[iso] ? getDay(iso) : null, h = d ? getEffectiveSleepHours(iso, d) || 0 : 0; return { k: "sleep", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", color: "#a78bfa", pct: h / 8, val: h ? formatSleepHours(h) : "—", inner: "" }; }))}</div>` : ""}
+        ${COLS_ON() ? `<div data-colend="${end}">${colsHtml(cur.map(iso => { const x = info(iso), tg = x && x.st.targets && x.st.targets.kcal || 0, v = x ? x.st.valKcal : 0, ok = tg > 0 && Math.abs(v - tg) / tg <= 0.1; return { k: "kcal", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", color: x && isAside(x.d) ? "#84c6fb" : ok ? "#4ade80" : "#fbbf24", pct: tg > 0 ? v / tg : 0, val: v > 0 ? Math.round(v).toLocaleString("fr-FR") : "—", inner: "" }; }))}${colsHtml(cur.map(iso => { const d = store[iso] ? getDay(iso) : null, h = d ? getEffectiveSleepHours(iso, d) || 0 : 0; return { k: "sleep", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", color: "#a78bfa", pct: h / 8, val: h ? formatSleepHours(h) : "—", inner: "" }; }))}</div>` : ""}
         <div class="wk-rows">
           ${tot || !tripN ? `<div><span>Régularité</span><span>${okN} jour${okN > 1 ? "s" : ""} sur ${tot} dans la cible</span></div>` : ""}
           ${tripN ? `<div><span>Vacances</span><span>${tripN} jour${tripN > 1 ? "s" : ""}</span></div>` : ""}
