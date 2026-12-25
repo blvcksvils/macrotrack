@@ -2589,6 +2589,16 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .cc-p { position:relative; width:100%; height:150px; border-radius:16px; background:rgba(255,255,255,.05); overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; }
     .cc-h { position:absolute; left:0; right:0; top:0; background:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 2px,transparent 2px 6px); }
     .cc-f { position:relative; width:100%; border-radius:16px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; font-size:11px; font-weight:600; box-sizing:border-box; min-height:30px; }
+    html[data-trip] [data-acc-card="today_meals_plan"], html[data-trip] [data-acc-card="today_cheats"] { display:none !important; }
+    #trip-card.hidden, #trip-bilan.hidden { display:none; }
+    .trip-h { display:flex; justify-content:space-between; align-items:baseline; font-size:14.5px; } .trip-h span { font-size:12px; color:var(--muted-2); }
+    #trip-goals { margin:6px 0 2px; } #trip-goals > * { display:flex; align-items:center; gap:10px; width:100%; min-height:42px; padding:0; border:0; background:none; color:var(--text); font:inherit; font-size:13.5px; text-align:left; }
+    #trip-goals > * + * { border-top:1px solid color-mix(in srgb, var(--text) 9%, transparent); } #trip-goals b { margin-left:auto; font-weight:600; font-size:12.5px; color:var(--muted-2); }
+    .trip-ck { flex:none; width:20px; height:20px; border-radius:50%; box-sizing:border-box; border:1.5px solid var(--muted-2); display:grid; place-items:center; } .trip-ck svg { width:12px; height:12px; display:none; }
+    .trip-ck.on { background:var(--blue); border-color:var(--blue); } .trip-ck.on svg { display:block; }
+    #btn-trip-add { width:100%; min-height:42px; margin-top:8px; } #trip-card .cheat-text-input { font-size:16px; min-height:42px; }
+    #trip-bilan { width:100%; min-height:42px; margin-top:8px; border:0; border-radius:12px; background:var(--card-in); color:var(--text); font:inherit; font-size:13px; font-weight:600; }
+    .trip-sheet .free-r input { font:inherit; font-size:16px; color:var(--text); background:var(--card-in); border:0; border-radius:10px; padding:8px 10px; }
     .cc-p.free { background:transparent; border:1.5px dashed var(--muted-2); box-sizing:border-box; } .cc-p.free > * { display:none !important; }
     .wk-dot.free { background:transparent; border:1.5px dashed var(--muted-2); box-sizing:border-box; }
     .free-r { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px; margin-top:8px; font-size:13px; color:var(--text); }
@@ -3559,6 +3569,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
         <button type="button" class="opt-item keep-enabled" id="btn-reorder"><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></svg></span><span>Réorganiser les blocs</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-fold-all"></button>
         <button type="button" class="opt-item keep-enabled" id="btn-hide-blocks"><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg></span><span>Onglets et blocs affichés</span></button>
+        <button type="button" class="opt-item keep-enabled" id="btn-trip"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/></svg></span><span>Mode vacances</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-sync-now"><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg></span><span>Synchroniser maintenant</span></button>
         <button type="button" class="opt-item keep-enabled hidden" id="btn-undo-reset"><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg></span><span>Annuler le dernier reset</span></button>
         <button type="button" class="opt-item keep-enabled" id="btn-export-menu"><span class="ic"><svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg></span><span>Exporter mes données</span></button>
@@ -3724,6 +3735,15 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       </div>
 
       <div id="todo-missing" class="todo-missing hidden" aria-label="Données à renseigner"></div>
+
+      <div id="trip-card" class="cheat-card hidden">
+        <div class="trip-h"><strong>Vacances</strong><span id="trip-day"></span></div>
+        <div id="trip-goals"></div>
+        <div class="cheat-row-text"><input type="text" id="trip-text" class="cheat-text-input" aria-label="Repas" /></div>
+        <button class="cheat-add-btn" id="btn-trip-add" type="button">+ Ajouter</button>
+        <div class="cheat-list" id="trip-list"></div>
+        <button type="button" id="trip-bilan" class="hidden"></button>
+      </div>
 
       <div class="cols"><div class="col">
         <div class="accordion-card" data-acc-card="today_meals_plan">
@@ -5797,6 +5817,28 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (n) { tzLog = [...m.values()].sort((a, b) => a.ts - b.ts); writeStore(TZ_KEY, tzLog); }
       return n > 0;
     }
+    // Mode vacances : périodes { s, e, n } ; les jours concernés ont des objectifs allégés et restent à part des moyennes et des tendances
+    const TRIP_KEY = "macrotrack_trips_v1";
+    let trips = readStore(TRIP_KEY, null);
+    if (!trips || !Array.isArray(trips.list)) trips = { ts: 0, list: [{ s: "2026-12-26", e: "2027-01-10", n: "en Nouvelle-Zélande" }] };
+    const tripOf = iso => trips.list.find(t => iso >= t.s && iso <= t.e) || null;
+    const isTripDay = iso => !!iso && !!tripOf(iso);
+    const nextTrip = () => trips.list.filter(t => t.e >= todayISO()).sort((a, b) => a.s < b.s ? -1 : 1)[0] || null;
+    function saveTrips() { trips.ts = Date.now(); writeStore(TRIP_KEY, trips); tripSyncAt = 0; syncTrips(); renderAll(); }
+    let tripSyncAt = 0;
+    async function syncTrips() {
+      const base = (cfg.url || "").trim().replace(/\/+$/, ""), uid = (cfg.uid || "").trim();
+      if (!base || !uid || !navigator.onLine || Date.now() - tripSyncAt < 60000) return;
+      tripSyncAt = Date.now();
+      try {
+        const url = `${base}/users/${encodeURIComponent(uid)}/trips.json`, r = await fetch(url, { cache: "no-store" });
+        const rem = r.ok ? await r.json() : null, rts = Number(rem && rem.ts) || 0;
+        if (rts > trips.ts) { trips = { ts: rts, list: Object.values(rem.list || {}).filter(t => t && /^\d{4}-\d\d-\d\d$/.test(t.s) && /^\d{4}-\d\d-\d\d$/.test(t.e)) }; writeStore(TRIP_KEY, trips); renderAll(); }
+        else if (r.ok && trips.ts > rts) await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(trips) });
+      } catch (_) {}
+    }
+    setTimeout(syncTrips, 1600); setInterval(syncTrips, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) syncTrips(); });
     let tzSyncAt = 0, tzWarned = false;
     async function syncTz() {
       const base = (cfg.url || "").trim().replace(/\/+$/, ""), uid = (cfg.uid || "").trim();
@@ -5922,7 +5964,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <span class="week-day-num-wrap">
               <span class="week-day-num-circle">${dd}</span>
             </span>
-            <span class="week-day-bar"><i style="${(dayIso <= nowIso && dObj && hasAny) ? (() => { const pc = Math.max(0, Math.min(100, getDayGlobalScore(dayIso))), w = Math.max(6, pc); return `width:${w}%;background-size:${(10000 / w).toFixed(1)}% 100%`; })() : "width:0%"}"></i></span>
+            <span class="week-day-bar"><i style="${(dayIso <= nowIso && dObj && hasAny && !isTripDay(dayIso)) ? (() => { const pc = Math.max(0, Math.min(100, getDayGlobalScore(dayIso))), w = Math.max(6, pc); return `width:${w}%;background-size:${(10000 / w).toFixed(1)}% 100%`; })() : "width:0%"}"></i></span>
           </button>
         `);
       }
@@ -7033,11 +7075,18 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }
     }
 
+    // Le bilan part le jeudi à 10 h de Tahiti, où que je sois : renvoie le mercredi concerné entre le mercredi 18 h et le jeudi soir, et si l'envoi est encore à faire
+    function bilanTahiti() {
+      const n = new Date(Date.now() - 36000000), dow = n.getUTCDay(), hr = n.getUTCHours(), iso = n.toISOString().slice(0, 10);
+      const wed = dow === 3 && hr >= 18 ? iso : dow === 4 ? addDaysISO(iso, -1) : null;
+      return { wed, due: !!wed && (dow === 3 || hr < 10), at: wed ? Date.parse(addDaysISO(wed, 1) + "T10:00:00-10:00") : 0 };
+    }
     function syncAiDateInputs(force = false) {
       const fromEl = document.getElementById("ai-date-from");
       const toEl = document.getElementById("ai-date-to");
       if (!aiCustomRange) {
-        aiRangeTo = addDaysISO(currentDate, -1);
+        const pin = currentDate === todayISO() ? readStore("macrotrack_autobilan_range", null) : null, tz = bilanTahiti();
+        aiRangeTo = pin && tz.wed && pin.wed === tz.wed ? pin.to : addDaysISO(currentDate, -1);
         aiRangeFrom = addDaysISO(aiRangeTo, -6);
       }
       if (fromEl && (force || !aiCustomRange || !fromEl.value)) fromEl.value = aiRangeFrom;
@@ -7067,6 +7116,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         store[key] = defaultDay("training", DEFAULT_PHASE);
       }
       const d = store[key];
+      if (d.__iso !== key) Object.defineProperty(d, "__iso", { value: key, writable: true, configurable: true, enumerable: false });
       d.phase = PHASES[d.phase] ? d.phase : DEFAULT_PHASE;
       d.mode = d.mode === "rest" ? "rest" : "training";
       d.dayLocked = Boolean(d.dayLocked);
@@ -7866,7 +7916,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           c: Math.round(st.valC),
           f: Math.round(st.valF),
           kcal: Math.round(st.valKcal),
-          free: isFreeDay(d),
+          free: isAside(d),
           steps: effSteps,
           workoutMin: getWorkoutMinutes(iso),
           workoutCount: getWorkoutsOfDay(iso).length,
@@ -7982,7 +8032,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const sleepQuals = days.map(x => getEffectiveSleepQuality(x.iso, x.d)).filter(v => v !== null && v !== undefined);
       const creaCount = days.filter(x => x.d.creatine).length;
       const eaaCount = days.filter(x => x.d.eaa).length;
-      const allCheats = days.filter(x => !isFreeDay(x.d)).flatMap(x => (x.d.cheats || []).map(c => ({ date: x.iso, ...c })));
+      const allCheats = days.filter(x => !isAside(x.d)).flatMap(x => (x.d.cheats || []).map(c => ({ date: x.iso, ...c })));
 
       out.push(`Jours terminés analysés : ${n}/${totalSpan}`);
       if (weights.length) {
@@ -8005,7 +8055,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         out.push("Tour de taille : aucune mesure");
       }
 
-      out.push(`Macros vs obj. moy. : ${Math.round(avgKcal)}/${Math.round(avgGoalKcal)} kcal | P ${Math.round(avgP)}/${Math.round(avgGoalP)}g | G ${Math.round(avgC)}/${Math.round(avgGoalC)}g | L ${Math.round(avgF)}/${Math.round(avgGoalF)}g`);
+      if (!days.every(x => isTripDay(x.iso))) out.push(`Macros vs obj. moy. : ${Math.round(avgKcal)}/${Math.round(avgGoalKcal)} kcal | P ${Math.round(avgP)}/${Math.round(avgGoalP)}g | G ${Math.round(avgC)}/${Math.round(avgGoalC)}g | L ${Math.round(avgF)}/${Math.round(avgGoalF)}g`);
       out.push(`Eau vs obj. ~4,0 L : ${avgWater.toFixed(2)} L/j | Sel vs obj. 6,0 g : ${avgSalt.toFixed(1)} g/j`);
       out.push(`Caféine : moy. ${Math.round(avgCafMg)} mg/j (cafés moy. ${avgCoffee.toFixed(1)}/j, énergisantes moy. ${avgEnergy.toFixed(1)}/j)`);
 
@@ -8048,7 +8098,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const wVal = getEffectiveWaterLiters(x.iso, x.d);
         const stp = getEffectiveSteps(x.iso, x.d).steps;
         const wkMinDay = getWorkoutMinutes(x.iso);
-        out.push(`- ${x.iso} (${x.d.mode === "rest" ? "Repos" : "Train"}) : ${Math.round(x.st.valKcal)}/${Math.round(x.st.targets.kcal || 2388)} kcal | P${Math.round(x.st.valP)} G${Math.round(x.st.valC)} L${Math.round(x.st.valF)} | Eau ${wVal.toFixed(2)}L | Sel ${x.d.salt.toFixed(1)}g | Caf ${Math.round(x.caf.totalMg)}mg | Sommeil ${sVal ? formatSleepHours(sVal) : "—"} | Poids ${x.d.weight ? x.d.weight.toFixed(1) + "kg" : "—"} | Taille ${x.d.waist ? x.d.waist.toFixed(1) + "cm" : "—"} | Pas ${stp || "—"} | Séances ${x.wk.length} (${fmtMinutes(wkMinDay)})`);
+        out.push(`- ${x.iso} (${isTripDay(x.iso) ? "Vacances" : x.d.mode === "rest" ? "Repos" : "Train"}) : ${Math.round(x.st.valKcal)}/${Math.round(x.st.targets.kcal || 2388)} kcal | P${Math.round(x.st.valP)} G${Math.round(x.st.valC)} L${Math.round(x.st.valF)} | Eau ${wVal.toFixed(2)}L | Sel ${x.d.salt.toFixed(1)}g | Caf ${Math.round(x.caf.totalMg)}mg | Sommeil ${sVal ? formatSleepHours(sVal) : "—"} | Poids ${x.d.weight ? x.d.weight.toFixed(1) + "kg" : "—"} | Taille ${x.d.waist ? x.d.waist.toFixed(1) + "cm" : "—"} | Pas ${stp || "—"} | Séances ${x.wk.length} (${fmtMinutes(wkMinDay)})`);
       });
 
       return out.join("\n");
@@ -8058,7 +8108,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     // À partir de midi, une mesure absente reprend la valeur de la veille (une saisie ou un import ultérieur la remplace)
     async function carryMeasures() {
       try {
-        if (!window.__getPrefs().carry || new Date().getHours() < 12 || document.hidden) return;
+        if (isTripDay(todayISO()) || !window.__getPrefs().carry || new Date().getHours() < 12 || document.hidden) return;
         const need = () => { const c = store[todayISO()], p = store[addDaysISO(todayISO(), -1)]; return !!p && !(c && c.dayLocked) && ["weight", "waist"].some(f => Number(p[f]) > 0 && !(c && Number(c[f]) > 0)); };
         if (!need()) return;
         // La journée doit être à jour avant d'écrire : sinon une copie ancienne remplacerait dans le cloud les saisies faites sur un autre appareil
@@ -8081,11 +8131,32 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     document.addEventListener("visibilitychange", () => { if (!document.hidden) carryMeasures(); });
     // Repas libre : compté dans sa journée, mais la journée reste à part des moyennes de calories et macros, de la régularité et des tendances
     function isFreeDay(d) { return !!(d && d.free && Array.isArray(d.cheats) && d.cheats.length); }
+    function isAside(d) { return isFreeDay(d) || !!d && isTripDay(d.__iso); }
     function freeMealName(d) { const m = isFreeDay(d) && d.freeFor ? getPlan(d).meals.find(x => x.id === d.freeFor) : null; return m && !(d.meals[m.id] && d.meals[m.id].checked) ? m.name : ""; }
     // Jours comptés dans les moyennes alimentaires (tous, s'il n'y a que des jours à repas libre)
-    function foodDays(days) { const a = days.filter(x => !isFreeDay(x.d)); return a.length ? a : days; }
+    function foodDays(days) { const a = days.filter(x => !isAside(x.d)); return a.length ? a : days; }
     function freeLines(days) {
-      return days.filter(x => isFreeDay(x.d)).map(x => { const m = freeMealName(x.d); return `Repas libre le ${x.iso.slice(8)}/${x.iso.slice(5, 7)}${m ? ` à la place de « ${m} »` : ""} : ${x.d.cheats.map(c => c.text).join(", ")}. À signaler clairement au coach ; jour mis à part dans le respect du plan et les moyennes alimentaires.`; });
+      return tripLines(days).concat(days.filter(x => isFreeDay(x.d) && !isTripDay(x.iso)).map(x => { const m = freeMealName(x.d); return `Repas libre le ${x.iso.slice(8)}/${x.iso.slice(5, 7)}${m ? ` à la place de « ${m} »` : ""} : ${x.d.cheats.map(c => c.text).join(", ")}. À signaler clairement au coach ; jour mis à part dans le respect du plan et les moyennes alimentaires.`; }));
+    }
+    const tripCardio = iso => window.__cardioMin ? Math.round(window.__cardioMin(iso)) : 0;
+    const tripLift = iso => { try { return getWorkoutsOfDay(iso).filter(w => isHevyWorkout(w)).length; } catch (_) { return 0; } };
+    function tripLines(days) {
+      const T = days.filter(x => isTripDay(x.iso)), k = T.length; if (!k) return [];
+      const c = fn => T.filter(fn).length, avg = a => a.length ? a.reduce((p, v) => p + v, 0) / a.length : null, t = tripOf(T[0].iso);
+      const en = avg(T.flatMap(x => (x.d.energy || []).map(e => e.e))), md = avg(T.flatMap(x => (x.d.moods || []).map(m => m.v))), nm = (a, v) => a[Math.min(6, Math.max(0, Math.round(v)))].toLowerCase();
+      return [`VACANCES${t.n ? " " + t.n : ""} : ${k === days.length ? "toute la période" : `${k} jour${k > 1 ? "s" : ""} sur ${days.length}`}. Objectifs allégés vus avec le coach : des protéines à chaque repas, de l'eau, 20 minutes de cardio par jour et une séance de musculation si possible.`,
+        `VACANCES, objectifs tenus : protéines à chaque repas ${c(x => x.d.tripProt)} jour${c(x => x.d.tripProt) > 1 ? "s" : ""} sur ${k} ; cardio de 20 min ${c(x => tripCardio(x.iso) >= 20)} sur ${k} ; eau ${fmtHalf(avg(T.map(x => getEffectiveWaterLiters(x.iso, x.d) || 0)), "L")} par jour ; ${T.reduce((a, x) => a + tripLift(x.iso), 0)} séance(s) de musculation${en === null ? "" : ` ; énergie : ${nm(ENERGY_NAMES, en)}`}${md === null ? "" : ` ; humeur : ${nm(MOOD7.names, md)}`}.`];
+    }
+    // Consigne du bilan quand la période, ou la semaine qui suit, tombe pendant les vacances
+    function tripRule(qKey, start, end) {
+      const { days } = getFinishedDaysData(start, end), k = days.filter(x => isTripDay(x.iso)).length, out = [];
+      if (k) out.push(`${k === days.length ? "J'étais en vacances toute la période" : "J'étais en vacances une partie de la période"} : dis-le clairement et simplement quand ça concerne la question. Pour ces jours-là, juge uniquement les objectifs allégés vus avec toi (protéines à chaque repas, eau, 20 minutes de cardio, séance si possible). Aucun pourcentage de respect du plan, aucun écart à lister pour ces jours : les repas sont notés à l'estime et ce n'est pas un échec.`);
+      if (qKey === "q16") {
+        const nx = Array.from({ length: 7 }, (_, i) => addDaysISO(end, i + 2)).filter(isTripDay).length;
+        if (nx >= 4) out.push("La semaine prochaine, je suis en vacances : les objectifs à proposer sont des protéines à chaque repas, l'eau, 20 minutes de cardio par jour et une séance si possible, pas le plan à la lettre.");
+        else if (k) out.push("La semaine prochaine, les vacances sont finies : l'objectif est de reprendre le plan et le cardio quotidien.");
+      }
+      return out.length ? "\nVACANCES, consigne prioritaire sur les autres : " + out.join(" ") + "\n" : "";
     }
     // Journée en cours pas encore complète : à laisser hors des moyennes de calories, macros et eau
     function isDayInProgress(iso, d, st) { return iso === todayISO() && !d.dayLocked && !(st.valKcal >= st.targets.kcal * 0.9); }
@@ -8503,7 +8574,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         weight: { t: "Poids", u: "kg", g: () => null, v: x => Number(x.d.weight) || 0, f: v => fr1(v) + " kg", c: "#f2f2f4" },
         sleep: { t: "Sommeil", u: "", g: () => 8, v: (x, iso) => getEffectiveSleepHours(iso, x.d) || 0, f: v => formatSleepHours(v), c: "#a78bfa" }
       }[kind];
-      const rows = days.map(iso => { const x = get(iso); const v = x ? M.v(x, iso) : 0; return { iso, v: v > 0 ? v : null, g: x ? M.g(x) : null, lab: v > 0 ? M.f(v) : "—", part: !!x && ((!["weight", "sleep"].includes(kind) && isDayInProgress(iso, x.d, x.st)) || (["kcal", "p", "c", "f"].includes(kind) && isFreeDay(x.d))) }; });
+      const rows = days.map(iso => { const x = get(iso); const v = x ? M.v(x, iso) : 0; return { iso, v: v > 0 ? v : null, g: x ? M.g(x) : null, lab: v > 0 ? M.f(v) : "—", part: !!x && ((!["weight", "sleep"].includes(kind) && isDayInProgress(iso, x.d, x.st)) || (["kcal", "p", "c", "f"].includes(kind) && isAside(x.d))) }; });
       const real = rows.filter(r => r.v !== null && !r.part);
       return { M, rows, avg: real.length ? real.reduce((a, r) => a + r.v, 0) / real.length : null };
     }
@@ -8540,9 +8611,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const mk = fn => [avg(col(cur, fn)), avg(col(prev, fn))];
       const nf = (v, n = 0) => v === null ? "—" : v.toLocaleString("fr-FR", { maximumFractionDigits: n, minimumFractionDigits: n });
       const diff = (a, b, n, unit, bad) => { if (a === null || b === null) return ""; const x = a - b; if (Math.abs(x) < Math.pow(10, -n) / 2) return `<em>stable</em>`; return `<em class="${bad && bad(x) ? "up" : ""}">${x > 0 ? "+" : "−"}${nf(Math.abs(x), n)}${unit} vs sem. précédente</em>`; };
-      const skip = (i, d, st) => isFreeDay(d) || isDayInProgress(i, d, st);
+      const skip = (i, d, st) => isAside(d) || isDayInProgress(i, d, st);
       const [kc, kcP] = mk((i, d, st) => skip(i, d, st) ? 0 : st.valKcal), [pr] = mk((i, d, st) => skip(i, d, st) ? 0 : st.valP);
-      const freeN = cur.filter(iso => store[iso] && isFreeDay(getDay(iso))).length;
+      const freeN = cur.filter(iso => store[iso] && isFreeDay(getDay(iso)) && !isTripDay(iso)).length, tripN = cur.filter(iso => iso <= t && isTripDay(iso)).length;
       const [wt, wtP] = mk((i, d) => isCarried(d, "weight") ? 0 : Number(d.weight)), [sl, slP] = mk((i, d) => getEffectiveSleepHours(i, d) || 0);
       const [wa] = mk((i, d, st) => isDayInProgress(i, d, st) ? 0 : getEffectiveWaterLiters(i, d) || 0);
       const lastTg = (() => { for (let i = cur.length - 1; i >= 0; i--) { const x = info(cur[i]); if (x) return x.st.targets; } return null; })();
@@ -8550,7 +8621,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const dots = cur.map(iso => {
         const x = info(iso); const L = ["D", "L", "M", "M", "J", "V", "S"][new Date(iso + "T12:00:00").getDay()] + "<sup>" + Number(iso.slice(8)) + "</sup>";
         if (!x) return `<div>${L}<div class="wk-dot"></div></div>`;
-        if (isFreeDay(x.d)) return `<div>${L}<div class="wk-dot free"></div></div>`;
+        if (isAside(x.d)) return `<div>${L}<div class="wk-dot free"></div></div>`;
         if (!(x.st.valKcal > 0) || isDayInProgress(iso, x.d, x.st)) return `<div>${L}<div class="wk-dot"></div></div>`;
         tot++; const tg = x.st.targets && x.st.targets.kcal || 0, ok = tg > 0 && Math.abs(x.st.valKcal - tg) / tg <= 0.1;
         if (ok) okN++; else out.push(["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][new Date(iso + "T12:00:00").getDay()]);
@@ -8576,9 +8647,10 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           <div class="wk-k"><small>Sommeil moy.</small><b>${sl === null ? "—" : formatSleepHours(sl)}</b>${sl !== null && slP !== null ? diff(sl * 60, slP * 60, 0, " min", x => x < 0) : ""}</div>
         </div>
         <div class="wk-days" title="Jours dans la cible calorique (±10 %)">${dots}</div>
-        ${COLS_ON() ? `<div data-colend="${end}">${colsHtml(cur.map(iso => { const x = info(iso), tg = x && x.st.targets && x.st.targets.kcal || 0, v = x ? x.st.valKcal : 0, ok = tg > 0 && Math.abs(v - tg) / tg <= 0.1; return { k: "kcal", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", free: !!x && isFreeDay(x.d), color: ok ? "#4ade80" : "#fbbf24", pct: tg > 0 ? v / tg : 0, val: v > 0 ? Math.round(v).toLocaleString("fr-FR") : "—", inner: "" }; }))}${colsHtml(cur.map(iso => { const d = store[iso] ? getDay(iso) : null, h = d ? getEffectiveSleepHours(iso, d) || 0 : 0; return { k: "sleep", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", color: "#a78bfa", pct: h / 8, val: h ? formatSleepHours(h) : "—", inner: "" }; }))}</div>` : ""}
+        ${COLS_ON() ? `<div data-colend="${end}">${colsHtml(cur.map(iso => { const x = info(iso), tg = x && x.st.targets && x.st.targets.kcal || 0, v = x ? x.st.valKcal : 0, ok = tg > 0 && Math.abs(v - tg) / tg <= 0.1; return { k: "kcal", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", free: !!x && isAside(x.d), color: ok ? "#4ade80" : "#fbbf24", pct: tg > 0 ? v / tg : 0, val: v > 0 ? Math.round(v).toLocaleString("fr-FR") : "—", inner: "" }; }))}${colsHtml(cur.map(iso => { const d = store[iso] ? getDay(iso) : null, h = d ? getEffectiveSleepHours(iso, d) || 0 : 0; return { k: "sleep", lab: DJ[new Date(iso + "T12:00:00").getDay()].charAt(0).toUpperCase() + "<sup>" + Number(iso.slice(8)) + "</sup>", color: "#a78bfa", pct: h / 8, val: h ? formatSleepHours(h) : "—", inner: "" }; }))}</div>` : ""}
         <div class="wk-rows">
-          <div><span>Régularité</span><span>${okN} jour${okN > 1 ? "s" : ""} sur ${tot} dans la cible</span></div>
+          ${tot || !tripN ? `<div><span>Régularité</span><span>${okN} jour${okN > 1 ? "s" : ""} sur ${tot} dans la cible</span></div>` : ""}
+          ${tripN ? `<div><span>Vacances</span><span>${tripN} jour${tripN > 1 ? "s" : ""}</span></div>` : ""}
           ${freeN ? `<div><span>Repas libre</span><span>${freeN}</span></div>` : ""}
           <div><span>Séances</span><span>${seances}</span></div>
           ${en !== null ? `<div><span>Énergie moyenne</span><span>${ENERGY_NAMES[Math.min(6, Math.max(0, Math.round(en)))]}</span></div>` : ""}
@@ -8678,7 +8750,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const N = 90, today = todayISO(), sign = v => v > 0 ? "+" : "−";
       const days = Array.from({ length: N }, (_, i) => {
         const iso = addDaysISO(today, i - (N - 1)), d = store[iso] ? getDay(iso) : null, st = d ? getDayStats(d) : null;
-        const h = getEffectiveSleepHours(iso, d), done = d && !isFreeDay(d) && iso < today && st.valKcal >= st.targets.kcal * 0.5;
+        const h = getEffectiveSleepHours(iso, d), done = d && !isAside(d) && iso < today && st.valKcal >= st.targets.kcal * 0.5;
         const [y, m, dd] = iso.split("-").map(Number), at = hh => hh < 24 ? timeInputToTs(iso, hh + ":00") : timeInputToTs(iso, "0:00") + hh * 3600000;
         let caf = null;
         if (d) {
@@ -10112,6 +10184,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           if (!(Array.isArray(day.energy) && day.energy.length)) extra += `<button type="button" class="todo-chip keep-enabled" data-qv-mood="energy">${icn("bolt")}<span>Énergie</span></button>`;
         }
       } catch (_) {}
+      if (isTripDay(currentDate)) { nudge = ""; drift = ""; if (keys.includes("waist")) keys.splice(keys.indexOf("waist"), 1); }
       if (!keys.length && !nudge && !extra && !drift) { box.classList.add("hidden"); box.innerHTML = ""; return; }
       box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}</span></button>`).join("") + extra + (nudge ? `<div class="todo-nudge">${escapeHtml(nudge)}</div>` : "") + (drift ? `<div class="todo-nudge">${escapeHtml(drift)}</div>` : "");
       box.classList.remove("hidden");
@@ -10183,6 +10256,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
     function renderTodayTab() {
       const day = getDay(currentDate);
+      try { renderTrip(day); } catch (_) {}
       const isToday = currentDate === todayISO();
       const plan = getPlan(day);
 
@@ -10560,8 +10634,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const next = plan.meals.find(m => { const st = day.meals && day.meals[m.id]; return !(st && st.checked); });
       const mv = document.getElementById("qb-meal-val");
       const mb = document.getElementById("qb-meal");
-      if (mv) mv.textContent = next ? next.name : "Tout validé";
-      const sub = mb && mb.querySelector("i"); if (sub) sub.textContent = next ? "Choisir…" : "Modifier…";
+      const trip = isTripDay(currentDate);
+      if (mv) mv.textContent = trip ? "Repas" : next ? next.name : "Tout validé";
+      const sub = mb && mb.querySelector("i"); if (sub) sub.textContent = trip ? "Noter…" : next ? "Choisir…" : "Modifier…";
       ["qb-water", "qb-coffee"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = locked; });
     }
     // ===== Finitions : animations, compteurs, vibreur =====
@@ -11365,7 +11440,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       window.__msKeep = true;
       persistAndSync(); renderAll(); renderMealSheet();
     }
-    on("qb-meal", "click", () => { window.__msKeep = false; openMealSheet(); });
+    on("qb-meal", "click", () => { if (isTripDay(currentDate)) { if (activeTab !== "today") switchMainTab("today"); const i = document.getElementById("trip-text"); i.focus({ preventScroll: true }); i.scrollIntoView({ block: "center" }); return; } window.__msKeep = false; openMealSheet(); });
     on("water-minus", "click", () => adjustWater(-0.25));
     on("water-plus-25", "click", () => adjustWater(0.25));
     on("water-plus-50", "click", () => adjustWater(0.5));
@@ -11641,6 +11716,73 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (e.target.id !== "free-for" || isCurrentDayLocked()) return;
       getDay(currentDate).freeFor = e.target.value; persistAndSync(); renderAll();
     });
+
+    // ---------- Mode vacances : carte du jour ----------
+    function renderTrip(day) {
+      const t = tripOf(currentDate), card = document.getElementById("trip-card"); if (!card) return;
+      document.documentElement.toggleAttribute("data-trip", !!t); card.classList.toggle("hidden", !t); if (!t) return;
+      const lk = day.dayLocked ? " disabled" : "", L = (v, n = 1) => v.toLocaleString("fr-FR", { maximumFractionDigits: n });
+      document.getElementById("trip-day").textContent = `Jour ${diffDaysISO(t.s, currentDate) + 1} sur ${diffDaysISO(t.s, t.e) + 1}`;
+      const w = getEffectiveWaterLiters(currentDate, day) || 0, c = tripCardio(currentDate), s = tripLift(currentDate);
+      const ck = on => `<i class="trip-ck${on ? " on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`;
+      document.getElementById("trip-goals").innerHTML = `<button type="button" id="trip-prot" role="switch" aria-checked="${!!day.tripProt}"${lk}>${ck(day.tripProt)}<span>Protéines à chaque repas</span></button>
+        <div>${ck(w >= 4)}<span>Eau</span><b>${L(w)} / 4 L</b></div><div>${ck(c >= 20)}<span>Cardio</span><b>${c} / 20 min</b></div><div>${ck(s > 0)}<span>Séance, si possible</span></div>`;
+      document.getElementById("trip-list").innerHTML = day.cheats.map((x, i) => `<div class="cheat-item"><div style="min-width:0;"><div style="word-break:break-word;">${escapeHtml(x.text)}</div>${x.p > 0 || x.c > 0 || x.f > 0 ? `<div class="cheat-item-sub">P ${x.p || 0}g • G ${x.c || 0}g • L ${x.f || 0}g</div>` : ""}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${x.kcal > 0 ? `<span class="cheat-item-kcal">${Math.round(x.kcal)} kcal</span>` : `<button type="button" class="reuse-btn" data-trip-est="${i}"${lk}>Estimer</button>`}<button class="whey-del-btn" data-trip-del="${i}" type="button" aria-label="Supprimer"${lk}>×</button></div></div>`).join("");
+      const b = bilanTahiti(), due = b.due && currentDate === todayISO(), bb = document.getElementById("trip-bilan"), at = new Date(b.at);
+      bb.classList.toggle("hidden", !due);
+      if (due) bb.textContent = `Bilan pour Alex avant ${at.toLocaleDateString("fr-FR", { weekday: "long" })} ${at.getHours()} h`;
+    }
+    let tripBusy = false;
+    async function tripEstimate(text, iso, idx) {
+      if (tripBusy) return; tripBusy = true;
+      const btn = document.getElementById("btn-trip-add"), lab = btn.textContent; btn.disabled = true; btn.textContent = "Estimation…";
+      let list = [];
+      try { const own = parseCheatText(text); list = own ? [own] : navigator.onLine ? await estimateCheats(text) : []; } catch (_) {} finally { tripBusy = false; btn.disabled = false; btn.textContent = lab; }
+      const d = getDay(iso); if (d.dayLocked) return;
+      if (idx === null) d.cheats.push(...(list.length ? list : [{ text, kcal: 0, p: 0, c: 0, f: 0 }]));
+      else { if (!list.length) { toast("Estimation impossible"); return; } const at = d.cheats.findIndex((x, i) => i >= idx - 1 && x.text === text && !(x.kcal > 0)); if (at < 0) return; d.cheats.splice(at, 1, ...list); }
+      if (iso === currentDate) persistAndSync(); else { d.updatedAt = Date.now(); writeStore(LOGS_KEY, store); pushCloudDay(iso); }
+      renderAll();
+      if (idx === null) toast(list.length ? `${list.reduce((a, x) => a + x.kcal, 0)} kcal ajoutées` : "Repas ajouté sans estimation");
+    }
+    on("btn-trip-add", "click", () => {
+      const inp = document.getElementById("trip-text"), text = inp.value.trim(); if (!text || tripBusy || isCurrentDayLocked()) return;
+      inp.value = ""; tripEstimate(text, currentDate, null);
+    });
+    on("trip-text", "keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); document.getElementById("btn-trip-add").click(); } });
+    on("trip-card", "click", e => {
+      const q = s => e.target.closest(s); if (isCurrentDayLocked() && !q("#trip-bilan")) return;
+      if (q("#trip-prot")) { const d = getDay(currentDate); d.tripProt = !d.tripProt; persistAndSync(); renderAll(); }
+      else if (q("[data-trip-del]")) { const i = Number(q("[data-trip-del]").dataset.tripDel); deleteWithUndo("Repas supprimé", () => { getDay(currentDate).cheats.splice(i, 1); }); }
+      else if (q("[data-trip-est]")) { const i = Number(q("[data-trip-est]").dataset.tripEst); tripEstimate(getDay(currentDate).cheats[i].text, currentDate, i); }
+      else if (q("#trip-bilan")) { switchMainTab("radar"); setTimeout(() => { const b = document.getElementById("btn-ai-all"); b && b.scrollIntoView({ block: "center" }); }, 250); }
+    });
+    // Réglage (roue dentée) : interrupteur et dates
+    function openTripSheet() {
+      const scrim = document.createElement("div"), sh = document.createElement("div");
+      scrim.style.cssText = "position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.5)"; sh.className = "mood-sheet trip-sheet";
+      const close = () => { scrim.remove(); sh.remove(); };
+      const paint = () => {
+        const t = nextTrip();
+        sh.innerHTML = `<div class="ms-grab"></div><div class="free-r"><strong>Mode vacances</strong><button type="button" class="lg-switch" role="switch" aria-checked="${!!t}" aria-label="Mode vacances"><i></i></button></div>` +
+          (t ? `<label class="free-r"><span>Début</span><input type="date" data-k="s" value="${t.s}"></label><label class="free-r"><span>Fin</span><input type="date" data-k="e" value="${t.e}"></label>` : "") + `<button type="button" class="ms-ok">OK</button>`;
+      };
+      sh.addEventListener("click", e => {
+        if (e.target.closest(".ms-ok")) return close();
+        if (!e.target.closest(".lg-switch")) return;
+        const t = nextTrip(), now = todayISO();
+        // les jours déjà passés en vacances le restent
+        if (!t) trips.list.push({ s: now, e: addDaysISO(now, 14) }); else if (t.s >= now) trips.list.splice(trips.list.indexOf(t), 1); else t.e = addDaysISO(now, -1);
+        saveTrips(); paint();
+      });
+      sh.addEventListener("change", e => {
+        const t = nextTrip(), k = e.target.dataset.k, v = e.target.value; if (!t || !k || !v) return paint();
+        t[k] = v; if (t.e < t.s) t[k === "s" ? "e" : "s"] = v; saveTrips(); paint();
+      });
+      scrim.addEventListener("click", close); paint(); document.body.append(scrim, sh);
+    }
+    on("btn-trip", "click", openTripSheet);
 
     // Valeurs écrites dans le texte (« … 830 kcal P82 G48 L33 ») : lues directement, sans IA
     function parseCheatText(t) {
@@ -12390,6 +12532,7 @@ Renvoie UNIQUEMENT un JSON valide avec uniquement les champs pertinents (mets 0/
     attachVoice("coach-context-1");
     attachVoice("coach-context-2");
     attachVoice("cheat-text-input");
+    attachVoice("trip-text");
 
     on("btn-ai-nlp", "click", runAiNlp);
     on("ai-nlp-input", "keydown", e => {
@@ -12612,11 +12755,11 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       if (!["q04", "q15", "q16", "q18", "full"].includes(qKey)) return [];
       const ok = days.filter(x => cardioMinOf(x.iso) >= 20).length;
       const out = [`Cardio de 20 min ou plus : ${ok} jour${ok > 1 ? "s" : ""} sur ${n}`];
-      if (qKey !== "q18" && qKey !== "q04") { const pl = foodDays(days).map(x => x.st.totalFoods ? (x.st.checkedFoods / x.st.totalFoods) * 100 : 0); out.push(`Respect du plan alimentaire${days.some(x => isFreeDay(x.d)) ? " (hors repas libre, à préciser)" : ""} : environ ${Math.round((pl.reduce((a, b) => a + b, 0) / (pl.length || 1)) / 5) * 5} %`); }
+      if (qKey !== "q18" && qKey !== "q04" && !days.every(x => isTripDay(x.iso))) { const pl = foodDays(days).map(x => x.st.totalFoods ? (x.st.checkedFoods / x.st.totalFoods) * 100 : 0); out.push(`Respect du plan alimentaire${days.some(x => isTripDay(x.iso)) ? " (hors vacances)" : days.some(x => isFreeDay(x.d)) ? " (hors repas libre, à préciser)" : ""} : environ ${Math.round((pl.reduce((a, b) => a + b, 0) / (pl.length || 1)) / 5) * 5} %`); }
       return out;
     }
     function primingClean(text) {
-      return text.split("\n").map(l => l.replace(/\s*\(\+\d+ kcal\)/g, "")).filter(l => !/kcal|calorie|macro|\bpas\b|steps|^\s*(Séances cardio|Protéines)/i.test(l) || /^Cardio de 20/.test(l)).join("\n");
+      return text.split("\n").map(l => l.replace(/\s*\(\+\d+ kcal\)/g, "")).filter(l => !/kcal|calorie|macro|\bpas\b|steps|^\s*(Séances cardio|Protéines)/i.test(l) || /^(Cardio de 20|VACANCES)/.test(l)).join("\n");
     }
     function buildCoachDataForQuestion(qKey, startIso, endIso) {
       const raw = buildCoachDataForQuestionRaw(qKey, startIso, endIso);
@@ -12635,7 +12778,8 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       const n = days.length;
       const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
       const fd = foodDays(days), free = freeLines(days);
-      const cheats = days.filter(x => !isFreeDay(x.d)).flatMap(x => (x.d.cheats || []).map(c => `${x.iso.slice(5)} ${c.text}${c.kcal ? ` (+${Math.round(c.kcal)} kcal)` : ""}`));
+      const allTrip = days.every(x => isTripDay(x.iso));
+      const cheats = days.filter(x => !isAside(x.d)).flatMap(x => (x.d.cheats || []).map(c => `${x.iso.slice(5)} ${c.text}${c.kcal ? ` (+${Math.round(c.kcal)} kcal)` : ""}`));
       const water = days.map(x => getEffectiveWaterLiters(x.iso, x.d));
       const sleeps = days.map(x => getEffectiveSleepHours(x.iso, x.d)).filter(v => v > 0);
       const steps = days.map(x => getEffectiveSteps(x.iso, x.d).steps).filter(v => v > 0);
@@ -12655,9 +12799,10 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
       if (["q04", "q08", "q15", "q16"].includes(qKey)) L.push(...free);
       switch (qKey) {
         case "q04": {
+          if (allTrip) break;
           const plan = avg(fd.map(x => x.st.totalFoods ? (x.st.checkedFoods / x.st.totalFoods) * 100 : 0));
           const ok = fd.filter(x => Math.abs(x.st.valKcal - (x.st.targets.kcal || 2388)) <= (x.st.targets.kcal || 2388) * 0.1).length;
-          L.push(`Respect du plan alimentaire${free.length ? " (hors repas libre, à préciser)" : ""} : environ ${rndTo(plan, 5)} %`);
+          L.push(`Respect du plan alimentaire${days.some(x => isTripDay(x.iso)) ? " (hors vacances)" : free.length ? " (hors repas libre, à préciser)" : ""} : environ ${rndTo(plan, 5)} %`);
           L.push(`Calories : en moyenne ${fmtRnd(avg(fd.map(x => x.st.valKcal)), 50, "kcal")} pour un objectif d'environ ${rndTo(tK, 50)} • jours proches de l'objectif : ${ok} sur ${fd.length}`);
           L.push(`Macros : protéines ${fmtRnd(avg(fd.map(x => x.st.valP)), 5, "g")}, glucides ${fmtRnd(avg(fd.map(x => x.st.valC)), 5, "g")}, lipides ${fmtRnd(avg(fd.map(x => x.st.valF)), 5, "g")}`);
           L.push(`Écarts : ${cheats.length ? cheats.length + " (" + cheats.map(c => c.replace(/\s*\(\+\d+ kcal\)/, "")).join(" ; ") + ")" : "aucun"}`);
@@ -12695,7 +12840,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
             ["Eau", Number(avg(water).toFixed(2)), 4.0, "L"],
             ["Sommeil (h)", sleeps.length ? Number(avg(sleeps).toFixed(2)) : 0, 8, "h"]
           ];
-          rows.forEach(r => L.push(`${r[0]} : ${r[3] === "kcal" ? fmtRnd(r[1], 50, "kcal") : r[3] === "g" ? fmtRnd(r[1], 5, "g") : fmtHalf(r[1], r[3])} (objectif ${r[3] === "kcal" ? rndTo(r[2], 50) : r[2]} ${r[3]})`));
+          (allTrip ? rows.slice(2) : rows).forEach(r => L.push(`${r[0]} : ${r[3] === "kcal" ? fmtRnd(r[1], 50, "kcal") : r[3] === "g" ? fmtRnd(r[1], 5, "g") : fmtHalf(r[1], r[3])} (objectif ${r[3] === "kcal" ? rndTo(r[2], 50) : r[2]} ${r[3]})`));
           L.push(`Pas : ${steps.length ? fmtRnd(avg(steps), 500) + " par jour" : "aucune donnée"}`);
           L.push(`Séances : ${allWk.length ? allWk.length + " sur la période" : "aucune enregistrée"}`);
           break;
@@ -12743,7 +12888,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
 Commence IMMÉDIATEMENT par la réponse (aucun salut, aucune formule d'ouverture ou de conclusion).
 Question du formulaire : "${spec.title}"
 Consigne : ${primingOn() && PRIMING_SPEC[qKey] ? PRIMING_SPEC[qKey] : spec.instruction}
-${primingOn() ? "\n" + PRIMING_RULES + "\n" : ""}
+${primingOn() ? "\n" + PRIMING_RULES + "\n" : ""}${tripRule(qKey, start, end)}
 Style :
 - Première personne ("je"), ton simple, chaleureux et détendu, comme je parlerais à mon coach. Phrases courtes, mots de tous les jours, quelques contractions ("j'ai", "c'est", "ça va") sont bienvenues.
 - ${isFull ? "Réponse claire en quelques courtes phrases ou lignes." : "COURT : 1 à 3 phrases, parfois une seule suffit. L'impression d'ensemble plutôt que le détail."} Pas de liste à puces, pas de gras, pas de titres, pas d'emoji, pas de tirets longs, pas de tableau.
@@ -12840,19 +12985,18 @@ ${feel ? `\nMon ressenti de la semaine, noté sur les curseurs du bilan (0 à 10
       if (acts) acts.addEventListener("click", onAA);
       document.addEventListener("change", e => { if (e.target && (e.target.id === "ai-date-from" || e.target.id === "ai-date-to")) paint(); });
       paint();
-      // Bilan préparé automatiquement : à partir du mercredi 18 h (heure locale), à la première ouverture de l'app
+      // Bilan préparé automatiquement : à partir du mercredi 18 h (heure de Tahiti), à la première ouverture de l'app
       let autoTried = "";
       function autoBilan() {
         try {
           if (!window.__getPrefs().autobilan || running || document.hidden) return;
-          const n = new Date(), dow = n.getDay(), hr = n.getHours();
-          if (!((dow === 3 && hr >= 18) || dow === 4)) return;
-          const wed = dow === 3 ? todayISO() : addDaysISO(todayISO(), -1);
+          const wed = bilanTahiti().wed; if (!wed) return;
           const doneKey = "macrotrack_autobilan_" + wed;
           if (localStorage.getItem(doneKey) || autoTried === wed) return;
           const rk = rangeKeyNow();
           if (ORDER.every(k => coachAnswers[k] && coachAnswers[k].range === rk)) { localStorage.setItem(doneKey, "1"); return; }
           autoTried = wed;
+          if (!aiCustomRange) try { localStorage.setItem("macrotrack_autobilan_range", JSON.stringify({ wed, to: getNormalizedAiRange().end })); } catch (_) {}
           btn.click();
           const t = setInterval(() => {
             if (running) return; clearInterval(t);
@@ -13872,7 +14016,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       window.__evoDays = Number(b.getAttribute("data-evo-days")); renderInsights();
     });
     function ygPct(iso) {
-      if (iso > todayISO() || !store[iso]) return null;
+      if (iso > todayISO() || !store[iso] || isTripDay(iso)) return null;
       try { const d = getDay(iso), st = getDayStats(d); if (hasDayData(d, st)) return st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0; } catch (_) {}
       return null;
     }
@@ -13927,7 +14071,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         if (iso <= today && store[iso]) {
           try {
             const d = getDay(iso), st = getDayStats(d);
-            if (hasDayData(d, st)) {
+            if (hasDayData(d, st) && !isTripDay(iso)) {
               const pc = st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0;
               sum += pc; n++; style = `background:${colorOf(pc)}`; tip += ` : ${Math.round(pc)} %`;
             }
@@ -14699,7 +14843,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           if (iso > today || !store[iso]) return { iso, has: false, str, car, steps, n, today: iso === today };
           const d = getDay(iso), st = getDayStats(d);
           if (!hasDayData(d, st)) return { iso, has: false, str, car, steps, n, today: iso === today };
-          return { iso, has: true, str, car, steps, n, today: iso === today, score: getDayGlobalScore(iso), plan: st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0,
+          return { iso, has: true, str, car, steps, n, today: iso === today, trip: isTripDay(iso), score: getDayGlobalScore(iso), plan: isTripDay(iso) ? 0 : st.totalFoods ? st.checkedFoods / st.totalFoods * 100 : 0,
             water: getEffectiveWaterLiters(iso, d) || 0, sleep: getEffectiveSleepHours(iso, d) || 0, weight: Number(d.weight) || 0, cardio: window.__cardioMin ? window.__cardioMin(iso) : 0 };
         });
       }
@@ -14709,12 +14853,12 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         const ratio = have.length / Math.max(1, el);
         const head = ratio >= .85 ? "Semaine régulière" : ratio >= .55 ? "Semaine correcte" : "Semaine à renforcer";
         const cd = have.filter(x => x.cardio >= 20).length;
-        return `${head} : ${have.length} jour${have.length > 1 ? "s" : ""} suivi${have.length > 1 ? "s" : ""} sur ${el}, plan respecté à ${plan} %, cardio fait ${cd} fois sur ${have.length}.`;
+        return `${head} : ${have.length} jour${have.length > 1 ? "s" : ""} suivi${have.length > 1 ? "s" : ""} sur ${el}, ${have.every(x => x.trip) ? "en vacances" : `plan respecté à ${plan} %`}, cardio fait ${cd} fois sur ${have.length}.`;
       }
       function paint() {
         const W = weekData(), have = W.filter(x => x.has), avg = (a, f) => { const v = a.map(f).filter(x => x > 0); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; };
         const names = ["L", "M", "M", "J", "V", "S", "D"];
-        const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has ? x.score : "–"}</div><div class="tr">${x.has ? `<i style="height:${Math.max(3, x.score)}%;--gs:${(10000 / Math.max(3, x.score)).toFixed(1)}%"></i>` : ""}</div>${x.str && x.car ? `<div class="cdp"><span class="cd str"></span><span class="cd car"></span></div>` : `<div class="cd ${x.str ? "str" : x.car ? "car" : x.has ? "rest" : "no"}"></div>`}<div class="d">${names[i]}<sup>${Number(x.iso.slice(8))}</sup></div></div>`).join("");
+        const cols = W.map((x, i) => `<div class="dash-col${x.today ? " today" : ""}"><div class="n${x.has ? "" : " off"}">${x.has && !x.trip ? x.score : "–"}</div><div class="tr">${x.has && !x.trip ? `<i style="height:${Math.max(3, x.score)}%;--gs:${(10000 / Math.max(3, x.score)).toFixed(1)}%"></i>` : ""}</div>${x.str && x.car ? `<div class="cdp"><span class="cd str"></span><span class="cd car"></span></div>` : `<div class="cd ${x.str ? "str" : x.car ? "car" : x.has ? "rest" : "no"}"></div>`}<div class="d">${names[i]}<sup>${Number(x.iso.slice(8))}</sup></div></div>`).join("");
         const plan = have.length ? Math.round(avg(have, x => x.plan)) : 0;
         const mini = (key, goal, col) => `<div class="dash-mini">${W.map(x => (x.has || key === "steps" || key === "n") && x[key] > 0 ? `<div><i style="height:${Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))}%;background:linear-gradient(0deg,color-mix(in srgb,${col} 22%,transparent),${col}) bottom/100% ${(10000 / Math.min(100, Math.max(3, Math.round(x[key] / goal * 100)))).toFixed(1)}% no-repeat"></i></div>` : `<div><i style="height:5%;background:var(--card-in)"></i></div>`).join("")}</div>`;
         const wAvg = avg(have, x => x.water), sAvg = avg(have, x => x.sleep);
@@ -14984,7 +15128,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       window.__navBadges = function () {
         try {
           const t = mk("nav-today"), h = mk("nav-imports"), k = mk("nav-stock");
-          let left = 0; if (typeof currentDate !== "undefined" && currentDate === todayISO()) { const st2 = getDayStats(getDay(currentDate)); left = Math.max(0, st2.totalMeals - st2.checkedMeals - (freeMealName(getDay(currentDate)) ? 1 : 0)); }
+          let left = 0; if (typeof currentDate !== "undefined" && currentDate === todayISO() && !isTripDay(currentDate)) { const st2 = getDayStats(getDay(currentDate)); left = Math.max(0, st2.totalMeals - st2.checkedMeals - (freeMealName(getDay(currentDate)) ? 1 : 0)); }
           set(t, left > 0 ? left : "");
           const ts = Number(healthMeta && healthMeta.ts) || 0;
           set(h, ts && (Date.now() - ts) / 3600000 > 12 ? "!" : "", "warn");
