@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261226-0410" />
+  <meta name="app-build" content="20261226-0411" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8153,8 +8153,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       return tripLines(days).concat(days.filter(x => isFreeDay(x.d) && !isTripDay(x.iso)).map(x => { const m = freeMealName(x.d); return `Repas libre le ${x.iso.slice(8)}/${x.iso.slice(5, 7)}${m ? ` à la place de « ${m} »` : ""} : ${x.d.cheats.map(c => c.text).join(", ")}. À signaler clairement au coach ; jour mis à part dans le respect du plan et les moyennes alimentaires.`; }));
     }
     const saltDays = days => days.filter(x => !(isTripDay(x.iso) && !(x.d.salt > 0)));
-    const tripCardio = iso => window.__cardioMin ? Math.round(window.__cardioMin(iso)) : 0;
-    const tripLift = iso => { try { return getWorkoutsOfDay(iso).filter(w => isHevyWorkout(w)).length; } catch (_) { return 0; } };
+    const tripIsLift = w => isHevyWorkout(w) || w.kind === "strength";
+    const tripCardio = iso => { try { return Math.round(getWorkoutsOfDay(iso).filter(w => !tripIsLift(w)).reduce((a, w) => a + (Number(w.min) || 0), 0)); } catch (_) { return 0; } };
+    const tripLift = iso => { try { return getWorkoutsOfDay(iso).filter(tripIsLift).length; } catch (_) { return 0; } };
     const tripDest = T => [...new Set(T.map(x => (tripOf(x.iso) || {}).n).filter(Boolean))].join(", ");
     function tripLines(days) {
       const T = days.filter(x => isTripDay(x.iso)), k = T.length; if (!k) return [];
