@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261226-0413" />
+  <meta name="app-build" content="20261226-0653" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11753,7 +11753,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const w = getEffectiveWaterLiters(currentDate, day) || 0, c = tripCardio(currentDate), s = tripLift(currentDate);
       const ck = on => `<i class="trip-ck${on ? " on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`;
       document.getElementById("trip-goals").innerHTML = `<button type="button" id="trip-prot" role="switch" aria-checked="${!!day.tripProt}"${lk}>${ck(day.tripProt)}<span>Protéines à chaque repas</span></button>
-        <div>${ck(w >= 4.5)}<span>Eau</span><b>${L(w)} / 4,5 L</b></div><div>${ck(c >= 20)}<span>Cardio</span><b>${c} / 20 min</b></div><div>${ck(s > 0)}<span>Séance, si possible</span></div>`;
+        <div>${ck(w >= 4.5)}<span>Eau</span><b>${L(w)} / 4,5 L</b></div><div>${ck(c >= 20)}<span>Cardio</span><b>${c} / 20 min</b></div><div>${ck(s > 0)}<span>Séance</span></div>`;
       document.getElementById("trip-list").innerHTML = day.cheats.map((x, i) => `<div class="cheat-item"><div style="min-width:0;"><div style="word-break:break-word;">${escapeHtml(x.text)}</div>${x.p > 0 || x.c > 0 || x.f > 0 ? `<div class="cheat-item-sub">P ${x.p || 0}g • G ${x.c || 0}g • L ${x.f || 0}g</div>` : ""}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${x.kcal > 0 ? `<span class="cheat-item-kcal">${Math.round(x.kcal)} kcal</span>` : `<button type="button" class="reuse-btn" data-trip-est="${i}"${lk}>Estimer</button>`}<button class="whey-del-btn" data-trip-del="${i}" type="button" aria-label="Supprimer"${lk}>×</button></div></div>`).join("");
       const b = bilanTahiti(), due = b.due && currentDate === todayISO(), bb = document.getElementById("trip-bilan"), at = new Date(b.at);
