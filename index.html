@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261226-0411" />
+  <meta name="app-build" content="20261226-0413" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8119,22 +8119,22 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     }
 
     function isCarried(d, f) { return !!(d && d.carried && d.carried[f] !== undefined && Number(d.carried[f]) === Number(d[f]) && d[f] > 0); }
-    // À partir de midi, une mesure absente reprend la valeur de la veille (une saisie ou un import ultérieur la remplace)
+    const lastMeasure = f => { const t = todayISO(), min = addDaysISO(t, -60), k = Object.keys(store).filter(k => k < t && k >= min && store[k] && Number(store[k][f]) > 0).sort().pop(); return k ? Number(store[k][f]) : 0; };
+    // À partir de midi, une mesure absente reprend la dernière valeur enregistrée (une saisie ou un import ultérieur la remplace)
     async function carryMeasures() {
       try {
-        if (isTripDay(todayISO()) || !window.__getPrefs().carry || new Date().getHours() < 12 || document.hidden) return;
-        const need = () => { const c = store[todayISO()], p = store[addDaysISO(todayISO(), -1)]; return !!p && !(c && c.dayLocked) && ["weight", "waist"].some(f => Number(p[f]) > 0 && !(c && Number(c[f]) > 0)); };
+        if (!window.__getPrefs().carry || new Date().getHours() < 12 || document.hidden) return;
+        const need = () => { const c = store[todayISO()]; return !(c && c.dayLocked) && ["weight", "waist"].some(f => !(c && Number(c[f]) > 0) && lastMeasure(f) > 0); };
         if (!need()) return;
         // La journée doit être à jour avant d'écrire : sinon une copie ancienne remplacerait dans le cloud les saisies faites sur un autre appareil
         if ((cfg.url || "").trim() && (cfg.uid || "").trim() && !(await pullCloud(false))) return;
         if (!need()) return;
-        const t = todayISO(), y = addDaysISO(t, -1), dy = store[y];
-        if (!dy || typeof dy !== "object") return;
+        const t = todayISO();
         const cur = store[t] && typeof store[t] === "object" ? store[t] : null;
         if (cur && cur.dayLocked) return;
         let changed = false;
         ["weight", "waist"].forEach(f => {
-          const yv = Number(dy[f]); if (!(yv > 0)) return;
+          const yv = lastMeasure(f); if (!(yv > 0)) return;
           if (cur && Number(cur[f]) > 0) return;
           const d = getDay(t); d[f] = yv; d.carried = Object.assign({}, d.carried, { [f]: yv }); changed = true;
         });
@@ -8163,7 +8163,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const en = avg(T.flatMap(x => (x.d.energy || []).map(e => e.e))), md = avg(T.flatMap(x => (x.d.moods || []).map(m => m.v))), nm = (a, v) => a[Math.min(6, Math.max(0, Math.round(v)))].toLowerCase();
       const dest = tripDest(T);
       return [`VACANCES${dest ? ` (destination : ${dest})` : ""} : ${k === days.length ? "toute la période" : `${k} jour${k > 1 ? "s" : ""} sur ${days.length}`}. Objectifs allégés vus avec le coach : des protéines à chaque repas, de l'eau, 20 minutes de cardio par jour et une séance de musculation si possible.`,
-        `VACANCES, objectifs tenus : protéines à chaque repas ${c(x => x.d.tripProt)} jour${c(x => x.d.tripProt) > 1 ? "s" : ""} sur ${k} ; cardio de 20 min ${c(x => tripCardio(x.iso) >= 20)} sur ${k} ; eau ${fmtHalf(avg(T.map(x => getEffectiveWaterLiters(x.iso, x.d) || 0)), "L")} par jour ; ${T.reduce((a, x) => a + tripLift(x.iso), 0)} séance(s) de musculation${en === null ? "" : ` ; énergie : ${nm(ENERGY_NAMES, en)}`}${md === null ? "" : ` ; humeur : ${nm(MOOD7.names, md)}`}.`];
+        `VACANCES, objectifs tenus : protéines à chaque repas ${c(x => x.d.tripProt)} jour${c(x => x.d.tripProt) > 1 ? "s" : ""} sur ${k} ; cardio de 20 min ${c(x => tripCardio(x.iso) >= 20)} sur ${k} ; eau ${fmtHalf(avg(T.map(x => getEffectiveWaterLiters(x.iso, x.d) || 0)), "L")} par jour ; ${T.reduce((a, x) => a + tripLift(x.iso), 0)} séance(s) de musculation${en === null ? "" : ` ; énergie : ${nm(ENERGY_NAMES, en)}`}${md === null ? "" : ` ; humeur : ${nm(MOOD7.names, md)}`}.`].concat([["weight", "poids"], ["waist", "tour de taille"]].filter(([f]) => T.some(x => isCarried(x.d, f)) && !T.some(x => Number(x.d[f]) > 0 && !isCarried(x.d, f))).map(([, n]) => `VACANCES : ${n} non mesuré pendant ces jours, dernière valeur connue reprise ; ne pas en tirer de conclusion.`));
     }
     // Consigne du bilan quand la période, ou la semaine qui suit, tombe pendant les vacances
     function tripRule(qKey, start, end) {
@@ -10200,8 +10200,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const day = getDay(currentDate);
       if (currentDate > todayISO()) { box.classList.add("hidden"); return; }
       const trip = isTripDay(currentDate);
-      // en vacances, une valeur reprise de la veille reste à renseigner
-      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && (QV_FIELDS[k].chip !== "trip" || trip) && (!QV_FIELDS[k].has(day) || trip && isCarried(day, k)));
+      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && (QV_FIELDS[k].chip !== "trip" || trip) && !QV_FIELDS[k].has(day));
       let nudge = ""; try { nudge = eveningNudge(); } catch (_) {}
       let drift = ""; try { drift = driftNote(); } catch (_) {}
       const icn = p => '<svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="' + PH[p] + '"/></svg>';
@@ -15308,7 +15307,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
           { k: "swipe", t: "sw", l: "Glisser pour changer d'onglet" },
           { k: "pull", t: "sw", l: "Tirer vers le bas pour synchroniser" },
           { k: "bk", g: "Données", t: "seg", l: "Sauvegarde automatique", o: [[0, "Jamais"], [6, "6 h"], [24, "Chaque jour"], [168, "Chaque semaine"]] },
-          { k: "carry", t: "sw", l: "Reprendre poids et tour de taille de la veille à midi" },
+          { k: "carry", t: "sw", l: "Reprendre le dernier poids et tour de taille à midi" },
           { k: "autobilan", t: "sw", l: "Préparer le bilan le mercredi à 18 h" },
           { k: "rem", t: "seg", l: "Rappel d'export vers Fichiers", o: [[0, "Jamais"], [7, "7 j"], [14, "14 j"], [30, "30 j"]] },
           { k: "calm", g: "Confort", t: "sw", l: "Réduire les animations" }
