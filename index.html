@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261226-0653" />
+  <meta name="app-build" content="20261226-0827" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2685,6 +2685,14 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .hx-s { grid-column:1; font-size:12px; line-height:1.45; color:var(--muted-2); }
     .hx-d { grid-column:2; grid-row:1 / 3; font-size:12.5px; font-weight:500; color:var(--muted-2); }
     .hx-d.up { color:#4fc79a; } .hx-d.dn { color:#f0974a; }
+    #prog-card.hidden { display:none; }
+    .pg-t { font-size:14.5px; font-weight:600; margin:14px 0 2px; } .eyebrow + #prog-body > .pg-t:first-child { margin-top:4px; }
+    #prog-card .hx-d.dn { color:var(--muted-2); }
+    .pg-t + .hx { border-top:0; } .hx-s sup { font-size:.68em; line-height:0; vertical-align:super; margin-left:1px; }
+    .pg-sp { grid-column:2; grid-row:1 / 3; display:block; } .pg-ch { display:block; width:100%; margin:0 0 10px; }
+    .pg-l { fill:none; stroke:var(--blue-bright); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .pg-p { fill:var(--text); }
+    .pg-v { fill:var(--text); font-size:10.5px; } .pg-x { fill:var(--muted-2); font-size:11px; }
+    .pg-all { width:100%; min-height:42px; border:0; border-top:1px solid var(--border); background:none; color:var(--muted-2); font:inherit; font-size:12.5px; font-weight:500; }
     .hx-p { display:flex; gap:10px; padding:0 0 10px; font-size:12px; color:var(--muted-2); }
     .hx-p sup { font-size:.68em; line-height:0; vertical-align:super; margin-left:1px; }
 
@@ -3456,6 +3464,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     html[data-viv] #insights-card svg { --blue-bright:var(--v-o); }
     html[data-viv] #muscles-card .mr, html[data-viv] #muscles-card .mb-b { --blue-bright:var(--v-b); }
     html[data-viv] #hevy-muscles-bars .muscle-bar-track { --blue:var(--v-b); --cyan:var(--v-c); }
+    html[data-viv] #prog-card svg { --blue-bright:var(--v-b); }
     html[data-viv] #patterns-card .pt-b { --blue-bright:var(--v-p); }
     html[data-viv] .dash-col .tr i, html[data-viv] .dash-col.today .tr i { --gc:var(--v-b); }
     #muscles-card .mr { display:block; width:100%; max-width:300px; margin:6px auto 0; }
@@ -4425,6 +4434,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
             <div id="hevy-recent-list"></div>
           </div>
         </div>
+        <div class="panel-card hidden" id="prog-card"><div class="eyebrow keep-case">Progression</div><div id="prog-body"></div></div>
       </div><div class="col">
         <details class="panel-card" id="health-adv">
           <summary style="cursor:pointer;font-weight:800;font-size:12.5px;">⚙️ Réglages avancés</summary>
@@ -6978,6 +6988,54 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }).join("")}</div>`;
     }
 
+    // Progression par exercice : meilleure série de chaque passage (charge et répétitions), toutes séances confondues
+    const pgOpen = new Set(), pgAll = { chg: false, ex: false };
+    function exerciseHistory() {
+      const m = new Map();
+      getAllHevyWorkouts().slice().reverse().forEach(w => {
+        const best = new Map();
+        (Array.isArray(w.exercises) ? w.exercises : []).forEach(ex => {
+          const k = sessionKey(ex.name); if (!k) return;
+          (Array.isArray(ex.sets) ? ex.sets : []).forEach(s => {
+            const r = Number(s.reps) || 0, kg = Number(s.kg) || 0; if (!(r > 0)) return;
+            const v = kg > 0 ? kg * (1 + r / 30) : r, b = best.get(k);
+            if (!b || (kg > 0) > (b.kg > 0) || (kg > 0) === (b.kg > 0) && v > b.v) best.set(k, { iso: w.iso, r, kg, v, name: ex.name });
+          });
+        });
+        best.forEach((b, k) => { if (!m.has(k)) m.set(k, []); m.get(k).push(b); });
+      });
+      return [...m.entries()].map(([k, a]) => { const w = a.some(p => p.kg > 0), pts = w ? a.filter(p => p.kg > 0) : a; return { k, name: pts[pts.length - 1].name, pts, last: pts[pts.length - 1], prev: pts[pts.length - 2] || null }; })
+        .sort((a, b) => a.last.iso < b.last.iso ? 1 : a.last.iso > b.last.iso ? -1 : 0);
+    }
+    function renderProgress() {
+      const card = document.getElementById("prog-card"), box = document.getElementById("prog-body"); if (!card || !box) return;
+      const H = exerciseHistory(); card.classList.toggle("hidden", !H.length); if (!H.length) { box.innerHTML = ""; return; }
+      const nb = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR"), L = iso => ["D", "L", "M", "M", "J", "V", "S"][new Date(iso + "T12:00:00").getDay()], day = iso => `${L(iso)}<sup>${Number(iso.slice(8))}</sup>`;
+      const set = p => p.kg > 0 ? `${nb(p.kg)} kg × ${p.r}` : `${p.r} rép.`;
+      // l'écart affiché va dans le sens de la performance : en kg si la charge explique le changement, sinon en répétitions
+      const delta = (a, b) => {
+        const up = a.v > b.v, dk = a.kg - b.kg, dr = a.r - b.r;
+        const t = dk && dk > 0 === up ? `${nb(Math.abs(dk))} kg` : `${Math.abs(dr)} rép.`;
+        return `<span class="hx-d ${up ? "up" : "dn"}">${up ? "+" : "−"}${t}</span>`;
+      };
+      const from = addDaysISO(todayISO(), -6), chg = H.filter(x => x.prev && x.last.iso >= from && Math.abs(x.last.v - x.prev.v) > 1e-6);
+      const line = (pts, w, h, px, py, pb) => { const V = pts.map(p => p.v), lo = Math.min(...V), hi = Math.max(...V); return pts.map((p, i) => [px + (pts.length > 1 ? i * (w - 2 * px) / (pts.length - 1) : (w - 2 * px) / 2), hi > lo ? h - pb - (p.v - lo) / (hi - lo) * (h - py - pb) : (h + py - pb) / 2]); };
+      const spark = pts => { if (pts.length < 2) return ""; const q = line(pts.slice(-12), 76, 34, 6, 6, 6), e = q[q.length - 1]; return `<svg class="pg-sp" width="76" height="34" viewBox="0 0 76 34" aria-hidden="true"><polyline class="pg-l" points="${q.map(a => a.map(n => n.toFixed(1)).join()).join(" ")}"/><circle class="pg-p" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="3.5"/></svg>`; };
+      const chart = pts => {
+        const P = pts.slice(-6), q = line(P, 320, 124, 28, 24, 42);
+        return `<svg class="pg-ch" viewBox="0 0 320 124" role="img" aria-label="${escapeHtml(P.map(p => p.iso.slice(8) + "/" + p.iso.slice(5, 7) + " : " + set(p)).join(", "))}"><polyline class="pg-l" points="${q.map(a => a.map(n => n.toFixed(1)).join()).join(" ")}"/>` +
+          q.map((a, i) => `<circle class="pg-p" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.5"/><text class="pg-v" x="${a[0].toFixed(1)}" y="${(a[1] + (i && q[i - 1][1] < a[1] - 1 && (i === q.length - 1 || q[i + 1][1] < a[1] - 1) ? 17 : -9)).toFixed(1)}" text-anchor="middle">${P[i].kg > 0 ? nb(P[i].kg) + "×" + P[i].r : P[i].r}</text><text class="pg-x" x="${a[0].toFixed(1)}" y="118" text-anchor="middle">${L(P[i].iso)}<tspan dy="-4" font-size="8">${Number(P[i].iso.slice(8))}</tspan></text>`).join("") + `</svg>`;
+      };
+      const more = (key, n, max) => n > max ? `<button type="button" class="pg-all" data-pg-all="${key}">${pgAll[key] ? "Réduire" : `Tout afficher (${n})`}</button>` : "", cut = (a, key, max) => pgAll[key] ? a : a.slice(0, max);
+      box.innerHTML = (chg.length ? `<div class="pg-t">Ce qui a changé</div>` + cut(chg, "chg", 6).map(x => `<div class="hx"><div class="hx-h"><span class="hx-n">${escapeHtml(x.name)}</span><span class="hx-s">${set(x.last)}, contre ${set(x.prev)} ${day(x.prev.iso)}</span>${delta(x.last, x.prev)}</div></div>`).join("") + more("chg", chg.length, 6) : "") +
+        `<div class="pg-t">Tes exercices</div>` + cut(H, "ex", 6).map(x => {
+          const head = `<span class="hx-n">${escapeHtml(x.name)}</span><span class="hx-s">${set(x.last)} · ${day(x.last.iso)}</span>${spark(x.pts)}`;
+          return x.pts.length < 2 ? `<div class="hx"><div class="hx-h">${head}</div></div>` : `<details class="hx" data-pg="${escapeHtml(x.k)}"${pgOpen.has(x.k) ? " open" : ""}><summary class="hx-h">${head}</summary>${chart(x.pts)}</details>`;
+        }).join("") + more("ex", H.length, 6);
+    }
+    document.addEventListener("toggle", e => { const d = e.target; if (!d.dataset || !d.dataset.pg) return; if (d.open) pgOpen.add(d.dataset.pg); else pgOpen.delete(d.dataset.pg); }, true);
+    document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pg-all]"); if (!b) return; const k = b.dataset.pgAll; pgAll[k] = !pgAll[k]; renderProgress(); });
+
     function fmtTonnage(kg) {
       const v = Math.round(Number(kg) || 0);
       if (v >= 10000) return `${(v / 1000).toFixed(1)} t`;
@@ -9137,6 +9195,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     }
 
     function renderHevySection() {
+      try { renderProgress(); } catch (_) {}
       document.querySelectorAll("#hevy-range-mini .seg-mini-btn").forEach(btn => {
         btn.classList.toggle("active", Number(btn.dataset.hevyRange) === hevyRecapDays);
       });
@@ -16364,7 +16423,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       // --- Masquer / afficher des blocs
       const TAB_NAMES = { "tab-today-view": "Aujourd'hui", "tab-radar-view": "Radar & Stats", "tab-imports-view": "Santé", "tab-history-view": "Historique" };
       const clean = t => String(t || "").replace(/[\p{Extended_Pictographic}️‍▼▲▾▸›×]/gu, " ").replace(/\s+/g, " ").trim();
-      const KNOWN = { today_meals_plan: "Plan alimentaire", today_cheats: "Écarts / Hors plan", today_morning: "Routine Matin & Santé", today_hydration_supp: "Eau, Sel & Suppléments", today_shakers_caf: "Shakers, Barres, Booster & Caféine", "score-gauge-card": "Score du jour", radar_trends: "Ma journée", radar_coach: "Analyse IA", radar_stats_explorer: "Métriques & Moyenne journalière", "week-recap": "Récap de la semaine", "badges-card": "Badges", "insights-card": "Insights", "history-card": "Historique", "sync-card": "État de la synchro", "health-adv": "Réglages avancés" };
+      const KNOWN = { today_meals_plan: "Plan alimentaire", today_cheats: "Écarts / Hors plan", today_morning: "Routine Matin & Santé", today_hydration_supp: "Eau, Sel & Suppléments", today_shakers_caf: "Shakers, Barres, Booster & Caféine", "score-gauge-card": "Score du jour", radar_trends: "Ma journée", "prog-card": "Progression", radar_coach: "Analyse IA", radar_stats_explorer: "Métriques & Moyenne journalière", "week-recap": "Récap de la semaine", "badges-card": "Badges", "insights-card": "Insights", "history-card": "Historique", "sync-card": "État de la synchro", "health-adv": "Réglages avancés" };
       const sentence = t => (t.length > 3 && t === t.toUpperCase()) ? t.charAt(0) + t.slice(1).toLowerCase() : t;
       function labelOf(el) {
         if (KNOWN[el.dataset.blk]) return KNOWN[el.dataset.blk];
