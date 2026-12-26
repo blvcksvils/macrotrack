@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261225-0709" />
+  <meta name="app-build" content="20261226-0410" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10146,7 +10146,8 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
 
     const QV_ICON = {
       sleep: '<svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="' + PH.moon + '"/></svg>',
-      waist: '<svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="' + PH.ruler + '"/></svg>'
+      waist: '<svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="' + PH.ruler + '"/></svg>',
+      weight: '<svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="' + PH.scale + '"/></svg>'
     };
     const QV_FIELDS = {
       sleepQuality: { label: "Score de sommeil", unit: "/100", icon: "sleep", min: 0, max: 100, step: 1, def: 80, dec: 0,
@@ -10156,12 +10157,13 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       waist: { label: "Tour de taille", unit: "cm", icon: "waist", min: 50, max: 150, step: 0.1, def: 85, dec: 1,
         start: d => Number(d.waist) > 0 ? Number(d.waist) : (Object.keys(store).filter(k => k < currentDate && store[k] && Number(store[k].waist) > 0).sort().map(k => Number(store[k].waist)).pop() || 85),
         has: d => Number(d.waist) > 0 || Number((getHealthDay(currentDate) || {}).waist) > 0,
-        apply: (d, v) => { d.waist = Number(v.toFixed(1)); d.waistAuto = false; },
+        apply: (d, v) => { d.waist = Number(v.toFixed(1)); d.waistAuto = false; if (d.carried) delete d.carried.waist; },
         toast: v => `Tour de taille : ${v.toFixed(1)} cm` },
-      // Correction manuelle depuis Radar (pas de pastille « À renseigner »)
-      weight: { chip: false, label: "Poids", unit: "kg", min: 40, max: 200, step: 0.1, def: 80, dec: 1,
+      // Correction manuelle depuis Radar ; pastille « À renseigner » en vacances seulement (pas de balance connectée)
+      weight: { chip: "trip", label: "Poids", unit: "kg", icon: "weight",
+        has: d => Number(d.weight) > 0 || Number((getHealthDay(currentDate) || {}).weight) > 0, min: 40, max: 200, step: 0.1, def: 80, dec: 1,
         start: d => Number(d.weight) > 0 ? Number(d.weight) : (Object.keys(store).filter(k => k < currentDate && store[k] && Number(store[k].weight) > 0).sort().map(k => Number(store[k].weight)).pop() || 80),
-        apply: (d, v) => { d.weight = Number(v.toFixed(1)); d.weightAuto = false; },
+        apply: (d, v) => { d.weight = Number(v.toFixed(1)); d.weightAuto = false; if (d.carried) delete d.carried.weight; },
         toast: v => `Poids enregistré : ${v.toFixed(1)} kg` },
       sleepHours: { chip: false, label: "Sommeil", unit: "", min: 2, max: 14, step: 0.25, def: 7.5, dec: 2, fmt: v => formatSleepHours(v),
         start: d => getEffectiveSleepHours(currentDate, d) || 7.5,
@@ -10196,7 +10198,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (!box) return;
       const day = getDay(currentDate);
       if (currentDate > todayISO()) { box.classList.add("hidden"); return; }
-      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && !QV_FIELDS[k].has(day));
+      const trip = isTripDay(currentDate);
+      // en vacances, une valeur reprise de la veille reste à renseigner
+      const keys = Object.keys(QV_FIELDS).filter(k => QV_FIELDS[k].chip !== false && (QV_FIELDS[k].chip !== "trip" || trip) && (!QV_FIELDS[k].has(day) || trip && isCarried(day, k)));
       let nudge = ""; try { nudge = eveningNudge(); } catch (_) {}
       let drift = ""; try { drift = driftNote(); } catch (_) {}
       const icn = p => '<svg viewBox="0 0 24 24"><path class="f" transform="scale(.09375)" d="' + PH[p] + '"/></svg>';
@@ -10207,7 +10211,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
           if (!(Array.isArray(day.energy) && day.energy.length)) extra += `<button type="button" class="todo-chip keep-enabled" data-qv-mood="energy">${icn("bolt")}<span>Énergie</span></button>`;
         }
       } catch (_) {}
-      if (isTripDay(currentDate)) { nudge = ""; drift = ""; if (keys.includes("waist")) keys.splice(keys.indexOf("waist"), 1); }
+      if (trip) { nudge = ""; drift = ""; }
       if (!keys.length && !nudge && !extra && !drift) { box.classList.add("hidden"); box.innerHTML = ""; return; }
       box.innerHTML = keys.map(k => `<button type="button" class="todo-chip keep-enabled" data-qv="${k}">${QV_ICON[QV_FIELDS[k].icon]}<span>${QV_FIELDS[k].label}</span></button>`).join("") + extra + (nudge ? `<div class="todo-nudge">${escapeHtml(nudge)}</div>` : "") + (drift ? `<div class="todo-nudge">${escapeHtml(drift)}</div>` : "");
       box.classList.remove("hidden");
