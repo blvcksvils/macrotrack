@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261226-2118" />
+  <meta name="app-build" content="20261226-2305" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7452,6 +7452,23 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       }));
       return T.kcal > 0 ? T : plan.targets;
     }
+    // Journée de vacances sans tous les repas notés : base habituelle, moyenne des 14 derniers jours suivis avant le départ (cibles du plan s'il y en a trop peu)
+    let usualMemo = null;
+    function usualDay(iso, targets) {
+      const s = tripOf(iso).s;
+      if (!usualMemo || usualMemo.s !== s || Date.now() - usualMemo.t > 5000) {
+        const D = []; let d = s;
+        for (let i = 0; i < 60 && D.length < 14; i++) {
+          d = addDaysISO(d, -1); if (!store[d]) continue;
+          const x = getDay(d); if (isAside(x)) continue;
+          const st = getDayStats(x); if (st.checkedFoods > 0 && st.valKcal > 1000) D.push(st);
+        }
+        const avg = k => D.reduce((a, x) => a + x[k], 0) / D.length;
+        usualMemo = { s, t: Date.now(), v: D.length < 3 ? null : { kcal: avg("valKcal"), p: avg("valP"), c: avg("valC"), f: avg("valF") } };
+      }
+      const v = usualMemo.v || targets, r5 = n => Math.round((Number(n) || 0) / 5) * 5;
+      return { kcal: Math.round((Number(v.kcal) || 0) / 50) * 50, p: r5(v.p), c: r5(v.c), f: r5(v.f) };
+    }
     function getDayStats(day) {
       const plan = getPlan(day);
       let valKcal = 0, valP = 0, valC = 0, valF = 0, checkedMeals = 0, checkedFoods = 0, totalFoods = 0;
@@ -7509,7 +7526,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         valKcal += ck > 0 ? ck : (cp * 4 + cc * 4 + cf * 9);
       });
 
-      return { valKcal, valP, valC, valF, checkedMeals, checkedFoods, totalFoods, totalMeals: plan.meals.length, targets: getDayTargets(day, plan) };
+      const targets = getDayTargets(day, plan);
+      // le total noté reprend la main dès qu'il dépasse l'estimation
+      let est = false;
+      if (day.tripProt && isTripDay(day.__iso)) {
+        const u = usualDay(day.__iso, targets);
+        if (u.kcal > valKcal) { est = true; valKcal = u.kcal; valP = u.p; valC = u.c; valF = u.f; }
+      }
+      return { valKcal, valP, valC, valF, checkedMeals, checkedFoods, totalFoods, totalMeals: plan.meals.length, targets, est };
     }
 
     let toastTimer = null;
@@ -8145,7 +8169,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const wVal = getEffectiveWaterLiters(x.iso, x.d);
         const stp = getEffectiveSteps(x.iso, x.d).steps;
         const wkMinDay = getWorkoutMinutes(x.iso);
-        out.push(`- ${x.iso} (${isTripDay(x.iso) ? "Vacances" : x.d.mode === "rest" ? "Repos" : "Train"}) : ${Math.round(x.st.valKcal)}/${Math.round(x.st.targets.kcal || 2388)} kcal | P${Math.round(x.st.valP)} G${Math.round(x.st.valC)} L${Math.round(x.st.valF)} | Eau ${wVal.toFixed(2)}L | Sel ${x.d.salt.toFixed(1)}g | Caf ${Math.round(x.caf.totalMg)}mg | Sommeil ${sVal ? formatSleepHours(sVal) : "—"} | Poids ${x.d.weight ? x.d.weight.toFixed(1) + "kg" : "—"} | Taille ${x.d.waist ? x.d.waist.toFixed(1) + "cm" : "—"} | Pas ${stp || "—"} | Séances ${x.wk.length} (${fmtMinutes(wkMinDay)})`);
+        out.push(`- ${x.iso} (${isTripDay(x.iso) ? "Vacances" : x.d.mode === "rest" ? "Repos" : "Train"}) : ${Math.round(x.st.valKcal)}/${Math.round(x.st.targets.kcal || 2388)} kcal${x.st.est ? " (estimation, repas non tous notés)" : ""} | P${Math.round(x.st.valP)} G${Math.round(x.st.valC)} L${Math.round(x.st.valF)} | Eau ${wVal.toFixed(2)}L | Sel ${x.d.salt.toFixed(1)}g | Caf ${Math.round(x.caf.totalMg)}mg | Sommeil ${sVal ? formatSleepHours(sVal) : "—"} | Poids ${x.d.weight ? x.d.weight.toFixed(1) + "kg" : "—"} | Taille ${x.d.waist ? x.d.waist.toFixed(1) + "cm" : "—"} | Pas ${stp || "—"} | Séances ${x.wk.length} (${fmtMinutes(wkMinDay)})`);
       });
 
       return out.join("\n");
@@ -11783,9 +11807,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       document.documentElement.toggleAttribute("data-trip", !!t); card.classList.toggle("hidden", !t); if (!t) return;
       const lk = day.dayLocked ? " disabled" : "", L = (v, n = 1) => v.toLocaleString("fr-FR", { maximumFractionDigits: n });
       document.getElementById("trip-day").textContent = `Jour ${diffDaysISO(t.s, currentDate) + 1} sur ${diffDaysISO(t.s, t.e) + 1}`;
-      const w = getEffectiveWaterLiters(currentDate, day) || 0, c = tripCardio(currentDate), s = tripLift(currentDate);
+      const w = getEffectiveWaterLiters(currentDate, day) || 0, c = tripCardio(currentDate), s = tripLift(currentDate), est = getDayStats(day);
       const ck = on => `<i class="trip-ck${on ? " on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`;
-      document.getElementById("trip-goals").innerHTML = `<button type="button" id="trip-prot" role="switch" aria-checked="${!!day.tripProt}"${lk}>${ck(day.tripProt)}<span>Protéines à chaque repas</span></button>
+      document.getElementById("trip-goals").innerHTML = `<button type="button" id="trip-prot" role="switch" aria-checked="${!!day.tripProt}"${lk}>${ck(day.tripProt)}<span>Protéines à chaque repas</span>${est.est ? `<b>≈ ${est.valKcal.toLocaleString("fr-FR")} kcal</b>` : ""}</button>
         <div>${ck(w >= 4.5)}<span>Eau</span><b>${L(w)} / 4,5 L</b></div><div>${ck(c >= 20)}<span>Cardio</span><b>${c} / 20 min</b></div><div>${ck(s > 0)}<span>Séance</span></div>`;
       document.getElementById("trip-list").innerHTML = day.cheats.map((x, i) => `<div class="cheat-item"><div style="min-width:0;"><div style="word-break:break-word;">${escapeHtml(x.text)}</div>${x.p > 0 || x.c > 0 || x.f > 0 ? `<div class="cheat-item-sub">P ${x.p || 0}g • G ${x.c || 0}g • L ${x.f || 0}g</div>` : ""}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${x.kcal > 0 ? `<span class="cheat-item-kcal">${Math.round(x.kcal)} kcal</span>` : `<button type="button" class="reuse-btn" data-trip-est="${i}"${lk}>Estimer</button>`}<button class="whey-del-btn" data-trip-del="${i}" type="button" aria-label="Supprimer"${lk}>×</button></div></div>`).join("");
