@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261226-0830" />
+  <meta name="app-build" content="20261226-2118" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3251,6 +3251,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .meal-next-btn { margin-right:8px; padding:7px 13px; border-radius:10px; background:var(--blue-bright); color:var(--on-blue, #0b0b0c); font-size:12.5px; font-weight:800; cursor:pointer; }
     .meal-card.meal-folded.validated { opacity:.6; transition:opacity .3s; }
     .week-day-bar { display:block; width:58%; height:3px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden; }
+    .week-day-bar.trip { background:linear-gradient(90deg,#bfe0f7,#84c6fb,#4a90d9,#2b5f8f); }
     .week-day-bar > i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#bbf7d0,#4ade80,#22a455,#166534); background-repeat:no-repeat; transition:width .5s cubic-bezier(.2,.8,.2,1); }
     /* Analyse IA : sélecteur de période + contextes repliables */
     .ai-range-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; padding-top: 0; border-top: 0; }
@@ -5980,7 +5981,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <span class="week-day-num-wrap">
               <span class="week-day-num-circle">${dd}</span>
             </span>
-            <span class="week-day-bar"><i style="${(dayIso <= nowIso && dObj && hasAny && !isTripDay(dayIso)) ? (() => { const pc = Math.max(0, Math.min(100, getDayGlobalScore(dayIso))), w = Math.max(6, pc); return `width:${w}%;background-size:${(10000 / w).toFixed(1)}% 100%`; })() : "width:0%"}"></i></span>
+            <span class="week-day-bar${isTripDay(dayIso) ? " trip" : ""}"><i style="${(dayIso <= nowIso && dObj && hasAny && !isTripDay(dayIso)) ? (() => { const pc = Math.max(0, Math.min(100, getDayGlobalScore(dayIso))), w = Math.max(6, pc); return `width:${w}%;background-size:${(10000 / w).toFixed(1)}% 100%`; })() : "width:0%"}"></i></span>
           </button>
         `);
       }
