@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261228-0815" />
+  <meta name="app-build" content="20261228-0820" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2157,7 +2157,6 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     .supp-pick-row { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; padding:13px 14px; margin-bottom:8px; border-radius:16px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#f8fafc; font-size:13px; cursor:pointer; }
     .supp-pick-row:active { transform:scale(.98); }
     .supp-pick-name b { color:var(--blue-bright); margin-right:4px; }
-    .supp-pick-rem { font-size:11.5px; color:#8b95a8; white-space:nowrap; font-weight:700; }
     .supp-pick-none { justify-content:center; color:#8b95a8; background:transparent; border-style:dashed; }
 
     /* ---------- Réorganisation des blocs ---------- */
@@ -8463,7 +8462,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             </div>
             ${isBar ? "" : `<div class="stock-bar"><i style="--w:${it.pct}%;background:${st.color};"></i></div>`}
             <div class="stock-card-bot">
-              <div class="stock-doses"><label>En stock</label><input class="stock-edit" type="number" inputmode="decimal" min="0" step="${step}" value="${it.rem}" data-stock-set="${escapeHtml(it.id)}" aria-label="Quantité en stock" />${isBar ? "" : `<span>/ ${it.totalDoses} ${stockUnit(it, it.totalDoses)}</span>`}${st.label ? ` <span class="stock-badge ${st.cls}">${st.label}</span>` : ""}</div>
+              <div class="stock-doses"><label>En stock</label><input class="stock-edit" type="number" inputmode="decimal" min="0" step="${step}" value="${it.rem}" data-stock-set="${escapeHtml(it.id)}" aria-label="Quantité en stock" />${st.label ? ` <span class="stock-badge ${st.cls}">${st.label}</span>` : ""}</div>
               <div class="stock-actions">
                 <button type="button" class="stock-step" data-stock-adj="${escapeHtml(it.id)}" data-delta="1" aria-label="Retirer">−</button>
                 <button type="button" class="stock-step" data-stock-adj="${escapeHtml(it.id)}" data-delta="-1" aria-label="Ajouter">+</button>
@@ -9777,7 +9776,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (previewPill) previewPill.textContent = `${Math.round(prev.caffeineMg)} mg caféine`;
       if (previewMeta) {
         const gTot = (b.doseG * dose).toFixed(1).replace(/\.0$/, "");
-        previewMeta.textContent = `${b.brand} • ${gTot}g • ${Math.round(prev.kcal)} kcal • G ${prev.c.toFixed(1).replace(/\.0$/, "")}g • ${b.servingsPerTub > 1 ? `${b.servingsPerTub} doses/pot` : "1 dose"}`;
+        previewMeta.textContent = `${b.brand} • ${gTot}g • ${Math.round(prev.kcal)} kcal • G ${prev.c.toFixed(1).replace(/\.0$/, "")}g`;
       }
     }
 
@@ -11586,7 +11585,6 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             ${items.map(it => `
               <button type="button" class="supp-pick-row" data-pick="${escapeHtml(it.id)}">
                 <span class="supp-pick-name"><b>${escapeHtml(it.brand)}</b> ${escapeHtml(it.name)}</span>
-                <span class="supp-pick-rem">${it.rem} ${stockUnit(it, it.rem)}</span>
               </button>`).join("")}
             <button type="button" class="supp-pick-row supp-pick-none" data-pick="">Sans décompte du stock</button>
           </div>
@@ -11615,7 +11613,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         let lastId = "", lastTs = -1;
         Object.keys(store).forEach(k => { const x = store[k]; if (x && typeof x === "object" && x[kind + "Prod"] && (Number(x[kind + "Ts"]) || 0) > lastTs) { lastTs = Number(x[kind + "Ts"]) || 0; lastId = x[kind + "Prod"]; } });
         const cur = d[kind + "Prod"] || (items.some(it => it.id === lastId) ? lastId : (items[0] ? items[0].id : ""));
-        const sel = `<select class="ms-alt" data-supp-sel="${kind}" aria-label="Produit">${items.map(it => `<option value="${escapeHtml(it.id)}" ${it.id === cur ? "selected" : ""}>${escapeHtml(it.brand + " " + it.name)} (${it.rem} ${stockUnit(it, it.rem)})</option>`).join("")}<option value="">Sans décompte du stock</option></select>`;
+        const sel = `<select class="ms-alt" data-supp-sel="${kind}" aria-label="Produit">${items.map(it => `<option value="${escapeHtml(it.id)}" ${it.id === cur ? "selected" : ""}>${escapeHtml(it.brand + " " + it.name)}</option>`).join("")}<option value="">Sans décompte du stock</option></select>`;
         return `<div class="ms-item"><button type="button" class="ms-row${d[kind] ? " on" : ""}" data-supp="${kind}">
           <span class="ms-check">${d[kind] ? "✓" : ""}</span>
           <span class="ms-name">${name}<i>${dose}</i></span>
@@ -11628,7 +11626,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const taken = (d.boosters || []).length;
         const last = taken ? d.boosters[taken - 1].id : "";
         const cur = items.some(it => it.id === last) ? last : items[0].id;
-        const sel = `<select class="ms-alt" data-supp-sel="booster" aria-label="Produit">${items.map(it => `<option value="${escapeHtml(it.id)}" ${it.id === cur ? "selected" : ""}>${escapeHtml(it.brand + " " + it.name)} (${it.rem} ${stockUnit(it, it.rem)})</option>`).join("")}</select>`;
+        const sel = `<select class="ms-alt" data-supp-sel="booster" aria-label="Produit">${items.map(it => `<option value="${escapeHtml(it.id)}" ${it.id === cur ? "selected" : ""}>${escapeHtml(it.brand + " " + it.name)}</option>`).join("")}</select>`;
         return `<div class="ms-item"><button type="button" class="ms-row${taken ? " on" : ""}" data-supp="booster">
           <span class="ms-check">${taken ? "✓" : ""}</span>
           <span class="ms-name">Pré workout<i>${taken ? taken + "× aujourd'hui" : "1 dose"}</i></span>
