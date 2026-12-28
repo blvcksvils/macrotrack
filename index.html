@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261228-0820" />
+  <meta name="app-build" content="20261228-0933" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2591,9 +2591,9 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     html[data-trip] [data-acc-card="today_meals_plan"], html[data-trip] [data-acc-card="today_cheats"] { display:none !important; }
     html[data-trip] #hf-kcap, html[data-trip] #hm-flat .hf-g3 .hf-s, html[data-trip] #hm-flat .hf-g3 .hf-b, html[data-trip] #hf-kbar { display:none; } .mood-sheet.trip-sheet { --mc:var(--card); }
     #trip-card.hidden, #trip-bilan.hidden { display:none; }
-    .trip-h { display:flex; justify-content:space-between; align-items:baseline; font-size:14.5px; } .trip-h span { font-size:12px; color:var(--muted-2); }
-    #trip-goals { margin:6px 0 2px; } #trip-goals > * { display:flex; align-items:center; gap:10px; width:100%; min-height:42px; padding:0; border:0; background:none; color:var(--text); font:inherit; font-size:13.5px; text-align:left; }
-    #trip-goals > * + * { border-top:1px solid color-mix(in srgb, var(--text) 9%, transparent); } #trip-goals b { margin-left:auto; font-weight:600; font-size:12.5px; color:var(--muted-2); }
+    .trip-h { display:flex; justify-content:space-between; align-items:center; font-size:14.5px; cursor:pointer; } .trip-h > span { display:flex; align-items:center; gap:10px; } #trip-day { font-size:12px; color:var(--muted-2); }
+    #trip-goals { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 2px; } #trip-goals > * { display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-width:0; min-height:78px; box-sizing:border-box; padding:12px 13px; border:0; border-radius:16px; background:var(--card-in); color:var(--text); font:inherit; text-align:left; }
+    .trip-tl { display:flex; align-items:center; justify-content:space-between; width:100%; font-size:12.5px; color:var(--muted-2); } #trip-goals b { font-weight:600; font-size:17px; line-height:1.1; white-space:nowrap; } #trip-goals b small { font-size:12px; font-weight:500; color:var(--muted-2); }
     .trip-ck { flex:none; width:20px; height:20px; border-radius:50%; box-sizing:border-box; border:1.5px solid var(--muted-2); display:grid; place-items:center; } .trip-ck svg { width:12px; height:12px; display:none; }
     .trip-ck.on { background:var(--blue); border-color:var(--blue); } .trip-ck.on svg { display:block; }
     #btn-trip-add { width:100%; min-height:42px; margin-top:8px; } #trip-card .cheat-text-input { font-size:16px; min-height:42px; }
@@ -3728,11 +3728,13 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
 
     <div id="tab-today-view" class="lockable-zone">
       <div id="trip-card" class="cheat-card hidden">
-        <div class="trip-h"><strong>Vacances</strong><span id="trip-day"></span></div>
+        <div class="trip-h keep-enabled" data-acc-key="trip_card"><strong>Vacances</strong><span><span id="trip-day"></span><span class="acc-chevron-pill" data-acc-chev="trip_card">▼</span></span></div>
+        <div data-acc-body="trip_card">
         <div id="trip-goals"></div>
         <div class="cheat-row-text"><input type="text" id="trip-text" class="cheat-text-input" aria-label="Repas" /></div>
         <button class="cheat-add-btn" id="btn-trip-add" type="button">+ Ajouter</button>
         <div class="cheat-list" id="trip-list"></div>
+        </div>
         <button type="button" id="trip-bilan" class="hidden"></button>
       </div>
       <div class="hero-macros-card keep-enabled" id="hero-macros-card" title="Appuyer pour basculer Validé / Restant" role="button" aria-label="Basculer entre calories validées et restantes">
@@ -5788,7 +5790,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     const SESS_KEY = "macrotrack_session_v1";
     window.__sess = (() => { try { const x = JSON.parse(localStorage.getItem(SESS_KEY) || "null"); if (x && Date.now() - x.at < 5 * 60000) return x; } catch (_) {} return null; })();
     if (foldAtStartup() && !window.__sess) {
-      document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
+      document.querySelectorAll("[data-acc-key]").forEach(h => { if (h.dataset.accKey !== "trip_card") collapsedSections[h.dataset.accKey] = true; });
       if (window.matchMedia && window.matchMedia("(min-width: 1280px) and (hover: hover) and (pointer: fine)").matches) ["today_meals_plan", "today_hydration_supp", "today_cheats", "today_shakers_caf", "today_morning"].forEach(k => { collapsedSections[k] = false; });
       writeStore(UI_COLLAPSE_KEY, collapsedSections);
       window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
@@ -11529,7 +11531,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       window.__msKeep = true;
       persistAndSync(); renderAll(); renderMealSheet();
     }
-    on("qb-meal", "click", () => { if (isTripDay(currentDate)) { if (activeTab !== "today") switchMainTab("today"); const i = document.getElementById("trip-text"); i.focus({ preventScroll: true }); i.scrollIntoView({ block: "center" }); return; } window.__msKeep = false; openMealSheet(); });
+    on("qb-meal", "click", () => { if (isTripDay(currentDate)) { if (activeTab !== "today") switchMainTab("today"); if (isSectionClosed("trip_card")) toggleAccordion("trip_card"); const i = document.getElementById("trip-text"); i.focus({ preventScroll: true }); i.scrollIntoView({ block: "center" }); return; } window.__msKeep = false; openMealSheet(); });
     on("water-minus", "click", () => adjustWater(-0.25));
     on("water-plus-25", "click", () => adjustWater(0.25));
     on("water-plus-50", "click", () => adjustWater(0.5));
@@ -11812,9 +11814,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const lk = day.dayLocked ? " disabled" : "", L = (v, n = 1) => v.toLocaleString("fr-FR", { maximumFractionDigits: n });
       document.getElementById("trip-day").textContent = `Jour ${diffDaysISO(t.s, currentDate) + 1} sur ${diffDaysISO(t.s, t.e) + 1}`;
       const w = getEffectiveWaterLiters(currentDate, day) || 0, c = tripCardio(currentDate), s = tripLift(currentDate), est = getDayStats(day);
-      const ck = on => `<i class="trip-ck${on ? " on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`;
-      document.getElementById("trip-goals").innerHTML = `<button type="button" id="trip-prot" role="switch" aria-checked="${!!day.tripProt}"${lk}>${ck(day.tripProt)}<span>Protéines à chaque repas</span>${est.est ? `<b>≈ ${est.valKcal.toLocaleString("fr-FR")} kcal</b>` : ""}</button>
-        <div>${ck(w >= 4.5)}<span>Eau</span><b>${L(w)} / 4,5 L</b></div><div>${ck(c >= 20)}<span>Cardio</span><b>${c} / 20 min</b></div><div>${ck(s > 0)}<span>Séance</span></div>`;
+      const ck = on => `<i class="trip-ck${on ? " on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`, tl = (n, on) => `<span class="trip-tl">${n}${ck(on)}</span>`;
+      document.getElementById("trip-goals").innerHTML = `<button type="button" id="trip-prot" role="switch" aria-checked="${!!day.tripProt}"${lk}>${tl("Protéines", day.tripProt)}<b>${est.est ? `≈ ${est.valKcal.toLocaleString("fr-FR")} <small>kcal</small>` : `<small>À chaque repas</small>`}</b></button>
+        <div>${tl("Eau", w >= 4.5)}<b>${L(w)} <small>/ 4,5 L</small></b></div><div>${tl("Cardio", c >= 20)}<b>${c} <small>/ 20 min</small></b></div><div>${tl("Séance", s > 0)}<b><small>${s > 0 ? "Faite" : "À faire"}</small></b></div>`;
       document.getElementById("trip-list").innerHTML = day.cheats.map((x, i) => `<div class="cheat-item"><div style="min-width:0;"><div style="word-break:break-word;">${escapeHtml(x.text)}</div>${x.p > 0 || x.c > 0 || x.f > 0 ? `<div class="cheat-item-sub">P ${x.p || 0}g • G ${x.c || 0}g • L ${x.f || 0}g</div>` : ""}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${x.kcal > 0 ? `<span class="cheat-item-kcal">${Math.round(x.kcal)} kcal</span>` : `<button type="button" class="reuse-btn" data-trip-est="${i}"${lk}>Estimer</button>`}<button class="whey-del-btn" data-trip-del="${i}" type="button" aria-label="Supprimer"${lk}>×</button></div></div>`).join("");
       const b = bilanTahiti(), due = b.due && currentDate === todayISO(), bb = document.getElementById("trip-bilan"), at = new Date(b.at);
@@ -12119,7 +12121,7 @@ kcal, p (protéines g), c (glucides g) et f (lipides g) sont des nombres entiers
     function collapseAllMenus() {
       if (!foldAtStartup()) return;
       try {
-        document.querySelectorAll("[data-acc-key]").forEach(h => { collapsedSections[h.dataset.accKey] = true; });
+        document.querySelectorAll("[data-acc-key]").forEach(h => { if (h.dataset.accKey !== "trip_card") collapsedSections[h.dataset.accKey] = true; });
         writeStore(UI_COLLAPSE_KEY, collapsedSections);
         autoClosed.clear();
         window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
