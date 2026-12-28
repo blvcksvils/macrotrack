@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261228-0813" />
+  <meta name="app-build" content="20261228-0815" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4969,7 +4969,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       { id: "ghost_legend_bubblicious", brand: "Ghost", name: "Legend Bubblicious Strawberry (21g)", doseG: 21, servingsPerTub: 30, caffeineMg: 300, kcal: 10, c: 2, p: 0, f: 0 },
       { id: "evogen_evp_xtreme_patriot", brand: "Evogen", name: "EVP Xtreme N.O. Patriot Pop (15.8g)", doseG: 15.8, servingsPerTub: 40, caffeineMg: 200, kcal: 0, c: 0, p: 0, f: 0 },
       { id: "evogen_evp_3d_mocha", brand: "Evogen", name: "EVP 3D Stim-Free Iced Mocha (13.6g)", doseG: 13.6, servingsPerTub: 40, caffeineMg: 0, kcal: 0, c: 0, p: 0, f: 0 },
-      { id: "an_abe_energy_sachet", brand: "Applied Nutrition", name: "ABE Energy Flavour, sachet (12.5g)", doseG: 12.5, servingsPerTub: 1, caffeineMg: 200, kcal: 1.8, c: 0.2, p: 0, f: 0 }
+      { id: "an_abe_energy_sachet", brand: "Applied Nutrition", name: "ABE Energy Flavour (12.5g)", doseG: 12.5, servingsPerTub: 1, caffeineMg: 200, kcal: 1.8, c: 0.2, p: 0, f: 0 }
     ];
 
     // Crème de riz / créatine / acides aminés (stock)
@@ -9777,7 +9777,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       if (previewPill) previewPill.textContent = `${Math.round(prev.caffeineMg)} mg caféine`;
       if (previewMeta) {
         const gTot = (b.doseG * dose).toFixed(1).replace(/\.0$/, "");
-        previewMeta.textContent = `${b.brand} • ${gTot}g • ${Math.round(prev.kcal)} kcal • G ${prev.c.toFixed(1).replace(/\.0$/, "")}g • ${b.servingsPerTub > 1 ? `${b.servingsPerTub} doses/pot` : "1 sachet"}`;
+        previewMeta.textContent = `${b.brand} • ${gTot}g • ${Math.round(prev.kcal)} kcal • G ${prev.c.toFixed(1).replace(/\.0$/, "")}g • ${b.servingsPerTub > 1 ? `${b.servingsPerTub} doses/pot` : "1 dose"}`;
       }
     }
 
