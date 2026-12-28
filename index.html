@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261226-2305" />
+  <meta name="app-build" content="20261227-1740" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5981,7 +5981,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
             <span class="week-day-num-wrap">
               <span class="week-day-num-circle">${dd}</span>
             </span>
-            <span class="week-day-bar${isTripDay(dayIso) ? " trip" : ""}"><i style="${(dayIso <= nowIso && dObj && hasAny && !isTripDay(dayIso)) ? (() => { const pc = Math.max(0, Math.min(100, getDayGlobalScore(dayIso))), w = Math.max(6, pc); return `width:${w}%;background-size:${(10000 / w).toFixed(1)}% 100%`; })() : "width:0%"}"></i></span>
+            <span class="week-day-bar${dayIso <= nowIso && isTripDay(dayIso) ? " trip" : ""}"><i style="${(dayIso <= nowIso && dObj && hasAny && !isTripDay(dayIso)) ? (() => { const pc = Math.max(0, Math.min(100, getDayGlobalScore(dayIso))), w = Math.max(6, pc); return `width:${w}%;background-size:${(10000 / w).toFixed(1)}% 100%`; })() : "width:0%"}"></i></span>
           </button>
         `);
       }
