@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261229-1732" />
+  <meta name="app-build" content="20261229-2015" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2700,7 +2700,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
 
     .trend-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 118px; gap: 4px 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.05); }
     .trend-row:first-child { border-top: none; }
-    .trend-title { font-size: 12.5px; font-weight: 800; color: #f1f5f9; }
+    .trend-title { white-space: nowrap; font-size: 12.5px; font-weight: 800; color: #f1f5f9; }
     .trend-delta { font-size: 10px; color: #8b95a8; margin-top: 2px; }
     .trend-val { font-size: 19px; color: #fff; text-align: right; width: 118px; white-space: nowrap; font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; }
     .trend-spark { line-height: 0; }
@@ -2981,7 +2981,8 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
     #badges-card.col-collapsed .bd-body, #history-card.col-collapsed #history-list, #sync-card.col-collapsed .sy-body, #insights-card.col-collapsed .in-body { display:none; }
     #badges-card.col-collapsed .bd-head, #sync-card.col-collapsed .bd-head, #insights-card.col-collapsed .bd-head, #history-card.col-collapsed > div:first-child { margin-bottom:0; }
     .trend-val.tv-edit { cursor:pointer; }
-    .tv-pen { display:none !important; }
+    .tv-pen { display:inline-flex; vertical-align:middle; padding:8px 10px 8px 6px; margin:-8px -10px -8px -2px; cursor:pointer; color:var(--muted-2); opacity:.55; }
+    .tv-pen svg { width:12px; height:12px; display:block; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
     /* Routine matin : remplacée par les corrections dans Radar > Aujourd'hui vs moyenne et les pastilles « À renseigner » */
     [data-acc-card="today_morning"] { display:none !important; }
     .sy-sub { font-size:11.5px; color:#a8b3c7; margin-bottom:8px; } .sy-sub.warn { color:#f59e0b; }
@@ -7047,6 +7048,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       { field: "p", label: "Protéines", icon: "💪", color: "#10b981", fmt: v => `${Math.round(v)} g` },
       { field: "water", label: "Eau", icon: "💧", color: "#38bdf8", fmt: v => `${v.toFixed(2)} L` },
       { field: "sleepHours", label: "Sommeil", icon: "🌙", color: "#818cf8", fmt: v => formatSleepHours(v) || "—", judge: true },
+      { field: "sleepQuality", label: "Score sommeil", icon: "🌙", color: "#818cf8", fmt: v => `${Math.round(v)}/100`, dfmt: v => `${Math.round(v)}`, judge: true },
       { field: "steps", label: "Pas", icon: "👣", color: "#22c55e", fmt: v => `${Math.round(v).toLocaleString("fr-FR")} pas`, judge: true },
       { field: "weight", label: "Poids", icon: "⚖️", color: "#38bdf8", fmt: v => `${v.toFixed(1)} kg`, zoom: true },
       { field: "waist", label: "Tour de taille", icon: "📏", color: "#c084fc", fmt: v => `${v.toFixed(1)} cm`, zoom: true }
@@ -7061,7 +7063,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       const clean = v => (v !== null && v !== undefined && Number(v) > 0) ? Number(v) : null;
       box.innerHTML = TREND_METRICS.map(m => {
         const val = clean(cur[m.field]);
-        const canEdit = currentDate <= todayISO() && (m.field === "weight" || m.field === "waist" || m.field === "sleepHours" || m.field === "steps");
+        const canEdit = currentDate <= todayISO() && (m.field === "weight" || m.field === "waist" || m.field === "sleepHours" || m.field === "sleepQuality" || m.field === "steps");
         const ed = canEdit;
         const prevVals = prev.map(p => clean(p[m.field]));
         const valid = prevVals.slice(-7).filter((v, i) => v !== null && !(prev.slice(-7)[i].free && ["kcal", "p"].includes(m.field)));
@@ -7072,14 +7074,14 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         let delta = "Pas de donnée ce jour";
         if (val !== null && avg !== null) {
           const d = val - avg;
-          delta = `${d >= 0 ? "↑ +" : "↓ −"}${m.fmt(Math.abs(d))} / moy. ${m.fmt(avg)}`;
+          delta = `${d >= 0 ? "↑ +" : "↓ −"}${(m.dfmt || m.fmt)(Math.abs(d))} / moy. ${(m.dfmt || m.fmt)(avg)}`;
         } else if (val !== null) {
           delta = "Pas assez d'historique";
         }
         return `<div class="trend-row">
-          <div style="min-width:0;"><div class="trend-title">${m.icon} ${m.label}</div><div class="trend-delta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${m.judge && val !== null && avg !== null ? `color:${val < avg ? "#fb7185" : "#34d399"};` : ""}">${escapeHtml(delta)}</div></div>
+          <div style="min-width:0;"><div class="trend-title">${m.icon} ${m.label}${ed ? `<span class="tv-pen" data-edit="${m.field}" role="button" aria-label="Modifier"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/></svg></span>` : ""}</div><div class="trend-delta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${m.judge && val !== null && avg !== null ? `color:${val < avg ? "#fb7185" : "#34d399"};` : ""}">${escapeHtml(delta)}</div></div>
           <div class="trend-spark">${buildSparkline([...prevVals, val], m.color)}</div>
-          <div class="trend-val${ed ? " tv-edit" : ""}"${ed ? ` data-edit="${m.field}"` : ""}>${val !== null ? escapeHtml(m.fmt(val)) : "—"}${ed ? `<i class="tv-pen" aria-hidden="true">✎</i>` : ""}</div>
+          <div class="trend-val${ed ? " tv-edit" : ""}"${ed ? ` data-edit="${m.field}"` : ""}>${val !== null ? escapeHtml(m.fmt(val)) : "—"}</div>
           ${buildTickBar(val || 0, avg, maxV, m.color, lo)}
         </div>`;
       }).join("");
@@ -10222,6 +10224,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     };
     const QV_FIELDS = {
       sleepQuality: { label: "Score de sommeil", unit: "/100", icon: "sleep", min: 0, max: 100, step: 1, def: 80, dec: 0,
+        start: d => getEffectiveSleepQuality(currentDate, d) || Object.keys(store).filter(k => k < currentDate && store[k] && Number(store[k].sleepQuality) > 0).sort().map(k => Number(store[k].sleepQuality)).pop() || 80,
         has: d => Number(d.sleepQuality) > 0,
         apply: (d, v) => { d.sleepQuality = Math.min(100, Math.max(0, Math.round(v))); d.sleepQualityManual = true; d.sleepManualAt = Date.now(); },
         toast: v => `Score de sommeil : ${Math.round(v)}/100` },
