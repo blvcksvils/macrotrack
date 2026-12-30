@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261230-1640" />
+  <meta name="app-build" content="20261230-1724" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7636,21 +7636,63 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
       box.textContent = lastHealthDiag;
     }
 
-    /* Résumé du jour envoyé au Cloud pour le widget de l'écran d'accueil (script Scriptable) : envoyé seulement s'il change */
-    let widgetTimer = null, widgetLast = "";
-    function queueWidgetPush(sum) {
-      const key = JSON.stringify(sum);
-      if (key === widgetLast) return;
+    /* Résumé du jour envoyé au Cloud pour les widgets de l'écran d'accueil : envoyé seulement s'il change */
+    let widgetTimer = null, widgetLast = "", widgetInAt = 0;
+    const WIDGET_DONE_KEY = "macrotrack_widget_done_v1";
+    const widgetUrl = path => { const b = (cfg.url || "").trim().replace(/\/+$/, ""), u = (cfg.uid || "").trim(); return b && u ? `${b}/users/${encodeURIComponent(u)}/widget${path}.json` : ""; };
+    const widgetDone = () => { const a = readStore(WIDGET_DONE_KEY, []); return Array.isArray(a) ? a : []; };
+    function widgetSummary() {
+      const iso = todayISO(), d = getDay(iso), st = getDayStats(d), g = st.targets, r = Math.round, sc = {}, wt = {};
+      for (let i = 6; i >= 0; i--) {
+        const k = addDaysISO(iso, -i), x = store[k] ? getDay(k) : null, h = getHealthDay(k);
+        sc[k] = isTripDay(k) ? tripScore(k) : x ? getDayGlobalScore(k) : 0;
+        const w = x && Number(x.weight) > 0 && !isCarried(x, "weight") ? Number(x.weight) : h && Number(h.weight) > 0 ? Number(h.weight) : 0;
+        if (w) wt[k] = Math.round(w * 10) / 10;
+      }
+      return { d: iso, kcal: [r(st.valKcal), r(g.kcal)], p: [r(st.valP), r(g.p)], c: [r(st.valC), r(g.c)], f: [r(st.valF), r(g.f)], water: [r(getEffectiveWaterLiters(iso, d) * 100) / 100, 4.5], caf: r(getCaffeineBreakdown(d).totalMg), steps: r(getEffectiveSteps(iso, d).steps || 0), wk: getWorkoutsOfDay(iso).length,
+        est: !!st.est, mode: d.mode, trip: isTripDay(iso), te: (tripOf(iso) || {}).e || "", prot: !!d.tripProt, cr: !!d.creatine, sl: getEffectiveSleepHours(iso, d) || 0, ca: tripCardio(iso), li: tripLift(iso), lk: !!d.dayLocked, sc, wt };
+    }
+    function queueWidgetPush() {
       clearTimeout(widgetTimer);
       widgetTimer = setTimeout(async () => {
-        const baseUrl = (cfg.url || "").trim().replace(/\/+$/, ""), uid = (cfg.uid || "").trim();
-        if (!baseUrl || !uid) return;
+        const url = widgetUrl(""); if (!url) return;
         try {
-          const r = await fetch(`${baseUrl}/users/${encodeURIComponent(uid)}/widget.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ ts: Date.now() }, sum)) });
-          if (r.ok) widgetLast = key;
+          const sum = widgetSummary(), key = JSON.stringify(sum), done = widgetDone();
+          if (key === widgetLast && !done.length) return;
+          const body = Object.assign({ ts: Date.now() }, sum); done.forEach(id => { body["q/" + id] = null; });
+          const r = await fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+          if (r.ok) { widgetLast = key; writeStore(WIDGET_DONE_KEY, widgetDone().filter(id => !done.includes(id))); }
         } catch (e) { /* silencieux : le widget gardera sa dernière valeur */ }
       }, 2500);
     }
+    /* Appuis faits sur le widget (eau, créatine, protéines en vacances) : repris par l'iPhone à l'ouverture, une seule fois chacun */
+    async function pullWidgetTaps() {
+      if (!/iPhone/.test(navigator.userAgent) || !navigator.onLine || document.hidden || Date.now() - widgetInAt < 8000) return;
+      const url = widgetUrl("/q"); if (!url) return;
+      widgetInAt = Date.now();
+      try {
+        const r = await fetch(url, { cache: "no-store" }), q = r.ok ? (await r.json()) || {} : {}, done = widgetDone();
+        const ids = Object.keys(q).filter(id => /^[a-z0-9]+$/.test(id) && !done.includes(id)).sort(); if (!ids.length) return;
+        const touched = new Set();
+        ids.forEach(id => {
+          const e = q[id], iso = e && e.d; if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "") || iso > addDaysISO(todayISO(), 1)) return;
+          const d = getDay(iso); if (d.dayLocked) return;
+          if (Number(e.w)) { d.water = Math.max(0, Number((getBaseWaterLiters(iso, d) + Math.max(-1, Math.min(1, Number(e.w)))).toFixed(2))); d.waterAuto = false; touched.add(iso); }
+          if (typeof e.cr === "boolean" && e.cr !== !!d.creatine) {
+            const last = Object.values(store).filter(x => x && x.creatineProd).sort((x, y) => (Number(y.creatineTs) || 0) - (Number(x.creatineTs) || 0))[0];
+            d.creatine = e.cr; d.creatineProd = e.cr && last ? last.creatineProd : null; d.creatineTs = e.cr ? Number(e.t) || Date.now() : 0;
+            syncSuppWater(d, "creatine", iso); touched.add(iso);
+          }
+          if (typeof e.pr === "boolean" && e.pr !== !!d.tripProt) { d.tripProt = e.pr; touched.add(iso); }
+        });
+        writeStore(WIDGET_DONE_KEY, done.concat(ids));
+        touched.forEach(iso => { store[iso].updatedAt = Date.now(); });
+        if (touched.size) { lastLocalEditAt = Date.now(); writeStore(LOGS_KEY, store); touched.forEach(iso => pushCloudDay(iso)); }
+        renderAll(); queueWidgetPush();
+      } catch (_) {}
+    }
+    setTimeout(pullWidgetTaps, 5000); setInterval(pullWidgetTaps, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pullWidgetTaps, 2500); });
 
     async function pushCloudDay(iso = currentDate) {
       const baseUrl = (cfg.url || "").trim().replace(/\/+$/, "");
@@ -10561,12 +10603,7 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         if (donut) donut.style.background = segs.length ? `conic-gradient(${stops.join(",")})` : "none";
         window.__heroMacros = { rem: !!heroRemainingMode, k: [dayStats.valKcal, goal.kcal], p: [dayStats.valP, goal.p], c: [dayStats.valC, goal.c], f: [dayStats.valF, goal.f] };
         document.dispatchEvent(new Event("hero-macros"));
-        if (currentDate === todayISO()) {
-          try {
-            const es = getEffectiveSteps(currentDate, day);
-            queueWidgetPush({ d: currentDate, kcal: [Math.round(dayStats.valKcal), Math.round(goal.kcal)], p: [Math.round(dayStats.valP), Math.round(goal.p)], c: [Math.round(dayStats.valC), Math.round(goal.c)], f: [Math.round(dayStats.valF), Math.round(goal.f)], water: [Math.round(getEffectiveWaterLiters(currentDate, day) * 100) / 100, 4.5], caf: Math.round(getCaffeineBreakdown(day).totalMg), steps: Math.round(es.steps || 0), wk: getWorkoutsOfDay(currentDate).length });
-          } catch (e) { /* le widget n'est pas essentiel */ }
-        }
+        queueWidgetPush();
       }
 
       const wInp = document.getElementById("weight-input");
