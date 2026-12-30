@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261229-2015" />
+  <meta name="app-build" content="20261230-0109" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -8805,10 +8805,11 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const d = new Date(iso + "T12:00:00");
         return `<button type="button" class="mb-d${iso === sel ? " on" : ""}" data-mus="${iso}" aria-pressed="${iso === sel}"><span>${["D", "L", "M", "M", "J", "V", "S"][d.getDay()]}<sup>${Number(iso.slice(8))}</sup></span></button>`;
       }).join("");
-      box.innerHTML = `<div class="eyebrow">MUSCLES</div><strong style="font-size:14.5px;">${sel ? "Séries du jour" : "7 derniers jours"}</strong>
-        <div class="mb-days">${chips}</div>
+      box.innerHTML = `<div class="cl-hd"><div><div class="eyebrow">MUSCLES</div><strong style="font-size:14.5px;">${sel ? "Séries du jour" : "7 derniers jours"}</strong></div><span class="acc-chevron-pill" data-collapse="muscles" role="button" aria-label="Replier ou déplier">▼</span></div>
+        <div class="cl-body"><div class="mb-days">${chips}</div>
         ${radar}
-        ${entries.length ? `<div class="mb-list">${entries.map(([m, v]) => `<div class="mb-r"><span>${escapeHtml(m)}</span><span class="mb-b"><i style="width:${Math.max(4, Math.round(v / mx * 100))}%"></i></span><span class="mb-v">${fm(v)}</span></div>`).join("")}</div>` : `<div class="mb-e">Aucune séance Hevy ${sel ? "ce jour-là" : "sur les 7 derniers jours"}.</div>`}`;
+        ${entries.length ? `<div class="mb-list">${entries.map(([m, v]) => `<div class="mb-r"><span>${escapeHtml(m)}</span><span class="mb-b"><i style="width:${Math.max(4, Math.round(v / mx * 100))}%"></i></span><span class="mb-v">${fm(v)}</span></div>`).join("")}</div>` : `<div class="mb-e">Aucune séance Hevy ${sel ? "ce jour-là" : "sur les 7 derniers jours"}.</div>`}</div>`;
+      try { applyCollapse("muscles", false); } catch (_) {}
     }
     document.addEventListener("click", e => {
       const b = e.target.closest && e.target.closest("[data-mus]"); if (!b) return;
@@ -8902,8 +8903,9 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
         const { lo, hi, diff } = x.res, m = Math.max(Math.abs(lo), Math.abs(hi), 1e-9);
         return `<div class="pt-c"><div class="pt-t">${x.title}</div><div class="pt-h"${x.sure ? "" : ' style="font-weight:400;margin-bottom:0;"'}>${x.sure ? x.head(diff) : x.none}</div>${x.sure ? bar(x.labs[0], lo, m, false, x.f(lo)) + bar(x.labs[1], hi, m, true, x.f(hi)) : ""}</div>`;
       });
-      box.innerHTML = `<div class="eyebrow">TENDANCES</div><strong style="font-size:14.5px;display:block;margin-bottom:4px;">Ce que tes données montrent</strong>` +
-        (cards.length ? cards.join("") : `<div class="pt-e">Pas encore assez de données : il faut une douzaine de jours comparables.</div>`);
+      box.innerHTML = `<div class="cl-hd" style="margin-bottom:4px;"><div><div class="eyebrow">TENDANCES</div><strong style="font-size:14.5px;">Ce que tes données montrent</strong></div><span class="acc-chevron-pill" data-collapse="patterns" role="button" aria-label="Replier ou déplier">▼</span></div><div class="cl-body">` +
+        (cards.length ? cards.join("") : `<div class="pt-e">Pas encore assez de données : il faut une douzaine de jours comparables.</div>`) + `</div>`;
+      try { applyCollapse("patterns", false); } catch (_) {}
     }
 
     function renderHistory() {
@@ -13817,7 +13819,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       openQuickValue(k === "sleepHours" ? "sleepHours" : k);
     });
     // Repli des cartes (état mémorisé)
-    const COLLAPSE_MAP = { hero: { card: "hero-macros-card", body: ".cl-body" }, week: { card: "week-card", body: ".cl-body" }, year: { card: "year-card", body: ".cl-body" }, apple: { card: "apple-card", body: ".cl-body" }, sessions: { card: "sessions-card", body: ".cl-body" }, gauge: { card: "score-gauge-card", body: ".cl-body" }, stock: { card: "stock-inv-card", body: ".cl-body" }, badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" }, sync: { card: "sync-card", body: ".sy-body" }, insights: { card: "insights-card", body: ".in-body" } };
+    const COLLAPSE_MAP = { hero: { card: "hero-macros-card", body: ".cl-body" }, week: { card: "week-card", body: ".cl-body" }, year: { card: "year-card", body: ".cl-body" }, apple: { card: "apple-card", body: ".cl-body" }, sessions: { card: "sessions-card", body: ".cl-body" }, gauge: { card: "score-gauge-card", body: ".cl-body" }, stock: { card: "stock-inv-card", body: ".cl-body" }, badges: { card: "badges-card", body: ".bd-body" }, history: { card: "history-card", body: "#history-list" }, sync: { card: "sync-card", body: ".sy-body" }, insights: { card: "insights-card", body: ".in-body" }, muscles: { card: "muscles-card", body: ".cl-body" }, patterns: { card: "patterns-card", body: ".cl-body" } };
     function collapseState() { try { return JSON.parse(localStorage.getItem("macrotrack_collapse_v1") || "{}") || {}; } catch (_) { return {}; } }
     // Rend un bloc repliable : l'en-tête reste visible, le reste passe dans .cl-body
     function clWrap(key) {
@@ -13838,6 +13840,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
     }
     function clInit() {
       ["hero", "apple", "sessions", "gauge", "stock", "week", "year"].forEach(clWrap);
+      ["muscles", "patterns"].forEach(k => applyCollapse(k, false));
       ["week-card", "year-card"].forEach(id => {
         const el = document.getElementById(id); if (!el || el.__clObs) return;
         el.__clObs = new MutationObserver(() => { const k = id === "week-card" ? "week" : "year"; if (el.firstElementChild && !el.querySelector(":scope > .cl-body")) clWrap(k); });
