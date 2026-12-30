@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20261230-1724" />
+  <meta name="app-build" content="20261230-1735" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7643,14 +7643,16 @@ html[data-deco] .panel-card, html[data-deco] .accordion-card, html[data-deco] .h
     const widgetDone = () => { const a = readStore(WIDGET_DONE_KEY, []); return Array.isArray(a) ? a : []; };
     function widgetSummary() {
       const iso = todayISO(), d = getDay(iso), st = getDayStats(d), g = st.targets, r = Math.round, sc = {}, wt = {};
-      for (let i = 6; i >= 0; i--) {
+      // score des 7 derniers jours ; poids : les 7 dernières pesées du mois
+      for (let i = 0; i < 30; i++) {
         const k = addDaysISO(iso, -i), x = store[k] ? getDay(k) : null, h = getHealthDay(k);
-        sc[k] = isTripDay(k) ? tripScore(k) : x ? getDayGlobalScore(k) : 0;
+        if (i < 7) sc[k] = isTripDay(k) ? tripScore(k) : x ? getDayGlobalScore(k) : 0;
+        else if (Object.keys(wt).length >= 7) break;
         const w = x && Number(x.weight) > 0 && !isCarried(x, "weight") ? Number(x.weight) : h && Number(h.weight) > 0 ? Number(h.weight) : 0;
         if (w) wt[k] = Math.round(w * 10) / 10;
       }
       return { d: iso, kcal: [r(st.valKcal), r(g.kcal)], p: [r(st.valP), r(g.p)], c: [r(st.valC), r(g.c)], f: [r(st.valF), r(g.f)], water: [r(getEffectiveWaterLiters(iso, d) * 100) / 100, 4.5], caf: r(getCaffeineBreakdown(d).totalMg), steps: r(getEffectiveSteps(iso, d).steps || 0), wk: getWorkoutsOfDay(iso).length,
-        est: !!st.est, mode: d.mode, trip: isTripDay(iso), te: (tripOf(iso) || {}).e || "", prot: !!d.tripProt, cr: !!d.creatine, sl: getEffectiveSleepHours(iso, d) || 0, ca: tripCardio(iso), li: tripLift(iso), lk: !!d.dayLocked, sc, wt };
+        est: !!st.est, mode: d.mode, trip: isTripDay(iso), tb: (tripOf(iso) || {}).s || "", te: (tripOf(iso) || {}).e || "", prot: !!d.tripProt, cr: !!d.creatine, sl: getEffectiveSleepHours(iso, d) || 0, ca: tripCardio(iso), li: tripLift(iso), lk: !!d.dayLocked, sc, wt };
     }
     function queueWidgetPush() {
       clearTimeout(widgetTimer);
