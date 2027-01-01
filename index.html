@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20270101-1835" />
+  <meta name="app-build" content="20270101-1839" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5119,9 +5119,26 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     if (typeof cfg.autoCollapseScroll !== "boolean") cfg.autoCollapseScroll = true;
     if (!THEMES[cfg.theme]) cfg.theme = "blue";
 
-    /* Recolore les données (macros, graphiques, états) avec les teintes de la palette « Sobres » choisie ; rien à faire pour les autres thèmes */
+    // Réglage « Couleurs » : [calories, protéines, glucides, lipides, eau, dans la cible, sommeil, hors cible]
+    const VIV_PAL = {
+      pastel: ["#f4f1ea", "#f5b5b8", "#f8cfa6", "#a9dfe0", "#aecdf5", "#b4e2bd", "#cdbdf2", "#f6e3a1"],
+      acide: ["#fffffe", "#ff5fa2", "#ff9f43", "#2fe0c2", "#4fb4ff", "#b6f23c", "#b38bff", "#ffe14d"],
+      joyaux: ["#d9d4c7", "#a81e45", "#c2701c", "#0f7c86", "#1f4fae", "#12805a", "#63349e", "#c99a22"],
+      crepuscule: ["#ffe9d2", "#e0476c", "#f47b4f", "#a14d9f", "#4a5bc4", "#7d8fe8", "#6a3fa0", "#f9b44d"],
+      terre: ["#e8dfd0", "#b5533c", "#cf8a3c", "#7c8a5a", "#5c7f8c", "#8a9a4b", "#8a6a7d", "#d9b25a"],
+      ton: ["#f2f2f3", "#d0d0d5", "#adadb4", "#8c8c94", "#6c6c74", "#c4c4ca", "#77777f", "#8e8e96"]
+    };
+    /* Recolore les données (macros, graphiques, états) avec les teintes du réglage « Couleurs » ou, à défaut, de la palette « Sobres » choisie ; rien à faire sinon */
     const DUO = (function () {
-      const SRC = [["#f2f2f4"], ["#f87171", "#fb7185"], ["#fb923c", "#fbbf24", "#f59e0b"], ["#22d3ee"], ["#38bdf8", "#84c6fb"], ["#34d399", "#4ade80", "#10b981"], ["#a78bfa", "#818cf8"]];
+      const SRC = [["#f2f2f4"], ["#f87171", "#fb7185"], ["#fb923c"], ["#22d3ee"], ["#38bdf8", "#84c6fb"], ["#34d399", "#4ade80", "#10b981"], ["#a78bfa", "#818cf8"], ["#fbbf24", "#f59e0b"]];
+      const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+      const lumi = a => .2126 * lin(a[0]) + .7152 * lin(a[1]) + .0722 * lin(a[2]);
+      // Éclaircit (fond sombre) ou fonce (fond clair) une teinte jusqu'à ce que les textes et les courbes restent lisibles
+      const legible = (h, light) => {
+        let a = nums(h); const ok = () => light ? 1.05 / (lumi(a) + .05) >= 3.3 : (lumi(a) + .05) / .056 >= 4.5;
+        for (let i = 0; i < 20 && !ok(); i++) a = a.map(v => Math.round(light ? v * .93 : v + (255 - v) * .07));
+        return "#" + a.map(v => v.toString(16).padStart(2, "0")).join("");
+      };
       const ATTR = ["style", "fill", "stroke", "stop-color"], TOK = /#[0-9a-f]{6}(?:[0-9a-f]{2})?\b|rgba?\([^()]*\)/gi, HAS = /#[0-9a-f]{6}|rgba?\(/i;
       const nums = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
       let map = null, back = null, obs = null, rules = [];
@@ -5143,9 +5160,14 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       return {
         set(t) {
           clear();
-          if (!t || !t.duo || (window.__mode || "dark") === "light") return;
+          const st = document.documentElement.style, light = (window.__mode || "dark") === "light", pal = VIV_PAL[document.documentElement.getAttribute("data-viv")];
+          const own = pal && pal.map(h => legible(h, light));
+          [["r", 1], ["o", 2], ["c", 3], ["b", 4], ["g", 5], ["p", 6]].forEach(([k, i]) => { if (own) st.setProperty("--v-" + k, own[i]); else st.removeProperty("--v-" + k); });
+          if (own) st.setProperty("--v-f", "none"); else st.removeProperty("--v-f");
+          const data = own || (t && t.duo && t.data);
+          if (!data || light) return;
           map = {}; back = {}; window.__duoKeep = {};
-          SRC.forEach((l, i) => { const c = t.data[i] || t.bright; l.forEach(h => { map[nums(h).join()] = c; }); const k = nums(c).join(); if (!back[k]) back[k] = l[0]; window.__duoKeep[k] = 1; });
+          SRC.forEach((l, i) => { const c = data[i] || (i === 7 ? data[2] : t.bright); l.forEach(h => { map[nums(h).join()] = c; }); const k = nums(c).join(); if (!back[k]) back[k] = l[0]; window.__duoKeep[k] = 1; });
           sheets(); tree(document.body, map);
           obs = new MutationObserver(ms => { if (map) ms.forEach(m => { if (m.type === "attributes") fix(m.target, map); else m.addedNodes.forEach(n => tree(n, map)); }); });
           obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ATTR });
@@ -8183,6 +8205,13 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       vif: { "#f2f2f4": ["color-mix(in srgb,var(--text) 86%,var(--card))", "var(--card)"], "#f87171": ["#e5484d", "#fff"], "#fb7185": ["#e5484d", "#fff"], "#fb923c": ["#f2811d", "#241000"], "#fbbf24": ["#e0a11b", "#241000"], "#22d3ee": ["#12a5bd", "#001d22"], "#38bdf8": ["#2f7fe6", "#fff"], "#34d399": ["#1fa971", "#00200f"], "#4ade80": ["#1fa971", "#00200f"], "#a78bfa": ["#8257e6", "#fff"], "#84c6fb": ["#4a90d9", "#fff"] },
       elec: { "#f2f2f4": ["var(--text)", "var(--card)"], "#f87171": ["#ff2d6f", "#fff"], "#fb7185": ["#ff2d6f", "#fff"], "#fb923c": ["#ff8a00", "#2a1400"], "#fbbf24": ["#ffc400", "#2a1400"], "#22d3ee": ["#00e5ff", "#002329"], "#38bdf8": ["#3d7bff", "#fff"], "#34d399": ["#00f08c", "#00240f"], "#4ade80": ["#00f08c", "#00240f"], "#a78bfa": ["#9b4dff", "#fff"], "#84c6fb": ["#3d7bff", "#fff"] }
     };
+    Object.keys(VIV_PAL).forEach(k => {
+      const m = VIV[k] = {};
+      [["#f2f2f4"], ["#f87171", "#fb7185"], ["#fb923c"], ["#22d3ee"], ["#38bdf8", "#84c6fb"], ["#34d399", "#4ade80"], ["#a78bfa"], ["#fbbf24"]].forEach((l, i) => {
+        const h = VIV_PAL[k][i], [r, g, b] = [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16) / 255);
+        l.forEach(s => { m[s] = [h, .3 * r + .59 * g + .11 * b > .52 ? "#141217" : "#fff"]; });
+      });
+    });
     const vivOf = c => (VIV[document.documentElement.getAttribute("data-viv")] || {})[c];
     function colsHtml(items) {
       return `<div class="cc">${items.map(it => {
@@ -8237,7 +8266,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       const it = e.target.closest && e.target.closest(".cc-i[data-colk]"); if (!it) return;
       e.stopPropagation(); window.__colSheet(it.dataset.colk, it.closest("[data-colend]") ? it.closest("[data-colend]").dataset.colend : undefined);
     }, true);
-    new MutationObserver(() => { try { renderAll(); document.dispatchEvent(new Event("hero-macros")); } catch (_) {} }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-cols", "data-viv"] });
+    new MutationObserver(ms => { try { if (ms.some(m => m.attributeName === "data-viv")) DUO.set(THEMES[cfg.theme]); renderAll(); document.dispatchEvent(new Event("hero-macros")); } catch (_) {} }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-cols", "data-viv"] });
 
     function renderWeek() {
       const box = document.getElementById("week-card"); if (!box) return;
@@ -14866,6 +14895,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
         .pf-lab small{font-size:11.5px;font-weight:500;color:var(--muted-2)}
         .pf-val{color:var(--blue-bright);font-weight:700;font-size:12.5px}
         .pf-seg{display:flex;gap:4px;margin-top:8px;background:var(--card-in);padding:3px;border-radius:12px}
+        .pf-row[data-k=viv] .pf-seg{display:grid;grid-template-columns:repeat(3,1fr)}
         .pf-seg button{flex:1;border:0;background:transparent;color:var(--muted-2);font:inherit;font-size:12px;font-weight:600;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap}
         .pf-lfold{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
         .pf-lfold .pf-lab{flex:1}
@@ -14893,7 +14923,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const SECTIONS = {
         pres: { title: "Présentation", rows: [
           { k: "disp", g: "Graphiques", t: "seg", l: "Présentation des données", o: [["actuel", "Actuelle"], ["cols", "Colonnes"]] },
-          { k: "viv", t: "seg", l: "Couleurs", o: [["doux", "Douces"], ["vif", "Vives"], ["elec", "Électriques"]] },
+          { k: "viv", t: "seg", l: "Couleurs", o: [["doux", "Douces"], ["vif", "Vives"], ["elec", "Électriques"], ["pastel", "Pastel"], ["acide", "Acidulées"], ["joyaux", "Joyaux"], ["crepuscule", "Crépuscule"], ["terre", "Terre"], ["ton", "Ton sur ton"]] },
           { k: "ts", g: "Affichage", t: "range", l: "Taille du texte", min: 90, max: 125, step: 5, fmt: v => v + " %" },
           { k: "dens", t: "seg", l: "Densité", o: [["compact", "Compacte"], ["normal", "Normale"], ["airy", "Aérée"]] },
           { k: "rad", t: "seg", l: "Arrondi des blocs", o: [["sharp", "Discret"], ["std", "Standard"], ["round", "Très rond"]] },
