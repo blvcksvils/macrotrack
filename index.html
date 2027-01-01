@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20270101-1803" />
+  <meta name="app-build" content="20270101-1835" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -5289,6 +5289,8 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     if (collapsedSections.today_cheats === undefined) collapsedSections.today_cheats = true;
     // À chaque lancement : toutes les sections de tous les onglets démarrent repliées (désactivable dans le menu Options)
     const FOLD_START_KEY = "macrotrack_fold_startup_v1";
+    // Replie des cartes sans toucher aux autres : une carte repliée à la main le reste jusqu'à ce qu'on la déplie
+    function foldCards(add) { try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify(Object.assign(collapseState(), add))); } catch (_) {} }
     const foldAtStartup = () => { try { return localStorage.getItem(FOLD_START_KEY) !== "0"; } catch (_) { return true; } };
     const SESS_KEY = "macrotrack_session_v1";
     window.__sess = (() => { try { const x = JSON.parse(localStorage.getItem(SESS_KEY) || "null"); if (x && Date.now() - x.at < 5 * 60000) return x; } catch (_) {} return null; })();
@@ -5297,7 +5299,8 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       if (window.matchMedia && window.matchMedia("(min-width: 1280px) and (hover: hover) and (pointer: fine)").matches) ["today_meals_plan", "today_hydration_supp", "today_cheats", "today_shakers_caf", "today_morning"].forEach(k => { collapsedSections[k] = false; });
       writeStore(UI_COLLAPSE_KEY, collapsedSections);
       window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
-      try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify({ badges: true, history: true, sync: true, insights: false })); } catch (_) {}
+      try { localStorage.setItem("macrotrack_stock_closed", JSON.stringify([...window.__stockClosed])); } catch (_) {}
+      foldCards({ badges: true, history: true, sync: true });
     }
 
     const autoClosed = new Set();
@@ -11671,7 +11674,7 @@ kcal, p (protéines g), c (glucides g) et f (lipides g) sont des nombres entiers
         writeStore(UI_COLLAPSE_KEY, collapsedSections);
         autoClosed.clear();
         window.__stockClosed = new Set(["booster", "bar", "whey", "rice", "creatine", "eaa"]);
-        try { localStorage.setItem("macrotrack_collapse_v1", JSON.stringify({ badges: true, history: true, sync: true, insights: true })); Object.keys(COLLAPSE_MAP).forEach(k => applyCollapse(k, false)); } catch (_) {}
+        try { localStorage.setItem("macrotrack_stock_closed", JSON.stringify([...window.__stockClosed])); foldCards({ badges: true, history: true, sync: true, insights: true }); Object.keys(COLLAPSE_MAP).forEach(k => applyCollapse(k, false)); } catch (_) {}
         window.__stockUntrackedOpen = false;
         hevySummaryCollapsed = true; hevyRecentCollapsed = true;
         document.querySelectorAll("details[open]").forEach(d => { d.open = false; });
