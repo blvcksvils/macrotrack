@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20270102-0936" />
+  <meta name="app-build" content="20270102-0958" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7835,7 +7835,10 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     }
     const saltDays = days => days.filter(x => !(isTripDay(x.iso) && !(x.d.salt > 0)));
     const tripIsLift = w => isHevyWorkout(w) || w.kind === "strength";
-    const tripCardio = iso => { try { return Math.round(getWorkoutsOfDay(iso).filter(w => !tripIsLift(w)).reduce((a, w) => a + (Number(w.min) || 0), 0)); } catch (_) { return 0; } };
+    // Cardio validé à la main : compte pour 20 min tant qu'aucune séance enregistrée n'atteint cette durée (jamais ajouté aux séances)
+    const cardioHand = iso => store[iso] && store[iso].cardioOk ? 20 : 0;
+    const tripCardioRec = iso => { try { return Math.round(getWorkoutsOfDay(iso).filter(w => !tripIsLift(w)).reduce((a, w) => a + (Number(w.min) || 0), 0)); } catch (_) { return 0; } };
+    const tripCardio = iso => Math.max(tripCardioRec(iso), cardioHand(iso));
     const tripLift = iso => { try { return getWorkoutsOfDay(iso).filter(tripIsLift).length; } catch (_) { return 0; } };
     const tripDest = T => [...new Set(T.map(x => (tripOf(x.iso) || {}).n).filter(Boolean))].join(", ");
     // Avancement d'un jour de vacances, de 0 à 100 : un quart par objectif (protéines, eau, cardio, séance)
@@ -11442,9 +11445,9 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       const lk = day.dayLocked ? " disabled" : "", L = (v, n = 1) => v.toLocaleString("fr-FR", { maximumFractionDigits: n });
       document.getElementById("trip-day").textContent = `Jour ${diffDaysISO(t.s, currentDate) + 1} sur ${diffDaysISO(t.s, t.e) + 1}`;
       const w = getEffectiveWaterLiters(currentDate, day) || 0, c = tripCardio(currentDate), s = tripLift(currentDate), est = getDayStats(day);
-      const ck = on => `<i class="trip-ck${on ? " on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`, tl = (n, on) => `<span class="trip-tl">${n}${ck(on)}</span>`;
+      const ck = on => `<i class="trip-ck${on ? " on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--on-blue,#fff)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`, tl = (n, on) => `<span class="trip-tl">${n}${ck(on)}</span>`;
       document.getElementById("trip-goals").innerHTML = `<button type="button" id="trip-prot" role="switch" aria-checked="${!!day.tripProt}"${lk}>${tl("Protéines", day.tripProt)}<b>${est.est ? `≈ ${est.valKcal.toLocaleString("fr-FR")} <small>kcal</small>` : `<small>À chaque repas</small>`}</b></button>
-        <div>${tl("Eau", w >= 4.5)}<b>${L(w)} <small>/ 4,5 L</small></b></div><div>${tl("Cardio", c >= 20)}<b>${c} <small>/ 20 min</small></b></div><div>${tl("Séance", s > 0)}<b><small>${s > 0 ? "Faite" : "À faire"}</small></b></div>`;
+        <div>${tl("Eau", w >= 4.5)}<b>${L(w)} <small>/ 4,5 L</small></b></div><button type="button" id="trip-cardio" role="switch" aria-checked="${c >= 20}"${lk}>${tl("Cardio", c >= 20)}<b>${c} <small>/ 20 min</small></b></button><div>${tl("Séance", s > 0)}<b><small>${s > 0 ? "Faite" : "À faire"}</small></b></div>`;
       document.getElementById("trip-list").innerHTML = day.cheats.map((x, i) => `<div class="cheat-item"><div style="min-width:0;"><div style="word-break:break-word;">${escapeHtml(x.text)}</div>${x.p > 0 || x.c > 0 || x.f > 0 ? `<div class="cheat-item-sub">P ${x.p || 0}g • G ${x.c || 0}g • L ${x.f || 0}g</div>` : ""}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${x.kcal > 0 ? `<span class="cheat-item-kcal">${Math.round(x.kcal)} kcal</span>` : `<button type="button" class="reuse-btn" data-trip-est="${i}"${lk}>Estimer</button>`}<button class="whey-del-btn" data-trip-del="${i}" type="button" aria-label="Supprimer"${lk}>×</button></div></div>`).join("");
       const b = bilanTahiti(), due = b.due && currentDate === todayISO(), bb = document.getElementById("trip-bilan"), at = new Date(b.at);
@@ -11472,6 +11475,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     on("trip-card", "click", e => {
       const q = s => e.target.closest(s); if (isCurrentDayLocked() && !q("#trip-bilan")) return;
       if (q("#trip-prot")) { const d = getDay(currentDate); d.tripProt = !d.tripProt; persistAndSync(); renderAll(); }
+      else if (q("#trip-cardio")) { const d = getDay(currentDate); if (!d.cardioOk && tripCardioRec(currentDate) >= 20) return; d.cardioOk = !d.cardioOk; persistAndSync(); renderAll(); }
       else if (q("[data-trip-del]")) { const i = Number(q("[data-trip-del]").dataset.tripDel); deleteWithUndo("Repas supprimé", () => { getDay(currentDate).cheats.splice(i, 1); }); }
       else if (q("[data-trip-est]")) { const i = Number(q("[data-trip-est]").dataset.tripEst); tripEstimate(getDay(currentDate).cheats[i].text, currentDate, i); }
       else if (q("#trip-bilan")) { switchMainTab("radar"); setTimeout(() => { const b = document.getElementById("btn-ai-all"); b && b.scrollIntoView({ block: "center" }); }, 250); }
@@ -12466,7 +12470,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
 
     // Phase de priming : consignes du coach (plan à la lettre, cardio 20 min, ni calories ni pas)
     const primingOn = () => { try { return window.__getPrefs().priming !== false; } catch (_) { return true; } };
-    const cardioMinOf = iso => { try { return getWorkoutsOfDay(iso).filter(w => !isHevyWorkout(w)).reduce((a, w) => a + (Number(w.min) || 0), 0); } catch (_) { return 0; } };
+    const cardioMinOf = iso => { try { return Math.max(cardioHand(iso), getWorkoutsOfDay(iso).filter(w => !isHevyWorkout(w)).reduce((a, w) => a + (Number(w.min) || 0), 0)); } catch (_) { return 0; } };
     window.__primingOn = primingOn; window.__cardioMin = cardioMinOf;
     const PRIMING_SPEC = {
       q04: "Donne un pourcentage approximatif de respect du plan alimentaire à partir du chiffre fourni et cite les écarts réellement notés et les repas libres, s'il y en a. Aucune calorie, aucun chiffre de macros.",
@@ -12582,6 +12586,7 @@ Réponds en français en 5 à 8 lignes maximum (aliment + grammage + macros appo
             if (isHevyWorkout(w)) return;
             lines.push(`${w.name || "Cardio"} • environ ${rndTo(w.min || 0, 5)} min`);
           });
+          days.forEach(x => { if (cardioHand(x.iso) && !getWorkoutsOfDay(x.iso).some(w => !isHevyWorkout(w))) lines.push("Cardio • 20 min"); });
           L.push(`Séances cardio / Fitness enregistrées : ${lines.length ? "\n" + lines.join("\n") : "aucune"}`);
           L.push(`Pas : ${steps.length ? fmtRnd(avg(steps), 500) + " par jour" : "aucune donnée"}`);
           break;
