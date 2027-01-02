@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20270101-1839" />
+  <meta name="app-build" content="20270102-0928" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -81,7 +81,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       function at(n, on, v) { if (on) r.setAttribute(n, v === undefined ? "1" : v); else r.removeAttribute(n); }
       st.zoom = p.ts === 100 ? "" : String(p.ts / 100); st.setProperty("--zm", String(p.ts / 100));
       at("data-dens", p.dens === "airy", "airy"); at("data-rad", p.rad !== "std", p.rad); at("data-font", p.font !== "sys", p.font); at("data-icon", ["tuile", "pastille", "verre", "point", "neon"].indexOf(p.icon) >= 0, p.icon);
-      st.setProperty("--lgi", String(p.lgi / 100)); st.setProperty("--dockT", String(p.dockT / 100)); at("data-tabcol", p.tabcol); at("data-viv", p.viv && p.viv !== "doux", p.viv); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-cols", p.disp === "cols"); at("data-dock", p.dock); at("data-dotnum", p.dotnum); at("data-oled", p.oled); at("data-tsink", p.tsink); at("data-tletter", p.tletter); at("data-tbars", !!p.tstyle && p.tstyle !== "needle", p.tstyle); at("data-badges", p.badges); at("data-hide-imports", p.hideImports); at("data-hide-radar", p.hideRadar); at("data-hide-history", p.hideHistory); at("data-hide-stock", p.hideStock); window.__applyTabOrder();
+      st.setProperty("--lgi", String(p.lgi / 100)); st.setProperty("--dockT", String(p.dockT / 100)); at("data-tabcol", p.tabcol); at("data-viv", p.viv && p.viv !== "doux" && p.viv !== "joyaux", p.viv); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-cols", p.disp === "cols"); at("data-dock", p.dock); at("data-dotnum", p.dotnum); at("data-oled", p.oled); at("data-tsink", p.tsink); at("data-tletter", p.tletter); at("data-tbars", !!p.tstyle && p.tstyle !== "needle", p.tstyle); at("data-badges", p.badges); at("data-hide-imports", p.hideImports); at("data-hide-radar", p.hideRadar); at("data-hide-history", p.hideHistory); at("data-hide-stock", p.hideStock); window.__applyTabOrder();
     };
     try { window.__applyPrefs(); } catch (e) {}
   </script>
@@ -3447,7 +3447,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     /* Couleurs vives / électriques : seuls les graphiques et repères changent, le fond, les cartes et le dock restent */
     html[data-viv] { --v-b:#2f7fe6; --v-g:#1fa971; --v-o:#f2811d; --v-c:#12a5bd; --v-p:#8257e6; --v-r:#e5484d; --v-f:saturate(1.45); }
     html[data-viv=elec] { --v-b:#3d7bff; --v-g:#00f08c; --v-o:#ff8a00; --v-c:#00e5ff; --v-p:#9b4dff; --v-r:#ff2d6f; --v-f:saturate(2) brightness(1.12); }
-    html[data-viv] .cc-p .cc-f { background:var(--vf) !important; color:var(--vt) !important; }
+    html[data-viv] .cc-p .cc-f { background:var(--vf) !important; color:var(--vt) !important; text-shadow:var(--vs, none); }
     html[data-viv] .cc-l svg, html[data-viv] .hf-c .hf-n, html[data-viv] .hf-c .hf-b, html[data-viv] #hm-donut, html[data-viv] #header-rings-svg, html[data-viv] #score-gauge-box svg, html[data-viv] #score-gauge-sub, html[data-viv] .week-day-bar, html[data-viv] #trend-rows, html[data-viv] #stat-summary-chart-box, html[data-viv] #stat-chart-legend, html[data-viv] .ft-chart, html[data-viv] .ft-legend, html[data-viv] .mood-head, html[data-viv] .mood-chips, html[data-viv] .mw-sh, html[data-viv] .wk-dot, html[data-viv] .yg-mgrid, html[data-viv] .yg-leg, html[data-viv] .cs-r .b, html[data-viv] .wk-tag, html[data-viv] .dash-col .cd { filter:var(--v-f); }
     html[data-viv] #health-tiles .health-tile .mtn { --blue-bright:var(--v-o); }
     html[data-viv] #health-tiles .health-tile:nth-child(2) .mtn { --blue-bright:var(--v-g); }
@@ -5123,11 +5123,37 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     const VIV_PAL = {
       pastel: ["#f4f1ea", "#f5b5b8", "#f8cfa6", "#a9dfe0", "#aecdf5", "#b4e2bd", "#cdbdf2", "#f6e3a1"],
       acide: ["#fffffe", "#ff5fa2", "#ff9f43", "#2fe0c2", "#4fb4ff", "#b6f23c", "#b38bff", "#ffe14d"],
-      joyaux: ["#d9d4c7", "#a81e45", "#c2701c", "#0f7c86", "#1f4fae", "#12805a", "#63349e", "#c99a22"],
       crepuscule: ["#ffe9d2", "#e0476c", "#f47b4f", "#a14d9f", "#4a5bc4", "#7d8fe8", "#6a3fa0", "#f9b44d"],
       terre: ["#e8dfd0", "#b5533c", "#cf8a3c", "#7c8a5a", "#5c7f8c", "#8a9a4b", "#8a6a7d", "#d9b25a"],
-      ton: ["#f2f2f3", "#d0d0d5", "#adadb4", "#8c8c94", "#6c6c74", "#c4c4ca", "#77777f", "#8e8e96"]
+      ton: ["#f2f2f3", "#d0d0d5", "#adadb4", "#8c8c94", "#6c6c74", "#c4c4ca", "#77777f", "#8e8e96"],
+      kaki: ["#dcd6bf", "#8a5a3c", "#b08d4f", "#6b7141", "#5d6f68", "#7d8447", "#57503c", "#c0a15c"],
+      desert: ["#efe4cb", "#a5623f", "#cf9f5f", "#8f8a62", "#7f8f8f", "#a3a06a", "#7a6550", "#e0bf7d"]
     };
+    VIV_PAL.camo = VIV_PAL.camoce = VIV_PAL.kaki;
+    // Motifs camouflage des colonnes, dessinés une seule fois (toujours identiques) et posés dans les variables --cm0 à --cm7
+    const CAMO = (function () {
+      const done = {}, f = Math.round;
+      const mix = (h, to, t) => "#" + [1, 3, 5].map(i => f(parseInt(h.slice(i, i + 2), 16) * (1 - t) + to * t).toString(16).padStart(2, "0")).join("");
+      const blob = (r, x, y, rx, ry) => {
+        const n = 9, a0 = r() * 6.283, tl = (r() - .5) * 1.1, P = [];
+        for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283, k = .55 + r() * .75, u = Math.cos(a) * rx * k, v = Math.sin(a) * ry * k; P.push([u * Math.cos(tl) - v * Math.sin(tl), u * Math.sin(tl) + v * Math.cos(tl)]); }
+        const at = (dx, dy) => { const p = i => [P[i % n][0] + x + dx, P[i % n][1] + y + dy], m = i => [(p(i)[0] + p(i + 1)[0]) / 2, (p(i)[1] + p(i + 1)[1]) / 2]; let d = `M${m(n - 1).map(f)}`; for (let i = 0; i < n; i++) d += `Q${p(i).map(f)} ${m(i).map(f)}`; return d + "Z"; };
+        let d = ""; [-360, 0, 360].forEach(dx => [-360, 0, 360].forEach(dy => { if (x + dx > -80 && x + dx < 440 && y + dy > -80 && y + dy < 440) d += at(dx, dy); }));
+        return d;
+      };
+      const draw = (c, seed) => {
+        let s = seed * 7919 | 0; const r = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+        let b = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><rect width="360" height="360" fill="${c[0]}"/>`;
+        [13, 11, 9].forEach((n, j) => { let d = ""; for (let i = 0; i < n; i++) d += blob(r, r() * 360, r() * 360, 26 + r() * 34, 13 + r() * 15); b += `<path fill="${c[j + 1]}" d="${d}"/>`; });
+        return `url("data:image/svg+xml,${encodeURIComponent(b + "</svg>")}") 0 0/120px`;
+      };
+      return k => {
+        const st = document.documentElement.style;
+        if (k !== "camo" && k !== "camoce") { for (let i = 0; i < 8; i++) st.removeProperty("--cm" + i); return; }
+        const l = done[k] || (done[k] = VIV_PAL.kaki.map((h, i) => draw(k === "camo" ? [h, mix(h, 0, .24), mix(h, 255, .16), mix(h, 0, .42)] : i === 7 ? ["#b79a63", "#8a6a42", "#d3bd8c", "#5b4630"] : ["#6a7342", "#3c4a2c", "#8d8558", "#23241c"], i + 3)));
+        l.forEach((v, i) => st.setProperty("--cm" + i, v));
+      };
+    })();
     /* Recolore les données (macros, graphiques, états) avec les teintes du réglage « Couleurs » ou, à défaut, de la palette « Sobres » choisie ; rien à faire sinon */
     const DUO = (function () {
       const SRC = [["#f2f2f4"], ["#f87171", "#fb7185"], ["#fb923c"], ["#22d3ee"], ["#38bdf8", "#84c6fb"], ["#34d399", "#4ade80", "#10b981"], ["#a78bfa", "#818cf8"], ["#fbbf24", "#f59e0b"]];
@@ -5160,7 +5186,8 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       return {
         set(t) {
           clear();
-          const st = document.documentElement.style, light = (window.__mode || "dark") === "light", pal = VIV_PAL[document.documentElement.getAttribute("data-viv")];
+          const st = document.documentElement.style, light = (window.__mode || "dark") === "light", vk = document.documentElement.getAttribute("data-viv"), pal = VIV_PAL[vk];
+          CAMO(vk);
           const own = pal && pal.map(h => legible(h, light));
           [["r", 1], ["o", 2], ["c", 3], ["b", 4], ["g", 5], ["p", 6]].forEach(([k, i]) => { if (own) st.setProperty("--v-" + k, own[i]); else st.removeProperty("--v-" + k); });
           if (own) st.setProperty("--v-f", "none"); else st.removeProperty("--v-f");
@@ -8209,14 +8236,15 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       const m = VIV[k] = {};
       [["#f2f2f4"], ["#f87171", "#fb7185"], ["#fb923c"], ["#22d3ee"], ["#38bdf8", "#84c6fb"], ["#34d399", "#4ade80"], ["#a78bfa"], ["#fbbf24"]].forEach((l, i) => {
         const h = VIV_PAL[k][i], [r, g, b] = [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16) / 255);
-        l.forEach(s => { m[s] = [h, .3 * r + .59 * g + .11 * b > .52 ? "#141217" : "#fff"]; });
+        const camo = k.startsWith("camo"), dark = .3 * r + .59 * g + .11 * b > (camo ? .7 : .52) && k !== "camoce", halo = dark ? h : "#000c";
+        l.forEach(s => { m[s] = [camo ? `var(--cm${i})` : h, dark ? "#141217" : "#fff", camo ? `0 0 3px ${halo},0 0 4px ${halo},0 0 6px ${halo}` : ""]; });
       });
     });
     const vivOf = c => (VIV[document.documentElement.getAttribute("data-viv")] || {})[c];
     function colsHtml(items) {
       return `<div class="cc">${items.map(it => {
         const f = Math.max(0, Math.min(1, it.pct)), vv = vivOf(it.color);
-        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}${vv ? `;--vf:${vv[0]};--vt:${vv[1]}` : ""}"><div class="cc-h" style="height:100%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div>${it.ico ? "" : `<p class="cc-v">${it.val}</p>`}<p class="cc-l">${it.ico || `<span>${it.lab}</span>`}</p></div>`;
+        return `<div class="cc-i" data-colk="${it.k}"${it.iso ? ` data-coliso="${it.iso}"` : ""}><div class="cc-p" style="--c:${it.color}${vv ? `;--vf:${vv[0]};--vt:${vv[1]}${vv[2] ? ";--vs:" + vv[2] : ""}` : ""}"><div class="cc-h" style="height:100%"></div><div class="cc-f" style="height:${Math.round(f * 100)}%;background:linear-gradient(${it.color}38,${it.color}38),var(--card);color:${it.color}${f <= 0 ? ";display:none" : ""}">${it.inner || ""}</div></div>${it.ico ? "" : `<p class="cc-v">${it.val}</p>`}<p class="cc-l">${it.ico || `<span>${it.lab}</span>`}</p></div>`;
       }).join("")}</div>`;
     }
     const CI = {
@@ -14923,7 +14951,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const SECTIONS = {
         pres: { title: "Présentation", rows: [
           { k: "disp", g: "Graphiques", t: "seg", l: "Présentation des données", o: [["actuel", "Actuelle"], ["cols", "Colonnes"]] },
-          { k: "viv", t: "seg", l: "Couleurs", o: [["doux", "Douces"], ["vif", "Vives"], ["elec", "Électriques"], ["pastel", "Pastel"], ["acide", "Acidulées"], ["joyaux", "Joyaux"], ["crepuscule", "Crépuscule"], ["terre", "Terre"], ["ton", "Ton sur ton"]] },
+          { k: "viv", t: "seg", l: "Couleurs", o: [["doux", "Douces"], ["vif", "Vives"], ["elec", "Électriques"], ["pastel", "Pastel"], ["acide", "Acidulées"], ["crepuscule", "Crépuscule"], ["terre", "Terre"], ["ton", "Ton sur ton"], ["kaki", "Kaki"], ["desert", "Désert"], ["camo", "Camo nuancé"], ["camoce", "Centre-Europe"]] },
           { k: "ts", g: "Affichage", t: "range", l: "Taille du texte", min: 90, max: 125, step: 5, fmt: v => v + " %" },
           { k: "dens", t: "seg", l: "Densité", o: [["compact", "Compacte"], ["normal", "Normale"], ["airy", "Aérée"]] },
           { k: "rad", t: "seg", l: "Arrondi des blocs", o: [["sharp", "Discret"], ["std", "Standard"], ["round", "Très rond"]] },
