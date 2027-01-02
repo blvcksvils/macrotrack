@@ -2,7 +2,7 @@
 <html lang="fr" class="dark" data-tiles>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="20270102-0928" />
+  <meta name="app-build" content="20270102-0936" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -81,7 +81,7 @@ html[data-tabcol] body[data-tab=stock]{--blue:#7c3aed;--blue-bright:#a78bfa;--ac
       function at(n, on, v) { if (on) r.setAttribute(n, v === undefined ? "1" : v); else r.removeAttribute(n); }
       st.zoom = p.ts === 100 ? "" : String(p.ts / 100); st.setProperty("--zm", String(p.ts / 100));
       at("data-dens", p.dens === "airy", "airy"); at("data-rad", p.rad !== "std", p.rad); at("data-font", p.font !== "sys", p.font); at("data-icon", ["tuile", "pastille", "verre", "point", "neon"].indexOf(p.icon) >= 0, p.icon);
-      st.setProperty("--lgi", String(p.lgi / 100)); st.setProperty("--dockT", String(p.dockT / 100)); at("data-tabcol", p.tabcol); at("data-viv", p.viv && p.viv !== "doux" && p.viv !== "joyaux", p.viv); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-cols", p.disp === "cols"); at("data-dock", p.dock); at("data-dotnum", p.dotnum); at("data-oled", p.oled); at("data-tsink", p.tsink); at("data-tletter", p.tletter); at("data-tbars", !!p.tstyle && p.tstyle !== "needle", p.tstyle); at("data-badges", p.badges); at("data-hide-imports", p.hideImports); at("data-hide-radar", p.hideRadar); at("data-hide-history", p.hideHistory); at("data-hide-stock", p.hideStock); window.__applyTabOrder();
+      st.setProperty("--lgi", String(p.lgi / 100)); st.setProperty("--dockT", String(p.dockT / 100)); at("data-tabcol", p.tabcol); at("data-viv", p.viv && p.viv !== "doux" && p.viv !== "joyaux" && p.viv !== "camoce", p.viv); at("data-pos", p.pos !== "left", p.pos); at("data-calm", p.calm); at("data-cols", p.disp === "cols"); at("data-dock", p.dock); at("data-dotnum", p.dotnum); at("data-oled", p.oled); at("data-tsink", p.tsink); at("data-tletter", p.tletter); at("data-tbars", !!p.tstyle && p.tstyle !== "needle", p.tstyle); at("data-badges", p.badges); at("data-hide-imports", p.hideImports); at("data-hide-radar", p.hideRadar); at("data-hide-history", p.hideHistory); at("data-hide-stock", p.hideStock); window.__applyTabOrder();
     };
     try { window.__applyPrefs(); } catch (e) {}
   </script>
@@ -5129,29 +5129,51 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
       kaki: ["#dcd6bf", "#8a5a3c", "#b08d4f", "#6b7141", "#5d6f68", "#7d8447", "#57503c", "#c0a15c"],
       desert: ["#efe4cb", "#a5623f", "#cf9f5f", "#8f8a62", "#7f8f8f", "#a3a06a", "#7a6550", "#e0bf7d"]
     };
-    VIV_PAL.camo = VIV_PAL.camoce = VIV_PAL.kaki;
-    // Motifs camouflage des colonnes, dessinés une seule fois (toujours identiques) et posés dans les variables --cm0 à --cm7
+    Object.assign(VIV_PAL, {
+      camo: VIV_PAL.kaki, foret: VIV_PAL.kaki,
+      neige: ["#f3f5f4", "#e0b3a8", "#e3cf9f", "#b9d0b2", "#a9c8dc", "#b9d0b2", "#bcb6d4", "#dfbd7c"],
+      numerique: ["#cfcdbd", "#96705a", "#b59d70", "#7f8a62", "#7b8c8e", "#7f8f5f", "#6f6a63", "#c9a968"],
+      mixte: ["#f3f5f4", "#a5694a", "#cdb083", "#7d8a4c", "#6f93b2", "#8a9a58", "#8b8795", "#d2ab63"]
+    });
+    // Motifs camouflage des colonnes : dessinés une seule fois (toujours identiques) et posés dans les variables --cm0 à --cm7
     const CAMO = (function () {
       const done = {}, f = Math.round;
-      const mix = (h, to, t) => "#" + [1, 3, 5].map(i => f(parseInt(h.slice(i, i + 2), 16) * (1 - t) + to * t).toString(16).padStart(2, "0")).join("");
+      const mix = (h, to, t) => "#" + [1, 3, 5].map(i => f(parseInt(h.slice(i, i + 2), 16) * (1 - t) + parseInt(to.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+      const N0 = "#000000", N1 = "#ffffff", S = "#b9a27a", B = "#6d4a30", G = "#5a6b3f", K = "#22221d", H = "#8f8256";
+      // Par colonne : [teintes (fond puis taches), nombres de taches, taille, aplatissement] ou [teintes, "px"] pour un motif en pixels
+      const SPEC = {
+        camo: VIV_PAL.kaki.map(h => [[h, mix(h, N0, .24), mix(h, N1, .16), mix(h, N0, .42)], [13, 11, 9], 1, 1]),
+        neige: ["#f4f4f1", "#e8cfc9", "#eadbbd", "#cfdccb", "#c3d5e2", "#cfe0cf", "#d3cfe0", "#ecd29a"].map(h => [[h, mix(h, "#5b6468", .3), mix(h, N1, .55), mix(h, "#3d474b", .58)], [13, 11, 9], 1, 1]),
+        foret: [[S, B, G, K], [B, S, G, K], [H, B, G, K], [G, B, S, K], ["#5f6c62", G, S, K], [G, "#3c4a2c", "#74804f", K], ["#4e4636", G, H, K], ["#cdb083", "#e0cb9f", B, "#9a7d52"]].map(c => [c, [9, 7, 4], 1.4, 1.1]),
+        numerique: VIV_PAL.numerique.map(h => [[h, mix(h, N0, .2), mix(h, N1, .22), mix(h, N0, .42)], "px"]),
+        mixte: [[["#f3f5f4", "#c9d2d4", "#dfe5e5", "#8d999c"], [13, 11, 9], 1, 1], [["#8a5638", "#5b3523", "#b98a60", "#2b1d16"], [8, 7, 5], 1.5, .8], [["#cdb083", "#a9835a", "#e6d5ae", "#4a3324"], [9, 8, 16], .95, 1], [["#6a7342", "#3c4a2c", "#7c5436", "#23241c"], [11, 9, 7], 1.2, 1.1], [["#5f7f9a", "#3f5a74", "#93aabb", "#22303f"], "px"], [["#76864a", "#4b5a30", "#a3a468", "#1f2419"], [12, 8, 12], 1.5, .38], [["#5d5a63", "#45434c", "#7d7a84", "#29282e"], "px"], [["#d2ab63", "#a87c42", "#ead09a", "#7a5630"], [8, 7, 5], 1.4, .8]]
+      };
       const blob = (r, x, y, rx, ry) => {
-        const n = 9, a0 = r() * 6.283, tl = (r() - .5) * 1.1, P = [];
-        for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283, k = .55 + r() * .75, u = Math.cos(a) * rx * k, v = Math.sin(a) * ry * k; P.push([u * Math.cos(tl) - v * Math.sin(tl), u * Math.sin(tl) + v * Math.cos(tl)]); }
+        const n = 11, a0 = r() * 6.283, tl = (r() - .5) * 1.2, P = [];
+        for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283, k = .5 + r() * .85, u = Math.cos(a) * rx * k, v = Math.sin(a) * ry * k; P.push([u * Math.cos(tl) - v * Math.sin(tl), u * Math.sin(tl) + v * Math.cos(tl)]); }
         const at = (dx, dy) => { const p = i => [P[i % n][0] + x + dx, P[i % n][1] + y + dy], m = i => [(p(i)[0] + p(i + 1)[0]) / 2, (p(i)[1] + p(i + 1)[1]) / 2]; let d = `M${m(n - 1).map(f)}`; for (let i = 0; i < n; i++) d += `Q${p(i).map(f)} ${m(i).map(f)}`; return d + "Z"; };
-        let d = ""; [-360, 0, 360].forEach(dx => [-360, 0, 360].forEach(dy => { if (x + dx > -80 && x + dx < 440 && y + dy > -80 && y + dy < 440) d += at(dx, dy); }));
+        let d = ""; [-360, 0, 360].forEach(dx => [-360, 0, 360].forEach(dy => { if (x + dx > -120 && x + dx < 480 && y + dy > -120 && y + dy < 480) d += at(dx, dy); }));
         return d;
       };
-      const draw = (c, seed) => {
-        let s = seed * 7919 | 0; const r = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-        let b = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><rect width="360" height="360" fill="${c[0]}"/>`;
-        [13, 11, 9].forEach((n, j) => { let d = ""; for (let i = 0; i < n; i++) d += blob(r, r() * 360, r() * 360, 26 + r() * 34, 13 + r() * 15); b += `<path fill="${c[j + 1]}" d="${d}"/>`; });
-        return `url("data:image/svg+xml,${encodeURIComponent(b + "</svg>")}") 0 0/120px`;
+      const pixels = r => {   // trois niveaux de taches sur une grille de 30 x 30, qui se raccorde d'un bord à l'autre
+        const n = 30, lay = (g, h) => { const t = Array.from({ length: g * h }, r), q = a => a * a * (3 - 2 * a), p = (j, i) => t[(j % h) * g + i % g]; return (x, y) => { const u = x / n * g, v = y / n * h, i = u | 0, j = v | 0, a = q(u - i), b = q(v - j); return (p(j, i) * (1 - a) + p(j, i + 1) * a) * (1 - b) + (p(j + 1, i) * (1 - a) + p(j + 1, i + 1) * a) * b; }; };
+        const A = lay(5, 8), C = lay(10, 15), v = Array.from({ length: n * n }, (_, i) => A(i % n, i / n | 0) * .6 + C(i % n, i / n | 0) * .4 + r() * .1);
+        const o = v.slice().sort((a, b) => a - b), T = [.42, .66, .86].map(q => o[q * (n * n - 1) | 0]), d = ["", "", ""];
+        v.forEach((z, i) => { const k = T.filter(t => z > t).length; if (k) d[k - 1] += `M${i % n * 12} ${(i / n | 0) * 12}h12v12h-12z`; });
+        return d;
       };
-      return k => {
-        const st = document.documentElement.style;
-        if (k !== "camo" && k !== "camoce") { for (let i = 0; i < 8; i++) st.removeProperty("--cm" + i); return; }
-        const l = done[k] || (done[k] = VIV_PAL.kaki.map((h, i) => draw(k === "camo" ? [h, mix(h, 0, .24), mix(h, 255, .16), mix(h, 0, .42)] : i === 7 ? ["#b79a63", "#8a6a42", "#d3bd8c", "#5b4630"] : ["#6a7342", "#3c4a2c", "#8d8558", "#23241c"], i + 3)));
-        l.forEach((v, i) => st.setProperty("--cm" + i, v));
+      const draw = ([c, ns, sz, fl], seed) => {
+        let s = seed * 7919 | 0; const r = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+        const px = ns === "px", d = px ? pixels(r) : ns.map(n => { let p = ""; for (let i = 0; i < n; i++) p += blob(r, r() * 360, r() * 360, (26 + r() * 34) * sz, (13 + r() * 15) * sz * fl); return p; });
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"${px ? ' shape-rendering="crispEdges"' : ""}><rect width="360" height="360" fill="${c[0]}"/>${d.map((p, i) => `<path fill="${c[i + 1]}" d="${p}"/>`).join("")}</svg>`;
+        return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0/120px`;
+      };
+      return {
+        base: (k, i) => SPEC[k] && SPEC[k][i][0][0],
+        set(k) {
+          const st = document.documentElement.style, l = SPEC[k] && (done[k] || (done[k] = SPEC[k].map((c, i) => draw(c, i + 3))));
+          for (let i = 0; i < 8; i++) if (l) st.setProperty("--cm" + i, l[i]); else st.removeProperty("--cm" + i);
+        }
       };
     })();
     /* Recolore les données (macros, graphiques, états) avec les teintes du réglage « Couleurs » ou, à défaut, de la palette « Sobres » choisie ; rien à faire sinon */
@@ -5187,7 +5209,7 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
         set(t) {
           clear();
           const st = document.documentElement.style, light = (window.__mode || "dark") === "light", vk = document.documentElement.getAttribute("data-viv"), pal = VIV_PAL[vk];
-          CAMO(vk);
+          CAMO.set(vk);
           const own = pal && pal.map(h => legible(h, light));
           [["r", 1], ["o", 2], ["c", 3], ["b", 4], ["g", 5], ["p", 6]].forEach(([k, i]) => { if (own) st.setProperty("--v-" + k, own[i]); else st.removeProperty("--v-" + k); });
           if (own) st.setProperty("--v-f", "none"); else st.removeProperty("--v-f");
@@ -8235,8 +8257,8 @@ html[data-mode=light] .nav-menu.nm-wide button:active { background: rgba(0,0,0,.
     Object.keys(VIV_PAL).forEach(k => {
       const m = VIV[k] = {};
       [["#f2f2f4"], ["#f87171", "#fb7185"], ["#fb923c"], ["#22d3ee"], ["#38bdf8", "#84c6fb"], ["#34d399", "#4ade80"], ["#a78bfa"], ["#fbbf24"]].forEach((l, i) => {
-        const h = VIV_PAL[k][i], [r, g, b] = [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16) / 255);
-        const camo = k.startsWith("camo"), dark = .3 * r + .59 * g + .11 * b > (camo ? .7 : .52) && k !== "camoce", halo = dark ? h : "#000c";
+        const camo = CAMO.base(k, i), h = camo || VIV_PAL[k][i], [r, g, b] = [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16) / 255);
+        const dark = .3 * r + .59 * g + .11 * b > (camo ? .75 : .52), halo = dark ? h : "#000c";
         l.forEach(s => { m[s] = [camo ? `var(--cm${i})` : h, dark ? "#141217" : "#fff", camo ? `0 0 3px ${halo},0 0 4px ${halo},0 0 6px ${halo}` : ""]; });
       });
     });
@@ -14951,7 +14973,7 @@ Règles : durationMin = durée de l'exercice en minutes décimales (25:05 = 25.0
       const SECTIONS = {
         pres: { title: "Présentation", rows: [
           { k: "disp", g: "Graphiques", t: "seg", l: "Présentation des données", o: [["actuel", "Actuelle"], ["cols", "Colonnes"]] },
-          { k: "viv", t: "seg", l: "Couleurs", o: [["doux", "Douces"], ["vif", "Vives"], ["elec", "Électriques"], ["pastel", "Pastel"], ["acide", "Acidulées"], ["crepuscule", "Crépuscule"], ["terre", "Terre"], ["ton", "Ton sur ton"], ["kaki", "Kaki"], ["desert", "Désert"], ["camo", "Camo nuancé"], ["camoce", "Centre-Europe"]] },
+          { k: "viv", t: "seg", l: "Couleurs", o: [["doux", "Douces"], ["vif", "Vives"], ["elec", "Électriques"], ["pastel", "Pastel"], ["acide", "Acidulées"], ["crepuscule", "Crépuscule"], ["terre", "Terre"], ["ton", "Ton sur ton"], ["kaki", "Kaki"], ["desert", "Désert"], ["camo", "Camo nuancé"], ["neige", "Neige nuancé"], ["foret", "Forêt US"], ["numerique", "Numérique US"], ["mixte", "Camo mixte"]] },
           { k: "ts", g: "Affichage", t: "range", l: "Taille du texte", min: 90, max: 125, step: 5, fmt: v => v + " %" },
           { k: "dens", t: "seg", l: "Densité", o: [["compact", "Compacte"], ["normal", "Normale"], ["airy", "Aérée"]] },
           { k: "rad", t: "seg", l: "Arrondi des blocs", o: [["sharp", "Discret"], ["std", "Standard"], ["round", "Très rond"]] },
